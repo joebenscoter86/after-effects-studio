@@ -127,6 +127,9 @@ function standOnTheirOwn<T extends { id: string; variant_of?: string }>(answerin
 const variantText = (e: { variant_of?: string }) => (e.variant_of ? `variant of ${e.variant_of}, found here on its own` : null);
 
 /** Per beat: a ranked shortlist. Refuses another vocab or an unknown job id; never guesses one. */
+/** A written recipe that chains other recipes (its composes line); a piece's composes is what it works with. */
+const isComposed = (r: ArsenalRecipe): boolean => r.kind === "technique" && r.composes.length > 0;
+
 export function findTechniques(catalog: ArsenalCatalog, ask: BeatAsk): FindAnswer {
   if (ask.vocab !== catalog.vocab) throw new ArsenalRefusal(`refused: ask is vocab ${ask.vocab} but the catalog is ${catalog.vocab}`);
   for (const j of [ask.job, ...(ask.support ?? [])]) {
@@ -159,11 +162,17 @@ export function findTechniques(catalog: ArsenalCatalog, ask: BeatAsk): FindAnswe
   }
 
   const overlap = (r: ArsenalRecipe) => lower(r.mood).filter((m) => mood.includes(m));
+  // A composed recipe (a written recipe whose composes line chains proven recipes, product/arsenal-drafts/composed.md) is
+  // taught by no tutorial, so it counts as taught as often as its most-taught part (Joe, 2026-11-28): composed 02 had
+  // ranked 7th for show-real-screen, out of the default five, behind recipes taught 2 to 11 times.
+  const taughtById = new Map(catalog.entries.map((e) => [e.id, e.taught_by]));
+  const partsTaught = (r: ArsenalRecipe) => (isComposed(r) ? Math.max(0, ...r.composes.map((id) => taughtById.get(id) ?? 0)) : 0);
+  const taught = (r: ArsenalRecipe) => Math.max(r.taught_by, partsTaught(r));
   const ranked = hits
     // Main job first: an entry whose primary job is the asked one comes before every entry that only supports it, piece
     // or not (explainer piece 10: four support-only pieces put fail-then-fix's one main recipe fifth of five). Within each,
     // pieces first: when a piece and a written recipe both fit, the piece is what to build with.
-    .map((r) => ({ r, key: [tier(r) === 0 ? 0 : 1, r.kind === "piece" ? 0 : 1, tier(r)!, r.status === "proven" ? 0 : 1, -r.taught_by, -overlap(r).length, distance(r.duration, ask.duration)] }))
+    .map((r) => ({ r, key: [tier(r) === 0 ? 0 : 1, r.kind === "piece" ? 0 : 1, tier(r)!, r.status === "proven" ? 0 : 1, -taught(r), -overlap(r).length, distance(r.duration, ask.duration)] }))
     .sort((a, b) => { for (let i = 0; i < a.key.length; i++) if (a.key[i] !== b.key[i]) return a.key[i] - b.key[i]; return 0; })
     .slice(0, limit);
 
@@ -176,7 +185,9 @@ export function findTechniques(catalog: ArsenalCatalog, ask: BeatAsk): FindAnswe
         : have === null ? `needs ${r.needs.join(", ")}` : `needs met: ${r.needs.join(", ")}`;
     const m = overlap(r);
     return [r.kind === "piece" ? "piece: runnable code, get returns its call" : null, job, variantText(r), needs, m.length ? `mood: ${m.join(", ")}` : mood.length ? "no mood overlap" : null,
-      r.taught_by > 1 ? `taught ${r.taught_by} times` : null, r.status === "proven" ? "proven" : "unproven, needs a test build first"]
+      r.taught_by > 1 ? `taught ${r.taught_by} times` : null,
+      isComposed(r) ? `chains ${r.composes.length} recipe${r.composes.length === 1 ? "" : "s"}${partsTaught(r) > 1 ? `, its parts taught up to ${partsTaught(r)} times` : ""}` : null,
+      r.status === "proven" ? "proven" : "unproven, needs a test build first"]
       .filter(Boolean).join("; ");
   };
 
@@ -514,7 +525,7 @@ export const arsenalTool = defineTool({
   name: "ae_arsenal", title: "Library: styles, worlds, recipes and pieces", group: "document", effect: "read", blockedInReadOnly: false,
   description: "The library at three levels, each entry with a still from our own proof build and what it provides: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in: floor, light, environment, materials) and recipes (one technique for one beat). Among the recipes, pieces are runnable code: one file each, called by name, built and lit (thickness, light, shadow, overshoot) but carrying no look of their own. " +
     "action browse shows a level as labelled stills, a page at a time (level, provides, shelf, page, page_size); start a brief there. " +
-    "action find with job returns a ranked shortlist for one beat: entries whose main job is the asked one first, then those that only support it, pieces before written recipes within each (job, and optionally support, duration, mood, assets, constraints.status, exclude, limit; proven only unless constraints.status is any; relaxed names any filter loosened when nothing passed; never another job; a candidate taught in other ways lists their ids as variants, and a variant learned for a job its parent does not serve comes up on its own with variant_of). " +
+    "action find with job returns a ranked shortlist for one beat: entries whose main job is the asked one first, then those that only support it, pieces before written recipes within each, then proven and most taught (a recipe composed from others counts as taught as often as its most-taught part) (job, and optionally support, duration, mood, assets, constraints.status, exclude, limit; proven only unless constraints.status is any; relaxed names any filter loosened when nothing passed; never another job; a candidate taught in other ways lists their ids as variants, and a variant learned for a job its parent does not serve comes up on its own with variant_of). " +
     "action find with query (plain words, e.g. \"something that turns over\"), level and/or provides (e.g. \"material: glass\", \"floor: gloss-dark\") returns entries across levels, pieces first when the words fit one. " +
     "An unknown job, level or provides word is refused with the valid ones: pick one, never invent one. action jobs lists the job and provides vocabularies. " +
     "action get takes any id (and the pinned revision) with its still: a piece answers with its call (the load line, signature, options, returns and a short example) to run in eval.run; a recipe with its text; a style or world with its document. Offline; no After Effects needed.",

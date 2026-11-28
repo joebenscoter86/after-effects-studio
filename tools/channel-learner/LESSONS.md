@@ -379,6 +379,16 @@ The first video's 25 recipes all passed the check. Building them found three rec
 - **Why.** The recipe gave the part's settings as the thing to carry, and a glow's settings do not carry to a figure of another size or length the way a size does.
 - **Rule.** `prove-run.md` ("What earlier builds learned"): a glow carried to another figure is set to the haze its part measured, read at a quarter, one and two cap heights, not to the part's settings scaled by size. The chain recipe gives the haze as the target and the values that reached it. Test in `tests/run-stage.test.mjs`.
 
+### 78. A proven composed recipe ranked out of its job's default five (explainer, composed 02, 2026-11-28)
+- **What happened.** After Joe accepted composed 02, `ae_arsenal find show-real-screen` (proven only, default limit 5) ranked it 7th of 17. Six entries came first: the picture-face piece, then five written recipes taught 2 to 11 times. A brief asking for show-real-screen never saw the one recipe that chains the job's moves into a finished beat. Composed 01 had come first for fail-then-fix only because it is that job's one main recipe.
+- **Why.** Within a job tier, `find` ranks proven recipes by `taught_by`, the number of tutorials that teach them. A composed recipe is learned from no tutorial, so it ships `taught_by` 1, the lowest count. Its evidence is its parts', which the ranking never read.
+- **Rule.** `plugin/runtime/src/tools/arsenal.ts` `findTechniques`, and `tools/channel-learner/catalog.mjs` to match: a composed recipe counts as taught as often as its most-taught part (Joe chose it over "always first", 2026-11-28). Mood and an asked duration still break a tie, so a 12 s chain falls behind a 1.4 s move when the brief asks for 2 s. Its fit line says "chains 7 recipes, its parts taught up to 11 times", never "taught 11 times". `product/arsenal-catalog-design.md` says so.
+- **Effect.** 4 of the 54 default lists changed (27 jobs, proven only and any):
+  - show-real-screen: composed 02 moved to 2nd and 25-custom-media-frame left the five;
+  - move-camera: composed 02 entered 5th in place of 03-z-depth-push-and-rescale.
+
+  Composed 01 stays 1st for fail-then-fix. Tests in `plugin/runtime/tests/arsenal.test.ts` and `tests/catalog.test.mjs`.
+
 ## Still open
 - The 24 "matches" on the first video were given before the look line existed.
 - Nothing yet tests the prompts themselves. A cheap test: keep technique 11's first recipe as a fixture and confirm a fresh checker fails it on check 8.

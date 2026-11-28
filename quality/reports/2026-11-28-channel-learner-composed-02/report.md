@@ -104,7 +104,7 @@ The study data is git-ignored under `quality/renders/channel-study/composed/`, w
 
 - After acceptance the arsenal holds 145 recipes and 171 stills, and no still is missing.
 - show-real-screen has 9 proven main recipes: 2 before piece 15, 8 after it, and composed 02.
-- **Where `find` ranks it.** The dev mirror's `find show-real-screen` (`catalog.mjs`, no pieces) ranks it 6th of the 8 main recipes. Five recipes that each appeared in more tutorials come first. The default limit of 5 leaves it out of a plain job find, so a brief sees it only with a larger limit or a narrower ask. The order is unchanged: recipes taught more often rank first within a tier, and a composed recipe is taught by no tutorial. Changing how a composed recipe ranks is a follow-up, not part of this run.
+- **Where `find` ranks it.** The dev mirror's `find show-real-screen` (`catalog.mjs`, no pieces) ranks it 6th of the 8 main recipes. Five recipes that each appeared in more tutorials come first. The default limit of 5 leaves it out of a plain job find, so a brief sees it only with a larger limit or a narrower ask. Recipes taught more often rank first within a tier, and a composed recipe is taught by no tutorial. The follow-up (lesson 78, the same day) has a composed recipe count as taught as often as its most-taught part: `find show-real-screen` now ranks composed 02 2nd, behind the picture-face piece.
 - The recipe files split differently: two of tYRvoI04pJk's entries moved from `recipes-line-2.md` to `recipes-line-3.md`. Nothing in them changed.
 
 ## Cost
