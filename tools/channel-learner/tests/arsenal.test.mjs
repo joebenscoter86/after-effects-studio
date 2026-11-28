@@ -155,6 +155,19 @@ test('build: a group too big for one package file is split into numbered parts, 
   }
 });
 
+// Lesson 74: with piece 15's nine recipes the catalog, written one value per line, passed the 256 KiB
+// package file limit (264,029 bytes); one compact entry per line keeps it small and its diffs per entry.
+test('build: catalog.json carries one compact entry per line', () => {
+  const { files } = build([{ slug: 'line', status: 'proven' }, { slug: 'pic', job: 'add-depth' }, { slug: 'hand', job: 'hand-over' }]);
+  const text = files.get('catalog.json');
+  const cat = JSON.parse(text);
+  const lines = text.trimEnd().split('\n');
+  for (const e of cat.entries) {
+    assert.ok(lines.some((l) => l.replace(/,$/, '') === JSON.stringify(e)), `${e.id} sits on one line of its own`);
+  }
+  assert.ok(lines.length <= cat.entries.length + 12, `${lines.length} lines for ${cat.entries.length} entries`);
+});
+
 test('build: a group with no recipes gets no file', () => {
   const { files } = build([{ slug: 'line', status: 'proven' }]);
   assert.deepEqual([...files.keys()].sort(), ['catalog.json', 'index.json', 'jobs-v1.json', 'recipes-line.md']);

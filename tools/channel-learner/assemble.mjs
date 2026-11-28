@@ -21,6 +21,8 @@ export function statusOf(text) {
 
 export function recipeProblems(study) {
   const files = fs.readdirSync(path.join(study, 'recipes')).filter((f) => f.endsWith('.md')).sort();
+  const info = readIf(path.join(study, 'source.info.json'));
+  const channel = info ? JSON.parse(info).channel : null;
   const out = [];
   for (const f of files) {
     const n = f.slice(0, 2);
@@ -44,6 +46,10 @@ export function recipeProblems(study) {
     // A variant's merge lines are checked against its parent (check.md check 11; LESSONS 14).
     if (!reason && /^variant of:/m.test(fs.readFileSync(path.join(study, 'recipes', f), 'utf8'))
       && !/^(?:- )?merge:\s*confirmed\b/m.test(check)) reason = 'variant without a confirmed merge';
+    // A recipe never names its video's channel, not even as text read off the screen (distil.md rule 4;
+    // LESSONS 73: a fix round quoted it and only the arsenal's shipped-file guard caught it).
+    if (!reason && channel && new RegExp(`\\b${channel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')
+      .test(fs.readFileSync(path.join(study, 'recipes', f), 'utf8'))) reason = `names the channel: ${channel}`;
     if (reason) out.push({ recipe: f, reason });
   }
   return out;

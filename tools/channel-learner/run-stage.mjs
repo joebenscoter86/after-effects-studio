@@ -257,7 +257,7 @@ function runBlock(stage, unit, ctx) {
   if (stage === 'distil') {
     const c = readCheck(checkFile(ctx, unit));
     if (c && c.verdict === 'fail') {
-      L.push(`- This is a fix. The recipe failed its check (round ${c.round}): \`${checkFile(ctx, unit)}\` (checks/${unit}.md). Verify each point on the frames before changing the recipe, change only what the evidence supports, and keep the file name.`);
+      L.push(`- This is a fix. The recipe failed its check (round ${c.round}): \`${checkFile(ctx, unit)}\` (checks/${unit}.md). Verify each point on the frames before changing the recipe, change only what the evidence supports, and keep the file name. When you change a figure or a state, change every line that states it, so no two lines disagree (LESSONS.md, lesson 71).`);
     }
   }
   if (stage === 'check') {
@@ -266,7 +266,7 @@ function runBlock(stage, unit, ctx) {
     // From round 3 on (round 4 and later only when the lead revives a held recipe) a check looks at the lines
     // the last fix changed: lines that passed a full check are not re-opened (LESSONS.md, lesson 37).
     const narrow = round >= 3;
-    L.push(`- This is round ${round}: write \`round: ${round}${narrow ? ' (changed lines only)' : ''}\` as the first line of checks/${unit}.md.${narrow ? ` Check only the lines changed since round ${round - 1}.` : ''}`);
+    L.push(`- This is round ${round}: write \`round: ${round}${narrow ? ' (changed lines only)' : ''}\` as the first line of checks/${unit}.md.${narrow ? ` Check only the lines changed since round ${round - 1}. Also read every unchanged line that states the same figure or state as a changed line: a changed line that disagrees with one is a failure (LESSONS.md, lesson 71).` : ''}`);
     // A variant's merge lines that no check has confirmed are among the changed lines (LESSONS.md
     // lesson 54: one changed-lines check re-checked the fix before and wrote no merge line).
     const r = recipeFile(ctx, unit);

@@ -1,6 +1,6 @@
 {
   "vocab": "jobs-v1",
-  "version": "bd52f497",
+  "version": "ea454aab",
   "jobs": [
     "land-number",
     "count-things",
@@ -62,7 +62,7 @@
       },
       "revision": "d073f30e",
       "still": "quality/renders/channel-study/201iywIy74c/proof/01/build.png",
-      "taught_by": 10,
+      "taught_by": 11,
       "variant_of": "03-step-icons-pop-with-bounce-in-sequence",
       "variants": []
     },
@@ -584,10 +584,12 @@
       },
       "revision": "5af2a365",
       "still": "quality/renders/channel-study/7pgDb6NKEXM/proof/11/build.png",
-      "taught_by": 5,
+      "taught_by": 7,
       "variants": [
         "09-camera-fly-through-with-depth-of-field",
-        "06-depth-of-field-camera-push-on-null"
+        "06-depth-of-field-camera-push-on-null",
+        "05-camera-flyover-with-depth-of-field",
+        "06-tilted-screenshot-focus-pull"
       ]
     },
     {
@@ -830,7 +832,7 @@
       },
       "revision": "aac50b01",
       "still": "quality/renders/channel-study/99FUeOo4fiQ/proof/01/build.png",
-      "taught_by": 5,
+      "taught_by": 6,
       "variant_of": "01-value-driven-counter",
       "variants": []
     },
@@ -1075,9 +1077,10 @@
       },
       "revision": "bec7b246",
       "still": "quality/renders/channel-study/SKU3QdqKLOs/proof/01/build.png",
-      "taught_by": 5,
+      "taught_by": 6,
       "variants": [
-        "01-slider-driven-countdown-timer-expression"
+        "01-slider-driven-countdown-timer-expression",
+        "03-counting-number-over-covered-text"
       ]
     },
     {
@@ -1113,7 +1116,7 @@
       },
       "revision": "05485478",
       "still": "quality/renders/channel-study/SKU3QdqKLOs/proof/02/build.png",
-      "taught_by": 5,
+      "taught_by": 6,
       "variants": []
     },
     {
@@ -1148,7 +1151,7 @@
       },
       "revision": "19e03b63",
       "still": "quality/renders/channel-study/SKU3QdqKLOs/proof/03/build.png",
-      "taught_by": 5,
+      "taught_by": 6,
       "variants": []
     },
     {
@@ -1183,7 +1186,7 @@
       },
       "revision": "b09ebf07",
       "still": "quality/renders/channel-study/SKU3QdqKLOs/proof/04/build.png",
-      "taught_by": 5,
+      "taught_by": 6,
       "variants": []
     },
     {
@@ -1429,9 +1432,10 @@
       },
       "revision": "3e9d01cb",
       "still": "quality/renders/channel-study/Tf0EiCGOEYs/proof/05/build.png",
-      "taught_by": 10,
+      "taught_by": 11,
       "variants": [
-        "04-staggered-element-offsets"
+        "04-staggered-element-offsets",
+        "02-staggered-position-pop-in"
       ]
     },
     {
@@ -1536,7 +1540,7 @@
       },
       "revision": "b061556e",
       "still": "quality/renders/channel-study/Tf0EiCGOEYs/proof/08/build.png",
-      "taught_by": 10,
+      "taught_by": 11,
       "variants": []
     },
     {
@@ -1773,7 +1777,7 @@
       },
       "revision": "9201d48e",
       "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/05/build.png",
-      "taught_by": 10,
+      "taught_by": 11,
       "variants": []
     },
     {
@@ -2154,7 +2158,7 @@
       },
       "revision": "45bd25eb",
       "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/16/build.png",
-      "taught_by": 5,
+      "taught_by": 7,
       "variants": [
         "04-camera-depth-of-field-focus-lock-dolly"
       ]
@@ -2780,7 +2784,7 @@
       },
       "revision": "f486c2fd",
       "still": null,
-      "taught_by": 5,
+      "taught_by": 7,
       "variant_of": "11-camera-depth-of-field-advanced-3d",
       "variants": []
     },
@@ -3099,7 +3103,7 @@
       },
       "revision": "d1f6287b",
       "still": null,
-      "taught_by": 5,
+      "taught_by": 7,
       "variant_of": "11-camera-depth-of-field-advanced-3d",
       "variants": []
     },
@@ -3342,7 +3346,7 @@
       },
       "revision": "ae50b2ae",
       "still": null,
-      "taught_by": 5,
+      "taught_by": 7,
       "variant_of": "16-lock-focus-to-layer",
       "variants": []
     },
@@ -3690,7 +3694,7 @@
       },
       "revision": "326c36ad",
       "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/03/build.png",
-      "taught_by": 10,
+      "taught_by": 11,
       "variants": [
         "01-bounce-keyframes-word-stagger",
         "02-bounce-expression-pop-in",
@@ -3970,7 +3974,7 @@
       },
       "revision": "6464b2db",
       "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/11/build.png",
-      "taught_by": 10,
+      "taught_by": 11,
       "variants": []
     },
     {
@@ -4180,7 +4184,7 @@
       },
       "revision": "fb747e70",
       "still": "quality/renders/channel-study/tYRvoI04pJk/proof/02/build.png",
-      "taught_by": 10,
+      "taught_by": 11,
       "variant_of": "03-step-icons-pop-with-bounce-in-sequence",
       "variants": []
     },
@@ -4287,7 +4291,7 @@
       },
       "revision": "95d4ae6c",
       "still": "quality/renders/channel-study/tYRvoI04pJk/proof/05/build.png",
-      "taught_by": 10,
+      "taught_by": 11,
       "variants": []
     },
     {
@@ -4426,7 +4430,7 @@
       },
       "revision": "10edb078",
       "still": "quality/renders/channel-study/tYRvoI04pJk/proof/09/build.png",
-      "taught_by": 1,
+      "taught_by": 2,
       "variants": []
     },
     {
@@ -4669,7 +4673,7 @@
       },
       "revision": "f26631a0",
       "still": "quality/renders/channel-study/tYjqtArZtds/proof/03/build.png",
-      "taught_by": 10,
+      "taught_by": 11,
       "variant_of": "03-step-icons-pop-with-bounce-in-sequence",
       "variants": []
     },
@@ -4705,7 +4709,7 @@
       },
       "revision": "ff96ebf7",
       "still": "quality/renders/channel-study/tYjqtArZtds/proof/04/build.png",
-      "taught_by": 10,
+      "taught_by": 11,
       "variant_of": "05-staggered-slide-in",
       "variants": []
     },
@@ -4743,6 +4747,321 @@
       },
       "revision": "626d0c64",
       "still": "quality/renders/channel-study/tYjqtArZtds/proof/05/build.png",
+      "taught_by": 1,
+      "variants": []
+    },
+    {
+      "id": "01-mask-out-ui-pieces-into-layers",
+      "video": "vwpYzXOXeuA",
+      "n": 1,
+      "name": "Cut a flat page screenshot into one layer per element with masks",
+      "line": "Reach for it when a flat screenshot of an app page must come apart so each avatar, photo, button or text block can be moved, scaled or revealed alone.",
+      "status": "proven",
+      "kind": "build-aid",
+      "job": null,
+      "support": [],
+      "mood": [
+        "neutral",
+        "workflow"
+      ],
+      "needs": [
+        "screen"
+      ],
+      "duration": 0,
+      "motion": "still",
+      "difficulty": 2,
+      "group": "split screenshot into layers",
+      "why": "'so each avatar, photo, button or text block can be moved, scaled or revealed alone': one mask per duplicated layer; the result is a layer stack that looks like the whole page, setup for the later pop-ins",
+      "section": {
+        "file": "vwpYzXOXeuA.md",
+        "heading": "Cut a flat page screenshot into one layer per element with masks"
+      },
+      "revision": "78b59263",
+      "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/01/build.png",
+      "taught_by": 1,
+      "variants": []
+    },
+    {
+      "id": "02-staggered-position-pop-in",
+      "video": "vwpYzXOXeuA",
+      "n": 2,
+      "name": "Staggered slide-up pop-in of separated photo layers with an overshoot ease",
+      "line": "Bring several pieces cut out of a flat page screenshot onto the frame one after another, so a static page feels built live. Use it when separated layers need a quick, bouncy entrance with almost no setup.",
+      "status": "proven",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "add-impact"
+      ],
+      "mood": [
+        "dark",
+        "bouncy",
+        "minimal"
+      ],
+      "needs": [
+        "screen"
+      ],
+      "duration": 1.4,
+      "motion": "one-shot",
+      "difficulty": 2,
+      "group": "time stagger",
+      "why": "'a flat app screenshot brought to life': three photo tiles cut from a profile page slide up one after another, overshoot and settle on a black page",
+      "section": {
+        "file": "vwpYzXOXeuA.md",
+        "heading": "Staggered slide-up pop-in of separated photo layers with an overshoot ease"
+      },
+      "revision": "e6663af9",
+      "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/02/still.png",
+      "taught_by": 11,
+      "variant_of": "05-staggered-slide-in",
+      "variants": []
+    },
+    {
+      "id": "03-counting-number-over-covered-text",
+      "video": "vwpYzXOXeuA",
+      "n": 3,
+      "name": "Retyped number that counts up over a covered screenshot figure",
+      "line": "Use it when a screenshot of a profile or dashboard has a figure (followers, views, sales) that should tick up from zero while the rest of the screenshot stays put.",
+      "status": "proven",
+      "kind": "technique",
+      "job": "land-number",
+      "support": [
+        "show-real-screen"
+      ],
+      "mood": [
+        "dark",
+        "clean",
+        "glowing"
+      ],
+      "needs": [
+        "screen",
+        "type"
+      ],
+      "duration": 3,
+      "motion": "one-shot",
+      "difficulty": 3,
+      "group": "value slider rig",
+      "why": "a followers figure inside a real profile screenshot ticks up from 0 over a covered original while the rest of the screenshot stays put",
+      "section": {
+        "file": "vwpYzXOXeuA.md",
+        "heading": "Retyped number that counts up over a covered screenshot figure"
+      },
+      "revision": "9b01a755",
+      "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/03/build.png",
+      "taught_by": 6,
+      "variant_of": "01-value-driven-counter",
+      "variants": []
+    },
+    {
+      "id": "04-typewriter-text-replace",
+      "video": "vwpYzXOXeuA",
+      "n": 4,
+      "name": "Cover a line of text with a patch and type matched text over it",
+      "line": "Swap a line of text inside a screenshot for your own wording. Hide the old line with a patch and type a new line over it, set to match, which then types on.",
+      "status": "proven",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "reveal-headline"
+      ],
+      "mood": [
+        "dark",
+        "clean",
+        "minimal"
+      ],
+      "needs": [
+        "screen",
+        "type"
+      ],
+      "duration": 3,
+      "motion": "one-shot",
+      "difficulty": 2,
+      "group": "typewriter type-on",
+      "why": "'Swap a line of text inside a screenshot for your own wording': a background-coloured patch hides the old bio line, matched text is set over it and typed on with the Typewriter preset",
+      "section": {
+        "file": "vwpYzXOXeuA.md",
+        "heading": "Cover a line of text with a patch and type matched text over it"
+      },
+      "revision": "10408fa4",
+      "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/04/build.png",
+      "taught_by": 2,
+      "variants": []
+    },
+    {
+      "id": "05-camera-flyover-with-depth-of-field",
+      "video": "vwpYzXOXeuA",
+      "n": 5,
+      "name": "Camera flyover over flat layers with animated depth of field",
+      "line": "Bring a flat screenshot-style layout to life when a still needs a short camera move: layers go 3D, a camera drifts over them, focus pulls so parts of the layout sharpen while others stay soft, and a vignette plus motion blur finish it.",
+      "status": "proven",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "move-camera",
+        "add-depth"
+      ],
+      "mood": [
+        "dark",
+        "cinematic",
+        "soft-focus"
+      ],
+      "needs": [
+        "screen"
+      ],
+      "duration": 4,
+      "motion": "one-shot",
+      "difficulty": 3,
+      "group": "DOF camera push",
+      "why": "'a flat app screenshot brought to life': a profile-page screenshot in 3D layers gets a drifting camera, keyed depth of field so the text sharpens while the avatar and thumbnails stay soft, plus vignette and motion blur",
+      "section": {
+        "file": "vwpYzXOXeuA.md",
+        "heading": "Camera flyover over flat layers with animated depth of field"
+      },
+      "revision": "2b21f139",
+      "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/05/build.png",
+      "taught_by": 7,
+      "variant_of": "11-camera-depth-of-field-advanced-3d",
+      "variants": []
+    },
+    {
+      "id": "06-tilted-screenshot-focus-pull",
+      "video": "vwpYzXOXeuA",
+      "n": 6,
+      "name": "Tilted screenshot with tiled edges and a focus pull",
+      "line": "Turn a flat full-frame screenshot into a tilted plane seen by a camera, hide the empty corners the tilt opens, and start the shot soft and resolve to a sharper, slanted page. Reach for it when a still UI image needs depth and a reveal.",
+      "status": "proven",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "add-depth",
+        "move-camera"
+      ],
+      "mood": [
+        "dark",
+        "tilted",
+        "soft-to-sharp"
+      ],
+      "needs": [
+        "screen"
+      ],
+      "duration": 5,
+      "motion": "one-shot",
+      "difficulty": 3,
+      "group": "DOF camera push",
+      "why": "a flat dark app screenshot tilted in depth with its corners tiled over, starting soft and resolving to a sharp band as Focus Distance and Aperture are keyed from 0 s to 5 s",
+      "section": {
+        "file": "vwpYzXOXeuA.md",
+        "heading": "Tilted screenshot with tiled edges and a focus pull"
+      },
+      "revision": "77cee0be",
+      "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/06/build.png",
+      "taught_by": 7,
+      "variant_of": "11-camera-depth-of-field-advanced-3d",
+      "variants": []
+    },
+    {
+      "id": "07-brush-matte-screenshot-reveal",
+      "video": "vwpYzXOXeuA",
+      "n": 7,
+      "name": "Screenshot revealed over talking footage by a brush-stroke luma matte",
+      "line": "Bring a screenshot (a web page, a channel page) over a presenter clip with a hand-painted wipe instead of a plain fade; a dim-down first builds expectation.",
+      "status": "proven",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "hand-over"
+      ],
+      "mood": [
+        "dark",
+        "tactile",
+        "bold"
+      ],
+      "needs": [
+        "footage",
+        "screen",
+        "library"
+      ],
+      "duration": 2,
+      "motion": "one-shot",
+      "difficulty": 3,
+      "group": "luma matte wipe",
+      "why": "'Bring a screenshot over a presenter clip with a hand-painted wipe instead of a plain fade': the footage dims, then a pre-made white brush-stroke clip set as a Luma Track Matte uncovers the screenshot left to right",
+      "section": {
+        "file": "vwpYzXOXeuA.md",
+        "heading": "Screenshot revealed over talking footage by a brush-stroke luma matte"
+      },
+      "revision": "e6cda61a",
+      "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/07/build.png",
+      "taught_by": 1,
+      "variants": []
+    },
+    {
+      "id": "08-page-turn-reveal",
+      "video": "vwpYzXOXeuA",
+      "n": 8,
+      "name": "Page-turn reveal of a flat screenshot over footage",
+      "line": "Reach for it when a flat screenshot (a news headline, a channel page) should arrive or leave like a sheet of paper being peeled back, uncovering the footage under it.",
+      "status": "proven",
+      "kind": "technique",
+      "job": "hand-over",
+      "support": [
+        "show-real-screen"
+      ],
+      "mood": [
+        "dark",
+        "tactile",
+        "editorial"
+      ],
+      "needs": [
+        "screen",
+        "footage"
+      ],
+      "duration": 1,
+      "motion": "one-shot",
+      "difficulty": 2,
+      "group": "page peel",
+      "why": "'a flat screenshot should arrive or leave like a sheet of paper being peeled back, uncovering the footage under it': CC Page Turn fold travelling off a full-frame screenshot",
+      "section": {
+        "file": "vwpYzXOXeuA.md",
+        "heading": "Page-turn reveal of a flat screenshot over footage"
+      },
+      "revision": "ba9bd404",
+      "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/08/build.png",
+      "taught_by": 1,
+      "variants": []
+    },
+    {
+      "id": "09-optics-compensation-zoom-reveal",
+      "video": "vwpYzXOXeuA",
+      "n": 9,
+      "name": "Optics Compensation warp-zoom reveal",
+      "line": "Reveals a flat screenshot (or any flat layer) by pulling it out of a streaking tunnel of warped pixels into its normal flat look. Use it for a fast \"message arrives\" moment.",
+      "status": "proven",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "hand-over",
+        "add-impact"
+      ],
+      "mood": [
+        "dark",
+        "fast",
+        "streaky"
+      ],
+      "needs": [
+        "screen"
+      ],
+      "duration": 1,
+      "motion": "one-shot",
+      "difficulty": 1,
+      "group": "lens warp",
+      "why": "'a flat app screenshot brought to life': Optics Compensation with Reverse Lens Distortion, Field Of View keyed 180 to 0 over 24 frames, pulls the screenshot out of a streaking warp into its flat full-frame look",
+      "section": {
+        "file": "vwpYzXOXeuA.md",
+        "heading": "Optics Compensation warp-zoom reveal"
+      },
+      "revision": "0671a060",
+      "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/09/still.png",
       "taught_by": 1,
       "variants": []
     }

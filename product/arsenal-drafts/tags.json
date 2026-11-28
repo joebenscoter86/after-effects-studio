@@ -2913,6 +2913,204 @@
       "difficulty": 3,
       "group": null,
       "why": "\"Show something going wrong, then the fix making it right, as a story beat\": the wrong state is struck with a red X, the fixed state wipes on over it and takes the X away, and a tick draws on the result"
+    },
+    "vwpYzXOXeuA#01": {
+      "id": "01-mask-out-ui-pieces-into-layers",
+      "kind": "build-aid",
+      "job": null,
+      "support": [],
+      "mood": [
+        "neutral",
+        "workflow"
+      ],
+      "needs": [
+        "screen"
+      ],
+      "duration": 0,
+      "motion": "still",
+      "difficulty": 2,
+      "group": "split screenshot into layers",
+      "why": "'so each avatar, photo, button or text block can be moved, scaled or revealed alone': one mask per duplicated layer; the result is a layer stack that looks like the whole page, setup for the later pop-ins"
+    },
+    "vwpYzXOXeuA#02": {
+      "id": "02-staggered-position-pop-in",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "add-impact"
+      ],
+      "mood": [
+        "dark",
+        "bouncy",
+        "minimal"
+      ],
+      "needs": [
+        "screen"
+      ],
+      "duration": 1.4,
+      "motion": "one-shot",
+      "difficulty": 2,
+      "group": "time stagger",
+      "why": "'a flat app screenshot brought to life': three photo tiles cut from a profile page slide up one after another, overshoot and settle on a black page",
+      "variant_of": "Tf0EiCGOEYs#05"
+    },
+    "vwpYzXOXeuA#03": {
+      "id": "03-counting-number-over-covered-text",
+      "kind": "technique",
+      "job": "land-number",
+      "support": [
+        "show-real-screen"
+      ],
+      "mood": [
+        "dark",
+        "clean",
+        "glowing"
+      ],
+      "needs": [
+        "screen",
+        "type"
+      ],
+      "duration": 3,
+      "motion": "one-shot",
+      "difficulty": 3,
+      "group": "value slider rig",
+      "why": "a followers figure inside a real profile screenshot ticks up from 0 over a covered original while the rest of the screenshot stays put",
+      "variant_of": "SKU3QdqKLOs#01"
+    },
+    "vwpYzXOXeuA#04": {
+      "id": "04-typewriter-text-replace",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "reveal-headline"
+      ],
+      "mood": [
+        "dark",
+        "clean",
+        "minimal"
+      ],
+      "needs": [
+        "screen",
+        "type"
+      ],
+      "duration": 3,
+      "motion": "one-shot",
+      "difficulty": 2,
+      "group": "typewriter type-on",
+      "why": "'Swap a line of text inside a screenshot for your own wording': a background-coloured patch hides the old bio line, matched text is set over it and typed on with the Typewriter preset"
+    },
+    "vwpYzXOXeuA#05": {
+      "id": "05-camera-flyover-with-depth-of-field",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "move-camera",
+        "add-depth"
+      ],
+      "mood": [
+        "dark",
+        "cinematic",
+        "soft-focus"
+      ],
+      "needs": [
+        "screen"
+      ],
+      "duration": 4,
+      "motion": "one-shot",
+      "difficulty": 3,
+      "group": "DOF camera push",
+      "why": "'a flat app screenshot brought to life': a profile-page screenshot in 3D layers gets a drifting camera, keyed depth of field so the text sharpens while the avatar and thumbnails stay soft, plus vignette and motion blur",
+      "variant_of": "7pgDb6NKEXM#11"
+    },
+    "vwpYzXOXeuA#06": {
+      "id": "06-tilted-screenshot-focus-pull",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "add-depth",
+        "move-camera"
+      ],
+      "mood": [
+        "dark",
+        "tilted",
+        "soft-to-sharp"
+      ],
+      "needs": [
+        "screen"
+      ],
+      "duration": 5,
+      "motion": "one-shot",
+      "difficulty": 3,
+      "group": "DOF camera push",
+      "why": "a flat dark app screenshot tilted in depth with its corners tiled over, starting soft and resolving to a sharp band as Focus Distance and Aperture are keyed from 0 s to 5 s",
+      "variant_of": "7pgDb6NKEXM#11"
+    },
+    "vwpYzXOXeuA#07": {
+      "id": "07-brush-matte-screenshot-reveal",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "hand-over"
+      ],
+      "mood": [
+        "dark",
+        "tactile",
+        "bold"
+      ],
+      "needs": [
+        "footage",
+        "screen",
+        "library"
+      ],
+      "duration": 2,
+      "motion": "one-shot",
+      "difficulty": 3,
+      "group": "luma matte wipe",
+      "why": "'Bring a screenshot over a presenter clip with a hand-painted wipe instead of a plain fade': the footage dims, then a pre-made white brush-stroke clip set as a Luma Track Matte uncovers the screenshot left to right"
+    },
+    "vwpYzXOXeuA#08": {
+      "id": "08-page-turn-reveal",
+      "kind": "technique",
+      "job": "hand-over",
+      "support": [
+        "show-real-screen"
+      ],
+      "mood": [
+        "dark",
+        "tactile",
+        "editorial"
+      ],
+      "needs": [
+        "screen",
+        "footage"
+      ],
+      "duration": 1,
+      "motion": "one-shot",
+      "difficulty": 2,
+      "group": "page peel",
+      "why": "'a flat screenshot should arrive or leave like a sheet of paper being peeled back, uncovering the footage under it': CC Page Turn fold travelling off a full-frame screenshot"
+    },
+    "vwpYzXOXeuA#09": {
+      "id": "09-optics-compensation-zoom-reveal",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "hand-over",
+        "add-impact"
+      ],
+      "mood": [
+        "dark",
+        "fast",
+        "streaky"
+      ],
+      "needs": [
+        "screen"
+      ],
+      "duration": 1,
+      "motion": "one-shot",
+      "difficulty": 1,
+      "group": "lens warp",
+      "why": "'a flat app screenshot brought to life': Optics Compensation with Reverse Lens Distortion, Field Of View keyed 180 to 0 over 24 frames, pulls the screenshot out of a streaking warp into its flat full-frame look"
     }
   }
 }

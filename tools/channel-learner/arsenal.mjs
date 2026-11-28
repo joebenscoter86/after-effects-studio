@@ -566,7 +566,10 @@ export function buildArsenal({ catalog, jobs, examples, draftsDir, stills = {}, 
   if (unknownParts.length) throw new Error(`refused: ${unknownParts.join('; ')}`);
   // The catalog version: the recipes' as before when there are no styles, else over every entry.
   const version = styleRecords.length ? sha8(entries.map((e) => `${e.id}@${e.revision}`).sort().join('\n')) : catalog.version;
-  files.set('catalog.json', `${JSON.stringify({ vocab: catalog.vocab, version, jobs: catalog.jobs, levels: LEVELS, provides: levels?.provides ?? {}, entries }, null, 1)}\n`);
+  // One compact entry per line: the file stays under the package file limit as the catalog grows, and a diff
+  // shows which entries changed (LESSONS 74: written one value per line, it reached 264,029 bytes).
+  const head = JSON.stringify({ vocab: catalog.vocab, version, jobs: catalog.jobs, levels: LEVELS, provides: levels?.provides ?? {} });
+  files.set('catalog.json', `${head.slice(0, -1)},\n"entries": [\n${entries.map((e) => JSON.stringify(e)).join(',\n')}\n]}\n`);
   const documents = [
     { id: 'arsenal-index', title: 'Technique arsenal index: documents, vocabulary and counts', path: 'arsenal/index.json', kind: 'catalog' },
     { id: 'arsenal-catalog', title: 'Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal', path: 'arsenal/catalog.json', kind: 'catalog' },

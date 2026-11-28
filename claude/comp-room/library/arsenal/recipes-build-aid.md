@@ -382,3 +382,50 @@ unknowns:
 - The name "main" is said but the layer reads "Null 4" through.
 - Where in the stack each null was dragged: only visible in the layer order above.
 - Stroke/Notification/Depth settings: from technique 01, not this video segment.
+
+## Cut a flat page screenshot into one layer per element with masks
+id: 01-mask-out-ui-pieces-into-layers
+revision: 78b59263
+job: none (build-aid)
+status: proven (accepted 2026-11-28)
+what it does for a beat: Reach for it when a flat screenshot of an app page must come apart so each avatar, photo, button or text block can be moved, scaled or revealed alone.
+what it looks like: A dark social-profile page (round avatar, name and two buttons, a stats line, a bio block, three tab icons, a row of three tall photos) is cut so that each piece is its own full-size layer holding one mask. With one mask on, the piece sits alone on a transparent checkerboard (shown : one photo with the mask outlines round it, the rest of the viewer checkerboard); with all masks on "None" the page looks whole again (the before).
+
+ingredients:
+- Imported screenshot (1572 × 928 px PNG) — built-in; shown
+- Ellipse tool, Rectangle tool, Pen tool (masks drawn on the layer) — built-in; shown (ellipse), (rectangle), (pen)
+- Viewer transparency grid (checkerboard button under the viewer) — built-in; lit, not lit
+- Mask mode menu (None / Add / Subtract / Intersect / Lighten / Darken / Difference) — built-in; shown
+- Duplicate Layer — built-in; menu path inferred (Edit > Duplicate, Ctrl/Cmd+D)
+
+steps:
+1. Make a 1920 × 1080 comp at 60 fps and drop the screenshot in. (shown : comp 0:00:00:00 (60.00 fps), project panel 1572 x 928)
+   - Layer Anchor Point 786, 464; Position 960, 540; Scale 100% (shown)
+   - Comp size and frame rate: shown (timeline Changed/New values around 28 s; project panel "1920 x 1080, 60.00 fps"). Not said.
+2. Scale the layer to 122.1 % so the page fills the comp width (1572 × 1.221 ≈ 1920; the layer is then 928 × 1.221 ≈ 1133 px tall, about 53 px taller than the 1080 comp, so the layer runs about 26 px past the comp's top and about 26 px past its bottom, since it is centred: the 53 px is the total, split both sides; do not shift the layer. The overflow is computed, not shown, because the comp's lower edge is not on screen). (Scale 122.1% shown) The author flips between 100 % and 122.1 % while masking (timeline), so the scale is a working choice; the reason is inferred.
+2b. Turn on the viewer's transparency grid (checkerboard button under the viewer) and enlarge the viewer to 100 % zoom, Full quality, so a layer with one mask shows its piece on a checkerboard instead of a black page with a hole. (shown; the author says nothing about it)
+3. Draw a circle mask round the avatar with the Ellipse tool, holding Shift for a true circle. (said; shown)
+   - The drawn mask spans 349 screen px at the viewer's zoom, with the picture inside about 255 px wide against 207 px, so the layer was already near 122.1 %: the mask is about 286 source px across, much looser than the 207–210 px avatar; the finished circle is the tight one (≈210 px). (measured)
+   - The first try may be loose and show a black ring: the author says the black background is removed later; the ring is still visible. How it is removed is not shown. (said)
+4. Draw a rectangle mask for each button, text block and tab icon with the Rectangle tool. (shown icon box; the narration says "all the elements" are masked)
+5. Draw a mask for each photo with the Pen tool, one point on each corner. (said; shown region, pen tool active)
+6. Duplicate a photo mask and nudge it onto the next photo. (said 1:05; masks 9, 10, 11 appear)
+7. While masking, set every finished mask's mode to None so the whole page stays visible; set only the mask being drawn to Add. (shown: Mask 8 and Mask 9 = Add; the narration only says the finished masks go to None)
+8. When all masks exist (11 layers are visible; the real mask count is not established), duplicate the layer until there is one layer per mask. (said; shown, 11 layers listed)
+   - Before duplicating, switch every mask to None. (said)
+9. On each duplicate, leave exactly one mask on Add and set the rest to None, a different mask on each layer. (said; the per-layer assignments are not on screen) Mask 4 is listed going None → Add at about 1:19.2 (timeline "Named on screen"/"Changed" rows only; no kept frame shows that panel).
+   - Mask Feather 0,0; Mask Opacity 100 %; Mask Expansion 0 px; Inverted off (shown)
+10. Check: a layer with one mask on shows only its piece on transparency. (shown : Mask 9 = Add, one photo on checkerboard, Scale 100 %)
+
+layout: Measured, where the 1572 px layer spans 776 px on screen (49.4 % zoom; scale taken from the layer's own corner handles, 582→1358). Avatar circle diameter about 13 % of the layer's width (≈ 207–210 source px; measured). The layer at 122.1 % is 1919 × 1133 px: full width of the comp and 105 % of its 1080 height (measured/computed). Each photo about 27 % of layer width wide (≈ 420 source px) and about 1.33× as tall as wide (≈ 560 px). The three photos sit side by side with a gap of under 1 % of width; the three tab icons sit above them, one per photo column, centred on each. The follow and message buttons sit in a row right of the avatar, about 7.1 % (≈111 px) and 7.6 % (≈120 px) of layer width wide (measured). Page background pure black, text white/grey. At full-comp size (scale 122.1 %) multiply each by the same shares of 1920. The result is a layer stack and pieces, not a visual style: every piece that carries a mask is one layer (avatar, name, follow, message, dots, stats, bio, three tab icons, three photos give about 14 candidates; 11 are shown masked). Shadows, grain or shading: none visible. Seen against transparency in the viewer, an unmasked piece's black frame (the page background) remains on circle and button pieces (button crop).
+
+timing and easing: none given (no animation in this technique).
+
+variations: Author says the more pieces separated, the more can be animated. (said)
+
+pitfalls: A first circle may catch black background; it is dealt with later. (said) Do not duplicate before switching masks to None, or each copy will carry several masks. (said)
+
+
+build notes: Script: add the screenshot as a layer; for each piece add a mask via layer.property("ADBE Mask Parade").addProperty("ADBE Mask Atom") and set maskShape to a Shape (ellipse via a 4-vertex shape with tangents, rectangle by 4 vertices); set maskMode (MaskMode.NONE / ADD). Duplicate with layer.duplicate() and set one mask's mode to ADD on each. Hand step only: choosing the exact outline on each piece (coordinates not given). Scale 122.1 on all duplicates.
+
+unknowns: Exact mask coordinates and which mask is on which layer; how the black ring round the circle is removed; the full layer count (list continues past 11, a 12th row); a viewer frame with all pieces on separate layers; mask vertex counts.

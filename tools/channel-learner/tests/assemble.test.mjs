@@ -114,6 +114,18 @@ test('assemble: a variant needs its merge confirmed by the check (LESSONS 14)', 
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+// Lesson 73: a fix round wrote the tutorial's on-screen channel name into 06's measured edge line;
+// only the arsenal's shipped-file guard caught it, after the owner had accepted the proofs.
+test('assemble: a recipe that names its video\'s channel is refused', () => {
+  const dir = study({ '01-a': { check: pass('01-a') }, '02-b': { check: pass('02-b') } });
+  try {
+    const p = path.join(dir, 'recipes', '02-b.md');
+    fs.writeFileSync(p, '## Technique 02\njobs: test\nlayout: the channel name "NOBODY" reads 2.3 px\n');
+    fs.utimesSync(p, at(0), at(0));
+    assert.deepEqual(recipeProblems(dir), [{ recipe: '02-b.md', reason: 'names the channel: Nobody' }]);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('assemble: a title or channel holding a pipe keeps its credits row to three cells, and the creator still reads back', async () => {
   const { creatorsOf } = await import('../arsenal.mjs');
   const dir = study({ '01-a': { check: pass('01-a') } });

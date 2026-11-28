@@ -269,7 +269,41 @@ test('every check after round 2 looks only at the lines changed since the check 
     const runBlock = calls[0].input.slice(calls[0].input.indexOf('## This run'));
     assert.ok(runBlock.includes(`\`round: ${round} (changed lines only)\``), `round ${round} is marked changed lines only`);
     assert.ok(runBlock.includes(`Check only the lines changed since round ${prev}.`), `round ${round} checks the lines changed since round ${prev}`);
+    assert.ok(runBlock.includes('Also read every unchanged line that states the same figure or state as a changed line'), `round ${round} compares changed lines with the unchanged lines they touch (lesson 71)`);
   }
+});
+
+// Lesson 71: a fix added 06's measured edge line (near row as sharp as the band) and left the older
+// end-target line saying "the near bottom row reads slightly soft"; the changed-lines check passed it,
+// and the build followed the older line.
+test('a fix makes every line that states a figure agree, and the writer is told so (lesson 71)', async () => {
+  const dir = study(['01']);
+  fs.writeFileSync(path.join(dir, 'recipes', '01-trick.md'), '## Technique 01\n');
+  fs.writeFileSync(path.join(dir, 'checks', '01.md'), 'round: 3\nverdict: fail\n');
+  const { claude, calls } = fakeClaude(() => {});
+  await runStage('distil', { study: dir, only: ['01'] }, { ...quiet, claude });
+  const runBlock = calls[0].input.slice(calls[0].input.indexOf('## This run'));
+  assert.ok(runBlock.includes('When you change a figure or a state, change every line that states it'), 'the fix is told to keep every line in agreement');
+});
+
+// Lesson 72: 05 was matched as a variant of ZqRE3ho8iP4 #09, itself a variant; the catalog's one-level
+// rule refused it only when the arsenal was built, after Joe had accepted the proofs.
+test('a variant names a root entry as its parent, and the lead builds the catalog right after matching (lesson 72)', () => {
+  const merge = fs.readFileSync(path.join(PROMPTS, 'merge.md'), 'utf8');
+  assert.match(merge, /The parent is always a root entry/);
+  const lead = fs.readFileSync(path.join(PROMPTS, 'video-lead.md'), 'utf8');
+  assert.match(lead, /catalog\.mjs build/, 'the lead builds the catalog into a scratch file after matching');
+});
+
+// Lesson 70: 05's blind script set Zoom 1500 to keep the recipe's 39.6° horizontal view in a 1080-wide
+// comp; the tall frame's vertical view went to 65° and the text lines fanned from 8° to 0°.
+test('a camera\'s Zoom carries as a length scaled with the objects it frames, never as an angle across the width (lesson 70)', () => {
+  for (const f of ['prove-author.md', 'prove-run.md', 'distil.md']) {
+    const text = fs.readFileSync(path.join(PROMPTS, f), 'utf8');
+    assert.match(text, /Zoom is a length/, `${f} says a camera's Zoom is a length`);
+  }
+  const author = fs.readFileSync(path.join(PROMPTS, 'prove-author.md'), 'utf8');
+  assert.match(author, /never as an angle of view across the frame's width/);
 });
 
 // Lesson 54: after the match step wrote 04's merge lines, its changed-lines check re-checked the
@@ -373,6 +407,46 @@ test('labels that change across a wipe keep their shared words on the same pixel
   assert.match(run, /even where a brief says "centred"/, 'a builder corrects a brief that centres them');
   const composed = fs.readFileSync(path.join(PROMPTS, '..', '..', '..', 'product', 'arsenal-drafts', 'composed.md'), 'utf8');
   assert.match(composed, /Left-justify both texts at one x and give both pills one width/, 'the fail-then-fix recipe says so for its own labels');
+});
+
+// Lesson 66: 03's script tested canAddProperty("DeepGlow2"), a guessed name, got false for the
+// installed Deep Glow 2 (PEDG2) and fell back to Glow; the proof's haze was a quarter of the tutorial's.
+test('a script never falls back to a stand-in on a guessed effect name, and a builder looks an effect up before calling it missing (lesson 66)', () => {
+  const author = fs.readFileSync(path.join(PROMPTS, 'prove-author.md'), 'utf8');
+  assert.match(author, /Never branch to a stand-in effect on a test of your own guessed name/);
+  assert.match(author, /PEDG2/, 'the author knows Deep Glow 2\'s match name');
+  const run = fs.readFileSync(path.join(PROMPTS, 'prove-run.md'), 'utf8');
+  assert.match(run, /Before you write that an effect is not installed, look it up in `app\.effects`/);
+  assert.match(run, /not a substitute: it is a missed step/);
+});
+
+// Lesson 67: on real Claude screens, 03 and 08 cut a Doc's lines at the frame edge and 04 shrank
+// the screen to 80 %, so its words were about 10 px high on a phone.
+test('a proof on a real app screen keeps its text readable on a phone and uncut by the frame edge (lesson 67)', () => {
+  const art = fs.readFileSync(path.join(PROMPTS, 'art.md'), 'utf8');
+  assert.match(art, /A real screen stays readable/);
+  assert.match(art, /at least about 30 px tall/);
+  assert.match(art, /no line of text the viewer reads cut by the frame edge/);
+  const run = fs.readFileSync(path.join(PROMPTS, 'prove-run.md'), 'utf8');
+  assert.match(run, /A proof built on a real app screen must read on a phone/);
+  assert.match(run, /check both ends of the longest line/);
+});
+
+// Lesson 68: 06's first review asked for "the top strip below about 50 %", a bound it never
+// measured on the reference (whose edges keep 60-75 %); the builder opened the aperture and the
+// crisp band shrank to a third of the reference's.
+test('a review sets a build target only from a figure measured on the reference (lesson 68)', () => {
+  const review = fs.readFileSync(path.join(PROMPTS, 'prove-review.md'), 'utf8');
+  assert.match(review, /Every target in `to fix` is a figure you measured on the reference/);
+  assert.match(review, /Never add a bound for a part of the frame you did not measure there/);
+});
+
+// Lesson 69: 05's rebuild swung its end camera toward face-on so a card would not cut at the frame
+// edge (lesson 67), and the sharp lines lost the tutorial's slant.
+test('keeping a screen\'s words in frame never changes the recipe\'s camera angles (lesson 69)', () => {
+  const run = fs.readFileSync(path.join(PROMPTS, 'prove-run.md'), 'utf8');
+  assert.match(run, /Keeping a screen's words inside the frame never changes the recipe's camera angles/);
+  assert.match(run, /keep the angles/);
 });
 
 test('proofs are built at 9:16, the phone frame the owner reviews on: the art, script and comp rules all say so', () => {
