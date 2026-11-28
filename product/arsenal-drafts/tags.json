@@ -2914,6 +2914,31 @@
       "group": null,
       "why": "\"Show something going wrong, then the fix making it right, as a story beat\": the wrong state is struck with a red X, the fixed state wipes on over it and takes the X away, and a tick draws on the result"
     },
+    "composed#02": {
+      "id": "02-screen-brushed-typed-popped-flown-peeled",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "land-number",
+        "move-camera",
+        "hand-over"
+      ],
+      "mood": [
+        "dark",
+        "cinematic",
+        "tactile"
+      ],
+      "needs": [
+        "screen",
+        "footage",
+        "type"
+      ],
+      "duration": 12,
+      "motion": "one-shot",
+      "difficulty": 4,
+      "group": null,
+      "why": "\"a flat app screenshot brought to life\", in one shot: the screen is brushed in over the presenter, its prompt types, its answer pops in block by block, the camera drifts over it with depth of field while a figure counts, and the page peels back to the presenter"
+    },
     "vwpYzXOXeuA#01": {
       "id": "01-mask-out-ui-pieces-into-layers",
       "kind": "build-aid",

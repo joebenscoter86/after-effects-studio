@@ -1,6 +1,6 @@
 {
   "vocab": "jobs-v1",
-  "version": "ea454aab",
+  "version": "4f8675e1",
   "jobs": [
     "land-number",
     "count-things",
@@ -2895,6 +2895,53 @@
         "02-duplicate-rotate-lines-into-cross",
         "01-before-after-sliding-matte-wipe",
         "piece-tick"
+      ]
+    },
+    {
+      "id": "02-screen-brushed-typed-popped-flown-peeled",
+      "video": null,
+      "n": 2,
+      "name": "Real screen in one shot: brushed in, typed, popped in, flown over as a figure counts, peeled away",
+      "line": "Show a real app screen doing its job in one continuous shot between two moments of the presenter: the screen is brushed in over the presenter, the user's prompt types itself, the answer arrives block by block, the camera drifts over the result with depth of field while the figure that matters counts up, and the screen peels away like a sheet to hand back to the presenter.",
+      "status": "proven",
+      "kind": "technique",
+      "job": "show-real-screen",
+      "support": [
+        "land-number",
+        "move-camera",
+        "hand-over"
+      ],
+      "mood": [
+        "dark",
+        "cinematic",
+        "tactile"
+      ],
+      "needs": [
+        "screen",
+        "footage",
+        "type"
+      ],
+      "duration": 12,
+      "motion": "one-shot",
+      "difficulty": 4,
+      "group": null,
+      "why": "\"a flat app screenshot brought to life\", in one shot: the screen is brushed in over the presenter, its prompt types, its answer pops in block by block, the camera drifts over it with depth of field while a figure counts, and the page peels back to the presenter",
+      "section": {
+        "file": "composed.md",
+        "heading": "Real screen in one shot: brushed in, typed, popped in, flown over as a figure counts, peeled away"
+      },
+      "revision": "ae2e736a",
+      "still": "quality/renders/channel-study/composed/proof/02/still.png",
+      "taught_by": 1,
+      "variants": [],
+      "composes": [
+        "07-brush-matte-screenshot-reveal",
+        "04-typewriter-text-replace",
+        "01-mask-out-ui-pieces-into-layers",
+        "02-staggered-position-pop-in",
+        "05-camera-flyover-with-depth-of-field",
+        "03-counting-number-over-covered-text",
+        "08-page-turn-reveal"
       ]
     },
     {

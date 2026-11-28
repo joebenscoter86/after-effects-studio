@@ -748,14 +748,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "7c3b1682bcc8f53f184e12c1b463e9c7604babca62e00a7f08bd2dbef2777b42"
+      "sha256": "ec8222772ef3d432132502e9cf32e601b4abde8dc97f944fe5e9b6da6e450cb1"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "c36a095670849bae7a9fd5ae4408e86617018bedf287421f74c457b087128046"
+      "sha256": "d405973e1965c09b9c443205deedeb47677fd8399d57e868fa079da3b2a7e0e1"
     },
     {
       "id": "arsenal-jobs",
@@ -776,14 +776,14 @@
       "title": "Arsenal recipes: line jobs: what the viewer must get from this line (part 2 of 3)",
       "path": "arsenal/recipes-line-2.md",
       "kind": "recipes",
-      "sha256": "901e430eabe6d457a788b2abe0b8af4f02b83b656025fb2b56a0cfe34991c112"
+      "sha256": "c5545153554f6f7c227e92df9c0fbfd8f25f16d1bdfa27e649a21dfa61e06ff7"
     },
     {
       "id": "arsenal-line-3",
       "title": "Arsenal recipes: line jobs: what the viewer must get from this line (part 3 of 3)",
       "path": "arsenal/recipes-line-3.md",
       "kind": "recipes",
-      "sha256": "632455b04dc5cb7dad727d4842484b5eb7cf4df957d494b91595148e69186490"
+      "sha256": "a95e9bf369d9915251d6f1f579a0a93e730876cb04175af7f6a1801600c30155"
     },
     {
       "id": "arsenal-picture",

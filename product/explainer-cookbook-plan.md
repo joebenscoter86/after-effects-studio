@@ -64,7 +64,7 @@ The picks were chosen from titles, chapter lists and descriptions. Nobody has wa
 1. Piece 12, the logo reveal (introduce-tool). Done 2026-11-26.
 2. Pieces 5, 13 and 14 in one session, one after another: before-after, flag-a-problem, show-time. Each is under 4 minutes. Done 2026-11-26.
 3. Piece 10, the fail-then-fix recipe. It chains a problem marked as wrong (13's cross), the change (piece 5's wipe), and the fixed state (piece-tick). Done 2026-11-26.
-4. Piece 15, screenshots (show-real-screen, which had 2 main recipes). Joe picked it over the planned order: his screenshots are almost always Claude, and this video "would give us something that i never see on my timeline". Done 2026-11-28: show-real-screen now has 8 main recipes.
+4. Piece 15, screenshots (show-real-screen, which had 2 main recipes). Joe picked it over the planned order: his screenshots are almost always Claude, and this video "would give us something that i never see on my timeline". Done 2026-11-28: show-real-screen now has 8 main recipes. Then composed 02 chained seven of its moves into one beat (done 2026-11-28, show-real-screen 9).
 5. Piece 16, the Vox dots graph (count-things, the one job with no main recipe). It replaces the count-things search.
 6. Piece 8 (make-concrete, which has 3 main recipes).
 7. Piece 6 (step-through-process, which has 4; for variety).
@@ -77,7 +77,7 @@ Skipped on their captions (rule 5): pieces 7 and 9. A run stops and asks Joe bef
 - count-things has none.
 - show-time, flag-a-problem, fail-then-fix and one-to-many have 1 each.
 - compare, move-camera and establish-place have 2 each.
-- show-real-screen went from 2 to 8 with piece 15.
+- show-real-screen went from 2 to 8 with piece 15, and to 9 with composed 02.
 
 Compare still has no candidate whose result is this against that: SonduckFilm's split screen (`Go9SF4jr-48`) is a montage grid of clips (rule 5).
 
@@ -351,6 +351,10 @@ Compare still has no candidate whose result is this against that: SonduckFilm's 
   - The run record is `quality/reports/2026-11-27-channel-learner-vwpYzXOXeuA/report.md`.
   - The build scripts are in `tools/channel-learner/proofs/vwpYzXOXeuA`.
 - **Filled:** show-real-screen, from 2 to 8 main recipes (02, 04, 05, 06, 07 and 09). land-number gained 03 (5 to 6) and hand-over gained 08 (9 to 10). Joe noted the moves are most useful chained together ("it gives you a framework to do some incredibly creative stuff if you tie them all together"), and a composed sequence like piece 10's is proposed as its own piece.
+- **Composed 02 (2026-11-28): piece 15's moves in one beat.** One composed recipe, "Real screen in one shot: brushed in, typed, popped in, flown over as a figure counts, peeled away" (show-real-screen; supports land-number, move-camera and hand-over). It chains 07, 04, 01, 02, 05, 03 and 08 on one real Claude screen with piece 15's presenter clip: the screen is brushed in over the presenter, the prompt types, the answer pops in block by block, a camera eases from square-on to 05's slanted end view while "40" counts up with a glow, and the page peels back to the presenter, 12.0 s at 9:16.
+  - What the chain adds: everything that moves with the page lives in one precomp the pieces are cut from; pieces at depth are scaled by (4700 + d) / 4700 so the square-on camera sees the flat page until it moves; the depth of field, the black ground, the vignette and the motion blur ramp with the move; the count lands before the camera stops; the dim comes off after the page turn.
+  - Proof: a blind build, two independent reviews and two lead runs. The first review asked for four fixes (glow, typing, a 0.67 s still page, the brush edge); the second confirmed them and left a 0.27 s still gap, which the lead closed to 0.07 s. Lessons 75–77: a guessed match name set Ease High for Smoothness, the builder kept a guessed brush after the recipe gave the real one, and a glow carried by its settings came out at half its haze.
+  - Joe accepted it on 2026-11-28 ("Accept"). $2.74 was spent in runs, no Higgsfield credits. The run record is `quality/reports/2026-11-28-channel-learner-composed-02/report.md`.
 - **Other candidates (2026-11-26):** Motion Nations, [Vox Style Screen Recording Animation](https://www.youtube.com/watch?v=L-fVQ9cG2R8), 12 min: a page pushed in with a 3D tilt, scan lines, a chromatic split and a rough yellow highlighter that grows across words and rides with the page. It's a later maybe, for its highlighter (point-at-detail).
 
 ### 16. Flat Pack FX, Vox dots graph

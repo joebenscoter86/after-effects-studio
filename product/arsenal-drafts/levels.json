@@ -971,6 +971,18 @@
     "environment: screen",
     "camera: wide-lens"
    ]
+  },
+  "02-screen-brushed-typed-popped-flown-peeled": {
+   "provides": [
+    "environment: screen",
+    "transition: wipe",
+    "type: reveal",
+    "motion: stagger",
+    "camera: depth-of-field",
+    "camera: orbit",
+    "motion: counter",
+    "material: paper"
+   ]
   }
  },
  "styles": {
