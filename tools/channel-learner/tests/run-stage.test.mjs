@@ -641,3 +641,35 @@ test('a check run that prints its check instead of writing it has the check save
   assert.equal(savePrintedCheck('round: 1\nrecipe: 02-x\n', other, '02'), false, 'no verdict, no check');
   assert.ok(!fs.existsSync(other));
 });
+
+// Lesson 75: composed 02's script set `ADBE Text Levels Max Ease` (Ease High) for Smoothness, which stayed
+// at 100 %, so each typed character faded in; the lead's first fix snapped Start instead of finding the cause.
+test('a property inside a group is found by its display name, a VERIFY match name is read back, and the lead checks the part\'s proof before changing a recipe (lesson 75)', () => {
+  const author = fs.readFileSync(path.join(PROMPTS, 'prove-author.md'), 'utf8');
+  assert.match(author, /Find a property inside a group .* by the display name the recipe gives/);
+  assert.match(author, /ADBE Text Selector Smoothness/);
+  const run = fs.readFileSync(path.join(PROMPTS, 'prove-run.md'), 'utf8');
+  assert.match(run, /A VERIFY item on a property's match name is resolved only when you have listed its group's properties/);
+  assert.match(run, /`ADBE Text Levels Max Ease`, which it took for a Range Selector's Smoothness, and it is Ease High/);
+  const lead = fs.readFileSync(path.join(PROMPTS, 'video-lead.md'), 'utf8');
+  assert.match(lead, /measure the same trait on the part's own proof/);
+  const composed = fs.readFileSync(path.join(PROMPTS, '..', '..', '..', 'product', 'arsenal-drafts', 'composed.md'), 'utf8');
+  assert.doesNotMatch(composed, /0 % Smoothness still shows/, 'the chain recipe no longer says 0 % Smoothness fades');
+  assert.match(composed, /"ADBE Text Selector Smoothness"/, 'the chain recipe names the right property');
+});
+
+// Lesson 76: composed 02's builder replaced the guessed words but kept its guessed brush after the
+// recipe gave the real one: a softer edge than the part's, and a still page before the typing.
+test('a builder corrects every assumed value the recipe now gives, not only sizes (lesson 76)', () => {
+  const run = fs.readFileSync(path.join(PROMPTS, 'prove-run.md'), 'utf8');
+  assert.match(run, /Correct every value the script assumed that the recipe now gives, not only sizes/);
+  assert.match(run, /each `\/\/ ASSUMED:` line, effect settings, paths, times and words/);
+});
+
+// Lesson 77: recipe 03's Deep Glow 2 settings, scaled to a two-digit figure, gave about half its haze.
+test('a glow carried to another figure is set to its part\'s measured haze, not its settings (lesson 77)', () => {
+  const run = fs.readFileSync(path.join(PROMPTS, 'prove-run.md'), 'utf8');
+  assert.match(run, /A glow carried to a different figure is set to the haze its part measured/);
+  const composed = fs.readFileSync(path.join(PROMPTS, '..', '..', '..', 'product', 'arsenal-drafts', 'composed.md'), 'utf8');
+  assert.match(composed, /Deep Glow 2 set to recipe 03's measured haze/);
+});
