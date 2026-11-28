@@ -913,6 +913,64 @@
     "transition: wipe",
     "motion: draw-on"
    ]
+  },
+  "01-mask-out-ui-pieces-into-layers": {
+   "provides": []
+  },
+  "02-staggered-position-pop-in": {
+   "provides": [
+    "motion: stagger",
+    "motion: bounce"
+   ]
+  },
+  "03-counting-number-over-covered-text": {
+   "provides": [
+    "type: number",
+    "motion: counter",
+    "finish: glow",
+    "environment: screen"
+   ]
+  },
+  "04-typewriter-text-replace": {
+   "provides": [
+    "environment: screen",
+    "type: reveal"
+   ]
+  },
+  "05-camera-flyover-with-depth-of-field": {
+   "provides": [
+    "camera: depth-of-field",
+    "camera: orbit",
+    "finish: blur",
+    "environment: screen"
+   ]
+  },
+  "06-tilted-screenshot-focus-pull": {
+   "provides": [
+    "camera: depth-of-field",
+    "environment: screen",
+    "backdrop: tile"
+   ]
+  },
+  "07-brush-matte-screenshot-reveal": {
+   "provides": [
+    "transition: wipe",
+    "environment: screen"
+   ]
+  },
+  "08-page-turn-reveal": {
+   "provides": [
+    "material: paper",
+    "environment: screen",
+    "transition: wipe",
+    "depth: shadow"
+   ]
+  },
+  "09-optics-compensation-zoom-reveal": {
+   "provides": [
+    "environment: screen",
+    "camera: wide-lens"
+   ]
   }
  },
  "styles": {

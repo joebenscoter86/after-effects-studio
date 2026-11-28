@@ -50,7 +50,7 @@ The picks were chosen from titles, chapter lists and descriptions. Nobody has wa
 | 12 | Motion Nations, [This LOGO Animation Method is so POWERFUL](https://www.youtube.com/watch?v=Nh3TenxxQzQ) (glow outline logo reveal) | introduce-tool | 12 min | low | done: 6 written, 6 proven (accepted by Joe 2026-11-26), 0 held |
 | 13 | After Effects Channel, [Cross animation in after effects with trim paths](https://www.youtube.com/watch?v=UehuuNiZVuk) | flag-a-problem (through 02; 01 is add-impact) | 3½ min | low | done: 2 written, 2 proven (accepted by Joe 2026-11-26), 0 held |
 | 14 | Smertimba Graphics, [Countdown Timer Tutorial](https://www.youtube.com/watch?v=99FUeOo4fiQ) | show-time | 2 min | low | done: 1 written, 1 proven (accepted by Joe 2026-11-26), 0 held |
-| 15 | Editing Empire, [Animate Screenshots Like A Pro in After Effects](https://www.youtube.com/watch?v=vwpYzXOXeuA) | show-real-screen | 8½ min | medium | next (picked by Joe 2026-11-26; the plan is paused) |
+| 15 | Editing Empire, [Animate Screenshots Like A Pro in After Effects](https://www.youtube.com/watch?v=vwpYzXOXeuA) | show-real-screen (through 02, 04, 05, 06, 07 and 09); also land-number (03) and hand-over (08) | 8½ min | medium | done: 9 written, 9 proven (accepted by Joe 2026-11-28), 0 held |
 | 16 | Flat Pack FX, [Vox Dots Graph Animation](https://www.youtube.com/watch?v=qsBUdGn9ZEQ) | count-things | 11 min | low | not started |
 
 **After piece 10, fail-then-fix is filled: one proven main recipe, composed 01 (13's red X, 5's wipe and piece-tick chained into one beat). count-things is the only job with no main recipe.** **After pieces 5, 13 and 14, before-after, flag-a-problem and show-time are filled, one proven main recipe each: 5 #01 (the sliding-matte wipe; before-after had only paper pieces before), 13 #02 (the red X) and 14 #01 (the slider countdown). Two jobs still have no main recipe: count-things and fail-then-fix.** **After piece 12, introduce-tool is filled: four proven recipes take it as their main job (02, 04, 05 and 06, the glow-outline logo reveal), and 01 supports it. Five jobs still have no main recipe: count-things, show-time, before-after, fail-then-fix and flag-a-problem.** **After piece 11, no job gained a main recipe: introduce-tool has a proven recipe only as a support job (03, the bounce drop-in, whose main job is add-impact), and flag-a-problem and fail-then-fix gained nothing (05's proof plays a warning card and its fix, but 05 is tagged list-items).** **After piece 4, no empty job was filled: introduce-tool and flag-a-problem are still empty (make-concrete gained a second recipe).** **After piece 3, 7 of the 11 empty jobs were still empty (step-through-process is filled; show-proof and compare gained recipes).** **After piece 2, 8 of the 11 empty jobs were still empty (call-to-action is filled).** **After piece 1, 9 of the 11 empty jobs were still empty.** **The plan expected only before-after and fail-then-fix to be empty after pieces 1–4; that did not hold, so pieces 7 and 9 are still needed for introduce-tool and flag-a-problem.** If you only have time for a few, do those four.
@@ -64,19 +64,20 @@ The picks were chosen from titles, chapter lists and descriptions. Nobody has wa
 1. Piece 12, the logo reveal (introduce-tool). Done 2026-11-26.
 2. Pieces 5, 13 and 14 in one session, one after another: before-after, flag-a-problem, show-time. Each is under 4 minutes. Done 2026-11-26.
 3. Piece 10, the fail-then-fix recipe. It chains a problem marked as wrong (13's cross), the change (piece 5's wipe), and the fixed state (piece-tick). Done 2026-11-26.
-4. Piece 15, screenshots (show-real-screen, which has 2 main recipes). Joe picked it over the planned order: his screenshots are almost always Claude, and this video "would give us something that i never see on my timeline".
+4. Piece 15, screenshots (show-real-screen, which had 2 main recipes). Joe picked it over the planned order: his screenshots are almost always Claude, and this video "would give us something that i never see on my timeline". Done 2026-11-28: show-real-screen now has 8 main recipes.
 5. Piece 16, the Vox dots graph (count-things, the one job with no main recipe). It replaces the count-things search.
 6. Piece 8 (make-concrete, which has 3 main recipes).
 7. Piece 6 (step-through-process, which has 4; for variety).
 
-**Paused 2026-11-26 after piece 10** (Joe: "after this we have to pause for a bit"). Resume with piece 15.
+**Paused 2026-11-26 after piece 10** (Joe: "after this we have to pause for a bit"). Joe resumed it with piece 15 on 2026-11-27 ("run the screenshot tutorial now"); piece 15 is done. Piece 16 is next and has not been started.
 
 Skipped on their captions (rule 5): pieces 7 and 9. A run stops and asks Joe before going past its video's $40 budget.
 
-**Gaps after piece 10** (catalog on main, proven main recipes per job):
+**Gaps after piece 15** (catalog on main, proven main recipes per job):
 - count-things has none.
 - show-time, flag-a-problem, fail-then-fix and one-to-many have 1 each.
-- compare, show-real-screen, move-camera and establish-place have 2 each.
+- compare, move-camera and establish-place have 2 each.
+- show-real-screen went from 2 to 8 with piece 15.
 
 Compare still has no candidate whose result is this against that: SonduckFilm's split screen (`Go9SF4jr-48`) is a montage grid of clips (rule 5).
 
@@ -325,6 +326,31 @@ Compare still has no candidate whose result is this against that: SonduckFilm's 
   - About a dozen come in `-empty` and filled pairs, which suit the Typewriter move.
   - Never use the raw signed-in references in `~/Assets/joeb/screens/refs/`, which show private things.
   - The screens show "Joe · Max" in the sidebar, and the proof stills ship in the public plugin. Crop it out if Joe asks.
+- **Done (2026-11-27 to 2026-11-28):** nine recipes, none held.
+  - 03's count is our own Slider Control expression, and the recipe says the author used a downloaded preset.
+  - Four are variants, all with confirmed merges:
+    - 02 of Tf0EiCGOEYs #05;
+    - 03 of SKU3QdqKLOs #01;
+    - 05 and 06 of 7pgDb6NKEXM #11 (05 was first matched to ZqRE3ho8iP4 #09, itself a variant, lesson 72).
+  - Main jobs: 01 is a build aid with no job; 03 is land-number and 08 is hand-over (both support show-real-screen); the other six are show-real-screen.
+- **Proof (2026-11-27 to 2026-11-28):** all nine are at 9:16 on real Claude screens copied from the Content repo's reels, with a Higgsfield presenter clip (magi_2, 12.5 credits) for 07 and 08.
+  - 01, 04 and 09 matched on their first reviews; 02, 03 and 08 matched after one rebuild.
+  - 07 took three builds; 05 and 06 took four each.
+  - Lessons 66–74 came out of the run:
+    - a guessed Deep Glow name led to a stand-in;
+    - screens were framed too small or cut at the frame edge;
+    - reviews set targets they had not measured on the tutorial;
+    - a camera angle was flattened to keep words in frame;
+    - a lens was carried as an angle across the width;
+    - a fix left an older line saying the opposite;
+    - a variant was matched to a variant;
+    - a recipe named the channel;
+    - the catalog outgrew the package file limit.
+  - Joe lifted the $40 budget on 2026-11-27 at $38.52 ("budgets no issue here. keep going until it's done"). Joe accepted all nine on 2026-11-28 ("Accept all 9").
+  - $47.83 was spent in runs, plus about 13 Higgsfield credits.
+  - The run record is `quality/reports/2026-11-27-channel-learner-vwpYzXOXeuA/report.md`.
+  - The build scripts are in `tools/channel-learner/proofs/vwpYzXOXeuA`.
+- **Filled:** show-real-screen, from 2 to 8 main recipes (02, 04, 05, 06, 07 and 09). land-number gained 03 (5 to 6) and hand-over gained 08 (9 to 10). Joe noted the moves are most useful chained together ("it gives you a framework to do some incredibly creative stuff if you tie them all together"), and a composed sequence like piece 10's is proposed as its own piece.
 - **Other candidates (2026-11-26):** Motion Nations, [Vox Style Screen Recording Animation](https://www.youtube.com/watch?v=L-fVQ9cG2R8), 12 min: a page pushed in with a 3D tilt, scan lines, a chromatic split and a rough yellow highlighter that grows across words and rides with the page. It's a later maybe, for its highlighter (point-at-detail).
 
 ### 16. Flat Pack FX, Vox dots graph

@@ -277,6 +277,77 @@ pitfalls: If the expression errors, switch the Expressions Engine to Legacy Exte
 build notes: Create a text layer ("0"), add ADBE Slider Control (effect name "Slider Control", property "Slider"), set sourceText.expression to the pasted code (quote it exactly). Set project expressions engine to Legacy ExtendScript by hand (File > Project Settings > Expressions; scripting: app.project.expressionEngine = "extendscript" is inferred, check on build). Keyframe the Slider: setValueAtTime(0, 60) and setValueAtTime(compDuration - 1/30, 0) (inferred end key frame). Centre with the Align panel (Composition), which works from the layer bounds. On screen the anchor sits at the bottom-centre of the text, about the baseline (: anchor y 424 under digits spanning 343–424); nothing on screen sets a position value, so do not assume the anchor is at the text's middle. Text: Montserrat Black 200 px, leading 160 px, tracking 0.
 unknowns: exact comp dimensions beyond the 1080 px height and 30 fps read in the timeline's Changed list (width 1920 inferred from the 16:9 picture); which Align button was clicked (only the vertical move is evidenced); whether keys were linear (default assumed); the preview ran slower than real time (about 70 comp frames across 5.2 s of recording), so no speed is taken from the video; how the end key was reached beyond the timecode 0:00:59:29 shown.
 
+## Retyped number that counts up over a covered screenshot figure
+id: 03-counting-number-over-covered-text
+revision: 9b01a755
+job: land-number; support: show-real-screen
+status: proven (accepted 2026-11-28)
+variant of: 01-value-driven-counter
+differs: Shared: a slider keyed from 0 up to a figure drives the figure shown in a text layer, with Slider Control and Source Text as in the parent's steps 2 to 6 (parent keys 0 at 0:00 to 83 at 3:00, shown); this recipe's Source Text expression `Math.round(effect("Slider Control")("Slider"))` is our own and inferred, the same rounding the parent wraps in step 6. Differences: here the Slider Control sits on the number text layer itself (Effect Controls shown), where in the parent it sits on a separate null that the text layer's expression reaches with a pick whip (parent steps 2 and 4); here the slider ends at 660 (inferred) over 186 frames at 60 fps (3:06), where the parent ends at 83 over 3:00 at 23.976 fps (parent timing line); here the number is centred (shown), where the parent's is left-aligned and grows rightward (parent step 1); here the unit "M" is a separate duplicated text layer placed 29 px right of the number, where the parent adds its "%" inside the expression (parent step 8); here thousands commas are added by our inferred replace() call, and the parent has no comma step; here the figure is typed over a cover rectangle that hides the screenshot's old figure and Deep Glow 2 is added to the number and the "M", where the parent's number sits on a flat ground with no cover and no glow (parent what it looks like). The parent also has the slider reused for a ring and bars (parent line), which this recipe does not do.
+what it does for a beat: Use it when a screenshot of a profile or dashboard has a figure (followers, views, sales) that should tick up from zero while the rest of the screenshot stays put.
+what it looks like: On a near-black social-profile screenshot, the original follower figure is gone. A new white figure in the same font and size counts up, sits next to a separate "M" and the word "followers", and gives off a faint soft haze.
+
+ingredients:
+- Shape layer with Rectangle tool — built-in; rectangle tool in the toolbar (shown)
+- Text layer, Roboto Regular — built-in; Character panel, font search "robo" (shown)
+- Slider Control — built-in; Effect Controls on the number layer (shown)
+- Counter preset from a downloaded pack, in Effects & Presets under a folder of simple counter presets — paid/third-party; the video shows its Slider Control appearing but never its code (shown). Our stand-in is an expression (see unknowns and build notes).
+- Deep Glow 2 — paid; Effect menu / Effects & Presets (shown)
+
+steps:
+1. Cover the old figure: draw a rectangle shape layer over it and fill it with the same near-black as the screenshot's background so it reads as part of the picture (said; shape drawn shown). Exact fill value is not shown; see unknowns.
+   - The old figure must be fully covered, including the area the new text will sit on (inferred).
+2. Type the new number with the Text tool, put it where the old one was and match its look (said; shown).
+   - Font: Roboto, style Regular (shown; the narrator says Roboto)
+   - Size: 36 px (shown)
+   - Scale: 72 % both axes (shown)
+   - Position: 907, 143.5 after nudging against guides (shown; guides said, not seen in the frame)
+   - The text is typed as one layer reading "660M" (layer name and viewer line, shown; per the round-1 check). It is split later in step 5. The viewer is zoomed to 200 % and 400 % during this step (shown).
+   - Paragraph alignment: centred (shown : centre button lit). This is why the number grows both ways while counting (inferred from the frames: the digits stay centred on the same x).
+3. Font match: the narrator says to switch to Roboto, if unsure which font the screenshot uses, to look it up on a font-identifier site; guides are then added (said). The author clicks the cover layer's eye in this stretch (shown, cursor on it); that it is a compare-against-neighbours check is inferred.
+4. Add the counter. In Effects & Presets the author opens a counter-preset folder and applies one he calls the basic counter; the list has "1. Basic Commas" highlighted, so which entry went on is not certain (said; shown). The effect that appears in Effect Controls is a Slider Control with value 0.00 (shown). The preset's text-changing code is never shown.
+5. Duplicate the "660M" text layer (said; menu path inferred). In the duplicate, delete the digits so it reads only "M"; in the original, delete the "M" so it reads only the digits (shown : layers "M" over "660"; the deletions themselves are inferred from the names). The "M" layer sits at about x 906.8 (timeline value at 3:35.4, shown in the timeline's Changed line); the number layer starts at the same place.
+6. Key the slider. Reveal the Slider keyframes on the number layer: first key at comp time 0:00 holds 0.00 (shown); second key is at 0:03:06 (186 frames, 3.1 s at 60 fps) (shown, playhead on the key). The preset had 100 as its end value (shown Effect Controls 100.00); the author types 66… into the end key's field (shown "66" being typed; the final typed digits are not caught). The counter ends on 660: the layer reads 660 and the slider is 594.39 at 2:46 and heading there (shown). (inferred end value 660)
+   - Slider at 0:00: 0.00 (shown)
+   - Slider at 3:06: 660 (inferred)
+   - After the split, the number layer is moved right: Position 906.8 -> 922.8, 143.5 (shown, Properties "660", comp time 2:46).
+   - The "M" layer is then moved right from 906.8 to 951.8, 143.5 (shown, Properties "M", Position 951.8 / 143.5, Roboto Regular 36 px, scale 72 %). This opens the gap between the number and the "M": the two centres end 29 comp px apart (922.8 vs 951.8), matching the viewer gap. The number layer stays at 922.8 (shown).
+7. Add Deep Glow 2 to the layers and lower it from its defaults so it does not blind (said). Defaults on first apply: Radius 1000, Exposure 1.00 (shown in the timeline's New values line at 3:47.4; the panel shows Radius 50.00, Exposure 0.00 mid-edit).
+   - Glow Mode: Exponential (shown)
+   - Blend Mode: Screen (shown)
+   - Radius: 173 (shown, Effect Controls on the "M" layer)
+   - Exposure: 0.03 (shown)
+   - Source Opacity: 100 % (shown)
+   - Effect is present on both the "M" layer and the number layer (fx badge on both, shown). Values on the number layer's own copy are not read; presumably the same (inferred).
+8. Play a preview: the figure runs from 0 up through 204 at comp time 1:04 (frame 64) and 451 at comp 2:06 (frame 126) (shown; the viewer clock reads 1:02 and lags the timeline's 1:04).
+
+layout: All measured (viewer at 200 %; 1 viewer pixel = ½ comp pixel; the picture here is a cropped part of the comp, not the whole).
+- Digits of "451": cap height 37 px in the 200 % viewer, about 18.5 comp px (measured), the same as the neighbouring "3,912" digits (470–507 viewer px). The comp size is not shown, so no share of the comp is given; the number is matched to the screenshot (project panel reads 1572 x 928, shown), so build the cap height as the screenshot's own digit height (about 2 % of the screenshot's height if it sits at 100 %, inferred).
+- "451" is 74 px wide; "451 M" together is 133 px wide, about 64 % of the width of the word "followers" next to it (207 px) (measured).
+- Gap between the number and the "M" about 31 px; between "M" and "followers" about 29 px (measured). With a single-digit value "0" the gap to "M" widens (the number is centred, not right-aligned; shown versus).
+- Colour: new figure bright white; "posts" and "followers" are the screenshot's own greyer text (shown).
+- Glow: a soft white haze around the number and "M", plainly visible, not faint (measured, crop 520,380,840,210, grey level 0-255 of the dark ground in a column band over the digits "451", viewer 200 %, cap height 37 viewer px = about 18.5 comp px). The ground is 0 away from the glyphs; the lift is about 39/255 at 10 px (0.27 cap heights) above the digit tops, about 22/255 at 33 px (0.9 cap heights), about 8-9/255 at 2 cap heights below the baseline, and about 8/255 at 2.4 cap heights above (measured, matches the proof review's 39/20/8). Below the baseline it reads about 40 at the baseline, 32 at 0.3 cap heights, 19 at 0.9, 9 at 2 (measured). Aim for the ground lifted by about 35-40/255 at a quarter of a cap height from the glyphs, about 20/255 at one cap height, under 10/255 by 2-2.5 cap heights. It was set at Radius 173 with Exposure 0.03 for text at 72 % scale of 36 px; scale the radius with the text size. It lights the word "followers" a little, but not the other lines.
+- Everything else (avatar, buttons, name, bio) is the screenshot and does not change in this technique. In the Follow button is shrunk and it is full size: it is animating in this window, from a separate earlier animation in the video, not this technique. The result crop below leaves it out.
+- Cover shape: near-black, same as the screenshot ground; no visible edge or shadow.
+- The result shows the build the author just made (same text, same layers), not a separate finished file.
+
+timing and easing: Two keys on the slider, 0:00 and 3:06 (186 frames). Played values, the target a build must hit: 0 at frame 0, 204 at frame 64, 451 at frame 126, 594.39 at frame 166 (shown). As shares of the 660 end value that is 30.9 %, 68.3 % and 90.1 %, against time shares of 34.4 %, 67.7 % and 89.2 %: almost linear, only a little late at the start. Units a frame: 3.2, 4.0, 3.6 over the three segments; average 3.55. Easing handles are not shown; inferred fit: first key leaves at speed 0 with influence about 15 %, last key arrives at about 0.75 x the average speed (about 2.7 units a frame) with influence about 30 %; this computes to 200, 450 and 599 at frames 64, 126, 166 (our own calculation, not shown). Do not use 33 % at zero speed on both keys: that read 27.5 %, 75.4 % and 96.7 % in a build. Preview speed was about real time (measured), but a recording preview can differ, so the target is the comp-time readings above.
+
+variations: The author says other presets in the pack cover commas, dollars, decimals and percentage growth, so the same set-up gives those displays (said; folder names shown). A unit symbol goes on a duplicated text layer.
+
+pitfalls: Match the font, size and position to the old figure, or the cover shows (said). Lower Deep Glow from its defaults (said). The cover must be the ground's colour so it does not show as a shape (said).
+
+
+build notes: No preset is available; the narrator's counter is replaced by our own expression. On the number text layer add Effect > Expression Controls > Slider Control, key its Slider 0 at 0 s and 660 at 3.1 s (186 frames at 60 fps), and put on Source Text: `Math.round(effect("Slider Control")("Slider")).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")` (our own, inferred; the preset's code is not shown). Set the number layer's paragraph to centred. Duplicate for "M"; number layer Position 922.8, 143.5, M layer Position 951.8, 143.5 (both shown). Add Deep Glow 2 (Glow Mode Exponential, Blend Screen, Radius 173, Exposure 0.03) to both layers. Layer order from the top: "M", number, cover shape, screenshots (shown). Ease: first key Out speed 0 influence 15 %, last key In speed about 2.7 units/frame influence 30 % (inferred), then check 204 / 451 / 594 at frames 64 / 126 / 166. Hand-only: applying the paid plugin and picking its start values.
+
+unknowns:
+- The preset's code and exactly which entry was applied.
+- The cover's fill value (typed in the colour dialog; not shown).
+- The final typed digits of the end key (the field shows "66" being typed; 660 is read from the layer name).
+- Deep Glow values on the number layer (only the "M" layer's panel is read; shows the number layer's copy mid-edit at 50 / 0.00).
+- Exact order of the two nudges (number to 922.8 at about 2:46 in the timeline; M to 951.8 at 3:52.3); end positions are read on their own layers.
+- The finished 660 state: the preview stops near 451 before the editor zooms out (shown), so the end of the count is not seen.
+
 ## Ring that fills to the counter's value
 id: 02-ring-fills-to-value
 revision: 05485478
@@ -743,6 +814,69 @@ variations: none given
 pitfalls: none given
 build notes: Per group, set the layer's startTime on the null and on its child layers to the card's start plus 2/30 s (logo) and 4/30 s (text). Moving the layer moves its keys, so the bounce expression (which uses its own keys) shifts with it. Do it on every layer of the group, not on the null alone, or the children's own fades will still start at 0. The start poses (card at 61 % scale, 240 comp px high; logo and text higher still) come from the earlier recipes' keys; check against the measurements above. By hand: dragging in the timeline.
 unknowns: Exact comp frame of each redraw (played preview skips frames, labels ±1); the logo's and text's own start values and whether the text has an opacity key; any easing on the keys; the exact frame count of the work area (about 38 f read off the ruler). The played window holds the crop (card, logo and text all inside it, no mouse arrow, no dialog); nulls' selection boxes show only in the first two redraws, so start the compared window. is the clean settled still (comp 13 f); no kept frame is a clean mid-move frame, cut one from.
+
+## Staggered slide-up pop-in of separated photo layers with an overshoot ease
+id: 02-staggered-position-pop-in
+revision: e6663af9
+job: show-real-screen; support: add-impact
+status: proven (accepted 2026-11-28)
+variant of: 05-staggered-slide-in
+differs: Shared: each element does one move made of two Position keys with a custom ease, and the elements are staggered by offsetting those keys in time with the first element at frame 0, at 60 fps (here inferred from the ruler in step 3; the parent's steps 2 and 6; its step 1 puts its comp at 60 fps). Differences: here the move is vertical, a tile rising from Y 1283 to 540 with X held at 960 (steps 2 and 5); the parent's is horizontal only, from X minus 1063 px to rest with Y untouched (its step 3). Here the played ease is an ease-out with overshoot, so each tile decelerates from the moment it shows, passes home, peaks about 64 comp px above it and settles slowly (step 4 and timing and easing; the plugin's in-out back curve shown on screen does not match the played tracks); the parent's is 65 % influence out and 65 % in with speed 0, an ease-in-out with no overshoot: slow start, fast middle, hard settle, so it starts slowly where these tiles are fastest at their first visible frame (its step 4 and layout). Here the keys are 40 frames apart, read off a ruler (step 3; the narrator said 10 to 20); the parent's are 47 frames apart (its step 5). Here the offsets are about 21 and 40 frames, reached by copying the first tile's keys to the other two layers after splitting Position into X and Y, then sliding each pasted pair later (steps 5 and 6); the parent offsets are 5 and 10 frames made by sliding whole layer bars, its keys travelling with them (its step 6); the parent sets its Position keys on all three layers selected together (its step 2), while here the keys are made on one tile, then copied and pasted onto the others after Separate Dimensions (steps 5 and 6). Here motion blur is treated as off, an inference with no switch on screen (layout); the parent has it on for the three layers and the comp (its step 7). Here the comp is 1920 x 1080 and the elements are three photo tiles cut from a page screenshot, with an avatar that also drops in from above, its keys not on screen (step 7); the parent's comp is 1080 x 1080 and holds a headline, a button precomp and a web address.
+what it does for a beat: Bring several pieces cut out of a flat page screenshot onto the frame one after another, so a static page feels built live. Use it when separated layers need a quick, bouncy entrance with almost no setup.
+what it looks like: Three photo tiles in a row under a profile header slide up from below the frame one after another, each overshooting its final spot slightly and settling back. The round avatar drops in from above at the same moment as the first tile; the name, buttons and bio sit on a black page from the start.
+ingredients:
+- Position property with two keyframes per layer — built-in; Transform (shown)
+- Separate Dimensions on Position — built-in; right-click Position (inferred; the panel shows X Position and Y Position rows, no menu on screen)
+- Keyframe easing panel / easing plugin with a "back" ease — paid (the author names a paid easing plugin, said; its panel is shown). Not required: set the same curve by hand on the keys.
+- Copy and paste of keyframes between layers — built-in (said that they copy and paste; shortcut not shown, inferred)
+steps:
+1. Start from the separated layers (technique 01): a profile avatar, header text, three photo tiles in a row, all on black. Select the left photo tile. (shown; layer scale 122.1 %, anchor 786,464 shown)
+2. Open its Position and set a keyframe at time 0 with the tile pushed below the frame bottom. (said that it is dragged toward the bottom of the layer; shown)
+   - Position at time 0: 960, 1303 (shown). Later panels read 960, 1283 (shown), so the start value was changed by 20 px between the two frames with no word said; the final 1283 is the value on all three tiles (shown).
+   - Comp is 1920×1080; 1283 puts the tile's centre 743 px below the centre line.
+3. Add the end keyframe 40 frames later at the tile's home position. (shown for the key spacing: keys at x 820 and 1009 on a ruler where 80 frames = 377 px, so about 40 frames at 60 fps; the narrator says 10 to 20 frames, so the screen wins)
+   - Position at the end key: 960, 540 (shown for the other tiles' home value; same for this one, inferred. That frame is mid-edit for the keys, fine for the 960, 540 value).
+4. Ease both keys with an overshoot ease. The plugin panel shows the in-out "back" tile highlighted with the curve 0.68, -0.55, 0.27, 1.55 (shown; the narrator only says Easy Ease or a plugin's variations), but the played tiles do not follow that curve: they decelerate from the first frame they show (no dip, no slow start), cross home, peak and settle slowly (shown in cuts of at 134.37, 134.53, 134.70,: middle tile top below home, at home, 32 viewer px above, home again). The curve to build is therefore an ease-out with overshoot, fitted to the played tracks (inferred).
+   - Curve to build: cubic-bezier about 0.2, 1.5, 0.85, 1 (inferred, fitted: crosses home at 40 % of the move's time, peaks at 64 % about 8 % of the travel above home, lands at 100 %). The panel's 0.68, -0.55, 0.27, 1.55 is what the screen shows, not what plays (shown).
+   - Meaning: no dip; the tile shoots up fast, slows steadily, passes home, tops out and eases back over about 24 frames. Targets and sizes: timing and easing, layout.
+5. Split Position into X Position and Y Position so the keys sit on two rows. (shown; narrator: separated the dimensions so they can be copied to the other two photos)
+   - X Position stays 960 on both keys (shown); Y Position 1283 → 540.
+6. Copy those keys and paste them on the other two photo layers, then slide each pasted pair later in the timeline. (said that they are pasted on the remaining two photos; offsets shown, where the keys have settled; is earlier, with the third pair still mid-drag)
+   - Left tile keys: frame 0 and 40 (shown, key x 820 and 1009 on a ruler of 4.71 px per frame, checked on the 0f and 00:30f ticks)
+   - Middle tile keys: about 21 frames after the first, x 919 and 1108 (shown; 99 px ÷ 4.71)
+   - Right tile keys: about 40 frames after the first, x 1009 and 1198 (shown; 189 px ÷ 4.71), so the right pair starts exactly where the left pair ends.
+   - Each tile moves for 40 frames (189 px ÷ 4.71); the whole sequence ends at about frame 80 (1.33 s).
+   - Gaps are about 21 then 19 frames, hand-dragged.
+7. The avatar also enters in the played window: it is absent at the first cut (nothing at the top of the viewer) and has dropped from above to its home spot (upper left of the page), i.e. while the left tile is rising and before the middle tile shows. (shown in cuts from at 134.0, 134.25, the checker's cut sheet agrees.) The layer panel reads Position 415.6, -1365, Rotation -100°, Anchor 340.3, 132.4, Scale 122.1 % for the avatar layer, which is its start state above the frame (shown). The keys, their spacing and the end rotation are not on screen; a plain drop from -1365 to the home spot with the rotation turning from -100° to 0° is an inferred stand-in. This entrance is not taught in this stretch (the narrator only says other layers will be animated too, said 2:11).
+   - Home spot, measured on the played frames: centre about 23 % across and 12 % down the page (measured).
+8. Play the comp to check it: preview from the start and let it loop (inferred: the viewer's time display runs from 0:00 up past 1:22 and then returns to 0:00 of the recording, the loop restart). Frames before that are the played window. (shown in cuts from at 134.1; display reads 0:01, 0:15, 0:29, 0:29, 0:42, 0:42, 0:56, 1:09, 1:22 at 0.15 s steps)
+   - The display repeats values on neighbouring cuts (29, 29 and 42, 42), so the viewer redraws late; use the tile tracks in layout, not the display, for timing.
+layout: Comp 1920×1080 (measured on the 33.3 % viewer: picture x 758–1398, 640 wide).
+- Final row, measured (crop 758,233,640,360): three tiles with spans 55–225, 228–400, 402–575 of 640 px, so each about 27 % of the comp width; centres at about 22 %, 49 % and 76 % of the width; the row runs from about 8.6 % to 90 % of the width (measured). A hairline dark gap sits between the left and middle tiles, so they are nearly touching; no shadows. Tile top at 38.9 % of the comp height (140 of 360), running down past the bottom edge (cut by the comp's edge).
+- At the 50 % viewer : tile top at 39 % of comp height, tile width 257 of 960 px = 26.8 % of the width (measured).
+- Overshoot, measured by tracking each tile's top edge on every recorded frame of the played window (viewer at 50 %, so 1 viewer px = 2 comp px): the middle tile peaks 32 viewer px = 64 comp px (5.9 % of comp height) above its home line, the right tile peaks the same 64 comp px; both are back at home about 0.27 s after the peak. shows the right tile 31 viewer px (62 comp px) above home on its way down. Aim for a peak of about 64 px above home with centre home 540 (measured). The left tile's column is dark image and its top could not be tracked reliably; it is taken to be like the others (inferred).
+- Track of tile tops (viewer px, home = 210, off-view = below 393): middle first shows (378), then 324, 282, 250, 227, 209 (home crossing about 134.53), peak 178 at 134.70, 193 at 134.87, 210 at 134.97. Right: first shows at 134.70 (349), 301, 265, 238, 218, 203, 192 (134.90), 185, 180, 178 (peak, 135.00), 182 (135.10), 196 (135.20), 210 at 135.27 (steps of 2 recorded frames, the first value at each time).
+- Avatar: round photo, diameter about 125 of 540 px = 23 % of the comp height (13 % of width), upper left, centre at about 23 % across and 12 % down (measured). It drops in from above during (step 7). The ring and selection handles around it are editor overlays.
+- Header text: name, a Follow button and a Message button to the right of the avatar, a three-line bio under them; a row of three small icons sits above the tiles, one over each tile column. Everything on solid black, no shading, no glow, no grain.
+- Travel: 743 px = 69 % of the comp height, straight up, no sideways motion (X stays 960).
+- Order of arrival: left tile, then middle, then right (shows the left two in place and the right one's icon alone; shows all three).
+- Stacking: tiles are separate layers, no overlap at rest.
+- Motion blur: none seen. At peak speed the middle tile's top edge goes from black to full tile brightness within 1–2 screen px (0, 52, 56 down a column) while it moves about 21–27 viewer px (about 42–54 comp px, 3.9–5 % of comp height) per recorded frame, so the smear past the edge is under 5 % of one frame's travel. Treat motion blur as off (inferred; no switch on screen).
+- Speed: from the 40-frame key spacing (about 0.67 s at 60 fps); the recording's seconds are not used as comp time. Peak rise is about 50 comp px per recorded frame, near the middle of the back ease's fast segment.
+timing and easing: Each tile: two keys 40 frames apart (60 fps, 0.67 s), Y from 1283 to 540. Ease on screen: in-out back 0.68, -0.55, 0.27, 1.55 (shown), which does not match the played tracks. Ease to build (inferred from the tracks): ease-out with overshoot, cubic-bezier about 0.2, 1.5, 0.85, 1. As KeyframeEase on a 743 px move over 40 frames (average 18.6 px/frame = 1114 px/s): out key influence 20 %, speed about 7.5 × average = 8300 px/s upward; in key influence 15 %, speed 0. A pure two-key ease cannot give the overshoot at 8 % of travel in AE, so use a third key or the expression route (build notes) if the speed/influence pair falls short. Played targets, tracked on the tutorial's tiles (middle tile, recording times from the track in layout; same for left and right within 1 frame): each tile decelerates from its first visible frame (steps of 55, 42, 31, 24, 17, 13 viewer px per 2 recorded frames, i.e. 110, 84, 62, 48, 34, 26 comp px); it crosses home about 16 frames into a 40-frame move (40 %), peaks about 10 frames later at about 26 frames (65 %), 64 comp px (8.6 % of the 743 travel) above home, is home again at frame 40, so it stays above home for 24–26 frames (left 24.5 and 10.5 frames crossing-to-peak, middle 26 and 10, right 25 and 11; those counts are from the proof review's per-frame tracking of the same window, checked here against the cuts: at home, 32 viewer px above, home). The settle after the peak is slower than the rise: about 16 frames down against about 10 up to the peak. Start offsets 0, about 21 and about 40 frames (shown). Whole sequence ends about frame 80 (1.33 s). Played check: the tiles first appear about 0.32 s and 0.66 s of recording after the left tile starts, which fits 21 and 40 frames if the recording runs near real time (inferred; the comp display, which stalls on repeated values, cannot confirm it). Each tile is on screen and settled in about 0.6–0.65 s of recording. Overshoot sizes are in layout.
+variations: The author says that with all the properties available, much more is possible than Position alone (said). That scale, rotation and opacity could be used is inferred. Other easing shapes were tried in the plugin's grid (quad, cubic, quart, quint, expo, circ, back; shown).
+pitfalls: The narrator warns viewers not to be confused about where the keyframes came from, then explains that splitting the dimensions is what makes copying to the other two tiles work. (said)
+build notes: For each of three photo layers: set Position keyframes (time t, 1283 → time t+40 frames, 540, X 960). Offsets t = 0, 21, 40 frames at 60 fps. Apply a temporal ease on both keys: in After Effects use KeyframeEase with influence and speed set to give a back curve; a plain two-key ease cannot overshoot, so either add a third key at the peak (Y 476, i.e. 540 minus 64, at about frame t+26) with ease-out in and out around it, or drive Y with an expression evaluating cubic-bezier 0.2, 1.5, 0.85, 1 over the 40 frames. Check the render against the crossing (frame 16), peak (frame 26, 64 px above home) and landing (frame 40). Separate Dimensions is by hand (Position right-click) or use Position as one property in a script; the result is the same. The paid easing plugin step is by hand and not needed.
+- Played window: of (the loop restarts, when the viewer goes blank). The crop (picture's left edge at x 641, top at y 292, width cut at the viewer panel's edge, bottom cut by the viewer panel, so the lower part of the tiles is not shown) holds across the whole window: checked on cuts at 134.0, 134.1, 134.7, and. Viewer at 50 %. The comp picture is 960 px wide on screen, left edge about x 647; the right tile's right edge (x about 1506) is inside the crop.
+- Order: at 134.0 the page has only header and icons; the left tile and the avatar rise, the middle tile shows, the right; all three at home.
+- Clean frames: (kept; right tile still 62 comp px above home; no mouse arrow, handles or dialog in the crop; the black notch at the right tile's top is its own column icon drawn above it). A settled clean still: cut from with the same crop (all tiles home, no arrow, no overlays). Earlier still is the same layout at rest but carries selection handles, so it is a second reference only.
+- The viewer lags the panels by a few frames, so the picture is the redrawn one (the tile positions across cuts are continuous with the track above).
+unknowns:
+- Why the first key's Y went from 1303 to 1283 (no word said).
+- Whether the 21- and 40-frame offsets were meant; they are read from key positions at one zoom, and agree with the played tile starts if the recording runs near real time.
+- The avatar's own keys (spacing, ease, home rotation); only the start state (position 415.6, -1365, rotation -100°) is on screen.
+- The finished example for this video (clip) is a different, pre-made project: a blurred tilted page seen up close; it does not show this slide-up and is not the build.
+- Exact layer names and menu path for copy/paste and Separate Dimensions (no menu on screen).
 
 ## Cursor glides in and taps the button
 id: 06-cursor-travels-and-taps-button
@@ -1211,131 +1345,3 @@ unknowns:
 - What links the text layer to the later null chain (its Parent column reads a shape layer).
 - The finished piece's own key timings and the shown piece's exact values are not on screen; its timings above are read from the clip, not from the build.
 - Whether the viewer's last frame shows the growth ended (205 % key sits at 12:23, the time the display holds).
-
-## Text that runs round a drawn path
-id: 19-text-on-a-path
-revision: d8d51815
-job: reveal-headline; support: keep-it-alive
-status: proven (accepted 2026-11-14)
-what it does for a beat: Wrap a repeated line of type round a circle (or any shape you draw) and slide it along the path, so a badge or seal of words circles a central title.
-what it looks like: A short all-caps phrase repeated three times sits in a ring round a bold two-line title, white on near-black; the ring of words travels round the circle as the first margin animates.
-ingredients:
-- Text layer — built-in
-- Mask on the text layer, drawn with the Ellipse (shape) tool or the Pen tool — built-in
-- Text > Path Options (Path, Reverse Path, Perpendicular To Path, Force Alignment, First Margin, Last Margin) — built-in; in the text layer's Text group in the timeline
-steps:
-1. Make a single-line text layer holding the phrase repeated until it is long enough to fill the circle (shown)
-   - Font: a heavy geometric sans, Black weight (shown; family name not used here)
-   - Size: 35 px, later raised to 48.7 px (shown); a heavy sans at 48.7 px has capitals about 34 px tall, which is the 3.2 % of the height measured in the layout only if the comp is 1080 high (inferred)
-   - Tracking: 125 (shown)
-   - Fill: white character colour (shown); the layer also carries a Fill effect set to white (shown, Effect Controls)
-2. With the text layer selected, draw a closed circular mask on it with the Ellipse tool; the Pen tool works for a custom shape (said; ellipse tool active shown, circle mask shown)
-3. Open Text > Path Options and set Path to the mask (said; shown). The type now wraps the circle, letters perpendicular to the path (Perpendicular To Path On, shown; that On is the default is inferred)
-4. Set the mask's mode to None so it no longer cuts the layer (shown : Mask 1 mode None)
-5. Resize the text so the phrase fills the circle without overlapping (said; size raised to 48.7 px, shown). In the result the three repeats stop short of filling it and leave the gaps given in the layout (measured on a still of the result)
-6. Turn Reverse Path On if the type sits inside or reads the wrong way round (said; Reverse Path On shown; after it the letters stand on the outside of the ring reading clockwise)
-7. Animate First Margin to make the type travel round the path (said; shown)
-   - First Margin keyframe 1: 0.0 at 0:00:00:00 (shown)
-   - First Margin keyframe 2: 512.0 at 0:00:03:01 (shown; comp is 23.976 fps)
-   - Force Alignment: Off, Last Margin: 0.0 (shown)
-8. A separate bold two-line title layer sits in the centre of the ring; it is example content, not part of the technique (hidden, visible: shown)
-layout: ring of type: outer diameter about 43% of the comp's width and 76% of its height, i.e. a circle about 0.76 of the comp height across (measured on a still of the result, shares of the whole comp: the viewer is at 43.5% zoom with the comp's edges at the panel's edges, and the result crop covers about 97% of the comp's width, missing a sliver at the right); ring centre at about 50% across, 50% down (measured, same frame, shares of the whole comp); ring letters about 3.2% of the comp's height tall (about 0.042 of the ring's diameter), three repeats of the phrase with gaps of about 12 to 15.5 degrees between them, four to five times the word-spaces of about 3 degrees (measured, same frame, shares of the whole comp); centre title block about 25% of the comp's width by 24% of its height, centred at about 51% across, 51% down, tilted about 10 to 13 degrees anticlockwise (measured, same frame, shares of the whole comp)
-timing and easing: First Margin 0 to 512 over about 3 s (0:00:00:00 to 0:00:03:01 at 23.976 fps); no ease given (keyframes look linear, inferred from the diamond icons).
-variations: Path can be any mask drawn with the shape tools or the Pen tool (said).
-pitfalls: none given (inferred: leaving the mask on Add hides everything outside the circle, which is why it is set to None).
-build notes: Script: add a text layer; layer.property("ADBE Mask Parade").addProperty("ADBE Mask Atom") with an elliptical Shape (four vertices with tangents), maskMode = MaskMode.NONE. Then layer.property("ADBE Text Properties").property("ADBE Text Path Options"): "ADBE Text Path" = mask index (1), "ADBE Text Reverse Path" = 1, "ADBE Text Perpendicular To Path" = 1, "ADBE Text Force Align Path" = 0, "ADBE Text First Margin" setValueAtTime(0, 0) and setValueAtTime(3.04, 512). Tracking and size via TextDocument (tracking 125, fontSize 48.7). Everything is scriptable.
-unknowns: exact phrase length/number of repeats needed; circle diameter not given (measured: the ring is about 0.77 of the comp's height across, about 830 comp px, about 360 px on screen at 43.5%; on); keyframe easing; comp size; whether the mask is inside the text layer or a separate path layer (shown inside, Masks > Mask 1).
-
-## Spinning ring of standing 3D letters, stackable
-id: 09-rotating-3d-text-ring-loop
-revision: a5ed1d79
-job: reveal-headline; support: keep-it-alive, fill-the-backdrop
-status: unproven
-variant of: 19-text-on-a-path
-differs: the same mechanism as the parent: a circular mask drawn with the Ellipse tool on the text layer itself, Text > Path Options > Path set to that mask so the letters follow the circle with Perpendicular To Path On, Force Alignment Off and Last Margin 0, the mask no longer cutting the layer, and the word repeated until it runs all the way round (parent steps 1–4, the source video.md L725–L732, L738). Reverse Path: here Off (step 2); On in the parent (L734). First Margin: here 0, not animated (step 2); in the parent keyed 0 to 512 over 0:00:00:00 to 0:00:03:01, which is what moves the type (L735–L737). Standing ring: here the text is 3D in the Advanced 3D renderer, a per-character 3D animator sets X Rotation +90° so each letter stands up off the path, the layer's own X Rotation −90° lays the circle flat, and the layer drops to Position 960,778,165 near the floor (steps 4–6); the parent's ring stays flat to the camera round a title (L719, L739). Filling the ring: here the mask is enlarged with Free Transform (Ctrl+T) and more copies of the word are typed in (step 8); in the parent the text size is raised from 35 to 48.7 px (L727, L733). Spin: here the anchor is centred on the ring and the layer's Z Rotation runs on time*−30 (steps 10–11); in the parent the type travels along the path through First Margin (L735). Stacking: here a duplicate raised to 960,418,165 runs time*30, so two rings turn opposite ways (steps 12–13); one ring in the parent. Camera: here the camera's parent null is pulled back to Z −1335.7 (step 9); the parent has no camera step. Type: here extruded, textured Poppins Black at layer Scale 472 % (ingredients); in the parent a heavy geometric sans, Black weight, white fill (L726, L729).
-what it does for a beat: A seamless looping title or bumper: a word repeated around a circle stands up like a carousel and turns forever, and stacked copies make a tower of rings; good for intros, loops and background type.
-what it looks like: Chunky extruded letters with rusted blue-grey painted-metal faces and plain, untextured cream metal sides stand upright around a flat circle and spin on the spot over a pale blue backdrop with a dark floor; two rings are stacked one above the other and turn in opposite directions, and a shallow depth of field blurs the far side.
-ingredients:
-- Starts from the lit advanced-3D title as technique 07 leaves it, in a fresh copy of that comp with the word repeated. So this recipe stands alone, the scene it needs (figures from those recipes, each shown in its own span):
-  - Text (01, 05, 07): Poppins Black 100 px, layer Scale 472 %, 3D layer, comp renderer Advanced 3D, comp 1920x1080 at 23.976 fps; Geometry Options Extrusion Depth 20, Bevel Style Convex, Bevel Depth 2, Hole Bevel Depth 100 %; a rusty blue-grey painted-metal Substance material (.sbsar) on Front, Bevel and Back, texture Scale 17 %, Uniform Tiling on, Randomize Offset on. From 07: Material Assignment Side set back to Default (plain sides), fill colour #FFDCAD, Material Options > Specular Shininess 100 %. In this span the Character fill swatch is pale yellow (shown) and the sides are plain cream metal with no rust (seen on the result frame); the Side override and the shininess are not shown again here (inferred from 07 and the picture). Starting from 01 alone gives rusty sides and will not match.
-  - Backdrop and floor (02): a 2D comp-size solid #B5E7FC at the bottom of the stack; a duplicate switched to 3D, X Rotation 90°, Position 960,721,0, Scale 627 %, Material Options > Accepts Shadows: Only (both layers are in this comp's timeline, shown in a).
-  - Environment light (02): X Rotation −25°, Y Rotation keyed 235° at 0 s to 195° at 0:00:04:23, Intensity 187 %, Casts Shadows On, Shadow Darkness 100 %; it backlights the rings and casts their shadows towards the camera. Whether this copy of the comp still carries the keys is not shown (08's static 120.5° was set later, in the other comp).
-  - Parallel light (03, 04): Position 2920,−100,2663.3, Point of Interest 960,540,0, Intensity 216 %, Casts Shadows Off. Point light (04): Position 456,530,−666.7, Intensity 100 %, Falloff Smooth, Radius 589, Falloff Distance 373, Casts Shadows Off.
-  - Camera (06), as seen in this comp at the end: 50 mm two-node camera parented to a 3D null, Zoom 2666.7 px, Depth of Field On, Focus Distance 2962.7 px, Aperture 96.3 px, Focus Area Width 0, Near, Far Blur Level 100,100 % (shown). These differ from 06's Focus Distance 2343.7 and Aperture 30.3; when they were changed is not shown. This deep focus and wide aperture are what blur the far side of the rings.
-- Ellipse Tool mask on the text layer — built-in; toolbar shape tools > Ellipse Tool (shown)
-- Text Path Options > Path — built-in (shown)
-- Text animator with per-character 3D Rotation — built-in; Animate > Rotation with Enable Per-character 3D ticked (shown)
-- Composition viewer 2 Views layout with a Top view, Draft 3D — built-in (shown)
-- Expression on Z Rotation — built-in (shown)
-- Null object (the camera's parent from 06) — built-in (shown)
-steps:
-1. With the text layer selected, pick the Ellipse Tool and draw a circular mask on it (said; tool menu shown; mask circle in viewer). It is drawn in the default Add mode (shown).
-   - Mask 1 mode: Add when drawn (shown); it reads None once it is picked as the text path in step 2, with no click seen, so the switch looks automatic (shown; automatic switch inferred)
-2. Under Text > Path Options set Path to Mask 1; the letters now follow the circle (said; shown).
-   - Path: Mask 1; Reverse Path Off; Perpendicular To Path On; Force Alignment Off; First Margin 0.0; Last Margin 0.0 (shown)
-3. Delete the earlier text animators (the letter entrance from 05) so the ring is static before it spins (said; animator selected for deletion).
-4. Click Animate > Rotation (Enable Per-character 3D is ticked) to make a new animator, and set its X Rotation to exactly +90° so each letter turns upright relative to the path (said; menu shown; value shown).
-   - Animator X Rotation: 0x+90.0°; Y Rotation 0x+0.0°; Z Rotation 0x+0.0° (shown)
-5. In the layer's own Transform set X Rotation to -90°, which lays the circle flat so the letters stand around a horizontal ring (said; shown).
-   - Layer X Rotation: 0x-90.0° (shown)
-   - Layer Scale is 472.0,472.0,472.0% from the earlier build (shown)
-6. Move the layer down so the ring sits near the floor (said "lower this down"; shown).
-   - Position: 960.0,778.0,165.0 (shown; crop)
-7. Check the ring from above: switch the viewer to 2 Views, set the second view to Top, with Draft 3D on and the viewer extended (said; menu shown; Top view shown).
-8. Close the gaps in the ring: select the mask and press Ctrl+T (shortcut said; that it is Free Transform Points is inferred) to enlarge it past the letters' extent, and type more copies of the word into the text so the letters run all the way round (said; the word appears twice and three times).
-9. Pull the camera back by moving the null that the camera is parented to (said "use a null object to zoom out"; shown).
-   - Null Position: 960.0,540.0,-1335.7 (shown)
-10. Centre the text layer's anchor point on the ring before animating; the author opens Layer > Transform for this (stressed; menu shown; the exact submenu item is not seen, inferred: Center Anchor Point in Layer Content).
-11. Alt-click the stopwatch of the layer's Z Rotation and enter a time expression with a negative multiplier so the ring spins (said; shown).
-   - Z Rotation expression: time*-30 (shown)
-12. Duplicate the text layer and move the copy up to stack a second ring; more copies can be added the same way (said; shown, copy is layer 6, original layer 7 keeps its expression).
-   - Copy Position: 960.0,418.0,165.0 (shown)
-13. Edit the copy's Z Rotation expression to a positive multiplier so the two rings turn in opposite directions (not said; edit in progress, landed: layer 6, the copy, reads time*30 while layer 7, the original, still reads time*-30).
-   - Copy Z Rotation expression: time*30 (shown)
-   - On screen the lower ring (original, time*-30) carries its near letters from left to right and the upper ring (copy, time*30) carries its near letters from right to left (measured on the result, below).
-layout: (all measured on the result frame, a; the viewer picture there spans x 768–2164, y 303–1088 at full size, the whole comp) the two-ring stack is centred horizontally; its nearest letters span about 9% to 91% of the picture width, so the ring's front-on diameter is about 82% of the picture width (measured); upper ring's front letters run from about 17% to 47% of the picture height and the lower ring's from about 45% to 76%, so each band of letters is about 30% of the picture height and the two bands just touch (measured); the floor horizon sits at about 72% of the picture height (measured). In comp units the copy starts at Y 768, where the original was when duplicated (shown in a), passes 468 and 398 and lands at Y 418 (shown), so the rings are about 350 px apart (measured from those two values). Background: flat pale sky blue #B5E7FC (181,231,252) above the floor (measured). Floor in front of the rings: darkest just under the lower ring's near letters at about 76% of the height, about 26,33,35, then lightening slowly to about 45,56,61 at 79%, 53,68,74 at 88% and 63,82,89 at the bottom edge, so the whole floor reads dark, about a quarter to a third of the sky's brightness (measured; from 02's backlight and shadow-only floor with the two rings' shadows overlapping). Sides of the letters: plain cream metal, brightest where the backlight catches the edges (seen; from 07's settings). Depth of field: the near letters of both rings are sharp; letters turning round the far side and the ends of the rings are soft (seen; from the camera values under ingredients). Motion: between cuts 0.1 s apart from 478.4 the upper ring's near letters shift left by about 30 to 47 px and the lower ring's shift right by about 26 to 42 px at full size, about 0.23 to 0.26 of the picture width per second each way (measured by matching horizontal strips through each ring's near letters); this agrees with 30° a second on a ring about 82% of the width across (about 0.21 of the width per second at the front). Nothing else moves: the camera and floor hold still during the result.
-timing and easing: Linear, endless spin from the expressions: time*-30 on the original (−30° per second on Z, so one turn every 12 s) (shown) and time*30 on the copy (shown), same speed, opposite directions; rate inferred from the expressions and matching the measured motion. No keyframes.
-variations: Two, three or four stacked copies (said). Lower the ring as needed (said).
-pitfalls: Centre the anchor point on the ring before adding the spin, or it goes badly (said, stressed); what goes wrong is not said: presumably the ring orbits or wobbles around an off-centre pivot instead of turning in place (inferred).
-build notes: By script: textLayer.mask.addProperty("ADBE Mask Atom") with a circular shape, then set maskMode MaskMode.NONE explicitly (in the interface it flips from Add to None by itself when used as the path); Text > Path Options > Path = mask index 1 ("ADBE Text Path Options" > "ADBE Text Path"). Animator: add "ADBE Text Animator" with "ADBE Text Rotate X" = 90 (requires per-character 3D: textLayer.threeDPerChar = true). Layer: transform.xRotation = -90, position [960,778,165]. Expression on transform.zRotation: "time*-30" on the original; after layer.duplicate(), set the copy's to "time*30" and its position to [960,418,165]. Camera Options as seen at the end: Depth of Field 1, Focus Distance 2962.7, Aperture 96.3 (ADBE Camera Focus Distance, ADBE Camera Aperture). Anchor: compute sourceRectAtTime centre or use app.executeCommand for Center Anchor Point in Layer Content. Viewer layout (2 Views, Top, Draft 3D) is interface only. Mask scaling with Ctrl+T is by hand, or scale the mask vertices by script. Duplicate with layer.duplicate().
-unknowns: The ellipse mask's size and position and how far it was enlarged; the exact repeated text; the original ring's final Y after the copy was made (it was 778 and 768 when duplicated; whether the original moved again after the copy is not shown); the anchor-point command used; whether the earlier camera push from 06 still runs in this comp; when and how the camera's Focus Distance and Aperture were changed to the values under ingredients (only their end state is shown); whether the environment light's Y Rotation keys from 02 are still on in this comp.
-
-## Paper texture through a title matte, with roughened edges
-id: 21-texture-through-a-matte
-revision: c33c4c28
-job: reveal-headline; support: finish-the-look
-status: proven (accepted 2026-11-14)
-what it does for a beat: Make a title look printed or stamped into a worn paper texture instead of floating on top of it: the texture itself forms the letters, brightened, and the letter edges are broken up.
-what it looks like: A tall condensed all-caps word in grey, made of the same creased, scratched dark paper as the background, with ragged, eroded edges; small white labels sit around it.
-ingredients:
-- A texture layer (dark creased paper footage or still) and a duplicate of it — built-in; Edit > Duplicate
-- A title layer filled black (Fill effect, colour black) — built-in (shown)
-- Track Matte column, Alpha matte — built-in (menu shown; alpha matte set shown, crop)
-- Curves — stock; Effect > Color Correction > Curves (shown)
-- Roughen Edges — stock; Effect > Stylize > Roughen Edges (shown)
-steps:
-1. Start with the texture as the bottom layer and a black title above it (said; shown, title reads black on the paper)
-2. Duplicate the texture layer and move the copy directly under the title (said; shown : two texture layers, copy at layer 6 under the title at 5)
-3. Set the copy's Track Matte to the black title layer, Alpha matte, not inverted (said; menu shown, alpha icon shown). The title layer's own visibility is off once the matte is set (shown; its eye is still on)
-4. Add Curves to the matted texture copy and lift it so the title reads lighter than the background (said; shown)
-   - Channel: RGB (shown)
-   - Curve: white point dragged far left, roughly input 33 of 255 to output 255, a steep straight line (read by eye from the opening preview of the finished state, inferred; during the build the drag is still in progress at about input 100). The white point only has meaning against the texture's own levels: in a proof build a paper peaking near 77 of 255 clipped the title to white at this setting and one peaking near 29 read grey, so set the lift by the result, letters about six times the paper's level as in the tutorial (median about 87 to 90 against 15, measured), and not by the number (inferred: the dependence was found in a proof build)
-5. On the title layer (the matte), add Roughen Edges (said; title layer selected and Roughen Edges found under Stylize; effect on the title layer shown)
-   - Edge Type: Roughen (shown; that it is the default is inferred)
-   - Border: scrubbed through 26.10 (shown) and 20.00 (shown), ending at 19.00 (shown); a starting value of 8.00 comes from the text reader, not checked on a frame
-   - Edge Sharpness: 1.00 (shown) → 10.00 (shown)
-   - Fractal Influence: 1.00 (shown)
-   - Scale: 100.0 (shown) → 10.0 (said "lower the scale"; shown)
-   - Stretch Width or Height: 0.00; Offset (Turbulence): 0.0, 0.0; Complexity: 2 (shown)
-   - Evolution: 1x +161.4° (shown)
-6. The title layer also carries a Displacement Map that pushes the letters with the texture (shown; not narrated)
-   - Displacement Map Layer: the bottom texture layer, Effects & Masks (shown)
-   - Use For Horizontal: Red, Max Horizontal Displacement: 0.0 (shown)
-   - Use For Vertical: Green, Max Vertical Displacement: 46.0 (shown)
-   - Displacement Map Behavior: Center Map; Wrap Pixels Around: off; Expand Output: on (shown)
-layout: title word: about 54% of the comp's width wide (left edge at 23%, right at 77%) and 42% of its height tall (top at 26%, bottom at 68%), centred at about 50% across, 47% down (measured, shares of the whole comp: the viewer is at 41.4% zoom and the result crop takes in the whole comp); letter strokes about 2.2 to 2.4% of the comp's width thick; roughened edge breaks up the outline by about 0.5% of the comp's width (measured, same frame); small label line under the title at about 77% down, about 15% of the width wide; top label line centred at about 12% down; bottom-left label block at about 4% in, 85 to 94% down (measured, same frame, shares of the whole comp)
-timing and easing: none given for the technique (the title has an "IN" layer marker, shown, so it likely animates on; not covered).
-variations: Works for "anything", a title or a graphic, as long as the matte layer is black (said).
-pitfalls: Once matted, the texture copy matches the background, so the title nearly vanishes (shown, title faint; inferred cause: it is the same texture); Curves is what brings the title back (said). Lowering Roughen Edges Scale is what blends the edge into the grunge (said).
-build notes: Script: tex2 = tex.duplicate(); tex2.moveAfter(title) (must sit directly below the matte); in AE 2023+ tex2.setTrackMatte(title, TrackMatteType.ALPHA), older: tex2.trackMatteType = TrackMatteType.ALPHA with title directly above; title.enabled = false. Curves ("ADBE CurvesCustom") curve points are not scriptable: set by hand, or substitute Levels ("ADBE Easy Levels2") with Input White about 33/255 (inferred equivalent). Title: Fill ("ADBE Fill", Color black), Displacement Map ("ADBE Displacement Map"), Roughen Edges ("ADBE Roughen Edges") with "Border" 19, "Edge Sharpness" 10, "Scale" 10, "Complexity" 2, "Evolution" 161.4 + 360 deg. With Max Vertical Displacement 46 the Displacement Map moved the whole title about 40 px down in a proof build whose stand-in texture had a green channel far from mid grey, so check the title's place after adding it (inferred: found in a proof build, not said or shown).
-unknowns: the texture source; title font, size and colour beyond black; exact curve points; whether the Displacement Map is meant as part of this technique; the title's in-animation.
