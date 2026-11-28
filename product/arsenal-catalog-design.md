@@ -62,7 +62,7 @@ in:  { job, look?: [..], needs_at_most?: [..], duration?: s, motion?, proven_onl
 out: [ { id, name, line, jobs, look, needs, duration, status, taught_by, section } ]
 ```
 
-Ranking, simple and explainable: match on job first; then filters as hard cuts; then proven before unproven, more creators before fewer, and look-tag overlap. Every result carries the `section` to read the full recipe. When nothing passes the filters, it returns the nearest by job with the failed filter named, so the brief writer can relax one constraint deliberately.
+Ranking, simple and explainable: match on job first; then filters as hard cuts; then proven before unproven, more creators before fewer, and look-tag overlap. A recipe composed from proven recipes (`product/arsenal-drafts/composed.md`) has no creator of its own: it counts as taught as often as its most-taught part (Joe, 2026-11-28). Every result carries the `section` to read the full recipe. When nothing passes the filters, it returns the nearest by job with the failed filter named, so the brief writer can relax one constraint deliberately.
 
 ## The nightly run, at scale
 

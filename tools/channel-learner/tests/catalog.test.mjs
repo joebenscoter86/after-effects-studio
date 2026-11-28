@@ -370,6 +370,23 @@ test('find: ranks primary before support-only, then proven, then taught_by, then
   assert.deepEqual(ids(out), ['taught', 'mood', 'near', 'far', 'unproven', 'support']);
 });
 
+// A composed recipe is taught by no tutorial; it ranks as if taught as often as its most-taught part (Joe, 2026-11-28).
+test('find: ranks a composed recipe by its most-taught part, with mood and duration still breaking a tie', () => {
+  const cat = catalogOf([
+    { slug: 'chain', status: 'proven', duration: 12 },
+    { slug: 'part', status: 'proven', job: 'hand-over', group: 'three' },
+    { slug: 'two', status: 'proven', group: 'two', duration: 2 },
+    { slug: 'two2', status: 'proven', job: 'hand-over', group: 'two' },
+    { slug: 'three', status: 'proven', group: 'three', duration: 2 },
+    { slug: 'three2', status: 'proven', job: 'hand-over', group: 'three' },
+  ]);
+  cat.recipes.find((r) => r.id === '01-chain').composes = ['02-part', 'piece-tick'];
+  assert.deepEqual(ids(findTechniques(cat, ask({ duration: 2 }))), ['three', 'chain', 'two']);
+  assert.deepEqual(ids(findTechniques(cat, ask({ duration: 12 }))), ['chain', 'three', 'two']);
+  const fit = findTechniques(cat, ask({})).results.find((r) => r.id === '01-chain').fit;
+  assert.match(fit, /chains 2 recipes, its parts taught up to 3 times/, 'a piece part is not in this catalog and counts 0');
+});
+
 test('find: limit defaults to 5', () => {
   const cat = catalogOf(Array.from({ length: 7 }, (_, i) => ({ slug: `r${i}`, status: 'proven' })));
   assert.equal(findTechniques(cat, ask({})).results.length, 5);

@@ -67528,6 +67528,7 @@ function standOnTheirOwn(answering) {
   return answering.filter((e) => !e.variant_of || !ids.has(e.variant_of));
 }
 var variantText = (e) => e.variant_of ? `variant of ${e.variant_of}, found here on its own` : null;
+var isComposed = (r) => r.kind === "technique" && r.composes.length > 0;
 function findTechniques(catalog, ask) {
   if (ask.vocab !== catalog.vocab) throw new ArsenalRefusal(`refused: ask is vocab ${ask.vocab} but the catalog is ${catalog.vocab}`);
   for (const j of [ask.job, ...ask.support ?? []]) {
@@ -67550,7 +67551,10 @@ function findTechniques(catalog, ask) {
     hits = byJob.filter((r) => pass(r, relaxed));
   }
   const overlap = (r) => lower(r.mood).filter((m) => mood.includes(m));
-  const ranked = hits.map((r) => ({ r, key: [tier(r) === 0 ? 0 : 1, r.kind === "piece" ? 0 : 1, tier(r), r.status === "proven" ? 0 : 1, -r.taught_by, -overlap(r).length, distance(r.duration, ask.duration)] })).sort((a, b) => {
+  const taughtById = new Map(catalog.entries.map((e) => [e.id, e.taught_by]));
+  const partsTaught = (r) => isComposed(r) ? Math.max(0, ...r.composes.map((id) => taughtById.get(id) ?? 0)) : 0;
+  const taught = (r) => Math.max(r.taught_by, partsTaught(r));
+  const ranked = hits.map((r) => ({ r, key: [tier(r) === 0 ? 0 : 1, r.kind === "piece" ? 0 : 1, tier(r), r.status === "proven" ? 0 : 1, -taught(r), -overlap(r).length, distance(r.duration, ask.duration)] })).sort((a, b) => {
     for (let i = 0; i < a.key.length; i++) if (a.key[i] !== b.key[i]) return a.key[i] - b.key[i];
     return 0;
   }).slice(0, limit);
@@ -67567,6 +67571,7 @@ function findTechniques(catalog, ask) {
       needs,
       m.length ? `mood: ${m.join(", ")}` : mood.length ? "no mood overlap" : null,
       r.taught_by > 1 ? `taught ${r.taught_by} times` : null,
+      isComposed(r) ? `chains ${r.composes.length} recipe${r.composes.length === 1 ? "" : "s"}${partsTaught(r) > 1 ? `, its parts taught up to ${partsTaught(r)} times` : ""}` : null,
       r.status === "proven" ? "proven" : "unproven, needs a test build first"
     ].filter(Boolean).join("; ");
   };
@@ -67882,7 +67887,7 @@ var arsenalTool = defineTool({
   group: "document",
   effect: "read",
   blockedInReadOnly: false,
-  description: 'The library at three levels, each entry with a still from our own proof build and what it provides: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in: floor, light, environment, materials) and recipes (one technique for one beat). Among the recipes, pieces are runnable code: one file each, called by name, built and lit (thickness, light, shadow, overshoot) but carrying no look of their own. action browse shows a level as labelled stills, a page at a time (level, provides, shelf, page, page_size); start a brief there. action find with job returns a ranked shortlist for one beat: entries whose main job is the asked one first, then those that only support it, pieces before written recipes within each (job, and optionally support, duration, mood, assets, constraints.status, exclude, limit; proven only unless constraints.status is any; relaxed names any filter loosened when nothing passed; never another job; a candidate taught in other ways lists their ids as variants, and a variant learned for a job its parent does not serve comes up on its own with variant_of). action find with query (plain words, e.g. "something that turns over"), level and/or provides (e.g. "material: glass", "floor: gloss-dark") returns entries across levels, pieces first when the words fit one. An unknown job, level or provides word is refused with the valid ones: pick one, never invent one. action jobs lists the job and provides vocabularies. action get takes any id (and the pinned revision) with its still: a piece answers with its call (the load line, signature, options, returns and a short example) to run in eval.run; a recipe with its text; a style or world with its document. Offline; no After Effects needed.',
+  description: 'The library at three levels, each entry with a still from our own proof build and what it provides: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in: floor, light, environment, materials) and recipes (one technique for one beat). Among the recipes, pieces are runnable code: one file each, called by name, built and lit (thickness, light, shadow, overshoot) but carrying no look of their own. action browse shows a level as labelled stills, a page at a time (level, provides, shelf, page, page_size); start a brief there. action find with job returns a ranked shortlist for one beat: entries whose main job is the asked one first, then those that only support it, pieces before written recipes within each, then proven and most taught (a recipe composed from others counts as taught as often as its most-taught part) (job, and optionally support, duration, mood, assets, constraints.status, exclude, limit; proven only unless constraints.status is any; relaxed names any filter loosened when nothing passed; never another job; a candidate taught in other ways lists their ids as variants, and a variant learned for a job its parent does not serve comes up on its own with variant_of). action find with query (plain words, e.g. "something that turns over"), level and/or provides (e.g. "material: glass", "floor: gloss-dark") returns entries across levels, pieces first when the words fit one. An unknown job, level or provides word is refused with the valid ones: pick one, never invent one. action jobs lists the job and provides vocabularies. action get takes any id (and the pinned revision) with its still: a piece answers with its call (the load line, signature, options, returns and a short example) to run in eval.run; a recipe with its text; a style or world with its document. Offline; no After Effects needed.',
   inputShape: askShape,
   handler: async (args) => {
     try {

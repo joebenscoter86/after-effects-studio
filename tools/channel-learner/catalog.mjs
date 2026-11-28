@@ -194,10 +194,15 @@ export function findTechniques(catalog, ask) {
   }
 
   const overlap = (r) => lower(r.mood).filter((m) => mood.includes(m));
+  // A composed recipe (composes line, composed.md) is taught by no tutorial: it counts as taught as often as its most-taught
+  // part (Joe, 2026-11-28; the runtime keeps the same rule). Parts that are pieces are not in this catalog and count 0.
+  const taughtById = new Map(catalog.recipes.map((r) => [r.id, r.taught_by]));
+  const partsTaught = (r) => (r.composes?.length ? Math.max(0, ...r.composes.map((id) => taughtById.get(id) ?? 0)) : 0);
+  const taught = (r) => Math.max(r.taught_by, partsTaught(r));
   // The job tier comes first, so a recipe whose main job is the asked one ranks above every recipe that only supports it.
   // The runtime (plugin/runtime/src/tools/arsenal.ts) keeps the same rule with pieces in it: main job first, then pieces first
   // within it (explainer piece 10). This catalog holds no pieces.
-  const ranked = hits.map((r) => ({ r, key: [tier(r), r.status === 'proven' ? 0 : 1, -r.taught_by, -overlap(r).length, distance(r.duration, ask.duration)] }))
+  const ranked = hits.map((r) => ({ r, key: [tier(r), r.status === 'proven' ? 0 : 1, -taught(r), -overlap(r).length, distance(r.duration, ask.duration)] }))
     .sort((a, b) => { for (let i = 0; i < a.key.length; i++) if (a.key[i] !== b.key[i]) return a.key[i] - b.key[i]; return 0; })
     .slice(0, limit);
 
@@ -210,7 +215,9 @@ export function findTechniques(catalog, ask) {
         : have === null ? `needs ${r.needs.join(', ')}` : `needs met: ${r.needs.join(', ')}`;
     const m = overlap(r);
     const parts = [job, r.variant_of ? `variant of ${r.variant_of}, found here on its own` : null, needs, m.length ? `mood: ${m.join(', ')}` : mood.length ? 'no mood overlap' : null,
-      r.taught_by > 1 ? `taught ${r.taught_by} times` : null, r.status === 'proven' ? 'proven' : 'unproven, needs a test build first'];
+      r.taught_by > 1 ? `taught ${r.taught_by} times` : null,
+      r.composes?.length ? `chains ${r.composes.length} recipe${r.composes.length === 1 ? '' : 's'}${partsTaught(r) > 1 ? `, its parts taught up to ${partsTaught(r)} times` : ''}` : null,
+      r.status === 'proven' ? 'proven' : 'unproven, needs a test build first'];
     return parts.filter(Boolean).join('; ');
   };
 

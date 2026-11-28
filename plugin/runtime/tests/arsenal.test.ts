@@ -103,6 +103,25 @@ describe("findTechniques: the rules of catalog.mjs", () => {
     expect(ids(out)).toEqual(["taught", "mood", "near", "far", "unproven", "support"]);
   });
 
+  // A composed recipe is taught by no tutorial; it ranks as if taught as often as its most-taught part (Joe, 2026-11-28).
+  it("ranks a composed recipe by its most-taught part, with mood and duration still breaking a tie", () => {
+    const cat = catalogOf([
+      { slug: "chain", ...P, composes: ["02-part", "03-other"], duration: 12 },
+      { slug: "part", ...P, job: "hand-over", group: "three" },
+      { slug: "other", ...P, job: "hand-over" },
+      { slug: "two", ...P, group: "two", duration: 2 },
+      { slug: "two2", ...P, job: "hand-over", group: "two" },
+      { slug: "three", ...P, group: "three", duration: 2 },
+      { slug: "three2", ...P, job: "hand-over", group: "three" },
+    ]);
+    // "chain" (parts taught 3 and 1) ties "three" (taught 3) and beats "two" (taught 2); the asked duration breaks the tie
+    expect(ids(findTechniques(cat, ask({ duration: 2 })))).toEqual(["three", "chain", "two"]);
+    expect(ids(findTechniques(cat, ask({ duration: 12 })))).toEqual(["chain", "three", "two"]);
+    const fit = findTechniques(cat, ask()).results.find((r) => r.id === "01-chain")!.fit;
+    expect(fit).toMatch(/chains 2 recipes, its parts taught up to 3 times/);
+    expect(fit).not.toMatch(/taught 3 times/);
+  });
+
   it("reads a duration of the form \"1.5 s+\" as fitting from 1.5 up", () => {
     const cat = catalogOf([{ slug: "open", ...P, duration: "1.5 s+" }, { slug: "fixed", ...P, duration: 3 }]);
     expect(ids(findTechniques(cat, ask({ duration: 2.5 })))).toEqual(["open", "fixed"]);
@@ -212,6 +231,15 @@ describe("the shipped arsenal", () => {
     expect(out.relaxed).toBeUndefined();
     // the job's one main recipe comes first, ahead of the pieces that only support the job
     expect(out.results[0].id).toBe("01-red-x-then-wipe-then-tick");
+  });
+
+  // Composed 02 had ranked 7th for show-real-screen, out of the default five, behind recipes taught 2 to 11 times.
+  it("show-real-screen, proven only, has the composed one-shot screen in its default five, ranked by its most-taught part", () => {
+    const out = findTechniques(loadCatalog(LIB), { vocab: "jobs-v1", job: "show-real-screen" });
+    const chain = out.results.find((r) => r.id === "02-screen-brushed-typed-popped-flown-peeled");
+    expect(chain, out.results.map((r) => r.id).join(", ")).toBeDefined();
+    expect(chain!.fit).toMatch(/primary job show-real-screen/);
+    expect(chain!.fit).toMatch(/chains 7 recipes, its parts taught up to 11 times/);
   });
 
   it("for every job, no entry that only supports the job ranks above one whose main job it is", () => {
