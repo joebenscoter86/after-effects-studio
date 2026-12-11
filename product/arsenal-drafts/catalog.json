@@ -1,6 +1,6 @@
 {
   "vocab": "jobs-v1",
-  "version": "4f8675e1",
+  "version": "e11ad8bc",
   "jobs": [
     "land-number",
     "count-things",
@@ -658,7 +658,7 @@
       },
       "revision": "fcca23a3",
       "still": "quality/renders/channel-study/8oVLS0ZlKC4/proof/02/build.png",
-      "taught_by": 3,
+      "taught_by": 4,
       "variants": []
     },
     {
@@ -798,7 +798,7 @@
       },
       "revision": "3fd59519",
       "still": null,
-      "taught_by": 3,
+      "taught_by": 4,
       "variants": []
     },
     {
@@ -834,6 +834,358 @@
       "still": "quality/renders/channel-study/99FUeOo4fiQ/proof/01/build.png",
       "taught_by": 6,
       "variant_of": "01-value-driven-counter",
+      "variants": []
+    },
+    {
+      "id": "01-layered-image-prep-and-scene-principles",
+      "video": "I5_TTAhPrxI",
+      "n": 1,
+      "name": "Prepare crisp, bright layered assets and keep one point of interest",
+      "line": "Before building a 3D parallax scene, a designer decides what the source art must look like (sharp, bright, saturated, cut-out ready) and how the scene is organised (one hero, quieter supporting pieces). It is the planning step that makes later camera work read as rich instead of flat.",
+      "status": "unproven",
+      "kind": "build-aid",
+      "job": null,
+      "support": [],
+      "mood": [
+        "3D",
+        "workflow"
+      ],
+      "needs": [
+        "photo"
+      ],
+      "duration": 0,
+      "motion": "still",
+      "difficulty": 1,
+      "group": null,
+      "why": "Asset-prep planning (crisp, bright AI-generated art with a green-screen cut-out, one hero, quieter supporting pieces) before any camera work; nothing it does shows on screen alone, the pull-back seen is a finished scene",
+      "section": {
+        "file": "I5_TTAhPrxI.md",
+        "heading": "Prepare crisp, bright layered assets and keep one point of interest"
+      },
+      "revision": "dde7136b",
+      "still": null,
+      "taught_by": 1,
+      "variants": []
+    },
+    {
+      "id": "02-camera-null-rig-and-depth-spacing",
+      "video": "I5_TTAhPrxI",
+      "n": 2,
+      "name": "Two-node camera under a control null, with layers spread in depth and scale-compensated",
+      "line": "Turn three flat cut-out layers (sky, ground, a subject) into a real 3D scene a camera can later move through, with a null that carries all camera motion. Use it as the first stage of any parallax scene.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "add-depth",
+      "support": [
+        "move-camera"
+      ],
+      "mood": [
+        "illustration",
+        "cinematic"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 4,
+      "motion": "still",
+      "difficulty": 2,
+      "group": "deep-Z push",
+      "why": "'a real 3D scene a camera can later move through': sky, ground and a statue figure spread along Z under a two-node camera on a control null, scaled back to fill the frame",
+      "section": {
+        "file": "I5_TTAhPrxI.md",
+        "heading": "Two-node camera under a control null, with layers spread in depth and scale-compensated"
+      },
+      "revision": "cbb9ea9d",
+      "still": null,
+      "taught_by": 8,
+      "variant_of": "03-z-depth-push-and-rescale",
+      "variants": []
+    },
+    {
+      "id": "03-depth-sandwiched-3d-text",
+      "video": "I5_TTAhPrxI",
+      "n": 3,
+      "name": "Headline text slotted between the sky and the ground so the subject overlaps it",
+      "line": "Put a big title into a layered 3D scene so it reads as standing in the landscape, with the foreground subject covering the middle letters and the hill crest cutting the foot of the letters. Use it for title or intro shots built from cut-out layers.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "add-depth",
+      "support": [
+        "reveal-headline",
+        "move-camera"
+      ],
+      "mood": [
+        "cinematic",
+        "bold"
+      ],
+      "needs": [
+        "type",
+        "3d-camera"
+      ],
+      "duration": 3,
+      "motion": "still",
+      "difficulty": 3,
+      "group": null,
+      "why": "'title between the sky and the hills', 'subject covers the middle letters': a 3D headline slotted by Z between cut-out layers so the foreground overlaps it and the crest cuts its foot",
+      "section": {
+        "file": "I5_TTAhPrxI.md",
+        "heading": "Headline text slotted between the sky and the ground so the subject overlaps it"
+      },
+      "revision": "2c6747cb",
+      "still": null,
+      "taught_by": 1,
+      "variant_of": "10-3d-title-tag-and-lumetri-grade",
+      "variants": []
+    },
+    {
+      "id": "04-eased-camera-move-with-overlapping-null-keys",
+      "video": "I5_TTAhPrxI",
+      "n": 4,
+      "name": "Eased camera move built on two stacked control nulls",
+      "line": "Opening rise on a layered 3D scene that then pulls back in one smooth, overlapping motion. Reach for it when one camera move must start before the previous one has finished.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "move-camera",
+      "support": [
+        "add-depth",
+        "add-impact"
+      ],
+      "mood": [
+        "3D",
+        "cinematic",
+        "illustration"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 5,
+      "motion": "one-shot",
+      "difficulty": 3,
+      "group": null,
+      "why": "'one camera move must start before the previous one has finished': an opening rise on a layered 3D scene overlapped by a pull-back from a second parent null, with parallax between statue, headline and hills",
+      "section": {
+        "file": "I5_TTAhPrxI.md",
+        "heading": "Eased camera move built on two stacked control nulls"
+      },
+      "revision": "79337afa",
+      "still": null,
+      "taught_by": 1,
+      "variant_of": "04-chained-camera-moves-with-overlapping-controls",
+      "variants": []
+    },
+    {
+      "id": "05-foreground-parallax-props-duplicated",
+      "video": "I5_TTAhPrxI",
+      "n": 5,
+      "name": "Foreground trees at different depths for extra parallax",
+      "line": "When a 3D layered scene (sky, hills, figure, title between sky and hills) with a camera move already works but feels flat, put cut-out props in front of the subject. Two copies at different distances make the near-field slide past faster than the middle ground during the camera move.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "add-depth",
+      "support": [
+        "move-camera"
+      ],
+      "mood": [
+        "3D",
+        "cinematic",
+        "illustration"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 3,
+      "motion": "one-shot",
+      "difficulty": 2,
+      "group": "deep-Z push",
+      "why": "'feels flat': cut-out tree canopies set in front of the subject at two different Z distances, so the near field slides past faster than the middle ground during the camera pull-back",
+      "section": {
+        "file": "I5_TTAhPrxI.md",
+        "heading": "Foreground trees at different depths for extra parallax"
+      },
+      "revision": "07476a2c",
+      "still": null,
+      "taught_by": 8,
+      "variant_of": "05-add-depth-props-and-camera-parallax-move",
+      "variants": []
+    },
+    {
+      "id": "06-proportional-z-and-x-spread-icon-row",
+      "video": "I5_TTAhPrxI",
+      "n": 6,
+      "name": "Spread a stack of 3D icons into a row with a multi-layer proportional drag",
+      "line": "Use it when a dozen small flat assets (tool icons, logos, UI chips) must be laid out in a tidy row, or pushed nearer a camera, in one gesture rather than one layer at a time.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "one-to-many",
+      "support": [
+        "add-depth"
+      ],
+      "mood": [
+        "clean",
+        "3D",
+        "workflow"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 4,
+      "motion": "still",
+      "difficulty": 2,
+      "group": "proportional spread",
+      "why": "'a dozen small flat assets (tool icons, logos, UI chips) laid out in a tidy row, or pushed nearer a camera, in one gesture': one Ctrl+Alt scrub spreads X, Z or Scale across all selected 3D layers",
+      "section": {
+        "file": "I5_TTAhPrxI.md",
+        "heading": "Spread a stack of 3D icons into a row with a multi-layer proportional drag"
+      },
+      "revision": "11335804",
+      "still": null,
+      "taught_by": 1,
+      "variants": []
+    },
+    {
+      "id": "07-camera-wiggle-shake",
+      "video": "I5_TTAhPrxI",
+      "n": 7,
+      "name": "Handheld shake from a wiggle on a two-node camera's point of interest",
+      "line": "Gives a finished, locked-off 3D camera shot a faint handheld jitter so it never feels dead between moves. Reach for it when the camera is stationary and the scene looks frozen.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "keep-it-alive",
+      "support": [
+        "move-camera",
+        "add-impact"
+      ],
+      "mood": [
+        "3D",
+        "cinematic",
+        "calm"
+      ],
+      "needs": [
+        "3d-camera"
+      ],
+      "duration": 3,
+      "motion": "loop",
+      "difficulty": 1,
+      "group": "handheld camera wiggle",
+      "why": "'a little bit of wiggle' so a locked-off 3D shot is never dead: wiggle(1,8) on the two-node camera's Point of Interest shifts the whole picture rigidly by about 7-12 px",
+      "section": {
+        "file": "I5_TTAhPrxI.md",
+        "heading": "Handheld shake from a wiggle on a two-node camera's point of interest"
+      },
+      "revision": "7e8e722d",
+      "still": null,
+      "taught_by": 3,
+      "variant_of": "06-handheld-camera-wiggle",
+      "variants": []
+    },
+    {
+      "id": "08-grade-and-vignette-adjustment-layers",
+      "video": "I5_TTAhPrxI",
+      "n": 8,
+      "name": "Colour grade, edge-only spin blur and colour fringing on stacked adjustment layers",
+      "line": "Finishing pass for a finished 3D scene: one adjustment layer grades the whole picture, a second one smears and colour-splits only the outer edges so the middle stays crisp. Reach for it when a layered scene looks flat and \"cut out\".",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "finish-the-look",
+      "support": [
+        "add-depth"
+      ],
+      "mood": [
+        "cinematic",
+        "3D"
+      ],
+      "needs": [
+        "3d-camera",
+        "illustration"
+      ],
+      "duration": 5,
+      "motion": "still",
+      "difficulty": 3,
+      "group": "vignette finish",
+      "why": "'a layered scene looks flat and cut out': a Lumetri grade on one adjustment layer, then a second with spin Radial Blur and an RGB split held to the outer edges by an inverted, feathered ellipse mask so the middle stays crisp",
+      "section": {
+        "file": "I5_TTAhPrxI.md",
+        "heading": "Colour grade, edge-only spin blur and colour fringing on stacked adjustment layers"
+      },
+      "revision": "d101cca4",
+      "still": null,
+      "taught_by": 2,
+      "variants": []
+    },
+    {
+      "id": "09-depth-of-field-and-center-blur-mask",
+      "video": "I5_TTAhPrxI",
+      "n": 9,
+      "name": "Camera depth of field plus a feathered blur band that keeps text and icons readable",
+      "line": "Reach for it when a 3D scene with a camera needs real depth blur on the far and near layers, but the headline and a row of icons in the middle must stay crisp. The blur is then softened further with a masked blur layer.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "add-depth",
+      "support": [
+        "finish-the-look",
+        "move-camera"
+      ],
+      "mood": [
+        "3D",
+        "cinematic",
+        "clean"
+      ],
+      "needs": [
+        "3d-camera",
+        "illustration"
+      ],
+      "duration": 3,
+      "motion": "one-shot",
+      "difficulty": 2,
+      "group": "per-layer depth blur",
+      "why": "'real depth blur on the far and near layers, but the headline and a row of icons in the middle must stay crisp': a feathered-mask Fast Box Blur adjustment layer softens the band under the statue while text and icons stay readable",
+      "section": {
+        "file": "I5_TTAhPrxI.md",
+        "heading": "Camera depth of field plus a feathered blur band that keeps text and icons readable"
+      },
+      "revision": "e6bff4bc",
+      "still": null,
+      "taught_by": 2,
+      "variant_of": "07-masked-depth-blur-per-layer",
+      "variants": []
+    },
+    {
+      "id": "10-motion-blur-and-final-result",
+      "video": "I5_TTAhPrxI",
+      "n": 10,
+      "name": "Switch motion blur on across the whole 3D scene, then play the finished camera loop",
+      "line": "Last step on a camera-move scene that already has depth, a blur band and a grade. It gives moving layers a soft streak, so the camera move reads smooth instead of stepping.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "finish-the-look",
+      "support": [
+        "move-camera"
+      ],
+      "mood": [
+        "cinematic",
+        "3D",
+        "soft"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 4,
+      "motion": "loop",
+      "difficulty": 1,
+      "group": "layer motion blur switch",
+      "why": "'last step on a camera-move scene': switch Motion Blur on for every 3D layer and the comp so the camera pull-out reads smooth instead of stepping",
+      "section": {
+        "file": "I5_TTAhPrxI.md",
+        "heading": "Switch motion blur on across the whole 3D scene, then play the finished camera loop"
+      },
+      "revision": "b1f92ef9",
+      "still": null,
+      "taught_by": 1,
       "variants": []
     },
     {
@@ -1877,7 +2229,7 @@
       },
       "revision": "1ecba9c9",
       "still": null,
-      "taught_by": 1,
+      "taught_by": 2,
       "variants": []
     },
     {
@@ -3357,8 +3709,12 @@
       },
       "revision": "a5ee353f",
       "still": "quality/renders/channel-study/il_OcNyqDOE/proof/03/build.png",
-      "taught_by": 2,
-      "variants": []
+      "taught_by": 8,
+      "variants": [
+        "02-camera-null-rig-and-depth-spacing",
+        "03-layered-depth-by-z-distance-and-scale",
+        "02-layered-depth-scene-from-z-spacing"
+      ]
     },
     {
       "id": "04-camera-depth-of-field-focus-lock-dolly",
@@ -3428,8 +3784,10 @@
       },
       "revision": "043cb041",
       "still": "quality/renders/channel-study/il_OcNyqDOE/proof/05/build.png",
-      "taught_by": 1,
-      "variants": []
+      "taught_by": 2,
+      "variants": [
+        "04-wind-sway-bend-ping-pong-loop"
+      ]
     },
     {
       "id": "06-wave-warp-grass-wind",
@@ -3565,7 +3923,7 @@
       },
       "revision": "e20e6ad4",
       "still": "quality/renders/channel-study/il_OcNyqDOE/proof/10/build.png",
-      "taught_by": 3,
+      "taught_by": 4,
       "variants": []
     },
     {
@@ -3602,7 +3960,7 @@
       },
       "revision": "f83795fe",
       "still": "quality/renders/channel-study/il_OcNyqDOE/proof/11/build.png",
-      "taught_by": 2,
+      "taught_by": 8,
       "variants": []
     },
     {
@@ -4165,6 +4523,725 @@
       "variants": []
     },
     {
+      "id": "01-precomp-looping-moving-layers",
+      "video": "psfFQX9HIFk",
+      "n": 1,
+      "name": "Bridge with two slowly converging trains, packed into one pre-comp",
+      "line": "Build a small self-contained animated prop (a structure carrying two moving vehicles) so it can later sit in a 3D scene as a single layer. Reach for it when a scene element needs its own subtle internal motion that stays independent of camera moves.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "keep-it-alive",
+      "support": [
+        "establish-place"
+      ],
+      "mood": [
+        "illustration",
+        "warm"
+      ],
+      "needs": [
+        "illustration"
+      ],
+      "duration": 3,
+      "motion": "one-shot",
+      "difficulty": 2,
+      "group": null,
+      "why": "'a small self-contained animated prop (a structure carrying two moving vehicles)': two cars drift towards each other on a bridge, packed into one pre-comp so the scene element keeps its own subtle motion under camera moves",
+      "section": {
+        "file": "psfFQX9HIFk.md",
+        "heading": "Bridge with two slowly converging trains, packed into one pre-comp"
+      },
+      "revision": "9ea2ca37",
+      "still": null,
+      "taught_by": 1,
+      "variants": []
+    },
+    {
+      "id": "02-camera-with-null-controller",
+      "video": "psfFQX9HIFk",
+      "n": 2,
+      "name": "Two-node 35 mm camera with a null controller and all layers 3D",
+      "line": "Start of any layered 3D scene: a real camera plus a single invisible control layer, so later camera moves are keyed on one layer instead of on the camera, and every flat layer can be pushed back in depth.",
+      "status": "unproven",
+      "kind": "build-aid",
+      "job": null,
+      "support": [],
+      "mood": [
+        "3D",
+        "workflow"
+      ],
+      "needs": [
+        "3d-camera"
+      ],
+      "duration": 0,
+      "motion": "still",
+      "difficulty": 1,
+      "group": null,
+      "why": "'Nothing visibly changes in the viewer': a Two-Node 35mm camera, one null and the 3D switches on every layer, so later camera moves are keyed on one layer; setup that only shows in the layer stack",
+      "section": {
+        "file": "psfFQX9HIFk.md",
+        "heading": "Two-node 35 mm camera with a null controller and all layers 3D"
+      },
+      "revision": "2743f6cd",
+      "still": null,
+      "taught_by": 2,
+      "variants": [
+        "01-one-node-camera-parented-to-control-null"
+      ]
+    },
+    {
+      "id": "03-layered-depth-by-z-distance-and-scale",
+      "video": "psfFQX9HIFk",
+      "n": 3,
+      "name": "Real depth from flat cut-outs: push layers back in Z, scale them up to refill the frame",
+      "line": "Turn a flat stack of cut-out layers (backdrop, mid-ground structure, foreground figure, ground) into a scene with true parallax once a camera moves, by separating the layers along Z instead of faking it with scale alone.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "add-depth",
+      "support": [
+        "move-camera"
+      ],
+      "mood": [
+        "illustration",
+        "warm"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 4,
+      "motion": "still",
+      "difficulty": 2,
+      "group": "deep-Z push",
+      "why": "'true parallax once a camera moves': flat cut-out layers spread along Z and scaled back to fill the frame, so a later camera push separates backdrop, bridge and figure",
+      "section": {
+        "file": "psfFQX9HIFk.md",
+        "heading": "Real depth from flat cut-outs: push layers back in Z, scale them up to refill the frame"
+      },
+      "revision": "8184cb8a",
+      "still": null,
+      "taught_by": 8,
+      "variant_of": "03-z-depth-push-and-rescale",
+      "variants": []
+    },
+    {
+      "id": "04-wind-sway-bend-ping-pong-loop",
+      "video": "psfFQX9HIFk",
+      "n": 4,
+      "name": "Gentle wind sway on a palm: CC Bend It with two keys and a ping-pong loop",
+      "line": "Reach for it when a tall still cut-out (tree, flag pole, antenna) in a layered scene should look pushed by a light breeze, and the sway has to run for any length without piling up keys.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "keep-it-alive",
+      "support": [
+        "establish-place"
+      ],
+      "mood": [
+        "calm",
+        "illustration",
+        "organic"
+      ],
+      "needs": [
+        "illustration"
+      ],
+      "duration": 6,
+      "motion": "loop",
+      "difficulty": 2,
+      "group": null,
+      "why": "'a tall still cut-out (tree, flag pole, antenna) in a layered scene should look pushed by a light breeze': the crown leans about a degree and eases back, forever, from two eased Bend keys and a ping-pong loop",
+      "section": {
+        "file": "psfFQX9HIFk.md",
+        "heading": "Gentle wind sway on a palm: CC Bend It with two keys and a ping-pong loop"
+      },
+      "revision": "de378547",
+      "still": null,
+      "taught_by": 1,
+      "variant_of": "05-looping-wind-sway-rotation",
+      "variants": []
+    },
+    {
+      "id": "05-add-depth-props-and-camera-parallax-move",
+      "video": "psfFQX9HIFk",
+      "n": 5,
+      "name": "Extra 3D props between layers, then a sideways camera-rig move that loops",
+      "line": "Turn a flat stack of cut-out layers (sky, bridge with trains, road, a person) into a shallow 3D diorama by adding more cut-outs at different depths and sliding a camera rig sideways, so near things shift more than far things. The motion is set up to run back and forth without a seam.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "move-camera",
+      "support": [
+        "add-depth",
+        "keep-it-alive"
+      ],
+      "mood": [
+        "illustration",
+        "cinematic",
+        "calm"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 3,
+      "motion": "loop",
+      "difficulty": 2,
+      "group": "deep-Z push",
+      "why": "'Turn a flat stack of cut-out layers into a shallow 3D diorama': extra props set at different Z depths, then a camera rig null slid sideways with Easy Ease and loopOut('pingpong') so near layers shift more than far ones and the move runs back and forth without a seam",
+      "section": {
+        "file": "psfFQX9HIFk.md",
+        "heading": "Extra 3D props between layers, then a sideways camera-rig move that loops"
+      },
+      "revision": "1cc1ae14",
+      "still": null,
+      "taught_by": 8,
+      "variants": [
+        "05-foreground-parallax-props-duplicated",
+        "10-final-zoom-pass-and-polish"
+      ]
+    },
+    {
+      "id": "06-handheld-camera-wiggle",
+      "video": "psfFQX9HIFk",
+      "n": 6,
+      "name": "Handheld camera shake from a wiggle on the camera's point of interest",
+      "line": "Reach for it when a layered 3D scene already has a camera move and still feels too clean, and you want a faint hand-held sway with no keyframes to manage.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "keep-it-alive",
+      "support": [
+        "add-impact",
+        "move-camera"
+      ],
+      "mood": [
+        "3D",
+        "cinematic",
+        "calm"
+      ],
+      "needs": [
+        "3d-camera"
+      ],
+      "duration": 10,
+      "motion": "loop",
+      "difficulty": 1,
+      "group": "handheld camera wiggle",
+      "why": "'a subtle camera shake ... makes it more realistic': one wiggle(0.5,8) on the camera's Point of Interest gives a layered 3D scene a faint hand-held sway with no keyframes",
+      "section": {
+        "file": "psfFQX9HIFk.md",
+        "heading": "Handheld camera shake from a wiggle on the camera's point of interest"
+      },
+      "revision": "d1b47e9f",
+      "still": null,
+      "taught_by": 3,
+      "variants": [
+        "07-camera-wiggle-shake"
+      ]
+    },
+    {
+      "id": "07-masked-depth-blur-per-layer",
+      "video": "psfFQX9HIFk",
+      "n": 7,
+      "name": "Faked depth of field: masked blur on the backdrop plus a blur value per layer",
+      "line": "Reach for it when a layered 3D scene looks too crisp and flat and you want depth of field without the camera's own depth-of-field switch. Every layer gets its own softness by distance, so you decide what stays sharp.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "add-depth",
+      "support": [
+        "finish-the-look"
+      ],
+      "mood": [
+        "illustration",
+        "cinematic",
+        "soft"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 4,
+      "motion": "still",
+      "difficulty": 2,
+      "group": "per-layer depth blur",
+      "why": "'depth of field without the camera's own depth-of-field switch': a feathered-mask Fast Box Blur adjustment layer softens the backdrop and each layer gets its own blur value by distance, so the author chooses what stays sharp",
+      "section": {
+        "file": "psfFQX9HIFk.md",
+        "heading": "Faked depth of field: masked blur on the backdrop plus a blur value per layer"
+      },
+      "revision": "a4681cc9",
+      "still": null,
+      "taught_by": 2,
+      "variants": [
+        "09-depth-of-field-and-center-blur-mask"
+      ]
+    },
+    {
+      "id": "08-sun-rays-radial-blur-duplicate",
+      "video": "psfFQX9HIFk",
+      "n": 8,
+      "name": "Sun rays from a duplicated layer with a brightest-mode radial blur, masked to the sun",
+      "line": "Reach for it when a flat sunset picture has a visible sun or bright gap and you want light streaking out of it, without a separate light-ray plug-in.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "light-the-hero",
+      "support": [
+        "add-depth",
+        "finish-the-look"
+      ],
+      "mood": [
+        "illustration",
+        "cinematic",
+        "glow"
+      ],
+      "needs": [
+        "illustration"
+      ],
+      "duration": 4,
+      "motion": "still",
+      "difficulty": 2,
+      "group": "radial-blur rays",
+      "why": "'light streaking out of a visible sun without a light-ray plug-in': a duplicate with CC Radial Fast Blur in Brightest mode centred on the sun, masked to a feathered patch around it",
+      "section": {
+        "file": "psfFQX9HIFk.md",
+        "heading": "Sun rays from a duplicated layer with a brightest-mode radial blur, masked to the sun"
+      },
+      "revision": "b26d65bd",
+      "still": null,
+      "taught_by": 1,
+      "variants": []
+    },
+    {
+      "id": "09-jittering-grain-texture-overlay",
+      "video": "psfFQX9HIFk",
+      "n": 9,
+      "name": "Choppy jittering grain overlay in front of a 3D scene",
+      "line": "Finishing layer for a layered 3D scene: a grainy still texture laid over everything so the picture looks printed or filmic, and made to shiver in steps so it feels alive.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "finish-the-look",
+      "support": [
+        "keep-it-alive"
+      ],
+      "mood": [
+        "cinematic",
+        "gritty",
+        "retro"
+      ],
+      "needs": [
+        "photo",
+        "3d-camera"
+      ],
+      "duration": 4,
+      "motion": "loop",
+      "difficulty": 2,
+      "group": "grain-and-glow finish",
+      "why": "'looks printed or filmic, and made to shiver in steps so it feels alive': a grunge texture still on Overlay at 30 %, set nearest the camera and stepped with posterizeTime(8) and wiggle",
+      "section": {
+        "file": "psfFQX9HIFk.md",
+        "heading": "Choppy jittering grain overlay in front of a 3D scene"
+      },
+      "revision": "47d01b3d",
+      "still": null,
+      "taught_by": 4,
+      "variants": []
+    },
+    {
+      "id": "10-3d-title-tag-and-lumetri-grade",
+      "video": "psfFQX9HIFk",
+      "n": 10,
+      "name": "3D title tag in the scene plus a Lumetri adjustment-layer grade",
+      "line": "Finishing a layered 3D camera scene: drop a title into the depth of the scene so the camera move carries it, then unify everything with one grade on top.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "finish-the-look",
+      "support": [
+        "reveal-headline",
+        "add-depth"
+      ],
+      "mood": [
+        "cinematic",
+        "bold"
+      ],
+      "needs": [
+        "type",
+        "3d-camera"
+      ],
+      "duration": 7,
+      "motion": "loop",
+      "difficulty": 2,
+      "group": null,
+      "why": "'finishing a layered 3D camera scene': a 3D title set in the scene's depth so the camera move carries it, then one Lumetri adjustment layer (exposure, S curve, blue shadows) pulls the whole picture together",
+      "section": {
+        "file": "psfFQX9HIFk.md",
+        "heading": "3D title tag in the scene plus a Lumetri adjustment-layer grade"
+      },
+      "revision": "1b7bd7c0",
+      "still": null,
+      "taught_by": 4,
+      "variants": [
+        "03-depth-sandwiched-3d-text",
+        "06-text-sandwiched-between-depth-layers",
+        "09-adjustment-layer-color-grade"
+      ]
+    },
+    {
+      "id": "01-one-node-camera-parented-to-control-null",
+      "video": "sebd9Y_g3g4",
+      "n": 1,
+      "name": "Camera parented to a 3D control null: a 35 mm two-node camera driven by one handle",
+      "line": "Reach for it before any 3D camera move: it gives you one teal \"handle\" layer whose position/rotation carries the whole move, so the camera layer itself stays untouched and moves can later be layered or overlapped on the handle.",
+      "status": "unproven",
+      "kind": "build-aid",
+      "job": null,
+      "support": [],
+      "mood": [
+        "3D",
+        "workflow"
+      ],
+      "needs": [
+        "3d-camera"
+      ],
+      "duration": 0,
+      "motion": "still",
+      "difficulty": 1,
+      "group": null,
+      "why": "setup: a Two-Node 35mm camera parented to a 3D null so later moves are keyed on one handle; the picture is unchanged and the result only shows in the layer stack",
+      "section": {
+        "file": "sebd9Y_g3g4.md",
+        "heading": "Camera parented to a 3D control null: a 35 mm two-node camera driven by one handle"
+      },
+      "revision": "e934ff98",
+      "still": null,
+      "taught_by": 1,
+      "variant_of": "02-camera-with-null-controller",
+      "variants": []
+    },
+    {
+      "id": "02-layered-depth-scene-from-z-spacing",
+      "video": "sebd9Y_g3g4",
+      "n": 2,
+      "name": "Layered depth scene from Z spacing",
+      "line": "Reach for it when flat cut-out artwork (a sky, soft clouds, a hero subject, a word) must feel like a real space once a camera moves through it. Each layer sits at its own Z depth, and the camera's push shows parallax with no black gaps.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "add-depth",
+      "support": [
+        "move-camera",
+        "reveal-headline"
+      ],
+      "mood": [
+        "illustration",
+        "light",
+        "cinematic"
+      ],
+      "needs": [
+        "illustration",
+        "type",
+        "3d-camera"
+      ],
+      "duration": 8,
+      "motion": "one-shot",
+      "difficulty": 2,
+      "group": "deep-Z push",
+      "why": "'feel like a real space once a camera moves through it': sky, clouds, hero and a word each at their own Z, so a camera push slides them past each other with no black gaps",
+      "section": {
+        "file": "sebd9Y_g3g4.md",
+        "heading": "Layered depth scene from Z spacing"
+      },
+      "revision": "e022625a",
+      "still": null,
+      "taught_by": 8,
+      "variant_of": "03-z-depth-push-and-rescale",
+      "variants": []
+    },
+    {
+      "id": "03-fly-toward-camera-keyframes",
+      "video": "sebd9Y_g3g4",
+      "n": 3,
+      "name": "Subject flies toward the camera: Z-position keys with a sharp-peak ease, plus a parented camera push",
+      "line": "Use it when a cut-out subject in a 3D layered scene should arrive hard and then settle, with the camera pushing forward to meet it. The ease is the point: a plain two-key move looks flat, a steep start that decays slowly looks like impact.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "move-camera",
+      "support": [
+        "add-impact",
+        "add-depth"
+      ],
+      "mood": [
+        "light",
+        "3D",
+        "cinematic"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 3,
+      "motion": "one-shot",
+      "difficulty": 3,
+      "group": "3D fly-in",
+      "why": "'a cut-out subject in a 3D layered scene should arrive hard and then settle, with the camera pushing forward to meet it': Z-position keys on the subject and a parented camera null whose speed-graph ease peaks at the first key, so most of the move lands in the first frames",
+      "section": {
+        "file": "sebd9Y_g3g4.md",
+        "heading": "Subject flies toward the camera: Z-position keys with a sharp-peak ease, plus a parented camera push"
+      },
+      "revision": "75c84685",
+      "still": null,
+      "taught_by": 2,
+      "variants": []
+    },
+    {
+      "id": "04-chained-camera-moves-with-overlapping-controls",
+      "video": "sebd9Y_g3g4",
+      "n": 4,
+      "name": "Chained camera moves: a second control null parented above the first, so two moves overlap, with a new backdrop revealed at the speed peak",
+      "line": "Use it to leave one 3D scene and enter another in a single camera travel. The camera pushes forward, then rises through the scene, and a second backdrop sits further along the path so the view arrives in it. One camera cannot hold two overlapping moves, so a second control null above the first carries the second move.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "hand-over",
+      "support": [
+        "move-camera",
+        "add-depth"
+      ],
+      "mood": [
+        "illustration",
+        "cinematic",
+        "3D"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 4,
+      "motion": "transition",
+      "difficulty": 3,
+      "group": null,
+      "why": "'leave one 3D scene and enter another in a single camera travel': a second control null above the first carries an overlapping lift, and a new star-field backdrop swaps in at the speed peak so the view passes from sky into space",
+      "section": {
+        "file": "sebd9Y_g3g4.md",
+        "heading": "Chained camera moves: a second control null parented above the first, so two moves overlap, with a new backdrop revealed at the speed peak"
+      },
+      "revision": "e9a5e188",
+      "still": null,
+      "taught_by": 2,
+      "variants": [
+        "04-eased-camera-move-with-overlapping-null-keys"
+      ]
+    },
+    {
+      "id": "05-fade-in-layers-and-stage-next-scene-assets",
+      "video": "sebd9Y_g3g4",
+      "n": 5,
+      "name": "Fade assets in and out so one scene hands over to the next",
+      "line": "Use it when a 3D camera move carries the picture from one scene to another and the new background or object would otherwise pop in. Short opacity keys on only some layers, with the others left to pass the camera on their own, make the handover read as one flowing move.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "hand-over",
+      "support": [
+        "move-camera"
+      ],
+      "mood": [
+        "cinematic",
+        "illustration",
+        "calm"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 3,
+      "motion": "transition",
+      "difficulty": 2,
+      "group": "staged layer fade",
+      "why": "'Change scene while the camera is moving': short opacity keys on only some 3D layers (the word, the sky, the new planet, with Easy Ease) while the figure and clouds pass the camera on their own, so the next scene's assets arrive in depth instead of popping in",
+      "section": {
+        "file": "sebd9Y_g3g4.md",
+        "heading": "Fade assets in and out so one scene hands over to the next"
+      },
+      "revision": "aa37f30a",
+      "still": null,
+      "taught_by": 1,
+      "variants": []
+    },
+    {
+      "id": "06-text-sandwiched-between-depth-layers",
+      "video": "sebd9Y_g3g4",
+      "n": 6,
+      "name": "Text sandwiched between depth layers",
+      "line": "Reach for it when a headline should sit behind a cut-out subject but in front of the backdrop, so the subject appears to overlap the word. It works inside a 3D camera scene where every layer already has its own Z.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "add-depth",
+      "support": [
+        "reveal-headline",
+        "move-camera"
+      ],
+      "mood": [
+        "cinematic",
+        "dark",
+        "bold"
+      ],
+      "needs": [
+        "3d-camera",
+        "type",
+        "photo"
+      ],
+      "duration": 3,
+      "motion": "one-shot",
+      "difficulty": 3,
+      "group": null,
+      "why": "'headline behind the subject', 'text between the astronaut and the planet': a 3D headline placed by Z so a cut-out subject overlaps the word",
+      "section": {
+        "file": "sebd9Y_g3g4.md",
+        "heading": "Text sandwiched between depth layers"
+      },
+      "revision": "028a2996",
+      "still": null,
+      "taught_by": 1,
+      "variant_of": "10-3d-title-tag-and-lumetri-grade",
+      "variants": []
+    },
+    {
+      "id": "07-puppet-pin-limb-motion",
+      "video": "sebd9Y_g3g4",
+      "n": 7,
+      "name": "Pin-and-pose limb motion on a cutout, looped by reversing keys",
+      "line": "Gives a still cutout of a figure (a floating astronaut) small limb movement so it feels alive inside a 3D camera scene; the pose can be played forwards or backwards to match the camera move.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "keep-it-alive",
+      "support": [
+        "add-impact"
+      ],
+      "mood": [
+        "dark",
+        "cinematic",
+        "3D",
+        "organic"
+      ],
+      "needs": [
+        "character",
+        "3d-camera"
+      ],
+      "duration": 2,
+      "motion": "one-shot",
+      "difficulty": 3,
+      "group": "puppet pins",
+      "why": "'gives a still cutout of a figure small limb movement so it feels alive inside a 3D camera scene': a few puppet pins posed at two times, eased to a hump, and the key order reversible to match the camera",
+      "section": {
+        "file": "sebd9Y_g3g4.md",
+        "heading": "Pin-and-pose limb motion on a cutout, looped by reversing keys"
+      },
+      "revision": "046220ae",
+      "still": null,
+      "taught_by": 2,
+      "variants": []
+    },
+    {
+      "id": "08-feathered-mask-glow-and-camera-shake",
+      "video": "sebd9Y_g3g4",
+      "n": 8,
+      "name": "Feathered planet-edge mask plus a wiggle on the camera's point of interest",
+      "line": "Use it when a cut-out layer (a planet's horizon, a ground strip) has a hard, rough edge that sits against another background, and when a locked-off 3D camera needs a small handheld tremble.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "finish-the-look",
+      "support": [
+        "keep-it-alive",
+        "add-depth"
+      ],
+      "mood": [
+        "cinematic",
+        "soft",
+        "dark"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 2,
+      "motion": "loop",
+      "difficulty": 2,
+      "group": "handheld camera wiggle",
+      "why": "'soften the rough edge where the planet meets space': a Pen-tool mask on the planet layer with Mask Feather 28 px dissolves its hard horizon into the starry sky, then wiggle(1.3,12) on the two-node camera's Point of Interest adds a handheld tremble",
+      "section": {
+        "file": "sebd9Y_g3g4.md",
+        "heading": "Feathered planet-edge mask plus a wiggle on the camera's point of interest"
+      },
+      "revision": "23729a5e",
+      "still": null,
+      "taught_by": 3,
+      "variants": []
+    },
+    {
+      "id": "09-adjustment-layer-color-grade",
+      "video": "sebd9Y_g3g4",
+      "n": 9,
+      "name": "Unify a scene with one adjustment layer: Lumetri shadow tint and a gentle curve",
+      "line": "A scene of separately sourced cut-outs and backgrounds looks pasted together; one grade on top of everything makes them share a colour cast. Reach for it as the last pass before animating the loop or exporting.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "finish-the-look",
+      "support": [
+        "establish-place"
+      ],
+      "mood": [
+        "cinematic",
+        "calm",
+        "illustration"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 4,
+      "motion": "still",
+      "difficulty": 2,
+      "group": null,
+      "why": "'a scene of separately sourced cut-outs looks pasted together': one adjustment layer with Lumetri (shadows toward blue, a gentle two-point curve) gives every layer the same cool cast as the last pass before export",
+      "section": {
+        "file": "sebd9Y_g3g4.md",
+        "heading": "Unify a scene with one adjustment layer: Lumetri shadow tint and a gentle curve"
+      },
+      "revision": "15ef7486",
+      "still": null,
+      "taught_by": 1,
+      "variant_of": "10-3d-title-tag-and-lumetri-grade",
+      "variants": []
+    },
+    {
+      "id": "10-final-zoom-pass-and-polish",
+      "video": "sebd9Y_g3g4",
+      "n": 10,
+      "name": "Closing zoom on the camera rig, eased in the graph editor, plus motion blur and a small drift on one figure",
+      "line": "Finish a 3D camera scene with a closing push of the camera rig toward the scene that eases in fast and settles slowly, then add motion blur and a little drift on one figure.",
+      "status": "unproven",
+      "kind": "technique",
+      "job": "move-camera",
+      "support": [
+        "add-impact"
+      ],
+      "mood": [
+        "cinematic",
+        "3D",
+        "fast"
+      ],
+      "needs": [
+        "illustration",
+        "3d-camera"
+      ],
+      "duration": 4,
+      "motion": "one-shot",
+      "difficulty": 3,
+      "group": "deep-Z push",
+      "why": "'finish a layered 3D scene with a closing push': the camera rig null is keyed forward in Z with a front-loaded bezier ease and the comp's motion blur turned on, so the push through headline and figure smears and lands hard",
+      "section": {
+        "file": "sebd9Y_g3g4.md",
+        "heading": "Closing zoom on the camera rig, eased in the graph editor, plus motion blur and a small drift on one figure"
+      },
+      "revision": "c9eccb14",
+      "still": null,
+      "taught_by": 8,
+      "variant_of": "05-add-depth-props-and-camera-parallax-move",
+      "variants": []
+    },
+    {
       "id": "01-gradient-pill-button-3d-entrance",
       "video": "tYRvoI04pJk",
       "n": 1,
@@ -4198,7 +5275,7 @@
       },
       "revision": "9bd8db71",
       "still": "quality/renders/channel-study/tYRvoI04pJk/proof/01/build.png",
-      "taught_by": 1,
+      "taught_by": 2,
       "variants": []
     },
     {
@@ -4370,7 +5447,7 @@
       },
       "revision": "b8191fd0",
       "still": "quality/renders/channel-study/tYRvoI04pJk/proof/06/build.png",
-      "taught_by": 1,
+      "taught_by": 2,
       "variants": []
     },
     {
