@@ -1,6 +1,6 @@
 {
   "vocab": "jobs-v1",
-  "version": "e11ad8bc",
+  "version": "bb6367b2",
   "jobs": [
     "land-number",
     "count-things",
@@ -862,7 +862,7 @@
         "file": "I5_TTAhPrxI.md",
         "heading": "Prepare crisp, bright layered assets and keep one point of interest"
       },
-      "revision": "dde7136b",
+      "revision": "ab913726",
       "still": null,
       "taught_by": 1,
       "variants": []
@@ -896,7 +896,7 @@
         "file": "I5_TTAhPrxI.md",
         "heading": "Two-node camera under a control null, with layers spread in depth and scale-compensated"
       },
-      "revision": "cbb9ea9d",
+      "revision": "c8fca28d",
       "still": null,
       "taught_by": 8,
       "variant_of": "03-z-depth-push-and-rescale",
@@ -932,7 +932,7 @@
         "file": "I5_TTAhPrxI.md",
         "heading": "Headline text slotted between the sky and the ground so the subject overlaps it"
       },
-      "revision": "2c6747cb",
+      "revision": "ec49b9a7",
       "still": null,
       "taught_by": 1,
       "variant_of": "10-3d-title-tag-and-lumetri-grade",
@@ -969,7 +969,7 @@
         "file": "I5_TTAhPrxI.md",
         "heading": "Eased camera move built on two stacked control nulls"
       },
-      "revision": "79337afa",
+      "revision": "6c7a9d44",
       "still": null,
       "taught_by": 1,
       "variant_of": "04-chained-camera-moves-with-overlapping-controls",
@@ -1005,7 +1005,7 @@
         "file": "I5_TTAhPrxI.md",
         "heading": "Foreground trees at different depths for extra parallax"
       },
-      "revision": "07476a2c",
+      "revision": "f4208632",
       "still": null,
       "taught_by": 8,
       "variant_of": "05-add-depth-props-and-camera-parallax-move",
@@ -1041,7 +1041,7 @@
         "file": "I5_TTAhPrxI.md",
         "heading": "Spread a stack of 3D icons into a row with a multi-layer proportional drag"
       },
-      "revision": "11335804",
+      "revision": "b1e5b79d",
       "still": null,
       "taught_by": 1,
       "variants": []
@@ -1076,7 +1076,7 @@
         "file": "I5_TTAhPrxI.md",
         "heading": "Handheld shake from a wiggle on a two-node camera's point of interest"
       },
-      "revision": "7e8e722d",
+      "revision": "048bb92b",
       "still": null,
       "taught_by": 3,
       "variant_of": "06-handheld-camera-wiggle",
@@ -1111,7 +1111,7 @@
         "file": "I5_TTAhPrxI.md",
         "heading": "Colour grade, edge-only spin blur and colour fringing on stacked adjustment layers"
       },
-      "revision": "d101cca4",
+      "revision": "a439e8ec",
       "still": null,
       "taught_by": 2,
       "variants": []
@@ -1121,7 +1121,7 @@
       "video": "I5_TTAhPrxI",
       "n": 9,
       "name": "Camera depth of field plus a feathered blur band that keeps text and icons readable",
-      "line": "Reach for it when a 3D scene with a camera needs real depth blur on the far and near layers, but the headline and a row of icons in the middle must stay crisp. The blur is then softened further with a masked blur layer.",
+      "line": "Reach for it when a 3D scene needs soft far and near layers while a headline and a row of icons in the middle stay readable: the camera's Depth of Field is tried, found too strong, switched off, and a feathered masked blur band is used instead.",
       "status": "unproven",
       "kind": "technique",
       "job": "add-depth",
@@ -1147,7 +1147,7 @@
         "file": "I5_TTAhPrxI.md",
         "heading": "Camera depth of field plus a feathered blur band that keeps text and icons readable"
       },
-      "revision": "e6bff4bc",
+      "revision": "92af3915",
       "still": null,
       "taught_by": 2,
       "variant_of": "07-masked-depth-blur-per-layer",
@@ -4906,7 +4906,7 @@
         "file": "sebd9Y_g3g4.md",
         "heading": "Camera parented to a 3D control null: a 35 mm two-node camera driven by one handle"
       },
-      "revision": "e934ff98",
+      "revision": "51af9fcb",
       "still": null,
       "taught_by": 1,
       "variant_of": "02-camera-with-null-controller",
@@ -4944,7 +4944,7 @@
         "file": "sebd9Y_g3g4.md",
         "heading": "Layered depth scene from Z spacing"
       },
-      "revision": "e022625a",
+      "revision": "cd4aa4cd",
       "still": null,
       "taught_by": 8,
       "variant_of": "03-z-depth-push-and-rescale",
@@ -4981,7 +4981,7 @@
         "file": "sebd9Y_g3g4.md",
         "heading": "Subject flies toward the camera: Z-position keys with a sharp-peak ease, plus a parented camera push"
       },
-      "revision": "75c84685",
+      "revision": "8ef96a5f",
       "still": null,
       "taught_by": 2,
       "variants": []
@@ -5017,7 +5017,7 @@
         "file": "sebd9Y_g3g4.md",
         "heading": "Chained camera moves: a second control null parented above the first, so two moves overlap, with a new backdrop revealed at the speed peak"
       },
-      "revision": "e9a5e188",
+      "revision": "e6aa60ba",
       "still": null,
       "taught_by": 2,
       "variants": [
@@ -5054,7 +5054,7 @@
         "file": "sebd9Y_g3g4.md",
         "heading": "Fade assets in and out so one scene hands over to the next"
       },
-      "revision": "aa37f30a",
+      "revision": "849aea5f",
       "still": null,
       "taught_by": 1,
       "variants": []
@@ -5091,7 +5091,7 @@
         "file": "sebd9Y_g3g4.md",
         "heading": "Text sandwiched between depth layers"
       },
-      "revision": "028a2996",
+      "revision": "d5c79361",
       "still": null,
       "taught_by": 1,
       "variant_of": "10-3d-title-tag-and-lumetri-grade",
@@ -5128,7 +5128,7 @@
         "file": "sebd9Y_g3g4.md",
         "heading": "Pin-and-pose limb motion on a cutout, looped by reversing keys"
       },
-      "revision": "046220ae",
+      "revision": "58789cdd",
       "still": null,
       "taught_by": 2,
       "variants": []
@@ -5164,7 +5164,7 @@
         "file": "sebd9Y_g3g4.md",
         "heading": "Feathered planet-edge mask plus a wiggle on the camera's point of interest"
       },
-      "revision": "23729a5e",
+      "revision": "b3dc83b6",
       "still": null,
       "taught_by": 3,
       "variants": []
@@ -5199,7 +5199,7 @@
         "file": "sebd9Y_g3g4.md",
         "heading": "Unify a scene with one adjustment layer: Lumetri shadow tint and a gentle curve"
       },
-      "revision": "15ef7486",
+      "revision": "5e86ad6e",
       "still": null,
       "taught_by": 1,
       "variant_of": "10-3d-title-tag-and-lumetri-grade",
@@ -5235,7 +5235,7 @@
         "file": "sebd9Y_g3g4.md",
         "heading": "Closing zoom on the camera rig, eased in the graph editor, plus motion blur and a small drift on one figure"
       },
-      "revision": "c9eccb14",
+      "revision": "fe03eceb",
       "still": null,
       "taught_by": 8,
       "variant_of": "05-add-depth-props-and-camera-parallax-move",

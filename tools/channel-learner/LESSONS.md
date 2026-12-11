@@ -403,6 +403,11 @@ The first video's 25 recipes all passed the check. Building them found three rec
 - **Why.** The explainer plan already ruled out tutorials that need puppet pins placed by hand, but nothing in the lead's steps said so for a single technique inside an otherwise scriptable video.
 - **Rule.** `video-lead.md` ("Rules"): write and check such a recipe, leave it out of the proof stages with `--only`, and name it in the report as unprovable by script. Test in `tests/run-stage.test.mjs`.
 
+### 81. The layout stage edits recipes after their last check, unchecked (3D camera teardown, 2026-12-11)
+- **What happened.** The two drafts were assembled and committed at 00:04; the `layout` stage then rewrote layout lines in eight of their recipes at 00:05. Nothing checked those edits. The next `assemble.mjs` refused all eight ("edited after its check"), and a changed-lines check found three new errors in them: a torso tilt of 30–35° where the crop measures 42–54°, a 28.2 % figure marked "said" that no sentence says, and two stretches said to total 105 s that sum to 95 s. The committed drafts had none of the measured layout lines.
+- **Why.** `video-lead.md` step 6 lists `layout` as a proof stage with no check after it, and assembly came before it.
+- **Rule.** `video-lead.md` step 6: after `layout`, run `check --only` on every recipe it changed (a variant's merge confirmation is carried with a note when its merge lines are unchanged), then assemble again before the art stage. Test in `tests/run-stage.test.mjs`.
+
 ## Running a video
 
 Everything a model does goes through `run-stage.mjs`; the steps without a model (`learn.mjs`, `assemble.mjs`, `proofs/references.mjs`) are plain scripts. From the repository root, with `S` the study folder (for example `~/Assets/comp-room-studies/channel-study/<id>`):

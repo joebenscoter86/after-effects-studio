@@ -687,3 +687,8 @@ test('a puppet-pin technique is written and checked but kept out of the proof st
   assert.match(lead, /puppet pins placed by hand/);
   assert.match(lead, /unprovable by script/);
 });
+
+test('recipes the layout stage changed are checked again before art (lesson 81)', () => {
+  const lead = fs.readFileSync(path.join(PROMPTS, 'video-lead.md'), 'utf8');
+  assert.match(lead, /The `layout` stage writes into recipes after their last check: run `check --only` on every recipe it changed/);
+});
