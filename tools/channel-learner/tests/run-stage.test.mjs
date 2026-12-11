@@ -673,3 +673,17 @@ test('a glow carried to another figure is set to its part\'s measured haze, not 
   const composed = fs.readFileSync(path.join(PROMPTS, '..', '..', '..', 'product', 'arsenal-drafts', 'composed.md'), 'utf8');
   assert.match(composed, /Deep Glow 2 set to recipe 03's measured haze/);
 });
+
+test('a camera move whose values are hidden is given by how far the picture moves (lesson 79)', () => {
+  const distil = fs.readFileSync(path.join(PROMPTS, 'distil.md'), 'utf8');
+  const check = fs.readFileSync(path.join(PROMPTS, 'check.md'), 'utf8');
+  assert.match(distil, /A camera move given by its key times alone/, 'writers are told');
+  assert.match(distil, /how far two named elements at different depths travel/, 'and what to measure');
+  assert.match(check, /key times alone fail/, 'checkers fail key times alone');
+});
+
+test('a puppet-pin technique is written and checked but kept out of the proof stages (lesson 80)', () => {
+  const lead = fs.readFileSync(path.join(PROMPTS, 'video-lead.md'), 'utf8');
+  assert.match(lead, /puppet pins placed by hand/);
+  assert.match(lead, /unprovable by script/);
+});

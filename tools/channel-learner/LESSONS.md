@@ -393,6 +393,16 @@ The first video's 25 recipes all passed the check. Building them found three rec
 - The 24 "matches" on the first video were given before the look line existed.
 - Nothing yet tests the prompts themselves. A cheap test: keep technique 11's first recipe as a fixture and confirm a fresh checker fails it on check 8.
 
+### 79. Camera moves given by their key times alone came out 2 to 10 times too small (3D camera teardown, sebd9Y_g3g4, 2026-12-11)
+- **What happened.** The tutorial sets its control null's moves by dragging in the viewer, and never shows the camera's Zoom or most layer depths. Five recipes (02, 04, 05, 06, 10) passed their checks with the null's key times and with those values under `unknowns`. Every build guessed them. The reviews measured the misses on the played frames: 06's word dropped 1.7 % of the frame height where the tutorial's drops 15 %; 02's figure pulled away from its word by 1.08× where the tutorial's does by 1.22× (an assumed Zoom of 2666.7 against about 1400); 04's lift had none of the late speed-up through the cut; 05's figure was still mid-frame when the dissolve began; 10's push read as a sudden fly-through. All five came back "partly".
+- **Why.** `distil.md` asked for direction and speed of anything that moves, but a camera move's size depends on values the recording hides, and "unknown" read as complete. The check had no line asking how far the picture moves.
+- **Rule.** `distil.md` ("A camera move given by its key times alone") and `check.md` check 10: when any value that sets how far a camera or its null moves is not on screen, the recipe measures on the played frames how far two named elements at different depths travel and how much each grows between the key times, and gives that in `layout` as the target for the unknown values. The sibling video I5_TTAhPrxI's builds were told the same in a lead note before they ran. Test in `tests/run-stage.test.mjs`.
+
+### 80. A puppet-pin technique cannot be built by script (3D camera teardown, sebd9Y_g3g4 07, 2026-12-11)
+- **What happened.** Recipe 07 (limbs posed with puppet pins, eased, then reversed) passed its checks. Its build added the pins with `ADBE FreePin3 PosPin Atom`; they did not bind to the cut-out's mesh (their vertex index is hidden from scripting), nothing moved, and the review could not judge it. The build and review cost $1.03 for nothing.
+- **Why.** The explainer plan already ruled out tutorials that need puppet pins placed by hand, but nothing in the lead's steps said so for a single technique inside an otherwise scriptable video.
+- **Rule.** `video-lead.md` ("Rules"): write and check such a recipe, leave it out of the proof stages with `--only`, and name it in the report as unprovable by script. Test in `tests/run-stage.test.mjs`.
+
 ## Running a video
 
 Everything a model does goes through `run-stage.mjs`; the steps without a model (`learn.mjs`, `assemble.mjs`, `proofs/references.mjs`) are plain scripts. From the repository root, with `S` the study folder (for example `~/Assets/comp-room-studies/channel-study/<id>`):

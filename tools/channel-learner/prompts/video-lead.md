@@ -27,6 +27,7 @@ In a fresh worktree, run `node tools/channel-learner/learn.mjs link <worktree ro
 
 ## Rules
 
+- A technique that rests on puppet pins placed by hand (Puppet Pin tool on a cut-out's joints) cannot be built by script: pins added by script do not bind to the mesh, and the build has nothing moving (lesson 80). Write and check its recipe, leave it out of the proof stages with `--only`, and name it in the report as unprovable by script.
 - When no clean result frame exists for a technique, the recipe says so and names the best frame as a reference, with what in it is not the technique. That passes; a recipe that pretends otherwise does not.
 - No git commands. No After Effects. Do not edit anything tracked except through the assemble step.
 - Do not report back until the runner has finished or stopped, or you can name the recipe and the reason it cannot.
