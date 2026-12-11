@@ -1,25 +1,25 @@
-# Techniques from one video (10 recipes, all unproven)
+# Techniques from one video (10 recipes, 9 proven)
 
-Written by the channel learner from the video's narration and screen together, then checked against the video by a second reader. Every recipe here passed that check; none is in the plugin. `status: proven` means it was built in After Effects from the recipe alone, compared with the tutorial's own result, and accepted by Joe (0 of 10); `status: unproven` means it has not been.
+Written by the channel learner from the video's narration and screen together, then checked against the video by a second reader. Every recipe here passed that check; none is in the plugin. `status: proven` means it was built in After Effects from the recipe alone, compared with the tutorial's own result, and accepted by Joe (9 of 10); `status: unproven` means it has not been.
 
 Each step is marked `said` (narrated), `shown` (on screen; `fNNNNNN` is a frame in the local study folder, frame number divided by the video's frame rate is seconds) or `inferred` (our reading). The `source` and frame references are for checking and stay out of the plugin. Credits: `CREDITS.md`.
 
 | # | Technique | Jobs | Check passed in round | Status |
 |---|---|---|---|---|
-| 01 | Bridge with two slowly converging trains, packed into one pre-comp | layout and repetition; workflow | 3 | unproven |
-| 02 | Two-node 35 mm camera with a null controller and all layers 3D | camera and 3D; workflow | 3 | unproven |
-| 03 | Real depth from flat cut-outs: push layers back in Z, scale them up to refill the frame | camera and 3D; depth and finish; layout and repetition | 5 | unproven |
-| 04 | Gentle wind sway on a palm: CC Bend It with two keys and a ping-pong loop | energy and impact; depth and finish; layout and repetition | 5 | unproven |
-| 05 | Extra 3D props between layers, then a sideways camera-rig move that loops | camera and 3D; layout and repetition; depth and finish | 3 | unproven |
-| 06 | Handheld camera shake from a wiggle on the camera's point of interest | camera and 3D; energy and impact | 2 | unproven |
-| 07 | Faked depth of field: masked blur on the backdrop plus a blur value per layer | depth and finish; camera and 3D | 3 | unproven |
-| 08 | Sun rays from a duplicated layer with a brightest-mode radial blur, masked to the sun | glow and colour; depth and finish | 3 | unproven |
-| 09 | Choppy jittering grain overlay in front of a 3D scene | texture; depth and finish; energy and impact | 4 | unproven |
-| 10 | 3D title tag in the scene plus a Lumetri adjustment-layer grade | type; glow and colour; camera and 3D | 3 | unproven |
+| 01 | Bridge with two slowly converging trains, packed into one pre-comp | layout and repetition; workflow | 5 | proven |
+| 02 | Two-node 35 mm camera with a null controller and all layers 3D | camera and 3D; workflow | 4 | unproven |
+| 03 | Real depth from flat cut-outs: push layers back in Z, scale them up to refill the frame | camera and 3D; depth and finish; layout and repetition | 5 | proven |
+| 04 | Gentle wind sway on a palm: CC Bend It with two keys and a ping-pong loop | energy and impact; depth and finish; layout and repetition | 6 | proven |
+| 05 | Extra 3D props between layers, then a sideways camera-rig move that loops | camera and 3D; layout and repetition; depth and finish | 3 | proven |
+| 06 | Handheld camera shake from a wiggle on the camera's point of interest | camera and 3D; energy and impact | 2 | proven |
+| 07 | Faked depth of field: masked blur on the backdrop plus a blur value per layer | depth and finish; camera and 3D | 4 | proven |
+| 08 | Sun rays from a duplicated layer with a brightest-mode radial blur, masked to the sun | glow and colour; depth and finish | 3 | proven |
+| 09 | Choppy jittering grain overlay in front of a 3D scene | texture; depth and finish; energy and impact | 5 | proven |
+| 10 | 3D title tag in the scene plus a Lumetri adjustment-layer grade | type; glow and colour; camera and 3D | 5 | proven |
 
 ## Bridge with two slowly converging trains, packed into one pre-comp
 id: 01-precomp-looping-moving-layers
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 source: psfFQX9HIFk 54–136 s
 jobs: layout and repetition; workflow
 what it does for a beat: Build a small self-contained animated prop (a structure carrying two moving vehicles) so it can later sit in a 3D scene as a single layer. Reach for it when a scene element needs its own subtle internal motion that stays independent of camera moves.
@@ -61,16 +61,7 @@ steps:
 10. Select all three layers, right-click → Pre-compose, name it with a short descriptive name for the bridge-and-trains group, keep "Move all attributes into the new composition" and "Adjust composition duration to the time span of the selected layers" ticked, leave "Open New Composition" unticked, OK. (menu shown f003979; dialog options shown f004029; name visible only as the breadcrumb in f004216; the keys inside stay, the three layers become one layer)
 11. The comp now holds one layer (the pre-comp) on black. (shown f004216)
 
-layout: All figures measured on the 1920×1080 viewer picture cut from f004216 (crop at full size 874,266,1920,1080 is 1:1 with comp pixels, so crop px = comp px). The frame is at comp time 2;19, with both train keys already near their end; it is a still.
-- Bridge, measured: spans x 57–1865 = 1808 px = 94 % of the picture width, y 287 (top of the train roofs; the bridge deck rail starts at y ≈ 430) to 833 (pillar feet) = 546 px = 50.6 % of the picture height. Centred horizontally within about 1 px offset, vertically centred about 560 px (52 %) because of the +73 px drop. The whole group is therefore sized by the picture width, not the height (about 1.67 × the 1080 px short side wide); in a tall frame scale it to about 94 % of the short side's width.
-- Deck, as shares of the bridge's own height (546 px, roof line y 287 to pillar feet y 833): top rail at y ≈ 430 = 26 % down from the top, deck slab bottom ≈ 565 = 51 % down, so the pillars fill the lower 49 % (picture-height equivalents 40 % and 52 %, valid in 16:9 only), nine pillars below, shaft centres measured at row y=700 on the result crop at x = 153.5, 368, 580, 793.5, 1008, 1224, 1436, 1621, 1778: the first seven are evenly spaced (about 213 px = 11.8 % of the bridge width) and the last two sit closer (gaps 185 and 157 px = 10.2 % and 8.7 % of the bridge width); each pillar shaft about 52–53 px wide (2.9 % of the bridge width) and capped with a flared head and a wider base.
-- Train A, measured: x 211–935 = 724 px = 37.7 % of the width = 40 % of the bridge width. Train B x 998–1721 = 723 px = 37.7 %. Gap between them about 63 px (3.5 % of the bridge width). Roofs top at y ≈ 295–300, about 1.5–2 % of the bridge height below the bridge's top (27 % of the 16:9 picture height); the lower third of each car (wheels, undercarriage) is hidden behind the bridge's rails and deck, which is the result of the bridge being the top layer.
-- Both cars are the same size (same 44.6 % scale) and the same y.
-- Ground: pure black, no shadows, no glow, no grain, no other layers. Lighting is painted into the artwork (warm orange light on the right of pillars, pink-purple shade on the left).
-- Artwork size (inferred): every Properties panel shows anchor point 836 / 470.5, the centre of a 1672 × 941 canvas, so the artworks look like 1672 × 941 canvases: cars at 44.6 % are about 746 px wide canvases, the bridge at 109.5 % about 1831 px.
-- Motion keyed here: each car moves about 31–34 px along x over 82 frames (1.7 % of the width), with ease at both ends; average 0.4 px per frame, the fastest frame about 0.6 px at Easy Ease's 33 % influence (inferred). Convergent, not parallel.
-- Played window (finished scene, not this build): f025445–f025625 (849.0–855.0 s of the video; the narrator says at 14:05 the whole scene is on the loop and goes back and forth). The comp time display reads 0;00;00;21 at f025445 and 0;00;03;16 at f025625, so the preview runs and the trains sit inside it. This is the full composition with a 3D camera, a colour grade, a title, other layers and the loop-back expression added later (another technique), so the trains' drift there is not isolated and can't be compared on its own. Within 54–136 s no frame plays the keys.
-
+layout: measured on the result crop (874,266,1920,1080 of f004216), which is the whole comp: viewer zoom reads 100 %, the comp's black rectangle is fully inside the viewer, and the crop is 1:1 with comp pixels (1920×1080); taken at comp time 2;19 with the cars near the end of their move. Every figure names its base: "comp W/H" = the 1920×1080 comp, "bridge W/H" = the bridge's own visible size, 1808 px wide × 546 px high. Bridge: x 57–1865 = 1808 px = 94 % of comp W, centred within 1 px; y 287 (highest roof edge) to 833 (pillar feet) = 546 px = 50.6 % of comp H, centre about 52 % down comp H (measured). Deck: the top of the rail sits 143 px below the bridge top = 26 % of bridge H (13 % of comp H); the slab's bottom edge is 278 px below the bridge top = 51 % of bridge H (25.7 % of comp H), so the pillars fill the lower 49 % of bridge H (measured). Pillars: nine; shaft centres 213 px apart for the first seven = 11.8 % of bridge W (11.1 % of comp W), the last two closer at about 10 % and 9 % of bridge W; each shaft 52–53 px wide = 2.9 % of bridge W (2.7 % of comp W) (measured). Train A: x 211–935 = 724 px = 37.7 % of comp W (40 % of bridge W); train B: x 998–1721 = 723 px = 37.7 % of comp W (40 % of bridge W); gap between them 63 px = 3.3 % of comp W (measured). Heights: the cars are not level. Train A's roof equipment tops out at y 287 (26.6 % of comp H) and its blue body top is at y 310 (28.7 % of comp H); train B's roof equipment at y 293 (27.1 % of comp H) and its blue body top at y 318 (29.4 % of comp H), so B sits about 6–8 px (0.6–0.7 % of comp H) lower than A (measured; both read from the picture, roofs include the silver roof fittings). Both cars share the deck; the lower third of each car is hidden behind the bridge rails (bridge is the top layer). Ground pure black, no shadow or glow (measured). Drift of each car about 31–34 px = 1.7 % of comp W (not seen in this still; from keyed values, not measured on a frame)
 timing and easing: Keys at 0 and at frame 82 (2;22) on both trains, Position only. F9 Easy Ease on all keys (influence 33.3 %, speed 0, default). The loop-back expression is NOT part of this step (it is added later in the video, in another technique, not here).
 variations: The narrator says to keep the movement subtle and to move the trains a little; the amount (about 33 px) is the author's pick of "subtle". The narrator says to adjust the scale and place things "somewhere here" (1:18–1:23); that these are free to vary is inferred.
 pitfalls: The narrator says only that the reason for pre-composing is coming up (1:11); that it lets the group be handled as one layer in 3D later is my reading (inferred). Nothing else warned.
@@ -110,14 +101,7 @@ steps:
 8. Switch the timeline columns from Modes to Switches (Toggle Switches / Modes at the panel's bottom). (said; shown f005871 — the Parent column now sits next to switches)
 9. Turn on the 3D Layer switch for the three artwork layers and the null. The camera layer has no 3D switch of its own. (said "enable 3D for everything" at 3:09.2; at f005871 cube icons show on rows 1–3 only, rows 4 (null) and 5 (camera) carry a different small three-arrow axis icon in a dotted box, not a cube, so the null's 3D state is not shown and is inferred from the speech. The click or select-all-and-toggle is not shown in a kept frame: inferred)
 10. Viewer set to "Active Camera", 1 View, Classic 3D renderer. (shown f005871; inferred as defaults, no step shown)
-layout: Result frame f005871 (comp picture 1920×1080 in the crop below, 16:9; short side is the 1080 height). All figures measured on that crop.
-- Scene is unchanged by this tip: 3D layers still sit at z 0 and the camera sees them at their original size.
-- Backdrop layer spans about 92 % of the picture width (x 73–1847 of 1920) and about 82 % of its height (y 97–983 of 1080), black outside it; the person layer runs past the top and bottom of the picture (cropped by the frame).
-- Person: about 19 % of the picture width (x 575–935) and fills the full picture height; motorbike beside him about 21 % wide (x 925–1340), from about 40 % (mirror tops, y about 430) to 100 % of the height. Both are layer content of the example, not made by this tip.
-- Bridge precomp: deck and railings run about x 60–1865 (about 94 % of width), deck line at about 47 % of height; the two trains sit on it, together spanning x 215–1715 (78 % of width).
-- No shadows, glow, grain or blur are in the result. A small dotted square over the motorbike (x 960–1060, y 540–640 in the crop) is the null's own outline: the null is a layer, 100 px square (its 3D state is inferred from the speech, not shown: its icon at f005871 is the axis symbol, not a cube), at position 960, 540 (shown f005322, handles at that spot f005644). It is the only trace of the null in the picture and sits inside the result crop; it is a layer outline, not artwork.
-- Camera perspective: 54.43° horizontal angle of view; camera zoom 35/36 × comp width, about 1867 px in a 1920-wide comp (inferred from the dialog's 658.52 mm on a 677.33 mm comp; 1920 px at 72 dpi). In a 1080-wide tall frame keep the 35 mm preset's ratio to comp width (zoom ≈ 0.97 × the width), not the horizontal angle by default; no depth yet means no visible perspective.
-- Layers carry no parent: every Parent column shows "None" at f005871. The topic of this technique says the camera is driven by the null, but the camera is not parented to the null within this 64-second stretch of the video (checked columns at f005322, f005644, f005871, f006126). Parenting (camera or both > null) is therefore not shown; see unknowns.
+layout: the result crop (1920×1080 at 100 % viewer zoom, comp edges inside the viewer) shows the whole 1920×1080 comp, so all shares are of the whole comp; backdrop layer: about 92 % of width (x 73–1847) and 82 % of height (y 97–983), centred, black margin outside it (measured on f005871, shares of the whole comp); person: about 19 % of width (x 575–935), full height and cropped top and bottom by the frame (measured on f005871, shares of the whole comp); motorbike: about 22 % of width (x 925–1340), mirror tops at about 40 % of height down to the bottom edge (measured on f005871, shares of the whole comp); bridge deck line: about 47 % of height, deck and railings about 94 % of width (x 60–1865) (measured on f005871, shares of the whole comp); two trains together: about 78 % of width (x 215–1715) sitting on the deck (measured on f005871, shares of the whole comp); null outline: about 5 % of width and 9 % of height (a 100 px square), top-left corner at about 50 % across and 50 % down, over the motorbike's tail (measured on f005871, shares of the whole comp); no depth yet, so layers keep their original size
 timing and easing: none given (no keyframes in this stretch; comp time display holds at 0;00;02;19).
 variations: none given
 pitfalls: Depth of Field should be off in the dialog if it is on (said). Layers need their 3D switch on or the camera will not move them (said, "enable 3D for everything"; the camera itself has no cube).
@@ -129,7 +113,7 @@ unknowns: Whether and how the camera is linked to the null (parent step not show
 
 ## Real depth from flat cut-outs: push layers back in Z, scale them up to refill the frame
 id: 03-layered-depth-by-z-distance-and-scale
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 variant of: 03-z-depth-push-and-rescale (il_OcNyqDOE #3)
 differs: Shared with the parent: every layer's 3D Layer switch on, Position Z pushed up on the far layers, then Scale raised so each refills the frame, with the main subject left at Z 0 (parent steps 1-3 and 5). Here the backdrop goes to Z 3102 at Scale 372 % and the bridge precomp to Z 571 (later 943.x) at 152.6 % then 167.4 %, and a road plane at Z 87 and 131 %; in the parent the sky goes to Z 7940 at 312 %, the city to Z 4730 at 275 %, the pine to Z 1200 at 114 % and the bare trees to Z 1770 (parent steps 2, 3 and 6). Here nothing is pulled toward the viewer, so no layer takes a negative Z; in the parent the branches sit at Z -1810, the grass at -830 and the stone wall at -600 (parent steps 4). Here the figure is scaled down to 47.9 % and dragged to Position Y 803; in the parent the figures and ledge keep their flat X/Y at Z 0 (parent step 5). Here the stack is only five layers (figure, road, bridge, backdrop, controller null) plus a camera, the camera is a two-node camera parented to the controller null, and the author checks the stack in Custom View 1; the parent has 13 layers, no camera layer (the viewer reads Active Camera (Default), parent ingredients) and no side view. Here the author says to overshoot the scale on purpose because movement is added later (the direction of that movement is not given in this span); the parent says only to scale the pushed layer back up until it fills the frame (parent pitfalls). Here the recipe ends with the controller's Position Z dragged by hand, scrubbed not keyed, to show the layers separating; the parent ends on a static layout and says nothing moves (parent layout and timing and easing).
 source: psfFQX9HIFk 200–370 s
@@ -176,7 +160,7 @@ unknowns: Road's final scale after the "slightly bigger" step; the last digit of
 
 ## Gentle wind sway on a palm: CC Bend It with two keys and a ping-pong loop
 id: 04-wind-sway-bend-ping-pong-loop
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 variant of: 05-looping-wind-sway-rotation (il_OcNyqDOE #05)
 differs: Shared: a two-key ping-pong loop, where the parent keys one property at 0:00 and a second key about a second later and adds `loopOut("pingpong")` to it (parent steps 3 to 5; the same expression as here), so the sway runs for any length from two keys. Differences: here the keyed property is the Bend of CC Bend It, with Start held low on the trunk and End dragged up to the crown, so the trunk stays planted and only the crown leans; in the parent it is Z Rotation of a whole branch layer turning round its anchor, and the parent's anchor point is not shown (its unknowns). Here the keys are -2.0 at frame 0 and 0.5 at about frame 49 (inferred), eased with Easy Ease (hourglass icons shown); in the parent the keys are 123.0 degrees and 134.0 degrees at 0:00 and frame 23, and its step 6 measures them as linear, so its turnarounds are hard. Here the lean is about 1 degree (about 14 comp px at the crown); the parent swings 11 degrees. Here the half-cycle is about 49 frames at 29.97 fps (about 98 frames out and back); the parent's period is 46 frames at 23.976 fps (its timing line). Here the palm is a flat layer in a scene with 3D picture layers; the parent's step 1 describes a 3D layer rotating on Z Rotation. Here the author also says the loop can be pasted onto the Position of two trains; the parent's variations line names only trees as another use.
 source: psfFQX9HIFk 370–445 s
@@ -213,13 +197,7 @@ steps:
 9. Click away, and play: the crown now swings out and back forever from just two keys (said; seen in f013190 where the viewer plays while the comp ruler playhead stays put).
 10. Copy the expression and paste it onto Position of both trains in the bridge pre-composition, so they also move back and forth (said, 7:25.1). Whether those layers already carry keys is not said and not read (unknown); the paste itself is not in the frames I read.
 
-layout: Measured on the result frame f013151 (picture 1920 × 1080 comp, palm alone on black):
-- Palm height about 93 % of the picture height (top at about 3 %, trunk foot at about 97 %), horizontally centred: trunk foot at about 49 % of the width, crown centre at about 51 %. In a 9:16 frame this is a tall element: keep it at about 93 % of the frame height, not a share of width. (measured)
-- Crown about 140 of 640 px across in my 640-wide crop, i.e. about 22 % of the width, about 39 % of the height; trunk about 4 % of the height wide at mid-height and about 7 % at the foot. (measured, rough)
-- Sway: the crown's left and right edges move about 14 comp px (about 1.3 % of the picture height, about 0.7 % of the width), measured between the -2.0 and 0.5 states (f012300 against f012661, crown edges 815→822 px and 1025→1033 px in 1920-wide frames of a picture that is 960 px across). That is a lean change of about 1°. The trunk's lower half and the foot do not move. (measured; angle inferred)
-- The lean is toward screen right at Bend 0.5 and toward left at -2.0 (crown moves right as Bend rises; measured on the same pair).
-- Nothing else on the result frame: no shadow, glow, grain or background shading in this shot; the palm sits on pure black because the palm is soloed. In the finished scene (f011447, an earlier frame, before the effect is added) the palm stands between a bridge with trains behind it and a road in front, a sunset sky behind; this recipe does not make those.
-- Which objects: one layer (the palm) carries the bend. The loop is then copied onto the Position of both trains, so they also shuttle (said); no values given.
+layout: the crop is the whole comp (viewer zoom reads 100 %, the picture's four edges are inside the viewer, 1920 × 1080 comp); palm alone on black. Palm: height about 93 % of the comp height (top about 3 %, trunk foot about 96 %) (measured on f013151, shares of the whole comp); trunk foot centre about 49 % of the width, crown centre about 51 % (measured on f013151, shares of the whole comp); crown about 22 % of the width and about 36 % of the height, top to lowest frond (measured on f013151, shares of the whole comp); trunk about 2 % of the width at mid-height (measured on f013151, shares of the whole comp); sway: crown edges shift about 14 comp px, about 0.7 % of the width, between Bend -2.0 and 0.5, trunk foot unmoved, crown moves right as Bend rises (measured on f012300 against f012661, shares of the whole comp)
 
 timing and easing: Two keys on Bend: -2.0 at frame 0 and 0.5 at about frame 49 (a half-cycle about 1.6 s at 29.97 fps); Easy Ease on both (said "ease"; hourglass icons shown f012831; F9 inferred). Ping-pong then gives a full out-and-back of about 98 frames (3.3 s). The work area runs from frame 0 to about 6;17 (about 197 frames; blue end marker, inferred from the ruler in f012300, f012661, f013190); no other timing given. Speed measured in comp frames, not video time: peak speed of an Easy Ease at influence 33 % is about 1.5 × the average of (2.5 Bend units / 49 frames).
 
@@ -238,7 +216,7 @@ unknowns: the bend values the narrator tests by hand; exact frame of the second 
 
 ## Extra 3D props between layers, then a sideways camera-rig move that loops
 id: 05-add-depth-props-and-camera-parallax-move
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 source: psfFQX9HIFk 445–567 s
 jobs: camera and 3D; layout and repetition; depth and finish
 what it does for a beat: Turn a flat stack of cut-out layers (sky, bridge with trains, road, a person) into a shallow 3D diorama by adding more cut-outs at different depths and sliding a camera rig sideways, so near things shift more than far things. The motion is set up to run back and forth without a seam.
@@ -304,7 +282,7 @@ unknowns: Camera zoom and camera layer values; Z of the figure and road; the pal
 
 ## Handheld camera shake from a wiggle on the camera's point of interest
 id: 06-handheld-camera-wiggle
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 source: psfFQX9HIFk 567–588 s
 jobs: camera and 3D; energy and impact
 what it does for a beat: Reach for it when a layered 3D scene already has a camera move and still feels too clean, and you want a faint hand-held sway with no keyframes to manage.
@@ -337,7 +315,7 @@ unknowns: The camera's own start state before the null (no key values for the nu
 
 ## Faked depth of field: masked blur on the backdrop plus a blur value per layer
 id: 07-masked-depth-blur-per-layer
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 source: psfFQX9HIFk 588–665 s (finished state holds to about 671.7 s, before the author duplicates the bridge layer)
 jobs: depth and finish; camera and 3D
 what it does for a beat: Reach for it when a layered 3D scene looks too crisp and flat and you want depth of field without the camera's own depth-of-field switch. Every layer gets its own softness by distance, so you decide what stays sharp.
@@ -373,7 +351,7 @@ steps:
 10. The standing figure gets no blur (no effect icon on its layer, shown f019995); the motorbike has no layer of its own, so it goes with the figure (inferred). (shown f019995)
 Order done on screen: adjustment layer and its blur, then the mask, then car, road, bridge, palm, one to ten seconds each.
 
-layout: Comp 1920×1080 (picture 1920 wide in the result crop). Measured on f020041 (comp time 0;00;00;00) and f019021 (comp time 0;00;01;11, so the picture sits a few px differently there because of the camera wiggle).
+layout: the crop is the whole comp (viewer reads 100 %, comp edges 586 and 1874 px inside the viewer, crop starts at the comp's top-left); mask top edge: about 50 % down, at the underside of the bridge deck (measured on f020041, shares of the whole comp); bridge deck: rail top about 38 % down to deck underside 50 %, piers repeating about every 12.5 % across (measured on f020041, shares of the whole comp); trains: top about 24 % down, bottom about 43 %, left train 3–45 % across, right train 53–95 % across (measured on f020041, shares of the whole comp); figure: 37–48 % across, from about 45 % down to the bottom edge (measured on f020041, shares of the whole comp); palm: crown 5–25 % across, top about 12 % down, trunk base about 72 % down (measured on f020041, shares of the whole comp); car: starts about 72 % across and 65 % down, runs off the right and bottom edges (measured on f020041, shares of the whole comp); bridge layer pivot gizmo: about 48 % across, 50 % down, near the layer's anchor at the comp centre (measured on f020041, shares of the whole comp)
 - Mask top edge about 50 % of the picture height down (measured f019021: 402 of 133–673 small-frame px, at the underside of the bridge deck). Mask runs wider than the picture on both sides and past the bottom. Feather 48 px = 4.4 % of the picture height, so the soft transition is roughly from 48 % to 52 % down the picture, at its widest.
 - Backdrop blur 4 at comp 1080 high: the far skyline and distant railing under the bridge read as clearly out of focus, tall buildings turned to pastel blocks; the sky above is untouched. (measured by eye)
 - Car: 5 px blur (the car is cropped by the right edge); its tail lights become a soft red smear, plate unreadable. Road: 1.7 only a slight softness at its far edge. Bridge 0.5 and trains: sharp. Palm: blur 2 typed (inferred, never on screen); in f020041 fronds and trunk are smeared, about as soft as the lower backdrop (by eye, not measured as a ramp width).
@@ -401,7 +379,7 @@ unknowns: Exact mask vertices; the adjustment layer's menu path; the palm's pane
 
 ## Sun rays from a duplicated layer with a brightest-mode radial blur, masked to the sun
 id: 08-sun-rays-radial-blur-duplicate
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 source: psfFQX9HIFk 665–717 s
 jobs: glow and colour; depth and finish
 what it does for a beat: Reach for it when a flat sunset picture has a visible sun or bright gap and you want light streaking out of it, without a separate light-ray plug-in.
@@ -461,7 +439,7 @@ unknowns:
 
 ## Choppy jittering grain overlay in front of a 3D scene
 id: 09-jittering-grain-texture-overlay
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 source: psfFQX9HIFk 717–795 s
 jobs: texture; depth and finish; energy and impact
 what it does for a beat: Finishing layer for a layered 3D scene: a grainy still texture laid over everything so the picture looks printed or filmic, and made to shiver in steps so it feels alive.
@@ -499,13 +477,7 @@ steps:
 8. Play it. The texture jumps choppily in position while the picture beneath stays steady. The author calls it a nice detail and moves on. (said)
    - Measured wiggle on the shown frames: the timeline's current-time field reads 0;00;00;00 in f023593 with Position 965.6, 575.9, -1158.8 (the viewer's separate preview time field there reads 0;00;01;01 and the Position row does not update during the preview, so this value belongs to comp time 0;00;00;00); 934.1, 525.8, -1190.6 at timeline time 0;00;00;28 (f023801), i.e. around 960, 540, -1130 give or take about 60 px on X/Y and about 60 on Z. (shown)
 
-layout: 
-- Picture (viewer, comp shown at 100 %) sits in the full 3840 x 2160 frame at x 874, y 266, w 1920, h 1080 (measured from the frame's picture borders).
-- Grain coverage: the halftone dots are visible in all four corners of the picture in f023653 (measured on 300 x 200 corner crops at full size, dot pitch about 8 px of the 3840 frame, i.e. about 4 px of the 1920-wide picture), so the layer covers the whole picture, 100 % of both its width and its height, with the wiggle running. The layer's own edges are never seen, so its apparent size beyond that is not measurable; it is bigger on screen than the picture (inferred).
-- The texture is one layer covering the whole picture (it is over everything, so it affects every object including the foreground car, measured: grain is visible over the blurred car in f023351 at 225 % zoom).
-- At 30 % Overlay the grain is subtle: visible only as a fine dot/halftone texture on the sky and walls when the frame is enlarged (f023351), nearly invisible at full view (f023801). Whole-picture contrast and colour are unchanged to the eye.
-- Wiggle amplitude 100 against a 1920-wide comp is about 5 % of the width, but the layer is at Z about -1130 and 27.1 % scale, so the on-screen jump is smaller than the unit suggests (inferred).
-- Nothing else is added by this technique: no shadow, no glow, no colour change. The scene beneath moves on its own in the played window (palm sways, trains and camera view shift between f023593, f023653 and f023742; blur on the car, sun rays, parallax) from other techniques in the video; these steps do not produce it.
+layout: the result crop is the whole comp (viewer reads 100 %, the picture's four edges are inside the viewer in f023653, and it is 1920 x 1080 against a 1920 x 1080 comp, so one crop pixel is one comp pixel); grain texture layer: covers the full picture, 100 % of width and height, with fine dots visible in all four corners (measured on f023653, shares of the whole comp); grain dot pitch: about 4 px, about 0.2 % of the width (measured on a 160 x 100 crop at the top-left of the result crop, shares of the whole comp); layer's own edges: never visible, so its on-screen size and the pivot distance cannot be measured (not measurable on f023653); wiggle size: amplitude 100 units is about 5 % of the 1920 width, but the layer sits at Z about -1130 and 27.1 % scale so the on-screen jump is smaller (inferred, not measured); grain strength at 30 % Overlay: visible as a faint dot texture on sky and walls, nearly invisible at full view (measured by eye on f023653)
 
 timing and easing: No keyframes. The motion is purely the expression: it updates 8 times a second (about 3.7 frames per update at 29.97 fps), the layer bar spans the whole 10 s comp. Played evidence: the viewer's preview time field reads 0;00;01;01 (f023593), 0;00;02;03 (f023623), 0;00;03;03 (f023653), 0;00;03;29 (f023686) and restarts at 0;00;00;28 (f023801), so the clip plays forward through the window rather than being scrubbed. Playback speed against real time is not measured.
 
@@ -535,11 +507,11 @@ unknowns:
 
 ## 3D title tag in the scene plus a Lumetri adjustment-layer grade
 id: 10-3d-title-tag-and-lumetri-grade
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 source: psfFQX9HIFk 795–869 s
 jobs: type; glow and colour; camera and 3D
 what it does for a beat: Finishing a layered 3D camera scene: drop a title into the depth of the scene so the camera move carries it, then unify everything with one grade on top.
-what it looks like: A bold white all-caps title floats in the pink sky above two trains, sitting in the scene and swinging sideways by about 1.5 % of the picture width with the camera move, against the trains' own swing. The whole picture is a little brighter, more contrasty, with cooler bluish darks, and a fine grain on top. It loops back and forth.
+what it looks like: A bold white all-caps title floats in the pink sky above two trains, sitting in the scene and swinging sideways by about 1.5 % of the picture width with the camera move, against the trains' own swing. The whole picture is a little brighter, more contrasty, with cooler bluish darks, and a fine, regular dot-screen grain over everything (the Overlay texture from technique 09, already in the scene). It loops back and forth.
 
 ingredients:
 - Type tool, text layer — built-in; Layer > New > Text or the T tool (shown f023903: T tool active)
@@ -548,7 +520,7 @@ ingredients:
 - Lumetri Color — stock; effect added from the Effects search on the adjustment layer (shown f024731 search list; effect panel f025308)
 
 steps:
-1. With the scene already built (3D layers, a camera parented to a null, grain layer on top), select the Type tool and click in the viewer, type a short all-caps title (said; a three-word game-style title in the example). (shown f023903 tool, f024197 text layer exists)
+1. With the scene already built (3D layers, a camera parented to a null, and the jittering Overlay grain texture of technique 09 (recipes/09-jittering-grain-texture-overlay.md: texture image, Overlay, 30 % opacity, 3D layer in front of everything, jittering position) already on top; this technique adds no grain of its own, so do not substitute a Noise effect), select the Type tool and click in the viewer, type a short all-caps title (said; a three-word game-style title in the example). (shown f023903 tool, f024197 text layer exists)
    - Font: a heavy display face, Extra Bold style (shown f024197 character panel)
    - Size: 71 px (shown f024197; comp is 1920×1080). This is the setting before the layer was scaled up in 3D (step 4); the target is the final on-screen cap height of about 45 px of 1080 (see layout), not the 71 px figure
    - Fill: white, no stroke (shown f024197)
@@ -569,15 +541,7 @@ steps:
    - Shadows wheel's brightness slider and the other two sliders look at default (inferred)
 10. The view is already on Active Camera by now (done at the end of the title work, step 3; label Active Camera at f024428 through f025308). Close the panel and play: the camera move loops back and forth (said). (shown f025400–f025625)
 
-layout: (all measured on f025595, picture at 874,266 size 1920×1080 in the full frame)
-- Title: spans 26.6 % of the picture width (≈47 % of the picture height); centre at 68.8 % across, 18.3 % down (measured). Cap height about 4.2 % of the picture height (white pixels span y 175–219, 45 px of 1080, measured f025595). Sits above the right-hand train, in sky, clear of the train roofs. Reads as flat, slightly soft, no shadow or glow, no outline.
-- Title motion (measured on settled playback frames f025400, f025445, f025475, f025505, f025535, f025565, f025595, f025625, crop 874,266,1920x1080): the title's left edge sits at x = 1065, 1072, 1087, 1092, 1079, 1063, 1068, 1086 (re-measured: white pixels, same values). Swing about 29 px of 1920 = 1.5 % of the picture width (6 % of the title's own 505 px width); cap top moves 173–180, about 7 px (0.6 % of height). It does not hold still: do not pin it.
-- Direction: the title moves opposite to the trains (right train's left edge; confirmed by a second check; in the same pair f025445→f025505 the figure moves +28 px and the palm +16 px, so the title, +20 px, goes with the palm and figure and by less than the figure): at f025505 the title is 20 px right of f025445 while the right train's left edge went 18 px left (1042 → 1024); at f025565 the title is 9 px left of f025445 and the train edge 6 px left. The text layer is a 3D layer placed in depth in front of the bridge (nearer the camera than the trains), so its parallax differs from theirs. Its depth is read from that parallax: nearer than the trains, about the palm's depth; no Z distance is said beyond the Z 533 in step 4.
-- Whole-picture camera move (measured by cross-correlating played frames f025400, f025445, f025475, f025505, f025535, f025565, f025595, f025625, in 1920×1080 terms): horizontal span palm about 24 px (1.3 % of width), standing figure about 38 px (2 %), right train about 18 px (0.9 %); vertical shift at most about 8 px of 1080 (under 1 %) for all three. It is the move of techniques 2 and 5.
-- Grade look (measured by eye from f024482 before vs f025595 after): overall lighter, with a stronger split between lights and darks, darks (road, car, bridge underside) lean blue/purple instead of brown. Sky stays saturated pink and magenta. Fine halftone-like grain visible across the picture comes from the grain overlay layer made in the previous technique (09), not from the grade; it is slightly more visible after the exposure raise.
-- Traits made by other techniques in this video, present in the result: a camera move with parallax (techniques 2, 5), blurred foreground car and bridge (7), sun-ray glow (8), grain (9). The recipe adds only the title and the grade.
-- Colour note: the pinks and blues are from a screen recording, treat as relative.
-
+layout: crop is the whole comp (1920×1080 comp at 100% zoom, all four comp edges inside the viewer); title: width 26.5% of comp width (x 55.5%–82.0%), cap height 4.1% of comp height (y 16.2%–20.3%), centre at 68.8% across and 18.3% down, in open sky about 4% of height above the right train's roof (measured on f025595, shares of the whole comp); right train: x 53%–95%, y 24.5%–43.5%, left train x 3.6%–46%, gap between the trains about 7% of width (measured on f025595, shares of the whole comp); title swing: about 1.5% of comp width side to side, cap top moving under 1% of height, against palm about 1.3%, figure about 2%, right train about 0.9% (measured over played frames f025400–f025625, shares of the whole comp); grain (from technique 09, measured on f025595 on a flat sky patch 200×200 px at x 800, y 20 of the 1920-wide picture): regular fine dot screen, dot pitch about 4.6 px at 1920 wide (0.24% of width), grid turned about 13–15°, strength about 11 grey levels standard deviation after a 5×5 box high-pass; it covers the whole picture including the trains and the figure; the dots are visible at full size, so a build must show a texture of this strength, not a faint one; title-to-train spacing: title baseline at y 220 of 1080, right train's roof (vent top) at y 263, so the gap is about 43 px = 4% of picture height, about 0.9 title cap heights (measured f025595); grade: no layout figures beyond full-comp coverage of the adjustment layer (anchor and position at the comp centre, shown f024731)
 timing and easing: none given for the title (a static 3D layer). The loop is the earlier camera move, played back and forth (said). Comp time readout in the result window, read on the frames: f025400 0;00;04;26, f025445 0;00;00;21, f025475 0;00;01;19, f025535 0;00;03;27, f025595 0;00;06;01, f025625 0;00;03;16 (re-read, confirmed). It goes up and down, not one way. Low turnaround seen near 0;00;00;21 (f025445 or just before), high turnaround at or beyond 0;00;06;01 (f025595); the exact turnaround times and the period are not read (the display during preview may lag the viewer). Comp is about 10 s.
 variations: a different title; the author says other camera-control moves give many different movements/loops (said). Exposure and curve strengths are taste.
 pitfalls: none given.

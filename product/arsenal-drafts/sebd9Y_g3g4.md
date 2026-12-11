@@ -1,15 +1,15 @@
-# Techniques from one video (10 recipes, all unproven)
+# Techniques from one video (10 recipes, 3 proven)
 
-Written by the channel learner from the video's narration and screen together, then checked against the video by a second reader. Every recipe here passed that check; none is in the plugin. `status: proven` means it was built in After Effects from the recipe alone, compared with the tutorial's own result, and accepted by Joe (0 of 10); `status: unproven` means it has not been.
+Written by the channel learner from the video's narration and screen together, then checked against the video by a second reader. Every recipe here passed that check; none is in the plugin. `status: proven` means it was built in After Effects from the recipe alone, compared with the tutorial's own result, and accepted by Joe (3 of 10); `status: unproven` means it has not been.
 
 Each step is marked `said` (narrated), `shown` (on screen; `fNNNNNN` is a frame in the local study folder, frame number divided by the video's frame rate is seconds) or `inferred` (our reading). The `source` and frame references are for checking and stay out of the plugin. Credits: `CREDITS.md`.
 
 | # | Technique | Jobs | Check passed in round | Status |
 |---|---|---|---|---|
 | 01 | Camera parented to a 3D control null: a 35 mm two-node camera driven by one handle | camera and 3D; workflow | 6 | unproven |
-| 02 | Layered depth scene from Z spacing | camera and 3D; depth and finish; layout and repetition | 8 | unproven |
-| 03 | Subject flies toward the camera: Z-position keys with a sharp-peak ease, plus a parented camera push | camera and 3D; energy and impact | 5 | unproven |
-| 04 | Chained camera moves: a second control null parented above the first, so two moves overlap, with a new backdrop revealed at the speed peak | camera and 3D; transitions | 5 | unproven |
+| 02 | Layered depth scene from Z spacing | camera and 3D; depth and finish; layout and repetition | 8 | proven |
+| 03 | Subject flies toward the camera: Z-position keys with a sharp-peak ease, plus a parented camera push | camera and 3D; energy and impact | 5 | proven |
+| 04 | Chained camera moves: a second control null parented above the first, so two moves overlap, with a new backdrop revealed at the speed peak | camera and 3D; transitions | 5 | proven |
 | 05 | Fade assets in and out so one scene hands over to the next | transitions; camera and 3D | 6 | unproven |
 | 06 | Text sandwiched between depth layers | camera and 3D; depth and finish; type | 9 | unproven |
 | 07 | Pin-and-pose limb motion on a cutout, looped by reversing keys | energy and impact; layout and repetition | 6 | unproven |
@@ -69,7 +69,7 @@ unknowns: Scale of the figure after step 3 (not readable); the sky's 267 % and l
 
 ## Layered depth scene from Z spacing
 id: 02-layered-depth-scene-from-z-spacing
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 variant of: 03-z-depth-push-and-rescale (il_OcNyqDOE #3)
 differs: Shared mechanism: every layer gets the 3D switch, the farthest layer (the sky) is pushed back along Z and then scaled up to fill the frame again, near layers are pulled toward the camera (here only the first cloud goes negative; its two copies go to Z 372.1 and 1116.1, away from the camera), and the main subject stays at Z 0 (the parent's steps 1 to 5). Here the sky goes to Position Z 3750, later 3780, and Scale 370%, where the parent's sky goes to Z 7940 and Scale 312%; the parent's near elements are two foreground branches at Z -1810 (Scale 37%), with grass pulled to Z -830 and a stone wall to Z -600, here one cloud is placed at Z -379.2 and duplicated twice, to Z 372.1 and Z 1116.1 at Scales 194.9% and 295.7%, so the clouds are copies of one cut-out where the parent's layers are different artwork. Here a camera already exists, parented to a 3D null, and the author scrubs the null's Z to check the parallax (Z 419, later 548, unkeyed); the parent has no camera layer and reads Active Camera (Default), and nothing moves in it (its timing line says none given). Here the author warns that a sky scaled only to fill the frame shows black edges once the camera moves, and scales it beyond that; the parent only says a pushed-back layer must be scaled up again. Here a 3D text layer is added behind the figure and above the clouds (Z 1094, later 2471), and the figure is lowered from Y 540 to 662; the parent has no text layer. This recipe also uses Custom View 1 to see the Z spacing from the side; the parent's layout line gives only the default camera view. The camera's Zoom is not on screen here, and the parent's default-camera zoom of 2666.7 px comes from its inferred formula, so no ratio is compared.
 source: sebd9Y_g3g4 164–306 s
@@ -146,7 +146,7 @@ unknowns:
 
 ## Subject flies toward the camera: Z-position keys with a sharp-peak ease, plus a parented camera push
 id: 03-fly-toward-camera-keyframes
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 source: sebd9Y_g3g4 306–378 s
 jobs: camera and 3D; energy and impact
 what it does for a beat: Use it when a cut-out subject in a 3D layered scene should arrive hard and then settle, with the camera pushing forward to meet it. The ease is the point: a plain two-key move looks flat, a steep start that decays slowly looks like impact.
@@ -205,7 +205,7 @@ unknowns:
 
 ## Chained camera moves: a second control null parented above the first, so two moves overlap, with a new backdrop revealed at the speed peak
 id: 04-chained-camera-moves-with-overlapping-controls
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 source: sebd9Y_g3g4 378–540 s
 jobs: camera and 3D; transitions
 what it does for a beat: Use it to leave one 3D scene and enter another in a single camera travel. The camera pushes forward, then rises through the scene, and a second backdrop sits further along the path so the view arrives in it. One camera cannot hold two overlapping moves, so a second control null above the first carries the second move.

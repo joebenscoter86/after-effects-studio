@@ -1,21 +1,21 @@
-# Techniques from one video (10 recipes, all unproven)
+# Techniques from one video (10 recipes, 8 proven)
 
-Written by the channel learner from the video's narration and screen together, then checked against the video by a second reader. Every recipe here passed that check; none is in the plugin. `status: proven` means it was built in After Effects from the recipe alone, compared with the tutorial's own result, and accepted by Joe (0 of 10); `status: unproven` means it has not been.
+Written by the channel learner from the video's narration and screen together, then checked against the video by a second reader. Every recipe here passed that check; none is in the plugin. `status: proven` means it was built in After Effects from the recipe alone, compared with the tutorial's own result, and accepted by Joe (8 of 10); `status: unproven` means it has not been.
 
 Each step is marked `said` (narrated), `shown` (on screen; `fNNNNNN` is a frame in the local study folder, frame number divided by the video's frame rate is seconds) or `inferred` (our reading). The `source` and frame references are for checking and stay out of the plugin. Credits: `CREDITS.md`.
 
 | # | Technique | Jobs | Check passed in round | Status |
 |---|---|---|---|---|
 | 01 | Prepare crisp, bright layered assets and keep one point of interest | camera and 3D; depth and finish; workflow | 7 | unproven |
-| 02 | Two-node camera under a control null, with layers spread in depth and scale-compensated | camera and 3D; layout and repetition; depth and finish | 6 | unproven |
-| 03 | Headline text slotted between the sky and the ground so the subject overlaps it | depth and finish; type; camera and 3D | 6 | unproven |
-| 04 | Eased camera move built on two stacked control nulls | camera and 3D; energy and impact | 9 | unproven |
+| 02 | Two-node camera under a control null, with layers spread in depth and scale-compensated | camera and 3D; layout and repetition; depth and finish | 6 | proven |
+| 03 | Headline text slotted between the sky and the ground so the subject overlaps it | depth and finish; type; camera and 3D | 6 | proven |
+| 04 | Eased camera move built on two stacked control nulls | camera and 3D; energy and impact | 9 | proven |
 | 05 | Foreground trees at different depths for extra parallax | camera and 3D; depth and finish; layout and repetition | 1 | unproven |
-| 06 | Spread a stack of 3D icons into a row with a multi-layer proportional drag | layout and repetition; camera and 3D | 7 | unproven |
-| 07 | Handheld shake from a wiggle on a two-node camera's point of interest | camera and 3D; energy and impact | 6 | unproven |
-| 08 | Colour grade, edge-only spin blur and colour fringing on stacked adjustment layers | glow and colour; depth and finish | 4 | unproven |
-| 09 | Camera depth of field plus a feathered blur band that keeps text and icons readable | depth and finish; camera and 3D | 6 | unproven |
-| 10 | Switch motion blur on across the whole 3D scene, then play the finished camera loop | energy and impact; camera and 3D; depth and finish | 5 | unproven |
+| 06 | Spread a stack of 3D icons into a row with a multi-layer proportional drag | layout and repetition; camera and 3D | 7 | proven |
+| 07 | Handheld shake from a wiggle on a two-node camera's point of interest | camera and 3D; energy and impact | 6 | proven |
+| 08 | Colour grade, edge-only spin blur and colour fringing on stacked adjustment layers | glow and colour; depth and finish | 4 | proven |
+| 09 | Camera depth of field plus a feathered blur band that keeps text and icons readable | depth and finish; camera and 3D | 6 | proven |
+| 10 | Switch motion blur on across the whole 3D scene, then play the finished camera loop | energy and impact; camera and 3D; depth and finish | 5 | proven |
 
 ## Prepare crisp, bright layered assets and keep one point of interest
 id: 01-layered-image-prep-and-scene-principles
@@ -66,7 +66,7 @@ unknowns: The actual prompt text and chat assistant settings; the generator's mo
 
 ## Two-node camera under a control null, with layers spread in depth and scale-compensated
 id: 02-camera-null-rig-and-depth-spacing
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 variant of: 03-z-depth-push-and-rescale (il_OcNyqDOE #3)
 differs: Shared: push the far layers back along Z with the 3D Layer switch on, then scale them up again so they refill the frame, and leave the main subject at Z 0 (the parent's steps 1, 2, 3 and 5). Here the scene is three layers (sky, ground, subject), where the parent turns 13 layers 3D (its step 1), and the picture is built through a real Two-Node 35 mm camera parented to a cyan-labelled null, with a Custom View 1 side view used to place the layers; the parent lists no camera layer and reads "Active Camera (Default)" (its ingredients), and it names no side view (its unknowns say only that default camera is shown). Here the Z spread is subject 0, ground 2555.5, sky 5111.0 with Scale 176.2 % for the ground and 269.2 % for the sky; the parent pushes its sky to Z 7940 and scales it from 76 % to 312 % (its steps 2 and 3). Here nothing is pulled toward the viewer and the subject is scaled down to 33 % and lowered so its base runs off the bottom edge; the parent pulls its foreground branches, grass and wall to negative Z (its step 4) and does not show its figures' Scale (its unknowns). The parent offers no proportional Ctrl+Alt drag of several layers (its steps move each layer on its own); here that is the After Effects 26 option. For the compensating scale, the parent infers a default-camera zoom of 2666.7 px and calls its compensation formula inferred and only roughly followed (its build notes); here the 35 mm camera's zoom of about 1867 px is itself inferred from 35/36 of the comp width, and the final scales were set by eye.
 source: I5_TTAhPrxI 86.0–284.0 s
@@ -116,7 +116,7 @@ unknowns: Final subject Y (only inferred, about 719); the full name of the null 
 
 ## Headline text slotted between the sky and the ground so the subject overlaps it
 id: 03-depth-sandwiched-3d-text
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 variant of: 10-3d-title-tag-and-lumetri-grade (psfFQX9HIFk #10)
 differs: Shared: a white heavy-face title typed with the Type tool, switched to a 3D layer and placed by Z in the depth of a layered camera scene, with no shadow, glow or outline (the parent's steps 1 to 4 and layout: white fill, no stroke, a 3D layer, "flat, slightly soft, no shadow or glow"). Differences: here the title is slotted between two layers (stack subject, hill layer, title, sky layer) so the subject covers the middle letters and the hill crest cuts the foot of the word, with the hill layer dragged down to set the crest; in the parent the text layer sits above the grain layer and below the adjustment layer (step 3) and the title stands clear in the sky with nothing overlapping it. Here the title is two lines in two sizes, left aligned, in SF Pro Black, with the big word about 52 % of the picture width; the parent's is one centred line in an Extra Bold display face at 71 px (step 1), 26.6 % of the picture width (layout). Here the Z is 3683.6 with scale 386.4 % and the author rescales after pushing back (said), against the parent's Z 533 and scale 119 % (step 4, partly clipped, so approximate). Here the result is a still with no camera move yet; the parent's title swings with a looping camera move (layout, timing). The parent also adds a Lumetri adjustment-layer grade (steps 5 to 9); this recipe has no grade.
 source: I5_TTAhPrxI 283.0–339.0 s
@@ -170,7 +170,7 @@ unknowns: The two font sizes typed (212.1 px is only the default); the exact Z t
 
 ## Eased camera move built on two stacked control nulls
 id: 04-eased-camera-move-with-overlapping-null-keys
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 variant of: 04-chained-camera-moves-with-overlapping-controls (sebd9Y_g3g4 #4)
 differs: Shared with the parent: the camera is a child of an inner 3D null, a second null is made by duplicating it with the copy's extra key deleted (parent step 2), the inner null is parented to the new one by pick-whip so the two moves overlap (parent steps 3-4), and the outer move is reshaped in the graph with a sharp early peak and then started a few frames earlier (parent steps 5-6). Differences: here the inner null carries a Y move (offset 0, -272, 0 over about 2:00-2:20, Easy Ease with a stretched ease-in) and the outer null carries the later move; in the parent the inner null carries a Z push (keys at 0 and 3;00, 0, 0, 0 to 0, 0, 950, parent step 1 and step 2 note). Here the outer null's leftover key reads 960, 737, 938 and its second key 960, 779, 156 (later 960, 779, -44), a pull-back that shrinks the statue to about 0.53 of its size while the headline and hills change less; in the parent the outer null starts at 960, 540, -950 and ends at 960, -886, 262, a lift upward and forward (parent steps 2, 4, 10). Here the outer move starts at about 1:10 and, as played in the result, comes to rest by about 3:23-3:26 (a 2.2-2.4 s move; its key was set at 4:26 and later dragged to 3:23); in the parent it runs from about 0;11 to 3;18, slid about 8 frames earlier, which the parent infers from the layer bar (parent step 6). Here nothing is swapped in: it is one continuous glide with no backdrop; the parent drops a star-field backdrop in at about 1;16, at the speed peak of the outer move (parent step 7), which is why the parent is a hand-over and this is a move inside one scene. Both keep the control null at Opacity 0 % (parent step 2; here shown f013580, f013638), so that is shared, not a difference. The order of the two reshaping edits also differs: the parent reshapes the curve (its step 5) and then slides earlier (step 6); here the slide comes first (step 9) and the reshape after (step 10).
 source: I5_TTAhPrxI 339–457 s
@@ -280,7 +280,7 @@ unknowns:
 
 ## Spread a stack of 3D icons into a row with a multi-layer proportional drag
 id: 06-proportional-z-and-x-spread-icon-row
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 source: I5_TTAhPrxI 533–639 s
 jobs: layout and repetition; camera and 3D
 what it does for a beat: Use it when a dozen small flat assets (tool icons, logos, UI chips) must be laid out in a tidy row, or pushed nearer a camera, in one gesture rather than one layer at a time.
@@ -325,7 +325,7 @@ unknowns:
 
 ## Handheld shake from a wiggle on a two-node camera's point of interest
 id: 07-camera-wiggle-shake
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 variant of: 06-handheld-camera-wiggle (psfFQX9HIFk #6)
 differs: Shared: one expression on the Point of Interest of a two-node camera in a 1920x1080 comp, opened with an Alt-click on the stopwatch, amplitude 8, Zoom 1866.7 px and Position 0, 0, -1866.7 with no other keys (the parent's steps 1-3 and layout give wiggle(0.5,8) and the same Zoom and Position). Here the frequency is 1 per second (wiggle(1,8)); in the parent it is 0.5 per second, a swing of about 2 s (parent step 3 and layout). Here the camera is locked off and the shot is otherwise still, so the shake is the only motion; in the parent the scene already has a looping parallax drift under a parented null (parent what it looks like and layout). Here the shake is measured on the picture (offsets up to about 7 px from one reference, a peak step of about 12 px between played frames, every layer moving by the same amount); the parent's 8 px peak is computed and not measured, because it cannot be separated from the loop move (parent layout and unknowns). Here the scene is a title behind a statue with hills and a branch in front, not the parent's street scene.
 source: I5_TTAhPrxI 639–663 s
@@ -371,7 +371,7 @@ unknowns: the layer depths; the seed (random by default); whether the finished p
 
 ## Colour grade, edge-only spin blur and colour fringing on stacked adjustment layers
 id: 08-grade-and-vignette-adjustment-layers
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 source: I5_TTAhPrxI 663–790 s
 jobs: glow and colour; depth and finish
 what it does for a beat: Finishing pass for a finished 3D scene: one adjustment layer grades the whole picture, a second one smears and colour-splits only the outer edges so the middle stays crisp. Reach for it when a layered scene looks flat and "cut out".
@@ -434,7 +434,7 @@ unknowns: Exact Shadows wheel values (only the puck position is seen); exact cur
 
 ## Camera depth of field plus a feathered blur band that keeps text and icons readable
 id: 09-depth-of-field-and-center-blur-mask
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 variant of: 07-masked-depth-blur-per-layer (psfFQX9HIFk #7)
 differs: Shared with the parent's masked-blur adjustment layer: a Fast Box Blur adjustment layer with Iterations 3, Horizontal and Vertical, Repeat Edge Pixels on, and a Rectangle mask in Add mode with Mask Feather (parent steps 3-5). Here the mask is a rectangle drawn around the headline-and-icon band and feathered to 214.1 px on a 1920 px picture, with Blur Radius first pushed high, then 8.7, then 5.5; in the parent the mask's top edge sits about half way down at the underside of the bridge deck, with the other edges outside the picture, feather 48 px and Blur Radius 4.0 (parent steps 3-5). Here the blur softens a band so that text and icons stay readable, and the layer sits just above the meadow layer and below the statue and icons; in the parent it sits directly above the backdrop and below the bridge layer (parent steps 2 and 4, f018522). Here the author first turns the camera's Depth of Field on (Aperture 223.7, Focus Distance 1875.3), finds the headline unreadable and turns it off again; the parent steps only say the author decides not to switch on the camera's depth of field (parent step 1). Here a final step turns the Motion Blur switch on for the 3D layers; the parent's steps have no motion-blur step. The parent also adds separate Fast Box Blur effects on individual layers (car 5, road 1.7, bridge 0.5, palm 2; parent steps 6-9) and this recipe does not.
 source: I5_TTAhPrxI 790–862 s (the camera options and blur layer run to about 857 s; the motion-blur step and the played result come after, about 859–863 s)
@@ -498,7 +498,7 @@ unknowns: how depth of field was turned off between f024278 and f024412 (the cli
 
 ## Switch motion blur on across the whole 3D scene, then play the finished camera loop
 id: 10-motion-blur-and-final-result
-status: unproven
+status: proven (accepted by Joe 2026-12-11: rebuilt in After Effects on generated artwork from this recipe alone, reviewed against the tutorial's result and phone files sent; he said "accept all 20, ship them")
 source: I5_TTAhPrxI 857–898 s
 jobs: energy and impact; camera and 3D; depth and finish
 what it does for a beat: Last step on a camera-move scene that already has depth, a blur band and a grade. It gives moving layers a soft streak, so the camera move reads smooth instead of stepping.

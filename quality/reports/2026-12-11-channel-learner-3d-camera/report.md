@@ -52,8 +52,10 @@ After Effects was used under Joe's no-dialog rule for the night: no file was ope
 
 Claude Code's count from each study's `runs.jsonl`: psfFQX9HIFk $34.75, sebd9Y_g3g4 $38.14, I5_TTAhPrxI $37.01, of $40 each. The 30 match agents ran in this session and are not in those figures. Higgsfield credits for 30 art runs are not counted here. The fix round added $32.16 by the same count, layout re-checks included (sebd9Y_g3g4 to $52.44, I5_TTAhPrxI to $54.87), and the third builds $6.09 more (I5_TTAhPrxI to $60.96).
 
+## Accepted
+
+Joe accepted all 20 matching proofs on 2026-12-11 ("accept all 20, ship them"). Their status lines say so, their stills are in `proof-stills.json`, and the arsenal (175 recipes, 191 stills) and the Claude package are rebuilt. Release tests 125/125, channel-learner tests 260/260. Video 2's drafts had the same unchecked layout-stage edits as lesson 81 (five recipes); they were checked (one fix round on 01) before assembly.
+
 ## Left to do
 
-- Joe's look at the 20 matching proofs (phone files in each study's `proof/phone/`: `cam-*` for psfFQX9HIFk, `edit-02/03/04.mp4` for sebd9Y_g3g4, `scene-*` for I5_TTAhPrxI).
-- I5_TTAhPrxI 01 and 05: new art (dense dark corner foliage; canopy cut-outs with crisp leaf edges), about $2 each. sebd9Y_g3g4 05, 06, 08, 09, 10: one more lead-check-and-rebuild round each, about $2 each; 09 may stay partly while Lumetri's wheels cannot be set by script.
-- After acceptance: status lines, `proof-stills.json`, `arsenal.mjs`, the Claude package, and the explainer plan's tracker.
+- sebd9Y_g3g4 05, 06, 08, 09, 10 and I5_TTAhPrxI 01, 05 stay unproven ("partly"): one more round each when wanted, about $2 apiece; I5_TTAhPrxI 01 and 05 need new art. sebd9Y_g3g4 09 may stay partly while Lumetri's wheels cannot be set by script.
