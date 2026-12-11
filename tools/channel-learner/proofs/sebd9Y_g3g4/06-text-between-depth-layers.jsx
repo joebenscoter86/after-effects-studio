@@ -132,11 +132,14 @@ P.tf(cam, "ADBE Position").setValue([W / 2, H / 2, -ZOOM]);
 cam.autoOrient = AutoOrientType.NO_AUTO_ORIENT; // one-node: looks straight down +Z, no Point of Interest
 cam.parent = nul;
 var np = P.tf(nul, "ADBE Position");
-np.setValueAtTime(0.64, [0, 0, -300]);   // values ASSUMED (not readable); times from the recipe's played state
-np.setValueAtTime(3.17, [0, 0, 0]);
-var ez = [new KeyframeEase(0, 60)];
-np.setTemporalEaseAtKey(1, ez, ez);
-np.setTemporalEaseAtKey(2, ez, ez);
+// Review: the move is large and starts at the cut to space (the headline's in-point, 1.5 s), easing out over ~1.2 s:
+// word top down ~15 % of H, crest ~20 %, word width +13 %. Start state: camera lower (y +DY) and farther back (z -DZ).
+var DY = args.dy || 1040, DZ = args.dz || 530, T0 = 1 + 15 / 29.97, T1 = T0 + (args.dur || 1.2);
+np.setValueAtTime(T0, [0, DY, -DZ]);
+np.setValueAtTime(T1, [0, 0, 0]);
+var ezOut = [new KeyframeEase(args.v0 || 2500, 30)], ezIn = [new KeyframeEase(0, 85)];
+np.setTemporalEaseAtKey(1, ezIn, ezOut);
+np.setTemporalEaseAtKey(2, ezIn, ezIn);
 nul.moveToBeginning();
 cam.moveToBeginning();
 

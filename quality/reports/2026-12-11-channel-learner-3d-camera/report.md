@@ -29,22 +29,31 @@ Every merge was confirmed by a checker; four were refused first (a difference th
 | Video | Matches | Partly | Cannot be judged |
 |---|---|---|---|
 | psfFQX9HIFk | 01, 03–10 (09 and 10 on a rebuild) | none | 02 (setup only, nothing on screen) |
-| sebd9Y_g3g4 | 03 | 02, 04, 05, 06, 08, 09, 10 | 01 (setup only), 07 (puppet pins) |
-| I5_TTAhPrxI | 02, 03, 06, 07, 10 | 01, 04, 05, 08, 09 | none |
+| sebd9Y_g3g4 | 02, 03, 04 (02 and 04 after the fix round) | 05, 06, 08, 09, 10 | 01 (setup only), 07 (puppet pins) |
+| I5_TTAhPrxI | 02, 03, 06, 07, 09, 10 (09 after the fix round) | 01, 04, 05, 08 | none |
 
 - psfFQX9HIFk 09's first build scaled its grain to dots 2.7 times too coarse (the build's miss; rebuilt to 3.9 px against the reference's 3.9). 10's recipe never said what the scene's "grain layer" was; a lead check and a fix round named it as technique 09's texture with its measured pitch and strength, and the rebuild matched.
 - sebd9Y_g3g4: five "partly" share one cause. The author sets the control null by dragging in the viewer, and the camera's Zoom and most layer depths are never on screen, so the recipes gave key times and left the amounts unknown; the builds guessed and moved 2 to 10 times too little (lesson 79). 08 and 09 are build misses (a feather off the rim line and a shake twice the size; a grade stood in by Temperature where Color Balance on the shadows works, as psfFQX9HIFk 10 showed).
 - sebd9Y_g3g4 07 cannot be built by script: puppet pins added by script do not bind to the mesh (lesson 80). The recipe stays written and unproven.
 - I5_TTAhPrxI's builds were given a lead note from lesson 79 before they ran. Their "partly" verdicts are of other kinds: a pull-back read as a flat zoom (01), a move 1.45 times too long (04), a near tree brighter than the far one (05), an edge swirl too strong (08), and depth of field that the recipe turns off (09).
 
-After Effects was used under Joe's no-dialog rule for the night: no file was opened or closed. Each video's project was made with `project.new` over a saved, clean project and saved as that study's `proofs.aep`; the house lock `/tmp/joeb-ae.lock` was held for the whole build stretch and released after. No dialog appeared.
+### Fix round (Joe approved about $30, 2026-12-11)
+
+- Eleven lead checks sent the reviews' measured figures back to the writers (sebd9Y_g3g4 02, 04, 05, 06, 08, 10; I5_TTAhPrxI 01, 04, 05, 08, 09), and sebd9Y_g3g4 09 got a lead note (Color Balance on the shadows, not Temperature). All passed changed-lines checks, merges still confirmed, after one to six rounds.
+- I5_TTAhPrxI 09: the writer checked the tutorial's frames and found Depth of Field really is off in the result; the soft branches and grass come from the layers' own blur. The rebuild, set to that, matches.
+- sebd9Y_g3g4 02 (parallax growth 1.51× / 1.20× against 1.5× / 1.23×) and 04 (the lift's whip through the cut) now match.
+- Still partly, each closer: sebd9Y_g3g4 05 (the new scene sits frozen behind the dissolve), 06 (camera move about two thirds of the tutorial's; the earlier targets were measured mid-move), 08 (feather band about 40 % as wide), 09 (the Color Balance stand-in tints whites pink), 10 (no downward sink, move over too soon). I5_TTAhPrxI 01 (in 9:16 the hero hides the icons and headline), 04 (opening ease symmetric), 05 (whole-tree art where the tutorial shows a canopy from below), 08 (channel split three times too wide). For I5_TTAhPrxI 01, 04 and 05 the recipes are fixed and checked again (tall-frame layout, head path, canopy shape) and 08 has a lead note with the tutorial's offsets; their third builds have not run.
+- The headless runs stopped once mid-round when their login expired; Joe signed in again and the round carried on.
+- Re-assembling found eight recipes the `layout` stage had changed after their checks, so last night's committed drafts lacked those layout lines; a changed-lines check found three wrong figures in them (lesson 81, now a rule). Fixed, checked, drafts and catalog rebuilt.
+
+After Effects was used under Joe's no-dialog rule for the night: no file was opened or closed. Each video's project was made with `project.new` over a saved, clean project and saved as that study's `proofs.aep`; the house lock `/tmp/joeb-ae.lock` was held for the whole build stretch and released after. No dialog appeared. In the fix round, with Joe back, AE moved between the two studies with `project.open` on saved, clean projects (no prompt), under the lock, and both projects were left saved.
 
 ## Cost
 
-Claude Code's count from each study's `runs.jsonl`: psfFQX9HIFk $34.75, sebd9Y_g3g4 $38.14, I5_TTAhPrxI $37.01, of $40 each. The 30 match agents ran in this session and are not in those figures. Higgsfield credits for 30 art runs are not counted here.
+Claude Code's count from each study's `runs.jsonl`: psfFQX9HIFk $34.75, sebd9Y_g3g4 $38.14, I5_TTAhPrxI $37.01, of $40 each. The 30 match agents ran in this session and are not in those figures. Higgsfield credits for 30 art runs are not counted here. The fix round added $32.16 by the same count, layout re-checks included (sebd9Y_g3g4 to $52.44, I5_TTAhPrxI to $54.87).
 
 ## Left to do
 
-- Joe's look at the 15 matching proofs (phone files in each study's `proof/phone/`: `cam-*` for psfFQX9HIFk, `edit-03.mp4` for sebd9Y_g3g4, `scene-*` for I5_TTAhPrxI).
-- The 12 "partly" proofs need fix rounds past the $40 budgets: sebd9Y_g3g4 needs lead checks for 02, 04, 05, 06 and 10 under lesson 79, then rebuilds; the rest are rebuilds. Roughly $2 to $3 each.
+- Joe's look at the 18 matching proofs (phone files in each study's `proof/phone/`: `cam-*` for psfFQX9HIFk, `edit-02/03/04.mp4` for sebd9Y_g3g4, `scene-*` for I5_TTAhPrxI).
+- I5_TTAhPrxI 01, 04, 05, 08: third builds against the fixed recipes and notes, about $8. sebd9Y_g3g4 05, 06, 08, 09, 10: one more lead-check-and-rebuild round each, about $2 each; 09 may stay partly while Lumetri's wheels cannot be set by script.
 - After acceptance: status lines, `proof-stills.json`, `arsenal.mjs`, the Claude package, and the explainer plan's tracker.

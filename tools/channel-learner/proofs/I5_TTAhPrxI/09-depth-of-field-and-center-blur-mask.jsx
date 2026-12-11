@@ -118,10 +118,24 @@ for (i = 0; i < 11; i++) {
 // branches: corner-anchored, nearest, about 105 % of the comp width
 var bl = c.layers.add(importArt("branch-left.png")); bl.name = "branch L";
 P.tf(bl, "ADBE Anchor Point").setValue([0, 0, 0]);
-put(bl, 0, 0, -400, args.branchPct || 110);
+put(bl, 0, 0, -400, args.branchPct || 55);
 var br = c.layers.add(importArt("branch-right.png")); br.name = "branch R";
 P.tf(br, "ADBE Anchor Point").setValue([1024, 0, 0]);
-put(br, W, 0, -400, args.branchPct || 110);
+put(br, W, 0, -400, args.branchPct || 55);
+
+// Layer blur on the far/near layers (lead notes: DoF stays off; branches and grass get their softness from their own Fast Box Blur). args.noblur skips it (baseline).
+function layerBlur(l, r, edge) {
+  if (args.noblur) return;
+  var e = P.effect(l, "Fast Box Blur");
+  e.property("Blur Radius").setValue(r);
+  e.property("Iterations").setValue(3);
+  e.property("Blur Dimensions").setValue(1);
+  e.property("Repeat Edge Pixels").setValue(edge ? 1 : 0);
+}
+layerBlur(bl, args.branchBlur || 6, false);
+layerBlur(br, args.branchBlur || 6, false);
+layerBlur(md, args.meadowBlur || 3, true);
+layerBlur(bd, args.backdropBlur || 2, true);
 
 // order top to bottom: branch R, branch L, icons (11..1), statue, blur band, headline 2, headline 1, meadow, backdrop
 bd.moveToEnd();

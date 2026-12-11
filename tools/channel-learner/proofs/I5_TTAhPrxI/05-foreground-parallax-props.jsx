@@ -5,8 +5,8 @@
 // camera Zoom/distances re-derived so the near tree is ~1.5x the short side tall (recipe layout); statue pushed back so the trees do not swallow the frame at the start.
 $.evalFile(args.prelude);
 
-var ZM = 8600;                 // camera Zoom (a length)
-var D_S = 2500, D_E = 8000;    // camera distance at start / at rest
+var ZM = 7000;   // fourth run: 8600 -> 4700 so the trees render at ~0.66 x the width (review: first-run K 1.28 made them 1.2 x)                 // camera Zoom (a length)
+var D_S = 2500, D_E = 8000; // third run: D_S 2500 -> 1900 so the moved near tree is off-frame at the start   // camera distance at start / at rest
 var CX = 540, CY = 960;
 var Z1 = -1288, Z2 = -999.3;   // recipe values (negative = towards the camera)
 var Z_STATUE = 3000, Z_HILL = 3600, Z_TITLE = 4500, Z_SKY = 6000;
@@ -44,8 +44,8 @@ place(sky, [CX, CY, Z_SKY], 143.6 / K(Z_SKY) * 1.05);
 // title between sky and hill: 7 % of the height, 30 % down
 var fnt = args.font || "ArialRoundedMTBold";
 var head = P.text(c, "MOTION", { size: 100, font: fnt, color: [1, 1, 1], name: "title", pos: [0, 0] });
-var hs = 140 / 100 / K(Z_TITLE) * 100;
-place(head, [CX, wy(650, Z_TITLE), Z_TITLE], hs);
+var hs = 110 / 100 / K(Z_TITLE) * 100;
+place(head, [CX, wy(740, Z_TITLE), Z_TITLE], hs);
 var tsh = P.effect(head, "ADBE Drop Shadow");
 tsh.property("Shadow Color").setValue([0.05, 0.25, 0.12]);
 tsh.property("Opacity").setValue(150);
@@ -69,16 +69,16 @@ var treeSrc = importArt("tree.png");
 var treeR = c.layers.add(treeSrc); treeR.name = "TECH TREE R";
 treeR.threeDLayer = true;
 P.tf(treeR, "ADBE Anchor Point").setValue([448, 1120, 0]);
-var T_R = args.treeR || [1340, 1430];   // screen position of the anchor at rest
-var T_L = args.treeL || [-250, 1400];
+var T_R = args.treeR || [1320, 1300];   // screen position of the anchor at rest
+var T_L = args.treeL || [-310, 1240];
 P.tf(treeR, "ADBE Position").setValue([wx(T_R[0], Z1), wy(T_R[1], Z1), Z1]);
 P.tf(treeR, "ADBE Scale").setValue([112.89, 112.89, 112.89]);
 var bl = P.effect(treeR, "ADBE Gaussian Blur 2");
 bl.name = "TECH near softness";
-bl.property("Blurriness").setValue(2.4);   // about 3.5 px on screen at rest (x 1.1289 x 1.28)
+bl.property("Blurriness").setValue(3);   // about 3.5 px on screen at rest (x 1.1289 x 1.28)
 var ex = P.effect(treeR, "ADBE Exposure2");
 ex.name = "TECH near grade";
-ex.property("Exposure").setValue(-1.4);
+ex.property("Exposure").setValue(args.exp !== undefined ? args.exp : -5);   // third run: was -1.4, too light on this art
 
 var treeL = treeR.duplicate();
 treeL.name = "TECH TREE L";
@@ -87,6 +87,19 @@ efx.property("TECH near grade").remove();
 treeL.property("ADBE Effect Parade").property("TECH near softness").remove();
 P.tf(treeL, "ADBE Position").setValue([wx(T_L[0], Z2), wy(T_L[1], Z2), Z2]);
 P.tf(treeL, "ADBE Scale").setValue([114.29, 114.29, 114.29]);
+
+// third run: the recipe says no trunk shows (each tree hangs in from beyond the top edge). The art has a trunk to the image bottom,
+// so a feathered mask on each tree ends it just under the lowest leaves (image y, 896 x 1120 space).
+function trunkCut(layer, yCut) {
+  var m = layer.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
+  var shp = new Shape();
+  shp.vertices = [[-600, -600], [1500, -600], [1500, yCut], [-600, yCut]];
+  shp.closed = true;
+  m.property("ADBE Mask Shape").setValue(shp);
+  m.property("ADBE Mask Feather").setValue([args.cutFeather || 80, args.cutFeather || 80]);
+}
+trunkCut(treeR, args.cutR || 755);
+trunkCut(treeL, args.cutL || 770);
 
 // layer order, top to bottom: TREE R, TREE L, STATUE, HILL, title, SKY
 treeR.moveToBeginning();
@@ -101,8 +114,8 @@ var cam = c.layers.addCamera("Camera 1", [CX, CY]);
 cam.autoOrient = AutoOrientType.NO_AUTO_ORIENT;
 cam.property("ADBE Camera Options Group").property("ADBE Camera Zoom").setValue(ZM);
 var cp = P.tf(cam, "ADBE Position");
-cp.setValueAtTime(args.t0 || 1.0, [CX, CY, -D_S]);
-cp.setValueAtTime(args.t1 || 3.4, [CX, CY, -D_E]);
+cp.setValueAtTime(args.t0 || 1.95, [CX, CY, -D_S]);
+cp.setValueAtTime(args.t1 || 3.1, [CX, CY, -D_E]);
 var ez = new KeyframeEase(0, 76);
 cp.setInterpolationTypeAtKey(1, KeyframeInterpolationType.BEZIER, KeyframeInterpolationType.BEZIER);
 cp.setInterpolationTypeAtKey(2, KeyframeInterpolationType.BEZIER, KeyframeInterpolationType.BEZIER);

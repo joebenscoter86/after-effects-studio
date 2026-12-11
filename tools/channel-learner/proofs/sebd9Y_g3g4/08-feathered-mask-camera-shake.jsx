@@ -45,8 +45,9 @@ P.tf(pl, "ADBE Scale").setValue([105, 105, 105]);
 P.tf(pl, "ADBE Position").setValue([540, 933, 0]);
 
 // mask: arc just above the rim glow (glow starts y 1480 at the centre, 1570 at the sides), closed underneath
-var vs = [], xs = [-60, 100, 270, 540, 810, 980, 1140], k = (1575 - 1485) / (540 * 540), j, dx;
-for (j = 0; j < xs.length; j++) { dx = xs[j] - 540; vs.push([xs[j], 1485 + k * dx * dx]); }
+// run 5: the path rides the rim's brightest line (measured: peak y 1520 centre, 1558 at x 200, 1593 at x 60), k = 3.2e-4
+var vs = [], xs = [-60, 100, 270, 540, 810, 980, 1140], k = 3.2e-4, j, dx;
+for (j = 0; j < xs.length; j++) { dx = xs[j] - 540; vs.push([xs[j], 1520 + k * dx * dx]); }
 vs.push([1140, 2100]); vs.push([-60, 2100]);
 var shp = new Shape();
 shp.vertices = vs;
@@ -81,7 +82,7 @@ cam.property("Camera Options").property("Zoom").setValue(ZOOM);
 P.tf(cam, "ADBE Position").setValue([540, 960, -ZOOM]);
 var poi = cam.property("ADBE Transform Group").property("Point of Interest");
 poi.setValue([540, 960, 0]);
-if (!args.before) poi.expression = "wiggle(1.3,12)";
+if (!args.before) poi.expression = "wiggle(1.3,6.75)"; // 12 scaled 0.5625 with the scene (Zoom 1866.7 -> 1050): same angle as the tutorial's
 
 var r = wd.sourceRectAtTime(0, false);
 return { comp: c.name, id: c.id, layers: c.numLayers, feather: FEATHER, wordW: r.width * wd.property("ADBE Transform Group").property("ADBE Scale").value[0] / 100, wordH: r.height, font: wd.property("ADBE Text Properties").property("ADBE Text Document").value.font };

@@ -4,10 +4,11 @@
 // args: prelude (path to prelude.jsx), art (folder holding sky.png, cloud.png, figure.png), font (optional)
 $.evalFile(args.prelude);
 
-var ZOOM = 2666.7; // ASSUMED: recipe never shows the tutorial camera's Zoom; the 1920-wide default is kept so the recipe's Z values keep their ratios.
+var ZOOM = 1400; // review target: camera about 1400 px from the figure so a push of ~470 grows the figure 1.5x and the word 1.23x (was ASSUMED 2666.7, too weak).
 var NAME = "02 layered depth scene";
 var c;
 var CX = 540, CY = 960;
+var FIGS = (args.figScale || 112);
 
 // --- art import into folder "art 02" (own folder: cleared and re-imported on a re-run) ---
 var i, it, folder = null;
@@ -29,11 +30,14 @@ function imp(n) {
 var skyF = imp("sky.png"), cloudF = imp("cloud.png"), figF = imp("figure.png");
 
 // --- cloud cut-out precomp: the cloud at 60% (art sizing, so the recipe's Scale values stay literal) ---
-var CK = 0.6;
+var CK = 0.72;
+var PUSH = 470;
 var pre = P.freshComp("02 cloud cut-out", Math.round(1024 * CK), Math.round(688 * CK), 29.97, 5.005, [0, 0, 0]);
 var pl = pre.layers.add(cloudF);
 P.tf(pl, "ADBE Scale").setValue([CK * 100, CK * 100]);
 P.tf(pl, "ADBE Position").setValue([pre.width / 2, pre.height / 2]);
+var bc = P.effect(pl, "ADBE Brightness & Contrast 2"); // lift the grey-blue underside: review wants bright white clouds
+bc.property(1).setValue(80); bc.property(2).setValue(25);
 pre.parentFolder = folder;
 
 c = P.freshComp(NAME, 1080, 1920, 29.97, 5.005, [0, 0, 0]);
@@ -67,15 +71,15 @@ function cloudPos(zv, sc, tx, ty) { // screen target of the layer centre -> laye
   return [CX + (tx - CX) / f, CY + (ty - CY) / f];
 }
 var far = c.layers.add(pre); far.name = "cloud far";
-var p3 = cloudPos(1116.1, 295.7, 260, 40);
+var p3 = cloudPos(1116.1, 295.7, 470, 110);
 place(far, [p3[0], p3[1], 1116.1], 295.7);
-P.tf(far, "ADBE Opacity").setValue(60);
+P.tf(far, "ADBE Opacity").setValue(100);
 P.effect(far, "Gaussian Blur").property("Blurriness").setValue(6);
 var mid = c.layers.add(pre); mid.name = "cloud mid";
-var p2 = cloudPos(372.1, 194.9, 150, 1500);
+var p2 = cloudPos(372.1, 194.9, 160, 1560);
 place(mid, [p2[0], p2[1], 372.1], 194.9);
 var near = c.layers.add(pre); near.name = "cloud near"; // mirrored against the mid copy
-var p1 = cloudPos(-379.2, 133.5, 880, 1700);
+var p1 = cloudPos(-379.2, 133.5, 900, 1720);
 place(near, [p1[0], p1[1], -379.2], 133.5);
 P.tf(near, "ADBE Scale").setValue([-133.5, 133.5, 133.5]);
 
@@ -86,18 +90,18 @@ var fontUsed = word.property("ADBE Text Properties").property("ADBE Text Documen
 var w0 = word.sourceRectAtTime(0, false).width;
 var f = zf(1094);
 var ws = (1080 * 0.66) / (w0 * f) * 100; // 66% of frame width on screen
-var wy = CY + (700 - CY) / f;            // vertical middle at about 36% of frame height (brief says 40%; raised so more letters read)
+var wy = CY + (830 - CY) / f;            // vertical middle at 43% (recipe 41-44%; 44% with the arm that high hid every letter, 41% left the helmet clear of it) of frame height (review target)
 place(word, [CX, wy, 1094], ws);
 
 // --- figure: Z 0, 136% of file size (content about 85% of frame width), body centre near 55% height ---
 var fg = c.layers.add(figF);
 fg.name = "figure";
-place(fg, [CX, 1038, 0], 136);
+place(fg, [CX, 1085, 0], FIGS);
 
 // --- the scrub: null Z 0 -> 548 -> 0 (substitute for the author's unkeyed hand scrub) ---
 var np = P.tf(nul, "ADBE Position");
 np.setValueAtTime(0, [CX, CY, 0]);
-np.setValueAtTime(2.5, [CX, CY, 548]);
+np.setValueAtTime(2.5, [CX, CY, PUSH]);
 np.setValueAtTime(5.0, [CX, CY, 0]);
 
 // stack: figure, word, near, mid, far, sky, null, camera

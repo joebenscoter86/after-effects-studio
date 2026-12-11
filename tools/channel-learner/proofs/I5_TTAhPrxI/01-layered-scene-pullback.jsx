@@ -91,36 +91,56 @@ fillOf(icons, [1, 1, 1]);
 flat(icons.layer);
 
 // hero: figure x 106-612 of 752 (width 506) -> 42% of comp width = 454 px => scale 90%
-var hs = 0.9;
-var hero = place(C, items["hero"], "HERO", [376, 672], [529 + (376 - 359) * hs, 518 - 24 * hs + 672 * hs], 90);
+var hs = 1.25;  // rebuild: hero runs off the bottom edge, top stays ~27% down
+var hero = place(C, items["hero"], "HERO", [376, 672], [529 + (376 - 359) * hs, 518 - 24 * hs + 672 * hs], hs * 100);
 
-var fl = place(C, items["foliage-left"], "FOLIAGE L", [0, 0], [0, 0], 55);
+var fl = place(C, items["foliage-left"], "FOLIAGE L", [0, 0], [-125, -150], 50);
 blur(fl, 60);
-var fr = place(C, items["foliage-right"], "FOLIAGE R", [1023, 0], [1080, 0], 55);
+var fr = place(C, items["foliage-right"], "FOLIAGE R", [1023, 0], [1400, 20], 75);
 blur(fr, 60);
 
-// pull-back null at the hero
-var nul = C.layers.addNull();
-nul.name = "pull-back null";
-P.tf(nul, "ADBE Anchor Point").setValue([540, 900]);
-P.tf(nul, "ADBE Position").setValue([540, 900]);
-var n;
-for (n = 1; n <= C.numLayers; n++) {
-  if (C.layer(n) !== nul) C.layer(n).parent = nul;
+// PARALLAX pull-back (rebuild): no shared parent. Each layer gets its own scale keys about its own fixed screen point Q.
+// Recipe rates (end/start): hero 0.50, headline 0.82, icon row ~0.82, hills crest moves ~3% of height, sky none.
+// Timing (recording s minus 21.6): hold to 0.6, hard pull to 1.6, creep to 2.2. u = share of the move done (from the old 205/205/144/111/100 figure widths).
+var T = [0, 0.6, 1.2, 1.6, 2.2];
+var U = [0, 0, 0.581, 0.905, 1];
+function ease(prop, n) {
+  var ez = new KeyframeEase(0, 40), arr = [], j;
+  for (j = 0; j < n; j++) arr.push(ez);
+  prop.setTemporalEaseAtKey(2, arr, arr);
+  prop.setTemporalEaseAtKey(5, arr, arr);
 }
-// recording seconds minus 21.6: hold to 0.6, pull hard to 1.6, creep to 2.2. Figure width 37/37/26/20/18 % -> scale 205/205/144/111/100
-var sc = P.tf(nul, "ADBE Scale");
-sc.setValueAtTime(0, [205, 205, 205]);
-sc.setValueAtTime(0.6, [205, 205, 205]);
-sc.setValueAtTime(1.2, [144, 144, 144]);
-sc.setValueAtTime(1.6, [111, 111, 111]);
-sc.setValueAtTime(2.2, [100, 100, 100]);
-sc.setValueAtTime(4.4, [100, 100, 100]);
-var ez = new KeyframeEase(0, 40);
-var lin = new KeyframeEase(0, 0.1);
-sc.setTemporalEaseAtKey(2, [ez, ez, ez], [ez, ez, ez]);
-sc.setTemporalEaseAtKey(5, [ez, ez, ez], [ez, ez, ez]);
-nul.enabled = false;
+function para(layer, Q, r) {
+  var sp = P.tf(layer, "ADBE Scale"), pp = P.tf(layer, "ADBE Position");
+  var s0 = sp.value, p0 = pp.value, t, k;
+  for (t = 0; t < 5; t++) {
+    k = 1 + (r - 1) * (1 - U[t]);
+    sp.setValueAtTime(T[t], [s0[0] * k, s0[1] * k, s0[2]]);
+    pp.setValueAtTime(T[t], [Q[0] + (p0[0] - Q[0]) * k, Q[1] + (p0[1] - Q[1]) * k]);
+  }
+  ease(sp, 3); ease(pp, 1);
+}
+para(hero, [540, 900], 2.0);                 // hero 0.50
+para(wordA, [540, 700], 1 / 0.82);           // headline 0.82
+para(wordB, [540, 700], 1 / 0.82);
+para(icons.layer, [540, 700], 1 / 0.82);     // icon row rises from the bottom, 0.82
+para(hills, [540, 700], 1.15);               // crest ~ +3% of height at the start, ends at 50%
+// foliage grows in from outside the corners: own keys (off at 0.6, a sliver at 1.4, full at 2.2)
+function foliageIn(layer, dx) {
+  var pp = P.tf(layer, "ADBE Position"), sp = P.tf(layer, "ADBE Scale");
+  var p0 = pp.value, s0 = sp.value;
+  var ks = [[0, 1.0, 1.0], [0.6, 1.0, 1.0], [1.4, 0.8, 0.8], [2.2, 0, 0]];
+  var q;
+  for (q = 0; q < ks.length; q++) {
+    var f = ks[q][1] > 0.99 ? 1 : (ks[q][1] > 0 ? 0.78 : 0);
+    var ox = dx * (q < 2 ? 1.0 : (q == 2 ? 0.78 : 0)), oy = -560 * (q < 2 ? 1.0 : (q == 2 ? 0.68 : 0));
+    pp.setValueAtTime(ks[q][0], [p0[0] + ox, p0[1] + oy]);
+    var m = q < 2 ? 0.6 : (q == 2 ? 0.82 : 1);
+    sp.setValueAtTime(ks[q][0], [s0[0] * m, s0[1] * m, s0[2]]);
+  }
+}
+foliageIn(fl, -600);
+foliageIn(fr, 600);
 
 // layer order front to back: foliage R, L, hero, icons, hills, headline, sky, null
 fr.moveToBeginning();
@@ -131,7 +151,6 @@ hills.moveAfter(icons.layer);
 wordB.moveAfter(hills);
 wordA.moveAfter(wordB);
 sky.moveAfter(wordA);
-nul.moveToEnd();
 
 var out = [];
 for (n = 1; n <= C.numLayers; n++) out.push(n + ":" + C.layer(n).name);

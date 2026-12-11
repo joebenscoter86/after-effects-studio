@@ -43,7 +43,15 @@ var lum = P.effect(adj, "Lumetri Color");
 // SUBSTITUTE: Basic Correction > White Balance > Temperature (ADBE Lumetri-0007), a scriptable cool shift, in place of the Shadows wheel pull.
 adj.enabled = !(args.before);
 var tp = lum.property("ADBE Lumetri-0007");
-tp.setValue(args.temp !== undefined ? args.temp : -8);
+tp.setValue(0);
+// SUBSTITUTE (rebuild): Lumetri wheels/curves are custom data; Color Balance on the shadows stands in for the Shadows wheel pull (lead-notes).
+var cb = P.effect(adj, "ADBE Color Balance 2");
+var cbNames = [], q;
+for (q = 1; q <= cb.numProperties; q++) cbNames.push(cb.property(q).matchName + "=" + cb.property(q).name);
+var sh = args.shadow || [-30, 0, 20];
+cb.property(1).setValue(sh[0]); cb.property(2).setValue(sh[1]); cb.property(3).setValue(sh[2]);
+var hi = args.high || [0, 0, 0];
+cb.property(7).setValue(hi[0]); cb.property(8).setValue(hi[1]); cb.property(9).setValue(hi[2]);
 var rect = head.sourceRectAtTime(0, false);
 var fnt = head.property("ADBE Text Properties").property("ADBE Text Document").value.font;
-return { comp: c.name, id: c.id, layers: c.numLayers, font: fnt, temp: tp.value, headRect: [rect.width, rect.height] };
+return { comp: c.name, id: c.id, layers: c.numLayers, font: fnt, cb: cbNames, headRect: [rect.width, rect.height] };

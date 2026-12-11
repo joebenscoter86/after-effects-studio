@@ -157,13 +157,22 @@ ease(P.tf(n1, "ADBE Position"), 2, 0, 33.33, 0, 33.33);
 // Null 2: the lift. Key 1 at 0.367 s holds the start value, key 2 at 3.6 s goes up and forward.
 var T1 = 11 / FPS, T2 = 3 + 18 / FPS;
 var p2 = P.tf(n2, "ADBE Position");
-p2.setValueAtTime(T1, [wx(960), wy(540), wz(-950)]);
-p2.setValueAtTime(T2, [wx(960), wy(-886), wz(262)]);
-// Overlap: null 2 starts (0.367 s) before null 1 ends (3 s).
-// Speed graph with a sharp peak just after the first key and a long decay to the second.
-// ASSUMED: the recipe gives no speed or influence numbers. Path length about 1053 px over 3.23 s (average about 326 px/s);
-// first key leaves at 900 px/s with 70 % influence, second key arrives at 0 with 60 % influence. Tune on a preview.
-ease(P.tf(n2, "ADBE Position"), 1, 0, 33.33, 0, 42);
-ease(P.tf(n2, "ADBE Position"), 2, 0, 90, 0, 33.33);
+// REBUILD (review: the lift drifted evenly). A third key on null 2 shapes the whip: a long creep out of key 1, a high speed through a
+// middle key at frame 50 (just after the cut at 46), then a slow settle into key 3. Tuned by measuring the word's centre per frame
+// (word steps in px of the 1920 frame: <=10 until frame 42, 21 at the cut, 36/43/44 at frames 48-50). TUNED values, not the author's.
+var TB = 50 / FPS, FRAC = 0.45;
+var kA = [wx(960), wy(540), wz(-950)], kC = [wx(960), wy(-886), wz(262)];
+var kB = [kA[0] + (kC[0] - kA[0]) * FRAC, kA[1] + (kC[1] - kA[1]) * FRAC, kA[2] + (kC[2] - kA[2]) * FRAC];
+p2.setValueAtTime(T1, kA);
+p2.setValueAtTime(TB, kB);
+p2.setValueAtTime(T2, kC);
+var q = P.tf(n2, "ADBE Position"), ki;
+for (ki = 1; ki <= 3; ki++) {
+  q.setSpatialTangentsAtKey(ki, [0, 0, 0], [0, 0, 0]);   // straight path
+  q.setInterpolationTypeAtKey(ki, KeyframeInterpolationType.BEZIER, KeyframeInterpolationType.BEZIER);
+}
+ease(q, 1, 0, 33.33, 0, 90);
+ease(q, 2, 1450, 10, 1450, 40);
+ease(q, 3, 0, 50, 0, 33.33);
 
 return { font: fontUsed, wScale: wScale, cap: capOnScreen, figScale: fsc, comp: c.name, id: c.id, layers: c.numLayers, zoom: ZC, cameraParent: cam.parent.name, null1Parent: n1.parent.name };

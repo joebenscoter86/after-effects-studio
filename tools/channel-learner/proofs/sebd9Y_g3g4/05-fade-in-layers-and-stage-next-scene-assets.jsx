@@ -12,7 +12,7 @@ var c = P.freshComp("05 fade handover", W, H, FPS, 5, [0, 0, 0]);
 
 // ---- camera geometry (Zoom 1500 = the tutorial's 39.6 degree horizontal view in a 1080 frame) ----
 var ZOOM = 1500;
-var Y0 = 1500;        // ASSUMED: camera null starts 1500 up (y larger) and travels down to y 960 (things slide down the frame)
+var Y0 = 4460;        // ASSUMED: camera null starts 1500 up (y larger) and travels down to y 960 (things slide down the frame)
 var DZ = 1200;        // ASSUMED: camera null travels 1200 forward in Z
 var CAMY0 = 960 + Y0, CAMY1 = 960, CAMZ0 = 0, CAMZ1 = DZ;
 function F(z, camz) { return ZOOM / (ZOOM + z - camz); } // apparent scale of a layer at depth z
@@ -74,12 +74,12 @@ var cl2 = cloud(2, 1200, 800, 1450, CAMY0, CAMZ0, 0.5);
 var cl3 = cloud(3, 500, 250, 700, CAMY0, CAMZ0, 0.45);
 
 var fig1 = addArt("figure1.png", "figure 1");
-place(fig1, 600, 540, 1056, CAMY0, CAMZ0, 1.087);            // 70 % of the height, centred 55 % down at the start
+place(fig1, 600, 540, 1267, CAMY0, CAMZ0, 1.087);            // 70 % of the height, centred 55 % down at the start
 var fig2 = addArt("figure2.png", "figure 2");
 place(fig2, 300, 540, 1100, CAMY1, CAMZ1, 0.596);            // 39 % of the width; centre 57 % down so the far boot dips to about 74 % (recipe 52 % centre assumed a taller figure)
 
 // the big white word, centred about 30 % down at the start
-var WZ = 400; // in front of figure 1 (z 600) so the word reads whole
+var WZ = 560; // in front of figure 1 (z 600) so the word reads whole
 var wf = ZOOM / (ZOOM + WZ);
 var word = P.text(c, "FLY", { size: 270, name: "word", font: "Montserrat-ExtraBold", tracking: 20 });
 word.threeDLayer = true;
@@ -117,8 +117,9 @@ var wo = P.tf(word, "ADBE Opacity");
 wo.setValueAtTime(T(43), 100);
 wo.setValueAtTime(T(52), 0);
 wo = P.tf(word, "ADBE Opacity");
-wo.setTemporalEaseAtKey(1, [new KeyframeEase(0, 16.67)], [new KeyframeEase(0, 78)]);
-wo.setTemporalEaseAtKey(2, [new KeyframeEase(-3.3, 99.9)], [new KeyframeEase(0, 16.67)]);
+var ez33 = new KeyframeEase(0, 33.33); // plain Easy Ease (recipe: the 0.78/0/0/0.99 curve is rejected)
+wo.setTemporalEaseAtKey(1, [ez33], [ez33]);
+wo.setTemporalEaseAtKey(2, [ez33], [ez33]);
 
 // space: trimmed to start at 1;16, 0 to 100 % over 5 frames, no ease
 space.inPoint = tSpace;

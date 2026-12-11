@@ -5,9 +5,16 @@ $.evalFile(args.prelude);
 
 var Z = 1830;           // camera Zoom, a length: chosen so the statue shrinks to ~0.53 over the outer move (Z/(Z-938) -> Z/(Z-156))
 var CX = 540, CY = 960; // centre of our 1080 x 1920 comp (tutorial: 960, 540)
-var T_IN_END = 2.67, T_OUT0 = 1.335, T_OUT1 = 4.863;
+// Comp t=0 is the reference clip's first frame (comp 0;00;00;27 of the tutorial = 0.9 s), so every tutorial key time is shifted by -0.9 s.
+var SHIFT = 0.9;
+var T_IN0 = 0 - SHIFT, T_IN_END = 2.67 - SHIFT;      // inner rise: tutorial 0 -> 2:20, already 0.9 s under way when the clip opens
+var T_OUT0 = 1.335 - SHIFT, T_OUT1 = T_OUT0 + 2.3;   // outer pull-back: starts clip frame 13, at rest by clip frame ~82-86 (recipe 3:23 timing, 2.2-2.4 s)
+var OUT_INF = (args.outInf !== undefined) ? args.outInf : 47;
+var Y0 = 1157, Y1 = (args.y1 !== undefined) ? args.y1 : 1340;   // outer Y: start / end (tutorial 737 / 779 re-centred; end retuned so the hood top rests at ~30 % of the height)
+var HOODY = (args.hoodY !== undefined) ? args.hoodY : 717;      // world y of the statue file's top edge (hood top)
+var SS = 95;                                                    // statue scale %
 
-var c = P.freshComp("04 eased camera move", 1080, 1920, 29.97, 6, [0.05, 0.07, 0.1]);
+var c = P.freshComp("04 eased camera move", 1080, 1920, 29.97, 4.5, [0.05, 0.07, 0.1]);
 
 // --- art
 var artFolder = null, i;
@@ -36,29 +43,20 @@ function place(layer, pos, scalePct) {
 // statue z 0, hills z 2500, headline z 3500, sky z 6000.
 // Scenes are laid out so the statue's head sits above the opening frame and rises into view.
 var statue = c.layers.add(importArt("statue.png")); statue.name = "statue";
-place(statue, [CX - 20, 860, 0], 87.8);
-// Feathered bottom: the file ends in a hard edge, so the robe dissolves into the meadow instead.
-var mk = statue.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
-var mshape = new Shape();
-mshape.vertices = [[-1500, -1500], [2250, -1500], [2250, 1230], [-1500, 1230]];
-mshape.closed = true;
-statue.property("ADBE Mask Parade").property(1).property("ADBE Mask Shape").setValue(mshape);
-statue.property("ADBE Mask Parade").property(1).property("ADBE Mask Feather").setValue([200, 200]);
+place(statue, [CX - 20, HOODY + 1344 * SS / 200, 0], SS);
 var hills = c.layers.add(importArt("hills.png")); hills.name = "hills";
-place(hills, [CX, 729, 2500], 490);
-var front = c.layers.add(importArt("hills.png")); front.name = "hills front"; // meadow in front of the statue's base (hides the file's bottom edge)
-place(front, [CX, 1085, -300], 162);
+place(hills, [CX, 870, 2500], 490);
 var sky = c.layers.add(importArt("sky.png")); sky.name = "sky";
-place(sky, [CX, 1000, 6000], 905);
+place(sky, [CX, 1141, 6000], 905);
 
 // Headline: Montserrat ExtraBold, two lines, white, soft shadow.
-var head = P.text(c, "MOTION\rDESIGN", { size: 300, font: args.font || "Montserrat-ExtraBold", name: "headline", color: [1, 1, 1], pos: [CX, -900] });
+var head = P.text(c, "MOTION\rDESIGN", { size: 300, font: args.font || "Montserrat-ExtraBold", name: "headline", color: [1, 1, 1], pos: [CX, -450] });
 head.threeDLayer = true;
 var r = head.sourceRectAtTime(0, false);
 var kStart = Z / (Z - 938 + 3500);                       // screen scale at the headline's depth at the start
 var hs = (0.635 * 1080 / kStart) / r.width * 100;       // headline = 63.5 % of the comp width at the start
 P.tf(head, "ADBE Scale").setValue([hs, hs, hs]);
-P.tf(head, "ADBE Position").setValue([CX, -900, 3500]);
+P.tf(head, "ADBE Position").setValue([CX, -450, 3500]);
 var sh = P.effect(head, "ADBE Drop Shadow");
 sh.property("Shadow Color").setValue([0, 0, 0]);
 sh.property("Opacity").setValue(38.25);   // 15 % of 0..255
@@ -67,8 +65,7 @@ sh.property("Distance").setValue(0);
 sh.property("Softness").setValue(40 / kStart / (hs / 100));
 
 // Layer order: sky bottom, headline, hills, statue on top
-front.moveToBeginning();
-statue.moveAfter(front);
+statue.moveToBeginning();
 hills.moveAfter(statue);
 head.moveAfter(hills);
 sky.moveToEnd();
@@ -95,16 +92,16 @@ function ease(prop, k, inInf, outInf) {
 
 // Inner null: Y rise as offsets, 0 -> -272, Easy Ease with stretched influence (recipe 50-76 %, 60 used).
 var ip = P.tf(inner, "ADBE Position");
-ip.setValueAtTime(0, [0, 0, 0]);
+ip.setValueAtTime(T_IN0, [0, 0, 0]);
 ip.setValueAtTime(T_IN_END, [0, -272, 0]);
 ease(ip, 1, 60, 60);
 ease(ip, 2, 60, 60);
 
 // Outer null: pull-back, 1:10 to 4:26; recipe 960,737,938 -> 960,779,156 re-centred (x 540, y +197/+239 off our centre).
 var op = P.tf(outer, "ADBE Position");
-op.setValueAtTime(T_OUT0, [CX, CY + 197, 938]);
-op.setValueAtTime(T_OUT1, [CX, CY + 239, 156]);
-ease(op, 1, 21, 21);
-ease(op, 2, 37, 37);
+op.setValueAtTime(T_OUT0, [CX, Y0, 938]);
+op.setValueAtTime(T_OUT1, [CX, Y1, 156]);
+ease(op, 1, OUT_INF, OUT_INF);
+ease(op, 2, OUT_INF, OUT_INF);
 
 return { comp: c.name, id: c.id, layers: c.numLayers, headScale: hs, parentInner: inner.parent && inner.parent.name, parentCam: cam.parent && cam.parent.name, camPos: P.tf(cam, "ADBE Position").value, innerPos: P.tf(inner, "ADBE Position").value };

@@ -7,7 +7,11 @@
 //  - Lumetri "Shadow Tint" does not exist (wheels are inside a blob): Shadow tint stand-in is Color Balance (ADBE Color Balance 2) on the Color layer; Lumetri Contrast stands in for the S curve
 $.evalFile(args.prelude);
 var W = 1080, H = 1920;
-var c = P.freshComp("08 grade and vignette", W, H, 24, 4, [0, 0, 0]);
+// rebuild (third): three comps. "08 blurred" = art + Effects (spin blur, inverted mask); "08 fringe" = plain R/G/B channel split of it;
+// "08 grade and vignette" = blurred + fringe (inverted feathered mask, so the split shows only in the outer ring) + Color on top.
+P.freshComp("08 grade and vignette", W, H, 24, 4, [0, 0, 0]);
+(function () { var q, n; for (q = app.project.numItems; q >= 1; q--) { n = app.project.item(q); if (n instanceof CompItem && (n.name === "08 grade and vignette" || n.name === "08 fringe")) n.remove(); } })();
+var c = P.freshComp("08 blurred", W, H, 24, 4, [0, 0, 0]);
 
 var artFolder = null, i;
 for (i = 1; i <= app.project.numItems; i++) {
@@ -40,35 +44,21 @@ place("backdrop.png", "Backdrop", 672, 960, S, S);
 // statue content spans y 30-1279 of the art: anchor on the plinth bottom (1279), 125 % so a title fits above the antlers
 place("statue.png", "Statue", 1279, H, 125, 125);
 // grass sits 110 px below the frame bottom (brief: bottom-aligned) so the plinth is not buried and the base still reaches the bottom edge
-place("grass-fore.png", "Grass L", 1344, H + 110, -S, S);
-place("grass-fore.png", "Grass R", 1344, H + 110, S, S);
+place("grass-fore.png", "Grass L", 1344, H + (args.grassDrop || 260), -S, S);
+place("grass-fore.png", "Grass R", 1344, H + 260, S, S);
 // the art hangs from the top-left and spans the full width: at 144 % it hid the statue, so each branch is a corner piece (brief: composition wins)
 place("branch-top.png", "Branch L", 0, 0, 45, 45, 0, 0);
 place("branch-top.png", "Branch", 0, 0, -60, 60, 0, W);
-var title = P.text(c, "STAY SHARP", { size: 115, name: "Title", pos: [540, 200], font: args.font || "Montserrat-ExtraBold" });
-
-// white title on a cloud needs a soft shadow to stay readable
-var ds = P.effect(title, "ADBE Drop Shadow");
-ds.property("Opacity").setValue(115);
-ds.property("Distance").setValue(6);
-ds.property("Softness").setValue(24);
-
 // Effects layer (below Color)
 var fx = c.layers.addSolid([1, 1, 1], "Effects", W, H, 1, c.duration);
 fx.adjustmentLayer = true;
 var rb = P.effect(fx, "ADBE Radial Blur");
 // ASSUMED: spin 4 (recipe 2.0 gives ~38 px at the lower corners; the picture shows 100-150 px on 1920 wide, 56-84 px on 1080)
-rb.property("Amount").setValue(args.spin || 4);
+rb.property("Amount").setValue(args.spin || 2);
 rb.property("Type").setValue(1);
 rb.property("Center").setValue([W / 2, H / 2]);
 rb.property("Antialiasing (Best Quality)").setValue(1);
 rb.property("Random Seed").setValue(0);
-// stand-in for the free RGB-split plugin: stock VR Chromatic Aberrations (red and blue; green left at 0)
-var ca = P.effect(fx, "Mettle SkyBox Chromatic Aberrat");
-ca.property("Aberration (Red)").setValue(args.abr || 25);
-ca.property("Aberration (Green)").setValue(0);
-ca.property("Aberration (Blue)").setValue(-(args.abr || 25));
-
 // inverted full-frame ellipse mask, feather 248 (1080 short side = tutorial's 1080 height)
 var mk = fx.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
 var mi = mk.propertyIndex;
@@ -82,16 +72,57 @@ fx.property("ADBE Mask Parade").property(mi).property("ADBE Mask Shape").setValu
 fx.property("ADBE Mask Parade").property(mi).inverted = true;
 fx.property("ADBE Mask Parade").property(mi).property("ADBE Mask Feather").setValue([248, 248]);
 
+function ringMask(layer) {
+  var m = layer.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
+  var j = m.propertyIndex;
+  layer.property("ADBE Mask Parade").property(j).property("ADBE Mask Shape").setValue(sh);
+  layer.property("ADBE Mask Parade").property(j).inverted = true;
+  layer.property("ADBE Mask Parade").property(j).property("ADBE Mask Feather").setValue([248, 248]);
+}
+// fringe comp: G, R, B copies of the blurred picture, R and B moved in opposite directions, added
+var blurred = c;
+var fc = P.freshComp("08 fringe", W, H, 24, 4, [0, 0, 0]);
+var off = args.off || 8;
+function chan(name, keep, dx, dy, add) {
+  var l = fc.layers.add(blurred);
+  l.name = name;
+  var sc = P.tf(l, "ADBE Scale"); sc.setValue(add ? [101.6, 101.6] : [100, 100]);
+  P.tf(l, "ADBE Position").setValue([W / 2 + dx, H / 2 + dy]);
+  var e = P.effect(l, "ADBE Shift Channels");
+  e.property("Take Red From").setValue(keep === 0 ? 2 : 10);
+  e.property("Take Green From").setValue(keep === 1 ? 3 : 10);
+  e.property("Take Blue From").setValue(keep === 2 ? 4 : 10);
+  if (add) l.blendingMode = BlendingMode.ADD;
+  return l;
+}
+chan("Fringe G", 1, 0, 0, false);
+chan("Fringe R", 0, off, off * 0.7, true);
+chan("Fringe B", 2, -off, -off * 0.7, true);
+
+var main = P.freshComp("08 grade and vignette", W, H, 24, 4, [0, 0, 0]);
+main.layers.add(blurred).name = "Blurred";
+var fl = main.layers.add(fc);
+fl.name = "Fringe";
+ringMask(fl);
+// title sits in the crisp middle, above the split, so it is neither blurred nor fringed
+var title = P.text(main, "STAY SHARP", { size: 115, name: "Title", pos: [540, 200], font: args.font || "Montserrat-ExtraBold" });
+
+// white title on a cloud needs a soft shadow to stay readable
+var ds = P.effect(title, "ADBE Drop Shadow");
+ds.property("Opacity").setValue(115);
+ds.property("Distance").setValue(6);
+ds.property("Softness").setValue(24);
+
+
 // Color layer on top
-var grade = c.layers.addSolid([1, 1, 1], "Color", W, H, 1, c.duration);
+var grade = main.layers.addSolid([1, 1, 1], "Color", W, H, 1, main.duration);
 grade.adjustmentLayer = true;
 var cb = P.effect(grade, "ADBE Color Balance 2");
-// stand-in for the Shadows wheel (~22 % towards blue/cyan, down and a little right)
 cb.property("Shadow Red Balance").setValue(args.sr !== undefined ? args.sr : -12);
 cb.property("Shadow Green Balance").setValue(args.sg !== undefined ? args.sg : 0);
 cb.property("Shadow Blue Balance").setValue(args.sb !== undefined ? args.sb : 28);
 var lum = P.effect(grade, "ADBE Lumetri");
 lum.property("Contrast").setValue(args.contrast || 15);
 
-if (args.before) { fx.enabled = false; grade.enabled = false; }
-return { comp: c.name, layers: c.numLayers, titleFont: title.property("ADBE Text Properties").property("ADBE Text Document").value.font };
+if (args.before) { fx.enabled = false; grade.enabled = false; fl.enabled = false; }
+return { comp: main.name, layers: main.numLayers, blurredLayers: blurred.numLayers, titleFont: title.property("ADBE Text Properties").property("ADBE Text Document").value.font };
