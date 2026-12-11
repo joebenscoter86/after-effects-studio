@@ -5,7 +5,8 @@
 // camera Zoom/distances re-derived so the near tree is ~1.5x the short side tall (recipe layout); statue pushed back so the trees do not swallow the frame at the start.
 $.evalFile(args.prelude);
 
-var ZM = 7000;   // fourth run: 8600 -> 4700 so the trees render at ~0.66 x the width (review: first-run K 1.28 made them 1.2 x)                 // camera Zoom (a length)
+var ZM = 12800;  // fifth run: 7000 -> 8900 so each crown is ~1.5 px per image px and hangs from above the top edge
+var _unused = 0;   // fourth run: 8600 -> 4700 so the trees render at ~0.66 x the width (review: first-run K 1.28 made them 1.2 x)                 // camera Zoom (a length)
 var D_S = 2500, D_E = 8000; // third run: D_S 2500 -> 1900 so the moved near tree is off-frame at the start   // camera distance at start / at rest
 var CX = 540, CY = 960;
 var Z1 = -1288, Z2 = -999.3;   // recipe values (negative = towards the camera)
@@ -69,8 +70,8 @@ var treeSrc = importArt("tree.png");
 var treeR = c.layers.add(treeSrc); treeR.name = "TECH TREE R";
 treeR.threeDLayer = true;
 P.tf(treeR, "ADBE Anchor Point").setValue([448, 1120, 0]);
-var T_R = args.treeR || [1320, 1300];   // screen position of the anchor at rest
-var T_L = args.treeL || [-310, 1240];
+var T_R = args.treeR || [1480, 1663];   // screen position of the anchor at rest
+var T_L = args.treeL || [-400, 1663];
 P.tf(treeR, "ADBE Position").setValue([wx(T_R[0], Z1), wy(T_R[1], Z1), Z1]);
 P.tf(treeR, "ADBE Scale").setValue([112.89, 112.89, 112.89]);
 var bl = P.effect(treeR, "ADBE Gaussian Blur 2");
@@ -78,7 +79,7 @@ bl.name = "TECH near softness";
 bl.property("Blurriness").setValue(3);   // about 3.5 px on screen at rest (x 1.1289 x 1.28)
 var ex = P.effect(treeR, "ADBE Exposure2");
 ex.name = "TECH near grade";
-ex.property("Exposure").setValue(args.exp !== undefined ? args.exp : -5);   // third run: was -1.4, too light on this art
+ex.property("Exposure").setValue(args.exp !== undefined ? args.exp : -6);   // third run: was -1.4, too light on this art
 
 var treeL = treeR.duplicate();
 treeL.name = "TECH TREE L";
@@ -88,18 +89,31 @@ treeL.property("ADBE Effect Parade").property("TECH near softness").remove();
 P.tf(treeL, "ADBE Position").setValue([wx(T_L[0], Z2), wy(T_L[1], Z2), Z2]);
 P.tf(treeL, "ADBE Scale").setValue([114.29, 114.29, 114.29]);
 
-// third run: the recipe says no trunk shows (each tree hangs in from beyond the top edge). The art has a trunk to the image bottom,
-// so a feathered mask on each tree ends it just under the lowest leaves (image y, 896 x 1120 space).
-function trunkCut(layer, yCut) {
+// fifth run: canopy cut-out. The art is a whole round-crowned tree; the recipe's canopies hang from the top edge and taper downward
+// (leaf share 0.58 at the top, 0.34 at 30 %, 0.18 at 40 %, none below 48 %). A mask in screen terms (at rest) turns each crown into that
+// hanging shape and ends the trunk under the lowest leaves. Inner-edge profile: screen y -> distance of the canopy's inner edge from the frame's side edge.
+var PROF_Y = args.profY || [-400, 190, 384, 576, 768, 900, 960];
+var PROF_X = args.profX || [320, 320, 235, 150, 75, 40, 0];
+function hangMask(layer, tx, ty, z, scalePct, rightSide) {
+  var sc = scalePct / 100 * K(z), pts = [], q, sx, sy, u, v;
   var m = layer.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
+  function toImg(px, py) { return [448 + (px - tx) / sc, 1120 + (py - ty) / sc]; }
+  var outer = rightSide ? 1600 : -600;
+  for (q = 0; q < PROF_Y.length; q++) {
+    sx = rightSide ? 1080 - PROF_X[q] : PROF_X[q];
+    pts.push(toImg(sx, PROF_Y[q]));
+  }
+  pts.push(toImg(outer, PROF_Y[PROF_Y.length - 1]));
+  pts.push(toImg(outer, PROF_Y[0]));
+  for (q = 0; q < pts.length; q++) if (pts[q][1] > 765) pts[q][1] = 765;   // no trunk under the lowest leaves
   var shp = new Shape();
-  shp.vertices = [[-600, -600], [1500, -600], [1500, yCut], [-600, yCut]];
+  shp.vertices = pts;
   shp.closed = true;
   m.property("ADBE Mask Shape").setValue(shp);
-  m.property("ADBE Mask Feather").setValue([args.cutFeather || 80, args.cutFeather || 80]);
+  m.property("ADBE Mask Feather").setValue([args.cutFeather || 30, args.cutFeather || 30]);
 }
-trunkCut(treeR, args.cutR || 755);
-trunkCut(treeL, args.cutL || 770);
+hangMask(treeR, T_R[0], T_R[1], Z1, 112.89, true);
+hangMask(treeL, T_L[0], T_L[1], Z2, 114.29, false);
 
 // layer order, top to bottom: TREE R, TREE L, STATUE, HILL, title, SKY
 treeR.moveToBeginning();
@@ -114,8 +128,8 @@ var cam = c.layers.addCamera("Camera 1", [CX, CY]);
 cam.autoOrient = AutoOrientType.NO_AUTO_ORIENT;
 cam.property("ADBE Camera Options Group").property("ADBE Camera Zoom").setValue(ZM);
 var cp = P.tf(cam, "ADBE Position");
-cp.setValueAtTime(args.t0 || 1.95, [CX, CY, -D_S]);
-cp.setValueAtTime(args.t1 || 3.1, [CX, CY, -D_E]);
+cp.setValueAtTime(args.t0 || 1.3, [CX, CY, -D_S]);
+cp.setValueAtTime(args.t1 || 3.25, [CX, CY, -D_E]);
 var ez = new KeyframeEase(0, 76);
 cp.setInterpolationTypeAtKey(1, KeyframeInterpolationType.BEZIER, KeyframeInterpolationType.BEZIER);
 cp.setInterpolationTypeAtKey(2, KeyframeInterpolationType.BEZIER, KeyframeInterpolationType.BEZIER);

@@ -34,7 +34,7 @@ function blur(layer, amount) {
   try { e.property("Repeat Edge Pixels").setValue(1); } catch (err) {}
   // darken slightly (brief): Hue/Saturation master lightness
   var h = P.effect(layer, "ADBE HUE SATURATION");
-  h.property("Master Lightness").setValue(-30);
+  h.property("Master Lightness").setValue(-45);
   return e;
 }
 
@@ -63,12 +63,12 @@ C.parentFolder = app.project.rootFolder;
 var sky = place(C, items["sky"], "SKY", [376, 672], [540, 960], 143.6);
 
 // headline: two stacked words, each sized to span ~53% of the width (23-76%), 25-49% of the height
-var wordA = P.text(C, "DEEP", { size: 200, font: "Arial-Black", color: [1, 1, 1], pos: [540, 600], name: "HEADLINE 1" });
-var wordB = P.text(C, "VIEW", { size: 200, font: "Arial-Black", color: [1, 1, 1], pos: [540, 820], name: "HEADLINE 2" });
+var wordA = P.text(C, "MOTION", { size: 200, font: "Arial-Black", color: [1, 1, 1], pos: [540, 330], name: "HEADLINE 1" });
+var wordB = P.text(C, "DESIGN", { size: 200, font: "Arial-Black", color: [1, 1, 1], pos: [540, 500], name: "HEADLINE 2" });
 var ws = [wordA, wordB], w;
 for (w = 0; w < 2; w++) {
   var r = ws[w].sourceRectAtTime(0, false);
-  var s = 572 / r.width * 100;
+  var s = 864 / r.width * 100;
   P.tf(ws[w], "ADBE Scale").setValue([s, s, 100]);
 }
 
@@ -79,13 +79,14 @@ var hills = place(C, items["hills"], "HILLS", [376, 672], [540, 960 - 0.53 * HH 
 // icon row: 8 white simple shapes, 23-80% of width at 67% of height
 var icons = P.shape(C, "ICON ROW");
 var gi, c0 = P.contents(icons);
-for (gi = 0; gi < 8; gi++) {
-  var cx = 248 + gi * ((864 - 248) / 7);
+for (gi = 0; gi < 12; gi++) {
+  // two groups of six either side of the hero's legs (legs span x 355-717 at this height); inner icons tuck slightly behind the legs
+  var cx = gi < 6 ? 60 + gi * 56 : 740 + (gi - 6) * 56;
   var rc = P.contents(icons).addProperty("ADBE Vector Shape - Rect");
   var ri = rc.propertyIndex;
-  P.contents(icons).property(ri).property("ADBE Vector Rect Size").setValue([46, 46]);
-  P.contents(icons).property(ri).property("ADBE Vector Rect Position").setValue([cx, 1286]);
-  P.contents(icons).property(ri).property("ADBE Vector Rect Roundness").setValue(gi % 2 ? 23 : 10);
+  P.contents(icons).property(ri).property("ADBE Vector Rect Size").setValue([40, 52]);
+  P.contents(icons).property(ri).property("ADBE Vector Rect Position").setValue([cx, 1600]);
+  P.contents(icons).property(ri).property("ADBE Vector Rect Roundness").setValue(gi % 2 ? 20 : 8);
 }
 fillOf(icons, [1, 1, 1]);
 flat(icons.layer);
@@ -94,10 +95,11 @@ flat(icons.layer);
 var hs = 1.25;  // rebuild: hero runs off the bottom edge, top stays ~27% down
 var hero = place(C, items["hero"], "HERO", [376, 672], [529 + (376 - 359) * hs, 518 - 24 * hs + 672 * hs], hs * 100);
 
-var fl = place(C, items["foliage-left"], "FOLIAGE L", [0, 0], [-125, -150], 50);
-blur(fl, 60);
+var fl = place(C, items["foliage-left"], "FOLIAGE L", [0, 0], [-100, -120], 66);
+P.tf(fl, "ADBE Rotate Z").setValue(24);  // swing the branch down along the left edge
+blur(fl, 50);
 var fr = place(C, items["foliage-right"], "FOLIAGE R", [1023, 0], [1400, 20], 75);
-blur(fr, 60);
+blur(fr, 50);
 
 // PARALLAX pull-back (rebuild): no shared parent. Each layer gets its own scale keys about its own fixed screen point Q.
 // Recipe rates (end/start): hero 0.50, headline 0.82, icon row ~0.82, hills crest moves ~3% of height, sky none.

@@ -7,9 +7,10 @@ var Z = 1830;           // camera Zoom, a length: chosen so the statue shrinks t
 var CX = 540, CY = 960; // centre of our 1080 x 1920 comp (tutorial: 960, 540)
 // Comp t=0 is the reference clip's first frame (comp 0;00;00;27 of the tutorial = 0.9 s), so every tutorial key time is shifted by -0.9 s.
 var SHIFT = 0.9;
-var T_IN0 = 0 - SHIFT, T_IN_END = 2.67 - SHIFT;      // inner rise: tutorial 0 -> 2:20, already 0.9 s under way when the clip opens
-var T_OUT0 = 1.335 - SHIFT, T_OUT1 = T_OUT0 + 2.3;   // outer pull-back: starts clip frame 13, at rest by clip frame ~82-86 (recipe 3:23 timing, 2.2-2.4 s)
+var T_IN0 = (args.inStart !== undefined) ? args.inStart : (0 - SHIFT), T_IN_END = 2.67 - SHIFT;      // inner rise: tutorial 0 -> 2:20, already 0.9 s under way when the clip opens
+var T_OUT0 = 1.335 - SHIFT, T_OUT1 = T_OUT0 + ((args.outSpan !== undefined) ? args.outSpan : 2.5);   // outer pull-back: starts clip frame 13, at rest by clip frame ~82-86 (recipe 3:23 timing, 2.2-2.4 s)
 var OUT_INF = (args.outInf !== undefined) ? args.outInf : 47;
+var IN_OUT = (args.inOut !== undefined) ? args.inOut : 15, IN_IN = (args.inIn !== undefined) ? args.inIn : 90;   // inner rise: short ease-out, long ease-in (recipe step 5), peak before the clip opens
 var Y0 = 1157, Y1 = (args.y1 !== undefined) ? args.y1 : 1340;   // outer Y: start / end (tutorial 737 / 779 re-centred; end retuned so the hood top rests at ~30 % of the height)
 var HOODY = (args.hoodY !== undefined) ? args.hoodY : 717;      // world y of the statue file's top edge (hood top)
 var SS = 95;                                                    // statue scale %
@@ -94,14 +95,17 @@ function ease(prop, k, inInf, outInf) {
 var ip = P.tf(inner, "ADBE Position");
 ip.setValueAtTime(T_IN0, [0, 0, 0]);
 ip.setValueAtTime(T_IN_END, [0, -272, 0]);
-ease(ip, 1, 60, 60);
-ease(ip, 2, 60, 60);
+ease(ip, 1, IN_OUT, IN_OUT);
+ease(ip, 2, IN_IN, IN_IN);
 
 // Outer null: pull-back, 1:10 to 4:26; recipe 960,737,938 -> 960,779,156 re-centred (x 540, y +197/+239 off our centre).
 var op = P.tf(outer, "ADBE Position");
+// keep the camera's height at clip frame 0 as before (it was 1157 + inner offset -46.75), whatever the inner ease gives
+var innerAt0 = ip.valueAtTime(0, false)[1];
+Y0 = Y0 - 46.75 - innerAt0 + (args.y0adj || 0);
 op.setValueAtTime(T_OUT0, [CX, Y0, 938]);
 op.setValueAtTime(T_OUT1, [CX, Y1, 156]);
 ease(op, 1, OUT_INF, OUT_INF);
 ease(op, 2, OUT_INF, OUT_INF);
 
-return { comp: c.name, id: c.id, layers: c.numLayers, headScale: hs, parentInner: inner.parent && inner.parent.name, parentCam: cam.parent && cam.parent.name, camPos: P.tf(cam, "ADBE Position").value, innerPos: P.tf(inner, "ADBE Position").value };
+return { comp: c.name, id: c.id, layers: c.numLayers, headScale: hs, parentInner: inner.parent && inner.parent.name, parentCam: cam.parent && cam.parent.name, innerAt0: innerAt0, Y0: Y0, camPos: P.tf(cam, "ADBE Position").value, innerPos: P.tf(inner, "ADBE Position").value };

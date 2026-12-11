@@ -82,22 +82,28 @@ function ringMask(layer) {
 // fringe comp: G, R, B copies of the blurred picture, R and B moved in opposite directions, added
 var blurred = c;
 var fc = P.freshComp("08 fringe", W, H, 24, 4, [0, 0, 0]);
-var off = args.off || 8;
+var off = args.off || 6;
+// Scale stays 100 %. The shift is done inside Motion Tile (Tile Center) with Mirror Edges, so no edge strip is left uncovered.
 function chan(name, keep, dx, dy, add) {
   var l = fc.layers.add(blurred);
   l.name = name;
-  var sc = P.tf(l, "ADBE Scale"); sc.setValue(add ? [101.6, 101.6] : [100, 100]);
-  P.tf(l, "ADBE Position").setValue([W / 2 + dx, H / 2 + dy]);
   var e = P.effect(l, "ADBE Shift Channels");
   e.property("Take Red From").setValue(keep === 0 ? 2 : 10);
   e.property("Take Green From").setValue(keep === 1 ? 3 : 10);
   e.property("Take Blue From").setValue(keep === 2 ? 4 : 10);
+  if (dx !== 0 || dy !== 0) {
+    var mt = P.effect(l, "ADBE Tile");
+    mt.property("Tile Center").setValue([W / 2 + dx, H / 2 + dy]);
+    mt.property("Output Width").setValue(100);
+    mt.property("Output Height").setValue(100);
+    mt.property("Mirror Edges").setValue(1);
+  }
   if (add) l.blendingMode = BlendingMode.ADD;
   return l;
 }
 chan("Fringe G", 1, 0, 0, false);
-chan("Fringe R", 0, off, off * 0.7, true);
-chan("Fringe B", 2, -off, -off * 0.7, true);
+chan("Fringe R", 0, -off, -off, true);
+chan("Fringe B", 2, off, off, true);
 
 var main = P.freshComp("08 grade and vignette", W, H, 24, 4, [0, 0, 0]);
 main.layers.add(blurred).name = "Blurred";
