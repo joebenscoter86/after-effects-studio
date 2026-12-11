@@ -27,6 +27,7 @@ In a fresh worktree, run `node tools/channel-learner/learn.mjs link <worktree ro
 
 ## Rules
 
+- When Joe accepts proofs: write each accepted recipe's status line (`proven (accepted by Joe <date>: ...)`), add its still to `proof-stills.json`, then pin the accepted renders with `node tools/channel-learner/proof-videos.mjs record --ids <the accepted ids>` and make their fixed copies with `sync` (the Comp Room Shelf plays only those), and see `check` pass before `arsenal.mjs` and the Claude package. A pin is the render Joe accepted: a later rebuild never replaces it unless Joe accepts the rebuild, and then `record --ids <id> --replace` (lesson 82).
 - A technique that rests on puppet pins placed by hand (Puppet Pin tool on a cut-out's joints) cannot be built by script: pins added by script do not bind to the mesh, and the build has nothing moving (lesson 80). Write and check its recipe, leave it out of the proof stages with `--only`, and name it in the report as unprovable by script.
 - When no clean result frame exists for a technique, the recipe says so and names the best frame as a reference, with what in it is not the technique. That passes; a recipe that pretends otherwise does not.
 - No git commands. No After Effects. Do not edit anything tracked except through the assemble step.

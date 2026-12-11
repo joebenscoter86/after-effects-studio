@@ -692,3 +692,9 @@ test('recipes the layout stage changed are checked again before art (lesson 81)'
   const lead = fs.readFileSync(path.join(PROMPTS, 'video-lead.md'), 'utf8');
   assert.match(lead, /The `layout` stage writes into recipes after their last check: run `check --only` on every recipe it changed/);
 });
+
+test('accepted renders are pinned and copied before the arsenal is built (lesson 82)', () => {
+  const lead = fs.readFileSync(path.join(PROMPTS, 'video-lead.md'), 'utf8');
+  assert.match(lead, /proof-videos\.mjs record --ids <the accepted ids>/);
+  assert.match(lead, /a later rebuild never replaces it unless Joe accepts the rebuild/);
+});

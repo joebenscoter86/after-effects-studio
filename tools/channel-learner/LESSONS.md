@@ -408,6 +408,11 @@ The first video's 25 recipes all passed the check. Building them found three rec
 - **Why.** `video-lead.md` step 6 lists `layout` as a proof stage with no check after it, and assembly came before it.
 - **Rule.** `video-lead.md` step 6: after `layout`, run `check --only` on every recipe it changed (a variant's merge confirmation is carried with a note when its merge lines are unchanged), then assemble again before the art stage. Test in `tests/run-stage.test.mjs`.
 
+### 82. Nothing recorded which proof render Joe accepted (Comp Room Shelf, 2026-12-11)
+- **What happened.** Joe asked that the actual video renders land in the proof section, and found the Comp Room Shelf showing videos from somewhere he could not name. The shelf found each one at run time: a recipe file of the same name in some study, then that study's `proof/<nn>/build.mov`, else a phone render in `proof/mobile` picked by file-name pattern (batch2 before batch1), else a search of build notes for the recipe's slug. Nothing recorded the render that was accepted, and `build.mov` is always the latest build, so a rebuild after acceptance would have replaced the accepted proof on the shelf without anyone seeing it. Eight proven proofs played from `proof/mobile` by pattern, and two proven recipes had no still entry at all.
+- **Why.** Acceptance wrote a status line and a still path, never the render.
+- **Rule.** `proof-videos.mjs`: `record` pins each accepted render (path and sha256) in `product/arsenal-drafts/proof-videos.json` and never changes a pin without `--replace`; `sync` makes the fixed copies in `~/Assets/comp-room-studies/proofs/` with an `index.json`, the only place the shelf now reads, and keeps a copy when its source changes or goes; `check` fails on a proven recipe with no pin or a changed source. `video-lead.md` ("Rules") puts it in the acceptance steps. All 149 proven recipes are pinned (133 renders, 16 stills; the ten outside their proof folders named by hand from what the shelf had shown). Tests in `tests/proof-videos.test.mjs` and `tests/run-stage.test.mjs`.
+
 ## Running a video
 
 Everything a model does goes through `run-stage.mjs`; the steps without a model (`learn.mjs`, `assemble.mjs`, `proofs/references.mjs`) are plain scripts. From the repository root, with `S` the study folder (for example `~/Assets/comp-room-studies/channel-study/<id>`):

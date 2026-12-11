@@ -56,6 +56,10 @@ Claude Code's count from each study's `runs.jsonl`: psfFQX9HIFk $34.75, sebd9Y_g
 
 Joe accepted all 20 matching proofs on 2026-12-11 ("accept all 20, ship them"). Their status lines say so, their stills are in `proof-stills.json`, and the arsenal (175 recipes, 191 stills) and the Claude package are rebuilt. Release tests 125/125, channel-learner tests 260/260. Video 2's drafts had the same unchecked layout-stage edits as lesson 81 (five recipes); they were checked (one fix round on 01) before assembly.
 
+## Proof videos pinned (lesson 82)
+
+Joe asked that the actual renders land in the proof section, and that where the Comp Room Shelf gets its videos be locked down. The shelf had been guessing at run time: a recipe file of the same name in some study, then `proof/<nn>/build.mov` (always the latest build), else a `proof/mobile` phone render by file-name pattern, else a slug search of build notes. Now `tools/channel-learner/proof-videos.mjs` pins each accepted render (path and sha256) in `product/arsenal-drafts/proof-videos.json` and copies it to `~/Assets/comp-room-studies/proofs/<id>.mp4` with an `index.json`; the shelf reads only that index (artifact version 1797016200-f289). All 149 proven recipes are pinned: 133 renders (477 MB of copies, 82 with the tutorial's reference) and 16 proven as stills. The ten renders outside their proof folders (eight phone renders, two with no still entry) were named by hand from what the shelf had shown. Against the installed 0.4.4 catalog the shelf plays 118, two fewer than before: both were unproven builds. The 20 accepted here show once the next release is installed.
+
 ## Left to do
 
 - sebd9Y_g3g4 05, 06, 08, 09, 10 and I5_TTAhPrxI 01, 05 stay unproven ("partly"): one more round each when wanted, about $2 apiece; I5_TTAhPrxI 01 and 05 need new art. sebd9Y_g3g4 09 may stay partly while Lumetri's wheels cannot be set by script.
