@@ -748,14 +748,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "ec8222772ef3d432132502e9cf32e601b4abde8dc97f944fe5e9b6da6e450cb1"
+      "sha256": "4db69b0d54106a18ff6fed42e93080f94b8e87308c9126d6d59ca42d71d378d2"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "d405973e1965c09b9c443205deedeb47677fd8399d57e868fa079da3b2a7e0e1"
+      "sha256": "d71d2ffe65209a362a8e91986e016a2c5db14a2b8e014f32847021fd7ec39237"
     },
     {
       "id": "arsenal-jobs",
@@ -769,49 +769,63 @@
       "title": "Arsenal recipes: line jobs: what the viewer must get from this line (part 1 of 3)",
       "path": "arsenal/recipes-line.md",
       "kind": "recipes",
-      "sha256": "5a16763d83a87c891d2685664287e985a0c8c22c4650b79119ea79766b266901"
+      "sha256": "c66fc434dcc9de9fbd76c21b16e768d0eefa7710f44e303d5f98c58184b43726"
     },
     {
       "id": "arsenal-line-2",
       "title": "Arsenal recipes: line jobs: what the viewer must get from this line (part 2 of 3)",
       "path": "arsenal/recipes-line-2.md",
       "kind": "recipes",
-      "sha256": "c5545153554f6f7c227e92df9c0fbfd8f25f16d1bdfa27e649a21dfa61e06ff7"
+      "sha256": "bd8fcb741d42bb5723077edfcec268b21728653a3e27cb99efa0a294b727b017"
     },
     {
       "id": "arsenal-line-3",
       "title": "Arsenal recipes: line jobs: what the viewer must get from this line (part 3 of 3)",
       "path": "arsenal/recipes-line-3.md",
       "kind": "recipes",
-      "sha256": "a95e9bf369d9915251d6f1f579a0a93e730876cb04175af7f6a1801600c30155"
+      "sha256": "932fb3b7a5fcf6652cdc28d6a29309efab054cc0d20a6c818cf613cbbd8021dc"
     },
     {
       "id": "arsenal-picture",
-      "title": "Arsenal recipes: picture jobs: how the picture has to read, whatever the line says (part 1 of 2)",
+      "title": "Arsenal recipes: picture jobs: how the picture has to read, whatever the line says (part 1 of 3)",
       "path": "arsenal/recipes-picture.md",
       "kind": "recipes",
-      "sha256": "095cf7cbba262ff087265c653b51d660174fdbe83f3d55253112147d31c28668"
+      "sha256": "9a1f4f089c599a4203518d65b674f5ba4a49acd5dbaf512b255fabf06ddd3ed4"
     },
     {
       "id": "arsenal-picture-2",
-      "title": "Arsenal recipes: picture jobs: how the picture has to read, whatever the line says (part 2 of 2)",
+      "title": "Arsenal recipes: picture jobs: how the picture has to read, whatever the line says (part 2 of 3)",
       "path": "arsenal/recipes-picture-2.md",
       "kind": "recipes",
-      "sha256": "5fdb6355a4323eaca6810bc8397a0eb5732216e6221b4ebbddd0618b2053e998"
+      "sha256": "4bdff01ff106dc3bd870a9fba8541e253640cdefbb6ef02daf3b3f86e0d84e1f"
+    },
+    {
+      "id": "arsenal-picture-3",
+      "title": "Arsenal recipes: picture jobs: how the picture has to read, whatever the line says (part 3 of 3)",
+      "path": "arsenal/recipes-picture-3.md",
+      "kind": "recipes",
+      "sha256": "3dbbe6ccde337cf436793711bda11be880c1a6aac668530517734e6d00b66de0"
     },
     {
       "id": "arsenal-connective",
-      "title": "Arsenal recipes: connective jobs: between and across pictures",
+      "title": "Arsenal recipes: connective jobs: between and across pictures (part 1 of 2)",
       "path": "arsenal/recipes-connective.md",
       "kind": "recipes",
-      "sha256": "2ce0d46de6138521188288de0f9f8ef1a62c356864e5951887c271bf067ac9b8"
+      "sha256": "56722c1a713caf58b776ebc0c10871c12d9f3a1e035d807d5901d9a5a764b11d"
+    },
+    {
+      "id": "arsenal-connective-2",
+      "title": "Arsenal recipes: connective jobs: between and across pictures (part 2 of 2)",
+      "path": "arsenal/recipes-connective-2.md",
+      "kind": "recipes",
+      "sha256": "221fec5c1351c5d9a4075fce73d72bc72749baf2c01157e44d6c5ea6bb195e19"
     },
     {
       "id": "arsenal-build-aid",
       "title": "Arsenal recipes: build aids and unmatched recipes",
       "path": "arsenal/recipes-build-aid.md",
       "kind": "recipes",
-      "sha256": "bd1c07d99aa5fce0af5f4028fdf07e0b2fdad0ee287023be59f25e8b29d68157"
+      "sha256": "6022edd801e45fc48b98253b49a8259a3005180812244b5e697515eea7a0dbcc"
     },
     {
       "id": "pieces-core-jsx",

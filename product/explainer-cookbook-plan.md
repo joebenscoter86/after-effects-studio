@@ -83,6 +83,8 @@ Compare still has no candidate whose result is this against that: SonduckFilm's 
 
 **Off the plan (2026-11-25):** Bart_VFX, [5 Editing Ideas You Should Try](https://www.youtube.com/watch?v=201iywIy74c), learned at Joe's request: 5 written, 5 proven (accepted by Joe 2026-11-25), 0 held. The new recipes serve reveal-headline, fill-the-backdrop and add-depth, so no empty job is filled. The run record is `quality/reports/2026-11-25-channel-learner-201iywIy74c/report.md`.
 
+**Off the plan (2026-12-11):** Bart_VFX, three 3D camera tutorials learned at Joe's request: [Master 3D Editing Under 20 Minutes](https://www.youtube.com/watch?v=sebd9Y_g3g4), [Master 3D Camera Under 15 Minutes](https://www.youtube.com/watch?v=psfFQX9HIFk) and [How to actually make eye-catching 3D Scenes](https://www.youtube.com/watch?v=I5_TTAhPrxI). 30 written, 20 proven (accepted by Joe 2026-12-11), 0 held; of the other ten, three are setup or puppet-pin parts that cannot be judged and seven are still "partly". The new recipes serve add-depth, finish-the-look, keep-it-alive and move-camera most, so no empty job is filled. The run record is `quality/reports/2026-12-11-channel-learner-3d-camera/report.md`.
+
 ## The pieces
 
 ### 1. SonduckFilm, 5 Infographic Edits

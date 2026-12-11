@@ -21,3 +21,6 @@ The recipes in this folder were learned from public tutorials. The techniques ar
 | `SSAsTdXmKl0.md` | [Move Shapes](https://www.youtube.com/channel/UCcvag2CHtCfOjCzngMPuTpg) | [Simple Before & After Transition in After Effects Tutorial](https://www.youtube.com/watch?v=SSAsTdXmKl0) |
 | `UehuuNiZVuk.md` | [After Effects Channel •](https://www.youtube.com/channel/UCiIs_XfIl__ufojb4hO-ETQ) | [Tutorial 04: Cross animation in after effects with trim paths ✔](https://www.youtube.com/watch?v=UehuuNiZVuk) |
 | `vwpYzXOXeuA.md` | [Editing Empire](https://www.youtube.com/channel/UCK3tZFr4ybXpdnHjzv4zC0g) | [Animate Screenshots Like A Pro in After Effects](https://www.youtube.com/watch?v=vwpYzXOXeuA) |
+| `psfFQX9HIFk.md` | [Bart_VFX](https://www.youtube.com/channel/UCH04vkzlXlDTNqeQpSayj1w) | [Master 3D Camera Under 15 Minutes \| After Effects](https://www.youtube.com/watch?v=psfFQX9HIFk) |
+| `sebd9Y_g3g4.md` | [Bart_VFX](https://www.youtube.com/channel/UCH04vkzlXlDTNqeQpSayj1w) | [Master 3D Editing Under 20 Minutes \| After Effects](https://www.youtube.com/watch?v=sebd9Y_g3g4) |
+| `I5_TTAhPrxI.md` | [Bart_VFX](https://www.youtube.com/channel/UCH04vkzlXlDTNqeQpSayj1w) | [How to actually make eye-catching 3D Scenes \| After Effects](https://www.youtube.com/watch?v=I5_TTAhPrxI) |

@@ -1,0 +1,995 @@
+{
+ "01-before-after-sliding-matte-wipe": {
+  "video": "quality/renders/channel-study/SSAsTdXmKl0/proof/01/build.mov",
+  "sha256": "aefd26b5ddb123167e81859b14aa80e63243595ce34de0179cc8c9967ae37eeb",
+  "reference": "quality/renders/channel-study/SSAsTdXmKl0/proof/01/reference.mp4",
+  "still": "quality/renders/channel-study/SSAsTdXmKl0/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-bevelled-3d-text-material-texture": {
+  "video": "quality/renders/channel-study/proof/mobile/batch1-eoBE-01.mp4",
+  "sha256": "770bcf5bdcb0929b7978a0d403723202e2806e5d6af81cbdc7279aab6f5a18e8",
+  "reference": null,
+  "still": "quality/renders/channel-study/eoBEBx1PbS4/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-blurred-stroked-shapes-on-light-ground": {
+  "video": "quality/renders/channel-study/proof/mobile/batch2-8oVL-01.mp4",
+  "sha256": "de0d1617aa6498c1cdda6431fb915cd864ce7c3713fc8ec10fac59355da19262",
+  "reference": null,
+  "still": "quality/renders/channel-study/8oVLS0ZlKC4/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-bounce-keyframes-word-stagger": {
+  "video": "quality/renders/channel-study/201iywIy74c/proof/01/build.mov",
+  "sha256": "17a30fc2346e2d1ed964310a5b3c2cb7f76d72e73d764467e27b9967f31129c0",
+  "reference": null,
+  "still": "quality/renders/channel-study/201iywIy74c/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-dotted-stroke": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/01/build.mov",
+  "sha256": "9e9b68fc2fbc3745385a4907e7e90d4c75e36c637cece10ce0512d813f584369",
+  "reference": "quality/renders/channel-study/YBeMmC43Q1U/proof/01/reference.mp4",
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-edge-only-outline-from-logo": {
+  "still": "quality/renders/channel-study/Nh3TenxxQzQ/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-frosted-glass-pill-from-adjustment-shape": {
+  "still": "quality/renders/channel-study/tYjqtArZtds/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-gradient-pill-button-3d-entrance": {
+  "video": "quality/renders/channel-study/tYRvoI04pJk/proof/01/build.mov",
+  "sha256": "c888cd1a52430f9a959f6884bbbfb267b87c074238723731a6af3e3dda58868a",
+  "reference": "quality/renders/channel-study/tYRvoI04pJk/proof/01/reference.mp4",
+  "still": "quality/renders/channel-study/tYRvoI04pJk/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-mask-out-ui-pieces-into-layers": {
+  "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-pill-button-in-own-comp": {
+  "still": "quality/renders/channel-study/Tf0EiCGOEYs/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-precomp-looping-moving-layers": {
+  "video": "quality/renders/channel-study/psfFQX9HIFk/proof/01/build.mov",
+  "sha256": "94c6fc1a9ead8ecab740b01443a881dde0d9fbfabe6025db64db5a4c08a8d140",
+  "reference": null,
+  "still": "quality/renders/channel-study/psfFQX9HIFk/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-red-x-then-wipe-then-tick": {
+  "video": "quality/renders/channel-study/composed/proof/01/build.mov",
+  "sha256": "f2b15769cb06a0f5a7dec4fbc431ddfcbf2d38d00f464133563dcb5f99fcaf0b",
+  "reference": null,
+  "still": "quality/renders/channel-study/composed/proof/01/still.png",
+  "recorded": "2026-12-11"
+ },
+ "01-segmented-progress-bar-draws-in-order": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/01/build.mov",
+  "sha256": "bee965bd2ae8ffabb98bf5c38c5c52d40e741243767f9c039f01cefc5378b6cf",
+  "reference": "quality/renders/channel-study/nHh0NRo8G2U/proof/01/reference.mp4",
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-shadow-map-overlay": {
+  "still": "quality/renders/channel-study/7pgDb6NKEXM/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-slider-driven-countdown-timer-expression": {
+  "video": "quality/renders/channel-study/99FUeOo4fiQ/proof/01/build.mov",
+  "sha256": "3f7e9cc2ea8edb0501e979327acc0239cb7e83efbb565ecd8e3a8e5fd0e87f65",
+  "reference": "quality/renders/channel-study/99FUeOo4fiQ/proof/01/reference.mp4",
+  "still": "quality/renders/channel-study/99FUeOo4fiQ/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-trim-paths-travelling-round-cap-line": {
+  "video": "quality/renders/channel-study/UehuuNiZVuk/proof/01/build.mov",
+  "sha256": "a881a9d44e29f4ab7c8034f60d6b6f189662b65fcc348f585c9fd35166404df3",
+  "reference": "quality/renders/channel-study/UehuuNiZVuk/proof/01/reference.mp4",
+  "still": "quality/renders/channel-study/UehuuNiZVuk/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "01-value-driven-counter": {
+  "video": "quality/renders/channel-study/SKU3QdqKLOs/proof/01/build.mov",
+  "sha256": "788a68e7a4ff1263126bb2c82e962cdf2382087d144e733b85e447e1b0c00633",
+  "reference": "quality/renders/channel-study/SKU3QdqKLOs/proof/01/reference.mp4",
+  "still": "quality/renders/channel-study/SKU3QdqKLOs/proof/01/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-bounce-expression-pop-in": {
+  "video": "quality/renders/channel-study/tYRvoI04pJk/proof/02/build.mov",
+  "sha256": "f9dc854dae91a99399ed5471ba13825b28cecd1d02a9ccfadb8e2d6ffefadb8d",
+  "reference": "quality/renders/channel-study/tYRvoI04pJk/proof/02/reference.mp4",
+  "still": "quality/renders/channel-study/tYRvoI04pJk/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-button-soft-lift-shadow": {
+  "still": "quality/renders/channel-study/Tf0EiCGOEYs/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-camera-null-rig-and-depth-spacing": {
+  "still": "quality/renders/channel-study/I5_TTAhPrxI/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-duplicate-rotate-lines-into-cross": {
+  "video": "quality/renders/channel-study/UehuuNiZVuk/proof/02/build.mov",
+  "sha256": "10094926ff4e36691ded9dc5b7a7da8eddf9bf07b4ae989333524b606222a208",
+  "reference": "quality/renders/channel-study/UehuuNiZVuk/proof/02/reference.mp4",
+  "still": "quality/renders/channel-study/UehuuNiZVuk/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-glow-radial-blur-noise-finish-stack": {
+  "video": "quality/renders/channel-study/8oVLS0ZlKC4/proof/02/build.mov",
+  "sha256": "d91e3e46310223375eb52c51857c6b4432ddfbff9efa76eeaeec4e205ad0e7ba",
+  "reference": null,
+  "still": "quality/renders/channel-study/8oVLS0ZlKC4/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-labels-rise-from-behind-the-bar": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/02/build.mov",
+  "sha256": "cd089de28ec4d963f5b08a821c55f5fffe8f5fb6672155bc09106e422c3afdad",
+  "reference": "quality/renders/channel-study/nHh0NRo8G2U/proof/02/reference.mp4",
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-layered-depth-scene-from-z-spacing": {
+  "video": "quality/renders/channel-study/sebd9Y_g3g4/proof/02/build.mov",
+  "sha256": "e9b23d6adfcf8c41e4ffe8aa75d377d76bd551081e9dfe65db2ec6d400a15274",
+  "reference": "quality/renders/channel-study/sebd9Y_g3g4/proof/02/reference.mp4",
+  "still": "quality/renders/channel-study/sebd9Y_g3g4/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-line-with-end-dots": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/02/build.mov",
+  "sha256": "bf625ab48718836a030ad88c0eae3f1727725c32f04bf00af8b38adf3c699f5d",
+  "reference": "quality/renders/channel-study/YBeMmC43Q1U/proof/02/reference.mp4",
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-multi-colour-edge-lines-converging": {
+  "video": "quality/renders/channel-study/Nh3TenxxQzQ/proof/02/build.mov",
+  "sha256": "ab3feb3ce67fea43af4bef7dd7f439b69900ae2761aeb929b8753de901527a8c",
+  "reference": "quality/renders/channel-study/Nh3TenxxQzQ/proof/02/reference.mp4",
+  "still": "quality/renders/channel-study/Nh3TenxxQzQ/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-null-hierarchy-for-grouped-motion": {
+  "video": "quality/renders/channel-study/tYjqtArZtds/proof/02/build.mov",
+  "sha256": "afacb3508103aeb9c93bae8d3ee443ecbcccedc8c2873c62c650082db1dd4b43",
+  "reference": null,
+  "still": "quality/renders/channel-study/tYjqtArZtds/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-pivot-null-swing-loop": {
+  "video": "quality/renders/channel-study/ZqRE3ho8iP4/proof/02/build.mov",
+  "sha256": "6e54900a95a4f8f01daecf7bb5bb0d38a87b28a844b32a28d0e072f3322925ac",
+  "reference": "quality/renders/channel-study/ZqRE3ho8iP4/proof/02/reference.mp4",
+  "still": "quality/renders/channel-study/ZqRE3ho8iP4/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-repeater-hypnotic-background": {
+  "video": "quality/renders/channel-study/201iywIy74c/proof/02/build.mov",
+  "sha256": "eabfa4ff821e858acf4bb44f84d1438747fb539b65d8116b35a40515c42386f8",
+  "reference": "quality/renders/channel-study/201iywIy74c/proof/02/reference.mp4",
+  "still": "quality/renders/channel-study/201iywIy74c/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-ring-fills-to-value": {
+  "video": "quality/renders/channel-study/SKU3QdqKLOs/proof/02/build.mov",
+  "sha256": "ebdb187142e0cbaf13a47c6af6969986c0b18ea3239a13b5eec197a6c5654359",
+  "reference": null,
+  "still": "quality/renders/channel-study/SKU3QdqKLOs/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-screen-brushed-typed-popped-flown-peeled": {
+  "video": "quality/renders/channel-study/composed/proof/02/build.mov",
+  "sha256": "ae337e59abeeebcf2877fb0445f0fb296c3a2eb8728afa226fe13a221f2d1e47",
+  "reference": null,
+  "still": "quality/renders/channel-study/composed/proof/02/still.png",
+  "recorded": "2026-12-11"
+ },
+ "02-shadow-map-wipe-on": {
+  "video": "quality/renders/channel-study/7pgDb6NKEXM/proof/02/build.mov",
+  "sha256": "60ca7ac3145d0b997d656fc009fda59e4721cdaa93b5fcc04f06492ab768f1d0",
+  "reference": "quality/renders/channel-study/7pgDb6NKEXM/proof/02/reference.mp4",
+  "still": "quality/renders/channel-study/7pgDb6NKEXM/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "02-staggered-position-pop-in": {
+  "video": "quality/renders/channel-study/vwpYzXOXeuA/proof/02/build.mov",
+  "sha256": "ecb2a9e28f319509765c0303623e342752873d4d5c0e6c5747a1bccad3a27c2c",
+  "reference": "quality/renders/channel-study/vwpYzXOXeuA/proof/02/reference.mp4",
+  "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/02/still.png",
+  "recorded": "2026-12-11"
+ },
+ "02-tritone-curves-mood-grade": {
+  "video": "quality/renders/channel-study/proof/mobile/batch1-il_O-02.mp4",
+  "sha256": "1b4311da6e779d5114c8f10ff1434d9c427c9ca2ebde7212fdf5a3a659cfc445",
+  "reference": null,
+  "still": "quality/renders/channel-study/il_OcNyqDOE/proof/02/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-bars-grow-to-values": {
+  "video": "quality/renders/channel-study/SKU3QdqKLOs/proof/03/build.mov",
+  "sha256": "6f8db2f064912bb47f2675f6e09b8374b4f9743c9c985192f6d02cba320fa18f",
+  "reference": null,
+  "still": "quality/renders/channel-study/SKU3QdqKLOs/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-blurred-light-shapes-at-frame-edges": {
+  "video": "quality/renders/channel-study/8oVLS0ZlKC4/proof/03/build.mov",
+  "sha256": "57afe571057b627c3409b3e4dae1df8fef712c1ca4346c3d7e1b3d165883d265",
+  "reference": null,
+  "still": "quality/renders/channel-study/8oVLS0ZlKC4/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-counting-number-over-covered-text": {
+  "video": "quality/renders/channel-study/vwpYzXOXeuA/proof/03/build.mov",
+  "sha256": "9e88bb2c87a36530244c1132807cb879d3e8c1cfb4dcc1a188acf143d1c74012",
+  "reference": "quality/renders/channel-study/vwpYzXOXeuA/proof/03/reference.mp4",
+  "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-depth-sandwiched-3d-text": {
+  "still": "quality/renders/channel-study/I5_TTAhPrxI/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-end-card-stack": {
+  "still": "quality/renders/channel-study/Tf0EiCGOEYs/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-expression-bounce-drop-in": {
+  "video": "quality/renders/channel-study/tYjqtArZtds/proof/03/build.mov",
+  "sha256": "7ec41149bfa8f26af6560ad208935340fa25411d2c552782dbfc7a9812ef0e85",
+  "reference": "quality/renders/channel-study/tYjqtArZtds/proof/03/reference.mp4",
+  "still": "quality/renders/channel-study/tYjqtArZtds/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-fly-toward-camera-keyframes": {
+  "video": "quality/renders/channel-study/sebd9Y_g3g4/proof/03/build.mov",
+  "sha256": "722cc5e975d7a2c52d4dd2d8598e8f27511f8f6a2e06adadbd50e47adac8a6a4",
+  "reference": "quality/renders/channel-study/sebd9Y_g3g4/proof/03/reference.mp4",
+  "still": "quality/renders/channel-study/sebd9Y_g3g4/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-glowing-gradient-stroke-line-draw": {
+  "video": "quality/renders/channel-study/tYRvoI04pJk/proof/03/build.mov",
+  "sha256": "439ba2161a9dea1240e3d4538d42a614a0a202288e80ebac3a6c1a75dd17f150",
+  "reference": null,
+  "still": "quality/renders/channel-study/tYRvoI04pJk/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-graphics-orbit-a-real-object": {
+  "video": "quality/renders/channel-study/7pgDb6NKEXM/proof/03/build.mov",
+  "sha256": "7d3925c8a2652dbf1ecfb4dcb1e6922e16df9d6937d8a6662aee4a4c111f5d54",
+  "reference": "quality/renders/channel-study/7pgDb6NKEXM/proof/03/reference.mp4",
+  "still": "quality/renders/channel-study/7pgDb6NKEXM/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-layered-depth-by-z-distance-and-scale": {
+  "video": "quality/renders/channel-study/psfFQX9HIFk/proof/03/build.mov",
+  "sha256": "008553a0ee25df9308086e57cadcc2ab058b4f0fb4e7cce0e8d6547e227724eb",
+  "reference": null,
+  "still": "quality/renders/channel-study/psfFQX9HIFk/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-parallel-rim-light-no-shadows": {
+  "video": "quality/renders/channel-study/proof/mobile/batch1-eoBE-03.mp4",
+  "sha256": "c2fa90228e050c849587e258592a1f11a25d1bb6ae46c4e82e2b6ef160bdf355",
+  "reference": null,
+  "still": "quality/renders/channel-study/eoBEBx1PbS4/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-radial-blur-long-shadow": {
+  "still": "quality/renders/channel-study/201iywIy74c/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-stacked-glow-on-outline": {
+  "video": "quality/renders/channel-study/Nh3TenxxQzQ/proof/03/build.mov",
+  "sha256": "68a544fbaf211a86b97cdfc845f3e4d3d8cceabb092df06cc4a5cbe75f13c66c",
+  "reference": null,
+  "still": "quality/renders/channel-study/Nh3TenxxQzQ/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-step-icons-pop-with-bounce-in-sequence": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/03/build.mov",
+  "sha256": "64d34bdba8fe929d3cb6f3920afac0e8603daba230b3313bd53ff1e8e77c515f",
+  "reference": "quality/renders/channel-study/nHh0NRo8G2U/proof/03/reference.mp4",
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-tapered-stroke": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/03/build.mov",
+  "sha256": "1367acc013cf73f14615878629475d2cc3a97ca2c2f2ae43ddf6a5b1c6d45774",
+  "reference": "quality/renders/channel-study/YBeMmC43Q1U/proof/03/reference.mp4",
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-tilt-and-shrink-on-swing": {
+  "video": "quality/renders/channel-study/ZqRE3ho8iP4/proof/03/build.mov",
+  "sha256": "dc96790078e94ccbf904dc2d9fda0180a1602fc7096fe7bbcd578c4f113dad80",
+  "reference": "quality/renders/channel-study/ZqRE3ho8iP4/proof/03/reference.mp4",
+  "still": "quality/renders/channel-study/ZqRE3ho8iP4/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "03-z-depth-push-and-rescale": {
+  "video": "quality/renders/channel-study/proof/mobile/batch1-il_O-03.mp4",
+  "sha256": "8afab0df71195e0d85e4fd0e7c5102e721a07e0fdf0729f2d1bd08ab482eef4c",
+  "reference": null,
+  "still": "quality/renders/channel-study/il_OcNyqDOE/proof/03/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-animated-light-sweep-width-reveal": {
+  "video": "quality/renders/channel-study/Nh3TenxxQzQ/proof/04/build.mov",
+  "sha256": "e3f8e2fc20b545c7cab0d0b5bf1c2311a02d90a4bb265bf2066980466a70cffb",
+  "reference": "quality/renders/channel-study/Nh3TenxxQzQ/proof/04/reference.mp4",
+  "still": "quality/renders/channel-study/Nh3TenxxQzQ/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-blur-and-choke-gooey-morph": {
+  "video": "quality/renders/channel-study/8oVLS0ZlKC4/proof/04/build.mov",
+  "sha256": "2e57db5c2be75b954a7e5bf6d3d41bf44951244e715a55c6aa10bf639cca4ba9",
+  "reference": "quality/renders/channel-study/8oVLS0ZlKC4/proof/04/reference.mp4",
+  "still": "quality/renders/channel-study/8oVLS0ZlKC4/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-carousel-by-rotation": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/04/build.mov",
+  "sha256": "d6496a893416f3f3f01eccb452f272e4231dcb2c34b42037133ec9cb201ba970",
+  "reference": "quality/renders/channel-study/YBeMmC43Q1U/proof/04/reference.mp4",
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-chained-camera-moves-with-overlapping-controls": {
+  "video": "quality/renders/channel-study/sebd9Y_g3g4/proof/04/build.mov",
+  "sha256": "85bf6e09a939cdb119983a96a2842b665169461717679e168150413925c47f7d",
+  "reference": "quality/renders/channel-study/sebd9Y_g3g4/proof/04/reference.mp4",
+  "still": "quality/renders/channel-study/sebd9Y_g3g4/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-curved-arrow-draws-between-steps": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/04/build.mov",
+  "sha256": "8f1db2c6d53dd03e194da24991e33625c1c15baac447b3934e7952c65ff10a4c",
+  "reference": "quality/renders/channel-study/nHh0NRo8G2U/proof/04/reference.mp4",
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-eased-camera-move-with-overlapping-null-keys": {
+  "video": "quality/renders/channel-study/I5_TTAhPrxI/proof/04/build.mov",
+  "sha256": "527fb2698c40fcf89d9181adf32ce473b1073f3de8f1415325c2f92fd93e4b62",
+  "reference": "quality/renders/channel-study/I5_TTAhPrxI/proof/04/reference.mp4",
+  "still": "quality/renders/channel-study/I5_TTAhPrxI/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-echo-stroke-text-reveal": {
+  "video": "quality/renders/channel-study/201iywIy74c/proof/04/build.mov",
+  "sha256": "9a02f6e0ba25ae9be2607eab0d68598ac18425959b51a9257ae7326267b2970e",
+  "reference": "quality/renders/channel-study/201iywIy74c/proof/04/reference.mp4",
+  "still": "quality/renders/channel-study/201iywIy74c/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-icon-fills-to-value": {
+  "video": "quality/renders/channel-study/SKU3QdqKLOs/proof/04/build.mov",
+  "sha256": "8108f256c89c7a7bd6440dc12154aefc0d3ace11ccd449443dc8b5dc7da6c1bf",
+  "reference": null,
+  "still": "quality/renders/channel-study/SKU3QdqKLOs/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-light-sweep-edge-on-buttons": {
+  "video": "quality/renders/channel-study/tYRvoI04pJk/proof/04/build.mov",
+  "sha256": "ca76eee435ef39f350ba17c1b5478e770fa3f9b2ed9d9dc5b378e7a3ded811bd",
+  "reference": "quality/renders/channel-study/tYRvoI04pJk/proof/04/reference.mp4",
+  "still": "quality/renders/channel-study/tYRvoI04pJk/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-point-light-falloff-front-fill": {
+  "video": "quality/renders/channel-study/proof/mobile/batch1-eoBE-04.mp4",
+  "sha256": "dc266a06530147e66dd1ff94f7a7ec4bb9746342ba68d67d774cebb7d697a2b8",
+  "reference": null,
+  "still": "quality/renders/channel-study/eoBEBx1PbS4/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-staggered-element-offsets": {
+  "video": "quality/renders/channel-study/tYjqtArZtds/proof/04/build.mov",
+  "sha256": "9e43ec2fd7c1bc3b947ce21ce78b2c5bd1fcf681fcdd7df7af1c133b054bb0b9",
+  "reference": "quality/renders/channel-study/tYjqtArZtds/proof/04/reference.mp4",
+  "still": "quality/renders/channel-study/tYjqtArZtds/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-swap-footage-keep-edits": {
+  "video": "quality/renders/channel-study/7pgDb6NKEXM/proof/04/build.mp4",
+  "sha256": "ca40f85e64c39a91955b7be4708f34db637cce6e16516e5330aee2164bec25ec",
+  "reference": null,
+  "recorded": "2026-12-11"
+ },
+ "04-tap-cursor-with-rings": {
+  "still": "quality/renders/channel-study/Tf0EiCGOEYs/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-typewriter-text-replace": {
+  "video": "quality/renders/channel-study/vwpYzXOXeuA/proof/04/build.mov",
+  "sha256": "f9e85ae07e968574c25eadfa0b3bc3c765376a4a394ec0e8aae417663f4b5416",
+  "reference": null,
+  "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "04-wind-sway-bend-ping-pong-loop": {
+  "video": "quality/renders/channel-study/psfFQX9HIFk/proof/04/build.mov",
+  "sha256": "78db2065045f14d050e1799764f0c9b7921ae1011f599e9fba0f9adf452c78cb",
+  "reference": "quality/renders/channel-study/psfFQX9HIFk/proof/04/reference.mp4",
+  "still": "quality/renders/channel-study/psfFQX9HIFk/proof/04/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-add-depth-props-and-camera-parallax-move": {
+  "video": "quality/renders/channel-study/psfFQX9HIFk/proof/05/build.mov",
+  "sha256": "60c25e5b530ec615a66476333cb1cd27293a19acccd6eccb2740a5a72af3f98d",
+  "reference": "quality/renders/channel-study/psfFQX9HIFk/proof/05/reference.mp4",
+  "still": "quality/renders/channel-study/psfFQX9HIFk/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-camera-flyover-with-depth-of-field": {
+  "video": "quality/renders/channel-study/vwpYzXOXeuA/proof/05/build.mov",
+  "sha256": "65d36bb04967e241db81755b6ee4f61fdecd8fdcce50008e467dc90606346f0d",
+  "reference": null,
+  "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-duplicate-and-stagger-layout": {
+  "video": "quality/renders/channel-study/tYRvoI04pJk/proof/05/build.mov",
+  "sha256": "f1956ff2b7e34633d75df4321f32e6123633d8e1c65e3d406e8498d761534a80",
+  "reference": null,
+  "still": "quality/renders/channel-study/tYRvoI04pJk/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-fill-reveal-with-composite-and-highlight": {
+  "video": "quality/renders/channel-study/Nh3TenxxQzQ/proof/05/build.mov",
+  "sha256": "6e459c11c082431752e01446154de6a8072504d16a7b43507eb2f75302b689a7",
+  "reference": "quality/renders/channel-study/Nh3TenxxQzQ/proof/05/reference.mp4",
+  "still": "quality/renders/channel-study/Nh3TenxxQzQ/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-glass-bar-refraction": {
+  "video": "quality/renders/channel-study/201iywIy74c/proof/05/build.mov",
+  "sha256": "6e98efecfe0e3e639df8fe5464fd683e9d245a41faafce15655205a6b8a56c7f",
+  "reference": "quality/renders/channel-study/201iywIy74c/proof/05/reference.mp4",
+  "still": "quality/renders/channel-study/201iywIy74c/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-looping-wind-sway-rotation": {
+  "video": "quality/renders/channel-study/il_OcNyqDOE/proof/05/build.mov",
+  "sha256": "565299fd9064c007f31aedd257dc95fdf65286f72b7bfc148f3b0867c71e76c7",
+  "reference": null,
+  "still": "quality/renders/channel-study/il_OcNyqDOE/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-map-regions-fade-up": {
+  "video": "quality/renders/channel-study/SKU3QdqKLOs/proof/05/build.mov",
+  "sha256": "169d2180b46d26a757524f74d453a727ad308439707f151acef767d06b74e88a",
+  "reference": null,
+  "still": "quality/renders/channel-study/SKU3QdqKLOs/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-mask-path-to-position-loop": {
+  "video": "quality/renders/channel-study/ZqRE3ho8iP4/proof/05/build.mov",
+  "sha256": "a76c22a6aaf9ef1eb8911ac3ec7366c8cb0094c3aaa17529a3d9f7ba625ade55",
+  "reference": "quality/renders/channel-study/ZqRE3ho8iP4/proof/05/reference.mp4",
+  "still": "quality/renders/channel-study/ZqRE3ho8iP4/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-path-opening-split-driven-by-moving-ball": {
+  "video": "quality/renders/channel-study/8oVLS0ZlKC4/proof/05/build.mov",
+  "sha256": "cdbdecb05e8e4929705041afac05d1cc0491cc7d47a5c2b0b03c9701d094ee90",
+  "reference": null,
+  "still": "quality/renders/channel-study/8oVLS0ZlKC4/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-soft-doubled-drop-shadow": {
+  "video": "quality/renders/channel-study/7pgDb6NKEXM/proof/05/build.mov",
+  "sha256": "3bfbc16253e0616d69449fef6780efc9cfdb13bc47e1d50888f91d6ee3b9defc",
+  "reference": null,
+  "still": "quality/renders/channel-study/7pgDb6NKEXM/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-stacked-second-notification-with-push-back": {
+  "video": "quality/renders/channel-study/tYjqtArZtds/proof/05/build.mov",
+  "sha256": "69ff0f8f2e47fd307d139c48accf22d1abf03ad4c530876e98aa3201de7331c6",
+  "reference": "quality/renders/channel-study/tYjqtArZtds/proof/05/reference.mp4",
+  "still": "quality/renders/channel-study/tYjqtArZtds/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-stagger-layers-in-time": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/05/build.mov",
+  "sha256": "720b0231ef89c828c791355d4ec58158742347d6a9001701d223ce31b16f9570",
+  "reference": null,
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-staggered-slide-in": {
+  "video": "quality/renders/channel-study/Tf0EiCGOEYs/proof/05/build.mov",
+  "sha256": "4148b961fb2e5e76bf246f317ab01c0af43a212f11c7cd952c29ca42d6b85467",
+  "reference": "quality/renders/channel-study/Tf0EiCGOEYs/proof/05/reference.mp4",
+  "still": "quality/renders/channel-study/Tf0EiCGOEYs/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "05-stop-motion-jitter-and-mono-finish": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/05/build.mov",
+  "sha256": "8eef40ab95f2d1449d82bc07fbddae7994ceb9593b38bf2b35ec9a7b8c6703a4",
+  "reference": "quality/renders/channel-study/nHh0NRo8G2U/proof/05/reference.mp4",
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/05/build.png",
+  "recorded": "2026-12-11"
+ },
+ "06-3d-orbit-rings": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/06/build.mov",
+  "sha256": "d5125fb10b936ee57b0f34a924929345f22c957bff30f22f91780408f365b6cc",
+  "reference": "quality/renders/channel-study/YBeMmC43Q1U/proof/06/reference.mp4",
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/06/build.png",
+  "recorded": "2026-12-11"
+ },
+ "06-cursor-travels-and-taps-button": {
+  "video": "quality/renders/channel-study/Tf0EiCGOEYs/proof/06/build.mov",
+  "sha256": "0993e69062536ce666784183c85b92326f5f72f0b8bb6072874b89a9ad481e29",
+  "reference": "quality/renders/channel-study/Tf0EiCGOEYs/proof/06/reference.mp4",
+  "still": "quality/renders/channel-study/Tf0EiCGOEYs/proof/06/build.png",
+  "recorded": "2026-12-11"
+ },
+ "06-faint-graph-paper-backdrop": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/06/build.mov",
+  "sha256": "4630d9d0d53e75948de289da59de979efddf45868227c8ad4f83a5a42390abeb",
+  "reference": "quality/renders/channel-study/nHh0NRo8G2U/proof/06/reference.mp4",
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/06/build.png",
+  "recorded": "2026-12-11"
+ },
+ "06-graphics-behind-subject-object-matte": {
+  "video": "quality/renders/channel-study/7pgDb6NKEXM/proof/06/build.mov",
+  "sha256": "879c984e50a128bbff5565f8064d73750e484a9f8ea62f368a3f6f005c526975",
+  "reference": null,
+  "still": "quality/renders/channel-study/7pgDb6NKEXM/proof/06/build.png",
+  "recorded": "2026-12-11"
+ },
+ "06-handheld-camera-wiggle": {
+  "video": "quality/renders/channel-study/psfFQX9HIFk/proof/06/build.mov",
+  "sha256": "abfe6a8887babeafd362c5805f55421e79f4bcf9ecce6dbbf35387c456a7abc7",
+  "reference": "quality/renders/channel-study/psfFQX9HIFk/proof/06/reference.mp4",
+  "still": "quality/renders/channel-study/psfFQX9HIFk/proof/06/build.png",
+  "recorded": "2026-12-11"
+ },
+ "06-path-trail-scale-rotate-in": {
+  "video": "quality/renders/channel-study/ZqRE3ho8iP4/proof/06/build.mov",
+  "sha256": "b89fb56ea0b5f219104f07c032ebffe179d7737596d51527ad610b1542029403",
+  "reference": "quality/renders/channel-study/ZqRE3ho8iP4/proof/06/reference.mp4",
+  "still": "quality/renders/channel-study/ZqRE3ho8iP4/proof/06/build.png",
+  "recorded": "2026-12-11"
+ },
+ "06-proportional-z-and-x-spread-icon-row": {
+  "video": "quality/renders/channel-study/I5_TTAhPrxI/proof/06/build.mov",
+  "sha256": "705c842a6a1a1a860ef77fa19467b1629e1bbd74ac5c3fe5c193823d9745d5e3",
+  "reference": "quality/renders/channel-study/I5_TTAhPrxI/proof/06/reference.mp4",
+  "still": "quality/renders/channel-study/I5_TTAhPrxI/proof/06/build.png",
+  "recorded": "2026-12-11"
+ },
+ "06-subtle-gradient-overlay-and-lens-finish": {
+  "video": "quality/renders/channel-study/tYRvoI04pJk/proof/06/build.mov",
+  "sha256": "d5c33e6aa6225baed63202a492e4716633eff93b499d95a12ecaf27be27753a5",
+  "reference": "quality/renders/channel-study/tYRvoI04pJk/proof/06/reference.mp4",
+  "still": "quality/renders/channel-study/tYRvoI04pJk/proof/06/build.png",
+  "recorded": "2026-12-11"
+ },
+ "06-swap-logo-or-text-procedurally": {
+  "video": "quality/renders/channel-study/Nh3TenxxQzQ/proof/06/build.mov",
+  "sha256": "3fef4e7d12b48bafd02ba6b50b2e05e5479b00cdfeb8889a4edecd661d6612af",
+  "reference": "quality/renders/channel-study/Nh3TenxxQzQ/proof/06/reference.mp4",
+  "still": "quality/renders/channel-study/Nh3TenxxQzQ/proof/06/build-third.png",
+  "recorded": "2026-12-11"
+ },
+ "06-tilted-screenshot-focus-pull": {
+  "video": "quality/renders/channel-study/vwpYzXOXeuA/proof/06/build.mov",
+  "sha256": "2e58239888f812e6dcb49b848110cdb48e1609105c986b04c70709c253fb434b",
+  "reference": null,
+  "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/06/build.png",
+  "recorded": "2026-12-11"
+ },
+ "06-wave-warp-grass-wind": {
+  "video": "quality/renders/channel-study/il_OcNyqDOE/proof/06/build.mov",
+  "sha256": "696a827923024939fdff27470c19b0e0cc465ff1ab0a8d56b71a705f2ccb95d0",
+  "reference": "quality/renders/channel-study/il_OcNyqDOE/proof/06/reference.mp4",
+  "still": "quality/renders/channel-study/il_OcNyqDOE/proof/06/build.png",
+  "recorded": "2026-12-11"
+ },
+ "07-brush-matte-screenshot-reveal": {
+  "video": "quality/renders/channel-study/vwpYzXOXeuA/proof/07/build.mov",
+  "sha256": "8ef0b7124e2f3c89bf1118a72af2506823eaa0d0377048b229c10456f083f819",
+  "reference": "quality/renders/channel-study/vwpYzXOXeuA/proof/07/reference.mp4",
+  "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/07/build.png",
+  "recorded": "2026-12-11"
+ },
+ "07-camera-wiggle-shake": {
+  "video": "quality/renders/channel-study/I5_TTAhPrxI/proof/07/build.mov",
+  "sha256": "5c0756ba15ef046c14146387cb6291d64def15a6ab1dc834c6a25774c22ac00b",
+  "reference": "quality/renders/channel-study/I5_TTAhPrxI/proof/07/reference.mp4",
+  "still": "quality/renders/channel-study/I5_TTAhPrxI/proof/07/build.png",
+  "recorded": "2026-12-11"
+ },
+ "07-curved-cursor-route": {
+  "video": "quality/renders/channel-study/Tf0EiCGOEYs/proof/07/build.mov",
+  "sha256": "c6ccf08e3f02aac7a0284c3eef7b6d0f42252d494abec58aed693ffc4716f6d4",
+  "reference": "quality/renders/channel-study/Tf0EiCGOEYs/proof/07/reference.mp4",
+  "still": "quality/renders/channel-study/Tf0EiCGOEYs/proof/07/build.png",
+  "recorded": "2026-12-11"
+ },
+ "07-face-the-camera": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/07/build.mov",
+  "sha256": "5c4d6607c2fdc0dfaf7cc9c7fbb7170f9c0d30445cb4e7e8f36f13e259189457",
+  "reference": "quality/renders/channel-study/YBeMmC43Q1U/proof/07/reference.mp4",
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/07/build.png",
+  "recorded": "2026-12-11"
+ },
+ "07-key-imperfect-green-screen": {
+  "video": "quality/renders/channel-study/7pgDb6NKEXM/proof/07/build.mov",
+  "sha256": "74fdb54ffe532b92fa37a3ee845468a7d1acf18e9ca2be0ea9a2c1f063222dea",
+  "reference": null,
+  "recorded": "2026-12-11"
+ },
+ "07-masked-depth-blur-per-layer": {
+  "still": "quality/renders/channel-study/psfFQX9HIFk/proof/07/build.png",
+  "recorded": "2026-12-11"
+ },
+ "07-shape-morph-into-app-window": {
+  "video": "quality/renders/channel-study/tYRvoI04pJk/proof/07/build.mov",
+  "sha256": "b51a7db121910788b4bccdeb96a53ebe72c5a403983c7a8be7d2c67ecc698f99",
+  "reference": null,
+  "still": "quality/renders/channel-study/tYRvoI04pJk/proof/07/build.png",
+  "recorded": "2026-12-11"
+ },
+ "07-stroked-bars-grow-in-stagger-with-value-labels": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/07/build.mov",
+  "sha256": "43898380b265e9d979f8101e4590806f514da9162c944e92a450e59d0ef3064f",
+  "reference": "quality/renders/channel-study/nHh0NRo8G2U/proof/07/reference.mp4",
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/07/build.png",
+  "recorded": "2026-12-11"
+ },
+ "08-baseline-draws-out-from-centre": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/08/build.mov",
+  "sha256": "f46b900279ac371c8f45584634366b0d2580bbbb9859653a1337f4b8cc02f033",
+  "reference": "quality/renders/channel-study/nHh0NRo8G2U/proof/08/reference.mp4",
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/08/build.png",
+  "recorded": "2026-12-11"
+ },
+ "08-bouncing-dots-and-soft-grid-panel": {
+  "video": "quality/renders/channel-study/tYRvoI04pJk/proof/08/build.mov",
+  "sha256": "7760d7cc59f5aeccd26947f6fc226a22656591fcfed22bfc09dfc214217b9250",
+  "reference": null,
+  "still": "quality/renders/channel-study/tYRvoI04pJk/proof/08/build.png",
+  "recorded": "2026-12-11"
+ },
+ "08-grade-and-vignette-adjustment-layers": {
+  "still": "quality/renders/channel-study/I5_TTAhPrxI/proof/08/build.png",
+  "recorded": "2026-12-11"
+ },
+ "08-page-turn-reveal": {
+  "video": "quality/renders/channel-study/vwpYzXOXeuA/proof/08/build.mov",
+  "sha256": "59075bb66ff712876f3fbcfdfd7f75855bd6f06cbd47c39297d03832492d07ab",
+  "reference": null,
+  "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/08/build.png",
+  "recorded": "2026-12-11"
+ },
+ "08-rainfall-matched-to-wind": {
+  "video": "quality/renders/channel-study/il_OcNyqDOE/proof/08/build.mov",
+  "sha256": "fe43785db4c94df5088976d2d73f59ad4f5338ba8a3e7e5f424676d01a65fa68",
+  "reference": "quality/renders/channel-study/il_OcNyqDOE/proof/08/reference.mp4",
+  "still": "quality/renders/channel-study/il_OcNyqDOE/proof/08/build.png",
+  "recorded": "2026-12-11"
+ },
+ "08-raised-white-shapes-with-long-shadows": {
+  "video": "quality/renders/channel-study/7pgDb6NKEXM/proof/08/build.mov",
+  "sha256": "10959c647efe10b232617a28504ce7d9e8c353ead9390e815753453b961ee517",
+  "reference": null,
+  "still": "quality/renders/channel-study/7pgDb6NKEXM/proof/08/build.png",
+  "recorded": "2026-12-11"
+ },
+ "08-staggered-slide-out-exit": {
+  "video": "quality/renders/channel-study/Tf0EiCGOEYs/proof/08/build.mov",
+  "sha256": "1ab36222f6cd52f4f4378f8a0bee39105e3804246349a7f7c118f7002e00f3b3",
+  "reference": "quality/renders/channel-study/Tf0EiCGOEYs/proof/08/reference.mp4",
+  "still": "quality/renders/channel-study/Tf0EiCGOEYs/proof/08/build.png",
+  "recorded": "2026-12-11"
+ },
+ "08-sun-rays-radial-blur-duplicate": {
+  "still": "quality/renders/channel-study/psfFQX9HIFk/proof/08/build.png",
+  "recorded": "2026-12-11"
+ },
+ "08-tunnel-from-stacked-boxes": {
+  "video": "quality/renders/channel-study/ZqRE3ho8iP4/proof/08/build.mov",
+  "sha256": "599f7e270bdae529105eef9fe4cf4e5a5fe92fc54711556aac1e4e34ae0eb660",
+  "reference": "quality/renders/channel-study/ZqRE3ho8iP4/proof/08/reference.mp4",
+  "still": "quality/renders/channel-study/ZqRE3ho8iP4/proof/08/build.png",
+  "recorded": "2026-12-11"
+ },
+ "09-depth-of-field-and-center-blur-mask": {
+  "video": "quality/renders/channel-study/I5_TTAhPrxI/proof/09/build.mov",
+  "sha256": "9f7b2ee89de113aa118a1b766afb6ba64fcd93cca97f5dd4f21749edc74d4db3",
+  "reference": "quality/renders/channel-study/I5_TTAhPrxI/proof/09/reference.mp4",
+  "still": "quality/renders/channel-study/I5_TTAhPrxI/proof/09/build.png",
+  "recorded": "2026-12-11"
+ },
+ "09-edge-lens-blur-and-noise-finish": {
+  "video": "quality/renders/channel-study/7pgDb6NKEXM/proof/09/build.mov",
+  "sha256": "30b129343da4490627704575c0d0f236f7c38ec5c1928dfd815f8e0d9b972dbf",
+  "reference": "quality/renders/channel-study/7pgDb6NKEXM/proof/09/reference.mp4",
+  "still": "quality/renders/channel-study/7pgDb6NKEXM/proof/09/build.png",
+  "recorded": "2026-12-11"
+ },
+ "09-endless-background-tile": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/09/build.mov",
+  "sha256": "1b8d9a654da23f3d0099e1b4b987c280d12d64a0bd4b3fc0cf66e4f48bc86a61",
+  "reference": "quality/renders/channel-study/YBeMmC43Q1U/proof/09/reference.mp4",
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/09/build.png",
+  "recorded": "2026-12-11"
+ },
+ "09-grid-clipped-to-the-chart-area": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/09/build.mov",
+  "sha256": "a434edd17392b5ee90bb9cf8bf286a78df1b29982b2c479129fab63188204a1c",
+  "reference": "quality/renders/channel-study/nHh0NRo8G2U/proof/09/reference.mp4",
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/09/build.png",
+  "recorded": "2026-12-11"
+ },
+ "09-jittering-grain-texture-overlay": {
+  "video": "quality/renders/channel-study/psfFQX9HIFk/proof/09/build.mov",
+  "sha256": "0997b443d23adf79cd5ef473eeda4a75dd80c5f1f945cb56bbf86c69a8e96416",
+  "reference": "quality/renders/channel-study/psfFQX9HIFk/proof/09/reference.mp4",
+  "still": "quality/renders/channel-study/psfFQX9HIFk/proof/09/build.png",
+  "recorded": "2026-12-11"
+ },
+ "09-optics-compensation-zoom-reveal": {
+  "video": "quality/renders/channel-study/vwpYzXOXeuA/proof/09/build.mov",
+  "sha256": "ce221b7e6bfda1aba38204e8d8686d90a0a15cc5441488597e193bcfb0de3216",
+  "reference": null,
+  "still": "quality/renders/channel-study/vwpYzXOXeuA/proof/09/still.png",
+  "recorded": "2026-12-11"
+ },
+ "09-typewriter-rewrite-text-effect": {
+  "video": "quality/renders/channel-study/tYRvoI04pJk/proof/09/build.mov",
+  "sha256": "49ea956dc310f0c6b5ebc2e49424b55188a88e69f35af5c64efb14789cc90f48",
+  "reference": "quality/renders/channel-study/tYRvoI04pJk/proof/09/reference.mp4",
+  "still": "quality/renders/channel-study/tYRvoI04pJk/proof/09/build.png",
+  "recorded": "2026-12-11"
+ },
+ "10-2d-graphics-on-extruded-3d-plate": {
+  "still": "quality/renders/channel-study/7pgDb6NKEXM/proof/10/build.png",
+  "recorded": "2026-12-11"
+ },
+ "10-3d-title-tag-and-lumetri-grade": {
+  "video": "quality/renders/channel-study/psfFQX9HIFk/proof/10/build.mov",
+  "sha256": "cffbf40f89a13b5f76f6bfc40562029bda53bdb19f518161cfd9d65fdba549a3",
+  "reference": "quality/renders/channel-study/psfFQX9HIFk/proof/10/reference.mp4",
+  "still": "quality/renders/channel-study/psfFQX9HIFk/proof/10/build.png",
+  "recorded": "2026-12-11"
+ },
+ "10-film-grain-finish-stack": {
+  "video": "quality/renders/channel-study/il_OcNyqDOE/proof/10/build.mov",
+  "sha256": "8d8e22979f3f9085caa1313bd7c9cbcfb7579e60b1201cff2383c80eb9b7b08d",
+  "reference": "quality/renders/channel-study/il_OcNyqDOE/proof/10/reference.mp4",
+  "still": "quality/renders/channel-study/il_OcNyqDOE/proof/10/build.png",
+  "recorded": "2026-12-11"
+ },
+ "10-graphic-as-particles": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/10/build.mov",
+  "sha256": "ee81a6a0aa8a3ac3d28aff4aa75ef233d2a05d63e120eecfc8f02b83482835ee",
+  "reference": "quality/renders/channel-study/YBeMmC43Q1U/proof/10/reference.mp4",
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/10/build.png",
+  "recorded": "2026-12-11"
+ },
+ "10-liquid-gradient-orb": {
+  "video": "quality/renders/channel-study/tYRvoI04pJk/proof/10/build.mov",
+  "sha256": "7cd2c22ac27454da42014f749a6cffeff747d671ce5b1f48a00da928d74c99d0",
+  "reference": "quality/renders/channel-study/tYRvoI04pJk/proof/10/reference.mp4",
+  "still": "quality/renders/channel-study/tYRvoI04pJk/proof/10/build.png",
+  "recorded": "2026-12-11"
+ },
+ "10-motion-blur-and-final-result": {
+  "video": "quality/renders/channel-study/I5_TTAhPrxI/proof/10/build.mov",
+  "sha256": "14c398a6b4391acba76c92054985b1962c72097cda9ef2574eec1fed2ff60af6",
+  "reference": "quality/renders/channel-study/I5_TTAhPrxI/proof/10/reference.mp4",
+  "still": "quality/renders/channel-study/I5_TTAhPrxI/proof/10/build.png",
+  "recorded": "2026-12-11"
+ },
+ "10-pie-slice-from-a-stroked-ring": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/10/build.mov",
+  "sha256": "f9a844a18ea0ba090a331e690f0c6849b8bd1a1a64dda91f42ea4c4b384b348e",
+  "reference": "quality/renders/channel-study/nHh0NRo8G2U/proof/10/reference.mp4",
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/10/build.png",
+  "recorded": "2026-12-11"
+ },
+ "11-camera-depth-of-field-advanced-3d": {
+  "video": "quality/renders/channel-study/7pgDb6NKEXM/proof/11/build.mov",
+  "sha256": "a2bf78a26cf95a72bf98576f9be0dba85f5ea0f440351ec51ec306c397feca28",
+  "reference": null,
+  "still": "quality/renders/channel-study/7pgDb6NKEXM/proof/11/build.png",
+  "recorded": "2026-12-11"
+ },
+ "11-label-rises-word-by-word": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/11/build.mov",
+  "sha256": "f21857d75a9acd02abce8c155fe689557c64cdd100762e42598f95a681cce9fb",
+  "reference": "quality/renders/channel-study/nHh0NRo8G2U/proof/11/reference.mp4",
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/11/build.png",
+  "recorded": "2026-12-11"
+ },
+ "11-matching-closeup-telephoto-compression": {
+  "video": "quality/renders/channel-study/proof/mobile/batch2-il_O-11.mp4",
+  "sha256": "5aabe93c28aa661ea331a03bdfb0c7e2861ac8d20e041806fd36f9ac9e81656f",
+  "reference": null,
+  "still": "quality/renders/channel-study/il_OcNyqDOE/proof/11/build.png",
+  "recorded": "2026-12-11"
+ },
+ "11-scale-through-dot-null-link": {
+  "video": "quality/renders/channel-study/tYRvoI04pJk/proof/11/build.mov",
+  "sha256": "af52780bc7835445e6a88bb1775fc24b14b513dda3d97c6eed3f6643c68f83de",
+  "reference": null,
+  "still": "quality/renders/channel-study/tYRvoI04pJk/proof/11/build.png",
+  "recorded": "2026-12-11"
+ },
+ "11-white-on-light-finish": {
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/11/build.png",
+  "recorded": "2026-12-11"
+ },
+ "11-wide-lens-camera-distortion": {
+  "video": "quality/renders/channel-study/ZqRE3ho8iP4/proof/11/build.mov",
+  "sha256": "e0cabdf5806087cae3231ef2300e71018caa92819fa5f362f796df4f4c47583e",
+  "reference": "quality/renders/channel-study/ZqRE3ho8iP4/proof/11/reference.mp4",
+  "still": "quality/renders/channel-study/ZqRE3ho8iP4/proof/11/build.png",
+  "recorded": "2026-12-11"
+ },
+ "12-long-soft-shadow": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/12/build.mov",
+  "sha256": "b5fb1426ad711463a299a78a3b98db39848f0b8a0a350c18076c4b45f52b9c1a",
+  "reference": "quality/renders/channel-study/YBeMmC43Q1U/proof/12/reference.mp4",
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/12/build.png",
+  "recorded": "2026-12-11"
+ },
+ "12-pyramid-tiers-spread-to-reveal-labels": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/12/build.mov",
+  "sha256": "aba24c8f31bcddf98fcf0d206162eff66455bdd797c7f18a9b9276d19aad204b",
+  "reference": "quality/renders/channel-study/nHh0NRo8G2U/proof/12/reference.mp4",
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/12/build.png",
+  "recorded": "2026-12-11"
+ },
+ "12-ring-orb-matte-and-echo": {
+  "video": "quality/renders/channel-study/tYRvoI04pJk/proof/12/build.mov",
+  "sha256": "f09e967f05d158a39127e329e8f3f2a6b85d7ef4645ef1d62af66ead52303bba",
+  "reference": "quality/renders/channel-study/tYRvoI04pJk/proof/12/reference.mp4",
+  "still": "quality/renders/channel-study/tYRvoI04pJk/proof/12/build.png",
+  "recorded": "2026-12-11"
+ },
+ "13-dot-grid-texture": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/13/build.mov",
+  "sha256": "80c91d9b23ad28c8bb0fd296abc6cc2be8e21538c1dfe8590d9928e7a4b80d72",
+  "reference": null,
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/13/build.png",
+  "recorded": "2026-12-11"
+ },
+ "13-masked-curves-relight-track-matte": {
+  "video": "quality/renders/channel-study/proof/mobile/batch1-il_O-13.mp4",
+  "sha256": "43e9ea22e50be5360cb0a06c5ee820aa44d51ade5ea416cc27854302f5b2c928",
+  "reference": null,
+  "still": "quality/renders/channel-study/il_OcNyqDOE/proof/13/build.png",
+  "recorded": "2026-12-11"
+ },
+ "13-match-cut-carried-by-movement": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/13/build.mov",
+  "sha256": "514ddab23f4790b25e0574e673a3fedd88d4dfbbdcf786cf587788023eaed897",
+  "reference": "quality/renders/channel-study/nHh0NRo8G2U/proof/13/reference.mp4",
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/13/build.png",
+  "recorded": "2026-12-11"
+ },
+ "13-text-fill-in-blur-and-scale-finish": {
+  "video": "quality/renders/channel-study/tYRvoI04pJk/proof/13/build.mov",
+  "sha256": "c51882e25c53bfe6f6c8df814ce5caa19b22bf21446c0c84725540620bcf2f22",
+  "reference": "quality/renders/channel-study/tYRvoI04pJk/proof/13/reference.mp4",
+  "still": "quality/renders/channel-study/tYRvoI04pJk/proof/13/build.png",
+  "recorded": "2026-12-11"
+ },
+ "14-3d-floor-shadows": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/14/build.mov",
+  "sha256": "9a000b24e39f0432553e55f8210cf7172008e963e8274623f3a1e903662d9a8b",
+  "reference": null,
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/14/build.png",
+  "recorded": "2026-12-11"
+ },
+ "14-pinned-photos-swaying-on-a-map": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/14/build.mov",
+  "sha256": "6e92ab7b9fbf791671ab79b3a0ac51132a627a3836a1c411efe751fec7a89610",
+  "reference": null,
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/14/build.png",
+  "recorded": "2026-12-11"
+ },
+ "15-grow-bounds-fix": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/15/build.mov",
+  "sha256": "abf0d95e3b03bd7226fa1f0bc07fbd40acfd8f69765f248655f8d15d810fad3c",
+  "reference": null,
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/15/build.png",
+  "recorded": "2026-12-11"
+ },
+ "15-map-highlights-and-border-trace": {
+  "video": "quality/renders/channel-study/nHh0NRo8G2U/proof/15/build.mov",
+  "sha256": "090ba8a2e8dfa06c4cf7dcaffa15e771e1d961d529e6615e1985f6656584b8fe",
+  "reference": null,
+  "still": "quality/renders/channel-study/nHh0NRo8G2U/proof/15/build.png",
+  "recorded": "2026-12-11"
+ },
+ "16-lock-focus-to-layer": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/16/build.mov",
+  "sha256": "bcec4f106fc192b5168077c5bc5770e1e556074001ff65525a07111c887b91a0",
+  "reference": "quality/renders/channel-study/YBeMmC43Q1U/proof/16/reference.mp4",
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/16/build.png",
+  "recorded": "2026-12-11"
+ },
+ "17-depth-fog": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/17/build.mov",
+  "sha256": "98e97b8ce52ad423bd4f7c970e9d995d39c8e1c1716f1ce2c201f615e0b36759",
+  "reference": null,
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/17/build.png",
+  "recorded": "2026-12-11"
+ },
+ "18-smooth-text-reveal": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/18/build.mov",
+  "sha256": "6fad0b7382973d02b806db09e9780429d17edcee1f94c0de25865fd4a0db7f27",
+  "reference": "quality/renders/channel-study/YBeMmC43Q1U/proof/18/reference.mp4",
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/18/build.png",
+  "recorded": "2026-12-11"
+ },
+ "19-text-on-a-path": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/19/build.mov",
+  "sha256": "d465018a6c1833bd562229a9d1dbf8b4490d08f2014432c6dd4b949e6f60133c",
+  "reference": "quality/renders/channel-study/YBeMmC43Q1U/proof/19/reference.mp4",
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/19/build.png",
+  "recorded": "2026-12-11"
+ },
+ "20-two-pass-glow": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/20/build.mov",
+  "sha256": "66252e39baf65fbd0c86dd372b17633847667decc21ea2f22c80704affe04ea8",
+  "reference": null,
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/20/build.png",
+  "recorded": "2026-12-11"
+ },
+ "21-texture-through-a-matte": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/21/build.mov",
+  "sha256": "533e595024f3c9ed4ac1f559413329eeb5f12e2dd02fbb9dff7abf60618e044a",
+  "reference": null,
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/21/build.png",
+  "recorded": "2026-12-11"
+ },
+ "22-hide-layers-shy": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/22/build.mov",
+  "sha256": "cf255e4eb65ee5bc87c8a1575af7fdf6f3af9f0390bd3746433e4b5a71aa73a4",
+  "reference": null,
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/22/build.png",
+  "recorded": "2026-12-11"
+ },
+ "23-shutter-angle-blur": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/23/build.mov",
+  "sha256": "3ea8c95c71d03be405092d19e102285e14b24c9c7dbf6f36994a8e4c4042fb2a",
+  "reference": "quality/renders/channel-study/YBeMmC43Q1U/proof/23/reference.mp4",
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/23/build.png",
+  "recorded": "2026-12-11"
+ },
+ "24-sharp-scaled-precomp": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/24/build.mov",
+  "sha256": "f1deb821d1521359602163f76d536bd83ef0d5f091bbdea8b66927ab7f5936fb",
+  "reference": null,
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/24/build.png",
+  "recorded": "2026-12-11"
+ },
+ "25-custom-media-frame": {
+  "video": "quality/renders/channel-study/YBeMmC43Q1U/proof/25/build.mov",
+  "sha256": "d365a471d9ff72000d93fa34a789cf171fc4fcb99810236e2c4ce1c8e79ad8f2",
+  "reference": null,
+  "still": "quality/renders/channel-study/YBeMmC43Q1U/proof/25/build.png",
+  "recorded": "2026-12-11"
+ }
+}

@@ -983,6 +983,193 @@
     "motion: counter",
     "material: paper"
    ]
+  },
+  "01-precomp-looping-moving-layers": {
+   "provides": [
+    "material: flat-vector",
+    "motion: limited"
+   ]
+  },
+  "02-camera-with-null-controller": {
+   "provides": []
+  },
+  "03-layered-depth-by-z-distance-and-scale": {
+   "provides": [
+    "depth: z-stack",
+    "depth: parallax",
+    "material: flat-vector"
+   ]
+  },
+  "04-wind-sway-bend-ping-pong-loop": {
+   "provides": [
+    "motion: sway",
+    "motion: loop"
+   ]
+  },
+  "05-add-depth-props-and-camera-parallax-move": {
+   "provides": [
+    "material: flat-vector",
+    "depth: parallax",
+    "depth: z-stack",
+    "motion: loop"
+   ]
+  },
+  "06-handheld-camera-wiggle": {
+   "provides": [
+    "camera: handheld",
+    "motion: sway",
+    "depth: parallax"
+   ]
+  },
+  "07-masked-depth-blur-per-layer": {
+   "provides": [
+    "camera: depth-of-field",
+    "finish: blur"
+   ]
+  },
+  "08-sun-rays-radial-blur-duplicate": {
+   "provides": [
+    "light: sun",
+    "finish: glow",
+    "finish: blur"
+   ]
+  },
+  "09-jittering-grain-texture-overlay": {
+   "provides": [
+    "finish: grain",
+    "finish: film",
+    "finish: stop-motion",
+    "backdrop: texture"
+   ]
+  },
+  "10-3d-title-tag-and-lumetri-grade": {
+   "provides": [
+    "type: 3d",
+    "depth: parallax",
+    "depth: z-stack",
+    "finish: grade",
+    "motion: loop"
+   ]
+  },
+  "01-one-node-camera-parented-to-control-null": {
+   "provides": []
+  },
+  "02-layered-depth-scene-from-z-spacing": {
+   "provides": [
+    "camera: push",
+    "depth: z-stack",
+    "depth: parallax",
+    "type: 3d"
+   ]
+  },
+  "03-fly-toward-camera-keyframes": {
+   "provides": [
+    "camera: push",
+    "depth: z-stack",
+    "depth: parallax"
+   ]
+  },
+  "04-chained-camera-moves-with-overlapping-controls": {
+   "provides": [
+    "camera: travel",
+    "camera: push",
+    "transition: cut",
+    "depth: z-stack"
+   ]
+  },
+  "05-fade-in-layers-and-stage-next-scene-assets": {
+   "provides": [
+    "depth: z-stack",
+    "camera: travel"
+   ]
+  },
+  "06-text-sandwiched-between-depth-layers": {
+   "provides": [
+    "type: 3d",
+    "depth: z-stack"
+   ]
+  },
+  "07-puppet-pin-limb-motion": {
+   "provides": [
+    "motion: character"
+   ]
+  },
+  "08-feathered-mask-glow-and-camera-shake": {
+   "provides": [
+    "camera: handheld",
+    "depth: matte"
+   ]
+  },
+  "09-adjustment-layer-color-grade": {
+   "provides": [
+    "finish: grade"
+   ]
+  },
+  "10-final-zoom-pass-and-polish": {
+   "provides": [
+    "camera: push",
+    "depth: z-stack",
+    "finish: blur"
+   ]
+  },
+  "01-layered-image-prep-and-scene-principles": {
+   "provides": []
+  },
+  "02-camera-null-rig-and-depth-spacing": {
+   "provides": [
+    "depth: z-stack",
+    "depth: parallax"
+   ]
+  },
+  "03-depth-sandwiched-3d-text": {
+   "provides": [
+    "type: 3d",
+    "depth: z-stack"
+   ]
+  },
+  "04-eased-camera-move-with-overlapping-null-keys": {
+   "provides": [
+    "camera: push",
+    "depth: parallax",
+    "depth: z-stack"
+   ]
+  },
+  "05-foreground-parallax-props-duplicated": {
+   "provides": [
+    "depth: parallax",
+    "depth: z-stack",
+    "camera: push",
+    "environment: outdoor"
+   ]
+  },
+  "06-proportional-z-and-x-spread-icon-row": {
+   "provides": [
+    "depth: z-stack"
+   ]
+  },
+  "07-camera-wiggle-shake": {
+   "provides": [
+    "camera: handheld"
+   ]
+  },
+  "08-grade-and-vignette-adjustment-layers": {
+   "provides": [
+    "finish: grade",
+    "finish: blur"
+   ]
+  },
+  "09-depth-of-field-and-center-blur-mask": {
+   "provides": [
+    "camera: depth-of-field",
+    "finish: blur"
+   ]
+  },
+  "10-motion-blur-and-final-result": {
+   "provides": [
+    "finish: blur",
+    "depth: z-stack",
+    "environment: outdoor"
+   ]
   }
  },
  "styles": {
