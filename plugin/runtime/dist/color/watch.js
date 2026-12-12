@@ -38,6 +38,10 @@ import { DIFF_DEFAULTS, pictureChange, summarizeSeries, } from "./motion.js";
  *   kit's example table: the clean build's darkest fifth about 24,23,21
  *   against ground 16,16,18 (tint about 5), the build with a warm backdrop
  *   washing the frame about 55,43,27 (tint about 30).
+ * - busyAbove 6: six 8-bit steps of luma, on average, between neighbouring
+ *   pixels inside a caption's box with the captions off. Flat or softly lit
+ *   ground reads near 0; rows of type read well over 20. A first value: the
+ *   place kit's fixtures tune it (Task 13).
  */
 export const WATCH_DEFAULTS = {
     changeAbove: DIFF_DEFAULTS.changeAbove,
@@ -58,6 +62,7 @@ export const WATCH_DEFAULTS = {
     clipHighShare: 0.005,
     clipLowShare: null,
     tintAbove: 8,
+    busyAbove: 6,
 };
 const LIMITS = {
     changeAbove: { min: 0, max: 1 },
@@ -78,6 +83,7 @@ const LIMITS = {
     clipHighShare: { min: 0, max: 1, above: true },
     clipLowShare: { min: 0, max: 1, above: true, nullable: true },
     tintAbove: { min: 0, max: 255 },
+    busyAbove: { min: 0, max: 255 },
 };
 export function resolveWatchThresholds(args = {}) {
     const out = { ...WATCH_DEFAULTS };

@@ -24,6 +24,8 @@ export interface WatchThresholds extends Omit<DiffThresholds, "amplify"> {
     clipLowShare: number | null;
     /** A frame is tinted when its darkest fifth leans from the ground colour by more than this, 0..255 (needs a ground colour). */
     tintAbove: number;
+    /** A caption sample is a finding when the picture in its box (captions off) is busier than this, 0..255 (needs `captions`). */
+    busyAbove: number;
 }
 export type WatchThresholdArgs = Partial<WatchThresholds>;
 /**
@@ -51,6 +53,10 @@ export type WatchThresholdArgs = Partial<WatchThresholds>;
  *   kit's example table: the clean build's darkest fifth about 24,23,21
  *   against ground 16,16,18 (tint about 5), the build with a warm backdrop
  *   washing the frame about 55,43,27 (tint about 30).
+ * - busyAbove 6: six 8-bit steps of luma, on average, between neighbouring
+ *   pixels inside a caption's box with the captions off. Flat or softly lit
+ *   ground reads near 0; rows of type read well over 20. A first value: the
+ *   place kit's fixtures tune it (Task 13).
  */
 export declare const WATCH_DEFAULTS: WatchThresholds;
 export declare function resolveWatchThresholds(args?: WatchThresholdArgs): WatchThresholds;

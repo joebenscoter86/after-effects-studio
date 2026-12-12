@@ -5592,6 +5592,31 @@ function shadowTint(pic, width, height, ground) {
 		tint: r2(Math.max(...d) - Math.min(...d))
 	};
 }
+function busyness(pic, width, height, box) {
+	const x0 = Math.max(0, Math.floor(box[0]));
+	const y0 = Math.max(0, Math.floor(box[1]));
+	const x1 = Math.min(width, Math.ceil(box[2]));
+	const y1 = Math.min(height, Math.ceil(box[3]));
+	if (x1 - x0 < 1 || y1 - y0 < 1 || pic.length < width * height * 3) return 0;
+	const luma = (x, y) => {
+		const i = (y * width + x) * 3;
+		return .2126 * pic[i] + .7152 * pic[i + 1] + .0722 * pic[i + 2];
+	};
+	let sum = 0;
+	let pairs = 0;
+	for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+		const l = luma(x, y);
+		if (x + 1 < x1) {
+			sum += Math.abs(luma(x + 1, y) - l);
+			pairs++;
+		}
+		if (y + 1 < y1) {
+			sum += Math.abs(luma(x, y + 1) - l);
+			pairs++;
+		}
+	}
+	return pairs === 0 ? 0 : r2(sum / pairs * 255);
+}
 var SHADOW_SHARE, BINS, r2;
 function init_place_measures() {
 	return (init_place_measures = __esmMin((() => {
@@ -5731,7 +5756,8 @@ function init_watch() {
 			whiteMean: .99,
 			clipHighShare: .005,
 			clipLowShare: null,
-			tintAbove: 8
+			tintAbove: 8,
+			busyAbove: 6
 		};
 		LIMITS = {
 			changeAbove: {
@@ -5812,6 +5838,10 @@ function init_watch() {
 				nullable: true
 			},
 			tintAbove: {
+				min: 0,
+				max: 255
+			},
+			busyAbove: {
 				min: 0,
 				max: 255
 			}
@@ -6167,4 +6197,4 @@ function init_watch() {
 	})))();
 }
 
-export { EDGE_DEFAULTS, FEW_PIECES_NOTE, LOOK_RULES, PieceWatcher, SEEN_THROUGH_DEFAULTS, SPECK_DEFAULTS, alphaChange, analyzeCurve, analyzeFrame, buildSheet, calibrationKey, compareReferences, compareRegions, compareWithSheet, composeContactSheet, curveGraph, cutoutRegions, decodePng, diffArgsError, distanceTo, edgeArgsError, enclosedHoles, encodePngGray8, encodePngSrgb8, encodePngSrgbRgba8, flattenOver, frameLabel, furthestFrame, growMask, histogramOf, init_calibration, init_look, init_matte, init_motion, init_png16, init_screen, init_settled_read, init_sheet, init_transform, init_watch, isPiece, isSheet, labOf, lookArgsError, lookCrops, matteCoverage, measureCaptureTransfer, measureEdge, measureLook, measureScreen, outlineTracker, parseTiming, pictureChange, pictureOf, profileForWorkingSpace, referenceReader, resample, resolveDiffThresholds, resolveEdgeThresholds, resolveScreenThresholds, resolveWatchThresholds, rgbHex, sampleRegions, sceneLinearToDisplaySrgb, screenArgsError, seenThroughInside, settleTimeoutFor, sheetMarkdown, soundOnsets, speckPieces, stampFiles, standingBase, subjectTop, summarizeFlicker, summarizeLookSeries, summarizeSeries, syncReport, unmatte, waitForSettled, watchArgsError };
+export { EDGE_DEFAULTS, FEW_PIECES_NOTE, LOOK_RULES, PieceWatcher, SEEN_THROUGH_DEFAULTS, SPECK_DEFAULTS, alphaChange, analyzeCurve, analyzeFrame, buildSheet, busyness, calibrationKey, compareReferences, compareRegions, compareWithSheet, composeContactSheet, curveGraph, cutoutRegions, decodePng, diffArgsError, distanceTo, edgeArgsError, enclosedHoles, encodePngGray8, encodePngSrgb8, encodePngSrgbRgba8, flattenOver, frameLabel, furthestFrame, growMask, histogramOf, init_calibration, init_look, init_matte, init_motion, init_place_measures, init_png16, init_screen, init_settled_read, init_sheet, init_transform, init_watch, isPiece, isSheet, labOf, lookArgsError, lookCrops, matteCoverage, measureCaptureTransfer, measureEdge, measureLook, measureScreen, outlineTracker, parseTiming, pictureChange, pictureOf, profileForWorkingSpace, referenceReader, resample, resolveDiffThresholds, resolveEdgeThresholds, resolveScreenThresholds, resolveWatchThresholds, rgbHex, sampleRegions, sceneLinearToDisplaySrgb, screenArgsError, seenThroughInside, settleTimeoutFor, sheetMarkdown, soundOnsets, speckPieces, stampFiles, standingBase, subjectTop, summarizeFlicker, summarizeLookSeries, summarizeSeries, syncReport, unmatte, waitForSettled, watchArgsError };

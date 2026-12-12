@@ -47948,8 +47948,8 @@ function speckPieces(alpha, width, height, opts = {}, rgb) {
           k++;
         }
       if (k > 0) {
-        const r1 = (v) => Math.round(v * 10) / 10;
-        piece.colour = { L: r1(sl / k), a: r1(sa / k), b: r1(sb / k), pixels: k };
+        const r12 = (v) => Math.round(v * 10) / 10;
+        piece.colour = { L: r12(sl / k), a: r12(sa / k), b: r12(sb / k), pixels: k };
       }
     }
     pieces.push(piece);
@@ -55226,8 +55226,8 @@ function speckAccepted(p, accept) {
 function speckColour(t) {
   const c = t.colourSum;
   if (!c || c.pixels === 0) return null;
-  const r1 = (v) => Math.round(v * 10) / 10;
-  return { L: r1(c.L / c.pixels), a: r1(c.a / c.pixels), b: r1(c.b / c.pixels), pixels: c.pixels };
+  const r12 = (v) => Math.round(v * 10) / 10;
+  return { L: r12(c.L / c.pixels), a: r12(c.a / c.pixels), b: r12(c.b / c.pixels), pixels: c.pixels };
 }
 var SPECK_SKIN_A = 20;
 var SPECK_PALE_A = 12;
@@ -56349,8 +56349,8 @@ async function runSoftenEdge(args, io) {
     for (let y = Math.max(0, bottom - settings.feather); y < Math.min(H, bottom + settings.feather); y += 4) {
       const inRow = (p) => p >= y * W && p < (y + 4) * W && deepAt(p);
       const r0 = meanLab(wb, inRow);
-      const r1 = meanLab(wa, inRow);
-      if (r0 && r1 && r0.n >= 20) worst = Math.max(worst, deltaE(r0.lab, r1.lab));
+      const r12 = meanLab(wa, inRow);
+      if (r0 && r12 && r0.n >= 20) worst = Math.max(worst, deltaE(r0.lab, r12.lab));
     }
     return {
       frame: f,
@@ -58019,12 +58019,12 @@ function shotList(stats, rules = SHOT_RULES, register2) {
     const reg = register2 ? register2(i) : null;
     cand.push({ i, reg, soft, same: !!reg && reg.score >= rules.sameScore && reg.residual <= rules.sameResidual });
   }
-  const r1 = (x) => Math.round(x * 10) / 10;
+  const r12 = (x) => Math.round(x * 10) / 10;
   const aside = (c, kind) => out.notCuts.push({
     frame: stats[c.i].index,
     time: stats[c.i].time,
     kind,
-    change: r1(ch[c.i]),
+    change: r12(ch[c.i]),
     ...c.reg ? { shift: { dx: c.reg.dx, dy: c.reg.dy, score: Math.round(c.reg.score * 1e3) / 1e3 } } : {}
   });
   for (let k = 0; k < cand.length; ) {
@@ -58034,7 +58034,7 @@ function shotList(stats, rules = SHOT_RULES, register2) {
     if (top.same) for (const c of run) aside(c, c.reg && Math.hypot(c.reg.dx, c.reg.dy) >= 1 ? "pan" : "motion");
     else {
       const cut = run.find((c) => !c.same) ?? top;
-      out.cuts.push({ frame: stats[cut.i].index, time: stats[cut.i].time, change: r1(ch[cut.i]), ...cut.soft ? { soft: true } : {} });
+      out.cuts.push({ frame: stats[cut.i].index, time: stats[cut.i].time, change: r12(ch[cut.i]), ...cut.soft ? { soft: true } : {} });
       for (const c of run) if (c !== cut) aside(c, c.same && c.reg && Math.hypot(c.reg.dx, c.reg.dy) >= 1 ? "pan" : "motion");
     }
     k = e + 1;
@@ -64201,6 +64201,33 @@ function shadowTint(pic, width, height, ground) {
   const d = meanRgb.map((v, c) => v - ground[c]);
   return { meanRgb, tint: r25(Math.max(...d) - Math.min(...d)) };
 }
+function busyness(pic, width, height, box2) {
+  const x0 = Math.max(0, Math.floor(box2[0]));
+  const y0 = Math.max(0, Math.floor(box2[1]));
+  const x1 = Math.min(width, Math.ceil(box2[2]));
+  const y1 = Math.min(height, Math.ceil(box2[3]));
+  if (x1 - x0 < 1 || y1 - y0 < 1 || pic.length < width * height * 3) return 0;
+  const luma4 = (x, y) => {
+    const i = (y * width + x) * 3;
+    return 0.2126 * pic[i] + 0.7152 * pic[i + 1] + 0.0722 * pic[i + 2];
+  };
+  let sum = 0;
+  let pairs = 0;
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const l = luma4(x, y);
+      if (x + 1 < x1) {
+        sum += Math.abs(luma4(x + 1, y) - l);
+        pairs++;
+      }
+      if (y + 1 < y1) {
+        sum += Math.abs(luma4(x, y + 1) - l);
+        pairs++;
+      }
+    }
+  }
+  return pairs === 0 ? 0 : r25(sum / pairs * 255);
+}
 
 // src/color/watch.ts
 var WATCH_DEFAULTS = {
@@ -64221,7 +64248,8 @@ var WATCH_DEFAULTS = {
   whiteMean: 0.99,
   clipHighShare: 5e-3,
   clipLowShare: null,
-  tintAbove: 8
+  tintAbove: 8,
+  busyAbove: 6
 };
 var LIMITS2 = {
   changeAbove: { min: 0, max: 1 },
@@ -64241,7 +64269,8 @@ var LIMITS2 = {
   whiteMean: { min: 0, max: 1 },
   clipHighShare: { min: 0, max: 1, above: true },
   clipLowShare: { min: 0, max: 1, above: true, nullable: true },
-  tintAbove: { min: 0, max: 255 }
+  tintAbove: { min: 0, max: 255 },
+  busyAbove: { min: 0, max: 255 }
 };
 function resolveWatchThresholds(args = {}) {
   const out = { ...WATCH_DEFAULTS };
@@ -64702,7 +64731,7 @@ function planJsx(compNameOrId) {
         };
     `;
 }
-function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
+function captureJsx(compNameOrId, frames, paths, factor, tryOcio, hide2 = null) {
   return `
         ${RENDER_FRAME_FN}
         ${OCIO_CAPTURE_FN}
@@ -64712,6 +64741,7 @@ function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
         var _frameNums = ${jsxVal(frames)};
         var _paths = ${jsxVal(paths)};
         var _factor = ${jsxVal(factor)};
+        var _hide = ${jsxVal(hide2)};
         var _pick = ${jsxVal(CHECK_FRAME_PICK)};
         var _ws = AE.safeGet(function () { return app.project.workingSpace; }, "None");
         var _cms = AE.safeGet(function () { return Number(app.project.colorManagementSystem); }, null);
@@ -64728,8 +64758,29 @@ function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
             }
         }
         var _res = { asked: _factor, before: null, set: false };
+        var _hid = null;
+        var _hidSaved = [];
+        if (_hide !== null) {
+            for (var _hc = 0; _hc < _hide.length; _hc++) {
+                var _hcL = AE.safeGet(function () { return comp.layer(_hide[_hc].index); }, null);
+                if (!_hcL || _hcL.name !== _hide[_hc].name) {
+                    return { ok: false, error: "captions: layer " + _hide[_hc].index + ' is no longer "' + _hide[_hc].name + '"; nothing was switched off', resolution: _res, frames: [] };
+                }
+            }
+            _hid = { layers: _hide, set: false };
+        }
         var _renderError = null;
         try {
+            if (_hide !== null) {
+                for (var _hi = 0; _hi < _hide.length; _hi++) {
+                    var _hL = comp.layer(_hide[_hi].index);
+                    var _hs = { layer: _hL, enabled: _hL.enabled, locked: !!_hL.locked };
+                    _hidSaved.push(_hs);
+                    if (_hs.locked) _hL.locked = false;
+                    if (_hL.enabled) _hL.enabled = false;
+                }
+                _hid.set = true;
+            }
             _res.before = AE.safeGet(function () { return [comp.resolutionFactor[0], comp.resolutionFactor[1]]; }, null);
             if (_factor !== null && _res.before !== null && (_res.before[0] !== _factor || _res.before[1] !== _factor)) {
                 try {
@@ -64756,13 +64807,29 @@ function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
                     _res.restoreError = AE.errText(eRestore);
                 }
             }
+            if (_hid !== null) {
+                var _notBack = [];
+                for (var _hr = _hidSaved.length - 1; _hr >= 0; _hr--) {
+                    var _hb = _hidSaved[_hr];
+                    try {
+                        if (_hb.layer.locked) _hb.layer.locked = false;
+                        if (_hb.layer.enabled !== _hb.enabled) _hb.layer.enabled = _hb.enabled;
+                        if (_hb.locked) _hb.layer.locked = true;
+                    } catch (eBack) {
+                        _notBack.push(AE.safeGet(function () { return _hb.layer.index + " " + _hb.layer.name; }, "?") + ": " + AE.errText(eBack));
+                    }
+                }
+                _hid.restored = _notBack.length === 0;
+                if (_notBack.length > 0) _hid.restoreError = _notBack.join("; ");
+            }
         }
-        if (_renderError !== null) return { ok: false, error: "capture failed: " + AE.errText(_renderError), resolution: _res, frames: _frames };
+        if (_renderError !== null) return { ok: false, error: "capture failed: " + AE.errText(_renderError), resolution: _res, hidden: _hid, frames: _frames };
         return {
             ok: true,
             frames: _frames,
             captureKind: _frames.length > 0 ? _frames[0].captureKind : null,
             resolution: _res,
+            hidden: _hid,
             workingSpace: _ws,
             bitsPerChannel: AE.safeGet(function () { return app.project.bitsPerChannel; }, 8),
             projectFile: app.project.file ? app.project.file.fsName.replace(/\\\\/g, "/") : null,
@@ -65236,6 +65303,84 @@ function structureJsx(compNameOrId, o) {
             }
         }
 
+        // The caption layers (the caption measure): for each name, the first
+        // top-level layer of that name, its stretches of one text while
+        // visible, and its box at each stretch's sample frames. Frames are
+        // walked at their capture times ((k + pick) x frame duration) over
+        // the checked range; a frame belongs to a stretch when the layer is
+        // visible there (eye on, inside its in and out points, opacity above
+        // 0) with the same source text as the frame before (a layer that is
+        // not text has one text, null). A stretch is sampled two frames
+        // after it starts, at its middle and two frames before it ends;
+        // under five frames, once at its middle. Boxes are comp pixels.
+        var _caps = null;
+        var _capPick = ${jsxVal(CHECK_FRAME_PICK)};
+        function _capLayerNamed(name) {
+            for (var ni = 1; ni <= comp.numLayers; ni++) {
+                var NL = comp.layer(ni);
+                if (NL.name === name) return NL;
+            }
+            return null;
+        }
+        function _capSamples(a, b) {
+            var mid = Math.floor((a + b) / 2);
+            if (b - a + 1 < 5) return [mid];
+            var out = [a + 2];
+            if (mid !== a + 2) out.push(mid);
+            if (b - 2 !== mid) out.push(b - 2);
+            return out;
+        }
+        function _caption(name) {
+            var CL = _capLayerNamed(name);
+            if (!CL) return { name: name, error: 'no layer named "' + name + '" in comp ' + comp.name };
+            var out = { name: name, index: CL.index, stretches: [] };
+            if (!CL.enabled) { out.error = "hidden (eye off): not on screen"; return out; }
+            if (typeof CL.sourceRectAtTime !== "function") { out.error = "no sourceRectAtTime: its box cannot be read"; return out; }
+            var doc = CL instanceof TextLayer
+                ? AE.safeGet(function () { return CL.property("ADBE Text Properties").property("ADBE Text Document"); }, null)
+                : null;
+            var k0 = Math.round(_o.from / _fd);
+            var k1 = Math.round(_o.to / _fd);
+            var run = null;
+            for (var k = k0; k < k1; k++) {
+                var t = (k + _capPick) * _fd;
+                var vis = _visibleAt(CL, t);
+                var txt = null;
+                if (vis && doc) txt = AE.safeGet(function () { return String(doc.valueAtTime(t, false).text); }, null);
+                if (run !== null && (!vis || txt !== run.text)) { out.stretches.push(run); run = null; }
+                if (vis && run === null) run = { from: k, to: k, text: txt };
+                if (run !== null) run.to = k;
+            }
+            if (run !== null) out.stretches.push(run);
+            for (var si = 0; si < out.stretches.length; si++) {
+                var st = out.stretches[si];
+                var frames = _capSamples(st.from, st.to);
+                st.samples = [];
+                for (var fi = 0; fi < frames.length; fi++) {
+                    var ft = (frames[fi] + _capPick) * _fd;
+                    comp.time = ft;
+                    var b = null;
+                    var err = null;
+                    try { b = _boxAt(CL, ft); } catch (eCap) { err = "its box could not be read: " + AE.errText(eCap); }
+                    if (err === null && !b) err = "no readable bounds (an empty text or a zero-size box)";
+                    else if (err === null && b.error) err = b.error;
+                    st.samples.push(err !== null
+                        ? { frame: frames[fi], error: err }
+                        : { frame: frames[fi], box: { x0: _r1(b.x0), y0: _r1(b.y0), x1: _r1(b.x1), y1: _r1(b.y1) } });
+                }
+            }
+            return out;
+        }
+        if (_o.captions && _o.captions.length > 0) {
+            _caps = { layers: [] };
+            var _capPrevTime = comp.time;
+            try {
+                for (var cni = 0; cni < _o.captions.length; cni++) _caps.layers.push(_caption(_o.captions[cni]));
+            } finally {
+                comp.time = _capPrevTime;
+            }
+        }
+
         // Expressions in error, in this comp and every comp nested in it, each once.
         var _expr = { compsWalked: 0, propertiesVisited: 0, total: 0, errors: [], truncated: false };
         function _exprWalk(group, path, layerRef) {
@@ -65274,7 +65419,7 @@ function structureJsx(compNameOrId, o) {
             }
         }
 
-        return {
+        var _structure = {
             ok: true,
             bounds: _bounds,
             fonts: _listMissingFonts(),
@@ -65283,6 +65428,8 @@ function structureJsx(compNameOrId, o) {
             expressions: _expr,
             idle: _idle
         };
+        if (_caps !== null) _structure.captions = _caps;
+        return _structure;
     `;
 }
 
@@ -65315,7 +65462,7 @@ function aeFrameSource(transport2, comp, opts) {
       await fs24.mkdir(dir, { recursive: true });
       const before = await stampFiles(paths);
       const result = await transport2.execute({
-        code: captureJsx(comp, frames, paths, opts.factor, opts.tryOcio),
+        code: captureJsx(comp, frames, paths, opts.factor, opts.tryOcio, opts.hide ?? null),
         label: "check_comp_capture",
         timeoutMs: 6e4 + frames.length * 5e3
       });
@@ -65334,7 +65481,7 @@ function aeFrameSource(transport2, comp, opts) {
         const d2 = await drain(okPaths, okBefore);
         return {
           error: payload?.error ?? "capture reported no result",
-          details: { resolution: payload?.resolution },
+          details: { resolution: payload?.resolution, ...payload?.hidden ? { hidden: payload.hidden } : {} },
           outstanding: d2.outstanding
         };
       }
@@ -65360,7 +65507,8 @@ function aeFrameSource(transport2, comp, opts) {
           bitsPerChannel: payload.bitsPerChannel,
           projectFile: payload.projectFile ?? null,
           bgColor: payload.bgColor ?? null,
-          resolution: payload.resolution
+          resolution: payload.resolution,
+          hidden: payload.hidden ?? null
         },
         seconds: (performance.now() - t0) / 1e3,
         outstanding: d.outstanding
@@ -65424,6 +65572,7 @@ function idleEntries(layers, idleSeconds) {
 }
 var r64 = (v) => Math.round(v * 1e6) / 1e6;
 var r32 = (v) => Math.round(v * 1e3) / 1e3;
+var r1 = (v) => Math.round(v * 10) / 10;
 function capWorst(items, kindOf, severity, cap) {
   const byKind = /* @__PURE__ */ new Map();
   for (const it of items) {
@@ -65447,7 +65596,7 @@ function countBy(items, kindOf) {
 var stretchSeverity = (s) => s.kind === "clipped-high" || s.kind === "clipped-low" ? (s.worst?.share ?? 0) * 1e3 + s.frames : s.kind === "tinted" ? (s.worst?.tint ?? 0) * 1e3 + s.frames : s.frames;
 var flagSeverity = (f) => f.kind === "pop" || f.kind === "cut" ? f.ratio : 1 / (f.ratio + 1e-6);
 var thresholdsSchema = external_exports.record(external_exports.string(), external_exports.union([external_exports.number(), external_exports.null()])).optional().describe(
-  "Override any threshold (the rest keep their defaults, all reported back as `thresholds`): frozenSeconds 0.5 (a run with no visible change at least this long is a frozen stretch), frozenShare 0.00002 (a pair shows no visible change when at most this share of pixels changed by more than changeAbove), darkBelow 0.04 / lightAbove 0.96 (a pixel is near-black when its brightest channel is at or below, near-white when its darkest is at or above), blackShare 0.99 / blackMean 0.01 (a frame is near-black when that share of pixels is near-black, or its mean luma is at or below), whiteShare 0.99 / whiteMean 0.99 (the same for near-white), clipHighShare 0.005 (a frame is clipped when that share of pixels is at 255 in all three channels), clipLowShare null (the same at 0; null measures but never flags: a black background is at 0 by design), tintAbove 8 (with `ground`: a frame is tinted when its darkest fifth leans from the ground colour by more than this, 0 to 255), and the diff thresholds of ae_render_frame: changeAbove 0.04, spikeRatio 3, holdRatio 0.25, quietBelow 0.002, movingShare 0.0005, window 3, repeatBelow 0.0001."
+  "Override any threshold (the rest keep their defaults, all reported back as `thresholds`): frozenSeconds 0.5 (a run with no visible change at least this long is a frozen stretch), frozenShare 0.00002 (a pair shows no visible change when at most this share of pixels changed by more than changeAbove), darkBelow 0.04 / lightAbove 0.96 (a pixel is near-black when its brightest channel is at or below, near-white when its darkest is at or above), blackShare 0.99 / blackMean 0.01 (a frame is near-black when that share of pixels is near-black, or its mean luma is at or below), whiteShare 0.99 / whiteMean 0.99 (the same for near-white), clipHighShare 0.005 (a frame is clipped when that share of pixels is at 255 in all three channels), clipLowShare null (the same at 0; null measures but never flags: a black background is at 0 by design), tintAbove 8 (with `ground`: a frame is tinted when its darkest fifth leans from the ground colour by more than this, 0 to 255), busyAbove 6 (with `captions`: a caption sample is a finding when the picture in the caption's box, captions off, is busier than this: the mean luma step between neighbouring pixels, 0 to 255), and the diff thresholds of ae_render_frame: changeAbove 0.04, spikeRatio 3, holdRatio 0.25, quietBelow 0.002, movingShare 0.0005, window 3, repeatBelow 0.0001."
 );
 var CHECK_COMP_SHAPE = {
   compNameOrId: external_exports.union([external_exports.string(), external_exports.number()]).describe("Composition name or numeric item id."),
@@ -65466,7 +65615,12 @@ var CHECK_COMP_SHAPE = {
   ),
   thresholds: thresholdsSchema,
   ground: external_exports.array(external_exports.number()).optional().describe(
-    "The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past tintAbove are a tinted stretch: a colour cast over the shadows. Without it the measure is skipped: `tint.checked` is false and `tint.reason` says why."
+    "The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past tintAbove are a tinted stretch: a colour cast over the shadows. Without it the measure is skipped: `tint.checked` is false and `tint.reason` says why. A ground whose three values are all at or below 1 is still measured, with `tint.note` saying it looks like the 0 to 1 form."
+  ),
+  captions: external_exports.object({
+    layers: external_exports.array(external_exports.string().min(1)).min(1).describe("Names of the burned-in caption layers in the checked comp (top-level layers; the first of each name).")
+  }).optional().describe(
+    "Type under a caption: for each caption layer and each stretch it is on screen with one source text (clipped to the range and to opacity above 0), three samples (two frames after it appears, its middle, two frames before it goes; a stretch under five frames once, at its middle) are captured with every caption layer switched off (one undo step, every switch put back, even when the capture fails), and the picture inside the caption's box (from the structure read, scaled to the capture) is measured: `busy`, the mean luma step between neighbouring pixels, 0 to 255. A sample busier than busyAbove is a finding: the caption sits on readable type. Reported as `captions` { checked, busyAbove, samples, findings [{ layer, text, at, box, busy }], skipped [{ layer, reason }] }; a layer not found, with no readable bounds, or a box under 8 px in the capture lands in skipped. Measured on the call that reaches the end of the range, with the structure checks; not in read-only mode (`captions.checked` false and `captions.reason` say why)."
   ),
   safeArea: external_exports.object({
     percent: external_exports.number().min(0).max(45).optional().describe("Inset on each side, as a percent of the frame's width (left/right) and height (top/bottom)."),
@@ -65499,7 +65653,7 @@ var CHECK_COMP_SHAPE = {
 var checkCompTool = defineTool({
   name: "ae_check_comp",
   title: "Check comp",
-  description: "Check a whole comp the way a viewer would watch it, in one call: walks the work area (or `from`..`to`), renders every frame (or every `every`th) at a reduced size, measures each in Node and lists what stands out. Flagged moments (`flags`, sorted by time): a one-frame pop or flash, a cut or jump, a stutter (a frame repeated while the frames around move) and a repeat at the edge of the range \u2014 the `diff` flags of ae_render_frame over the whole piece. Stretches: frozen (no visible change for at least frozenSeconds; a held title is legitimate, the report states the fact), near-black and near-white frames, and clipping (pixels at 255 in all three channels, with the box where they sit; per-channel shares alongside), and, given the style's `ground` colour, tinted frames (a colour cast over the shadows: the darkest fifth's mean colour leans from the ground's by more than tintAbove; `tint` gives the most tinted frame either way). Structure, read from the project on the call that reaches the end of the range: text layers whose bounds leave the frame (or `safeArea`) while visible \u2014 layer, time range, edge, by how many pixels, partly or wholly outside \u2014 missing fonts and footage, expressions in error (in nested comps too), and a report (not faults) of layers on screen and visible with nothing changing on them for longer than `idleSeconds`. One contact sheet tiles the flagged moments, labelled with time and kind; the frames on it are kept beside it, every other capture is deleted as soon as it is measured. A clean comp returns empty lists and no sheet. Bounded: at most `maxFrames` frames a call (default 300); when the range is not finished the result says where to continue (`next.startFrame`): call again with the same arguments plus that startFrame. Captures are asked of After Effects a chunk at a time, the next chunk only once every capture of the last has finished writing, and the wait follows After Effects' pace (it goes on while captures keep arriving), so a long comp is not cut off part way. The check never returns with its captures still queued unless After Effects stopped writing (none finished for `stallTimeoutMs`): it then asks for nothing more, keeps the capture folder instead of deleting it, and says so in `captureQueue`; `coverage` says how many of the call's frames were measured. Numbers are display values of the picture the viewer sees (stage 'output', after colour conversion, as ae_render_frame writes the file), with the thresholds used; it never says pass or fail. Times are seconds from the comp's start (frame \xD7 frame duration), ignoring the display start time.",
+  description: "Check a whole comp the way a viewer would watch it, in one call: walks the work area (or `from`..`to`), renders every frame (or every `every`th) at a reduced size, measures each in Node and lists what stands out. Flagged moments (`flags`, sorted by time): a one-frame pop or flash, a cut or jump, a stutter (a frame repeated while the frames around move) and a repeat at the edge of the range \u2014 the `diff` flags of ae_render_frame over the whole piece. Stretches: frozen (no visible change for at least frozenSeconds; a held title is legitimate, the report states the fact), near-black and near-white frames, and clipping (pixels at 255 in all three channels, with the box where they sit; per-channel shares alongside), and, given the style's `ground` colour, tinted frames (a colour cast over the shadows: the darkest fifth's mean colour leans from the ground's by more than tintAbove; `tint` gives the most tinted frame either way). Given the reel's `captions` layers, type under a caption: the picture in each caption's box, captured with the captions switched off, is measured for how busy it is (`captions`: a caption laid over readable type in the place). Structure, read from the project on the call that reaches the end of the range: text layers whose bounds leave the frame (or `safeArea`) while visible \u2014 layer, time range, edge, by how many pixels, partly or wholly outside \u2014 missing fonts and footage, expressions in error (in nested comps too), and a report (not faults) of layers on screen and visible with nothing changing on them for longer than `idleSeconds`. One contact sheet tiles the flagged moments, labelled with time and kind; the frames on it are kept beside it, every other capture is deleted as soon as it is measured. A clean comp returns empty lists and no sheet. Bounded: at most `maxFrames` frames a call (default 300); when the range is not finished the result says where to continue (`next.startFrame`): call again with the same arguments plus that startFrame. Captures are asked of After Effects a chunk at a time, the next chunk only once every capture of the last has finished writing, and the wait follows After Effects' pace (it goes on while captures keep arriving), so a long comp is not cut off part way. The check never returns with its captures still queued unless After Effects stopped writing (none finished for `stallTimeoutMs`): it then asks for nothing more, keeps the capture folder instead of deleting it, and says so in `captureQueue`; `coverage` says how many of the call's frames were measured. Numbers are display values of the picture the viewer sees (stage 'output', after colour conversion, as ae_render_frame writes the file), with the thresholds used; it never says pass or fail. Times are seconds from the comp's start (frame \xD7 frame duration), ignoring the display start time.",
   group: "render",
   // Like ae_render_frame: survives read-only mode (it renders and reads, and
   // the check is the point of a review session). Not a never-touches-the-
@@ -65520,6 +65674,13 @@ var checkCompTool = defineTool({
       const g = args.ground;
       if (!Array.isArray(g) || g.length !== 3 || !g.every((v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 255)) {
         return invalid2(`\`ground\` must be an RGB triple [r, g, b], each 0 to 255, not ${JSON.stringify(g)}`);
+      }
+    }
+    if (args.captions !== void 0) {
+      const c = args.captions;
+      const layers = c !== null && typeof c === "object" && !Array.isArray(c) ? c.layers : void 0;
+      if (!Array.isArray(layers) || layers.length === 0 || !layers.every((n) => typeof n === "string" && n.length > 0)) {
+        return invalid2(`\`captions\` must be { layers: [names] } with at least one layer name, not ${JSON.stringify(c)}`);
       }
     }
     if (args.from !== void 0 && args.to !== void 0 && args.to <= args.from) {
@@ -65628,7 +65789,8 @@ async function checkComp(args, transport2) {
       reason: `source media missing for comp ${plan.compName}; restore or relink it, then check again`
     };
     report.missingFootage = plan.missingFootage;
-    report.structure = await runStructure(args, transport2, plan, first, end, fd);
+    report.structure = (await runStructure(args, transport2, plan, first, end, fd, [])).report;
+    report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
     report.next = null;
     report.timings = { totalSeconds: r32((performance.now() - started) / 1e3) };
     return jsonResult({ result: report });
@@ -65638,7 +65800,8 @@ async function checkComp(args, transport2) {
       checked: false,
       reason: `${iccManagedReason(plan.workingSpace, plan.bitsPerChannel)} The whole-piece check's picture checks (blank frames, black bars, pops, stutters, cuts, clipping, elements off frame) are tuned on display values, so they are not run.`
     };
-    report.structure = await runStructure(args, transport2, plan, first, end, fd);
+    report.structure = (await runStructure(args, transport2, plan, first, end, fd, [])).report;
+    report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
     report.next = null;
     report.timings = { totalSeconds: r32((performance.now() - started) / 1e3) };
     return jsonResult({ result: report });
@@ -65784,12 +65947,18 @@ async function checkComp(args, transport2) {
     tintAbove: t.tintAbove,
     max: findings?.extremes?.shadowTint ?? null
   } : { checked: false, reason: "no ground colour given" };
+  if (args.ground && args.ground.every((v) => v <= 1)) {
+    report.tint.note = `the ground colour ${JSON.stringify(args.ground)} looks like the style block's 0 to 1 form (every value at or below 1), so the shadows were measured against near-black: \`ground\` is 0 to 255, multiply each value by 255 (the house's 0.063, 0.063, 0.071 is [16, 16, 18])`;
+  }
   notes.push(...findings?.notes ?? []);
   let structureSeconds = 0;
   let structure = null;
+  let captionLayers = null;
   if (nextOut === null && args.structure !== false) {
     const s0 = performance.now();
-    structure = await runStructure(args, transport2, plan, first, end, fd);
+    const ran = await runStructure(args, transport2, plan, first, end, fd, args.captions && !readOnly ? args.captions.layers : []);
+    structure = ran.report;
+    captionLayers = ran.captions;
     structureSeconds = (performance.now() - s0) / 1e3;
     report.structure = structure;
   } else {
@@ -65797,6 +65966,35 @@ async function checkComp(args, transport2) {
       checked: false,
       reason: args.structure === false ? "structure: false" : "structure checks run on the call that reaches the end of the range (next is not null)"
     };
+  }
+  let captionsSeconds = 0;
+  if (!args.captions || readOnly) report.captions = captionsNotMeasured(args, readOnly, "");
+  else if (nextOut !== null)
+    report.captions = captionsNotMeasured(args, readOnly, "captions are measured on the call that reaches the end of the range (next is not null)");
+  else if (args.structure === false)
+    report.captions = captionsNotMeasured(args, readOnly, "captions need the structure read for their boxes (structure: false)");
+  else if (outstanding.length > 0)
+    report.captions = captionsNotMeasured(args, readOnly, "captures of the check were still outstanding in After Effects, and none is queued behind them");
+  else if (captionLayers === null)
+    report.captions = captionsNotMeasured(
+      args,
+      readOnly,
+      structure?.checked === false ? String(structure.reason) : "the structure read returned no caption layers"
+    );
+  else {
+    const c0 = performance.now();
+    const cap = await measureCaptions(transport2, args, plan, captionLayers, {
+      outDir,
+      target,
+      convert,
+      busyAbove: t.busyAbove,
+      chunkFrames,
+      stallMs: args.stallTimeoutMs
+    });
+    captionsSeconds = (performance.now() - c0) / 1e3;
+    report.captions = cap.section;
+    outstanding.push(...cap.outstanding);
+    notes.push(...cap.notes);
   }
   let sheetSeconds = 0;
   report.sheet = null;
@@ -65850,6 +66048,7 @@ async function checkComp(args, transport2) {
     readSeconds: r32(readSeconds),
     measureSeconds: r32(measureSeconds),
     structureSeconds: r32(structureSeconds),
+    captionsSeconds: r32(captionsSeconds),
     sheetSeconds: r32(sheetSeconds),
     totalSeconds: r32(total),
     framesCaptured: measuredFrames,
@@ -65868,7 +66067,7 @@ async function checkComp(args, transport2) {
   report.notes = notes;
   return jsonResult({ result: report });
 }
-async function runStructure(args, transport2, plan, first, end, fd) {
+async function runStructure(args, transport2, plan, first, end, fd, captions) {
   const pct = args.safeArea?.percent;
   const px2 = args.safeArea?.px;
   const margins = pct !== void 0 ? [plan.width * pct / 100, plan.height * pct / 100, plan.width * pct / 100, plan.height * pct / 100] : px2 !== void 0 ? [px2, px2, px2, px2] : [0, 0, 0, 0];
@@ -65883,16 +66082,18 @@ async function runStructure(args, transport2, plan, first, end, fd) {
     maxItems: LIST_CAP,
     maxProperties: 5e4,
     idleSeconds: args.idleSeconds ?? DEFAULT_IDLE_SECONDS,
-    timeDriven: IDLE_TIME_DRIVEN.source
+    timeDriven: IDLE_TIME_DRIVEN.source,
+    ...captions.length > 0 ? { captions } : {}
   };
   const res = await transport2.execute({
     code: structureJsx(args.compNameOrId, opts),
     label: "check_comp_structure",
     timeoutMs: 12e4
   });
-  if (!res.ok) return { checked: false, reason: `structure script failed: ${res.error ?? "unknown"}` };
+  if (!res.ok) return { report: { checked: false, reason: `structure script failed: ${res.error ?? "unknown"}` }, captions: null };
   const s = res.result;
-  if (!s || s.ok !== true) return { checked: false, reason: `structure script failed: ${s?.error ?? "no result"}` };
+  if (!s || s.ok !== true)
+    return { report: { checked: false, reason: `structure script failed: ${s?.error ?? "no result"}` }, captions: null };
   const offFrame = s.bounds.findings.map((f) => ({
     layer: { index: f.index, name: f.name, type: f.type },
     edge: f.edge,
@@ -65906,7 +66107,7 @@ async function runStructure(args, transport2, plan, first, end, fd) {
   })).sort((a, b) => a.from.time - b.from.time);
   const footageInComp = s.footage.items.filter((it) => it.usedInComps.length > 0);
   const idle = opts.idleSeconds > 0 && s.idle ? idleEntries(s.idle.layers, opts.idleSeconds) : [];
-  return {
+  const report = {
     checked: true,
     safeArea: {
       margins: { left: r64(margins[0]), top: r64(margins[1]), right: r64(margins[2]), bottom: r64(margins[3]) },
@@ -65944,7 +66145,154 @@ async function runStructure(args, transport2, plan, first, end, fd) {
     idleReport: idleReportOf(s, opts.idleSeconds, idle),
     idle: idle.slice(0, LIST_CAP)
   };
+  return { report, captions: s.captions?.layers ?? null };
 }
+var CAPTION_MIN_BOX_PX = 8;
+function captionsNotMeasured(args, readOnly, reason) {
+  if (!args.captions) return { checked: false, reason: "not asked for: no `captions` given" };
+  if (readOnly) return { checked: false, reason: "read-only: captions cannot be hidden" };
+  return { checked: false, reason };
+}
+async function measureCaptions(transport2, args, plan, layers, ctx) {
+  const fd = plan.frameDuration;
+  const notes = [];
+  const outstanding = [];
+  const skips = /* @__PURE__ */ new Map();
+  const skip = (layer, why, frame) => {
+    const key = `${layer}\0${why}`;
+    const s = skips.get(key) ?? { layer, why, count: 0, first: frame };
+    s.count++;
+    if (frame !== null && (s.first === null || frame < s.first)) s.first = frame;
+    skips.set(key, s);
+  };
+  const samples = [];
+  const hide2 = [];
+  for (const L of layers) {
+    if (typeof L.index === "number") hide2.push({ index: L.index, name: L.name });
+    if (L.error) {
+      skip(L.name, L.error, null);
+      continue;
+    }
+    const stretches = L.stretches ?? [];
+    if (stretches.length === 0) {
+      skip(L.name, "not on screen in the checked range", null);
+      continue;
+    }
+    for (const st of stretches) {
+      for (const sm of st.samples) {
+        if (sm.error || !sm.box) skip(L.name, sm.error ?? "no box", sm.frame);
+        else samples.push({ layer: L.name, text: st.text, frame: sm.frame, box: sm.box });
+      }
+    }
+  }
+  const skippedList = () => [...skips.values()].map((s) => ({
+    layer: s.layer,
+    reason: s.first === null ? s.why : `${s.why} (${s.count} sample${s.count > 1 ? "s" : ""}, first at ${r64(s.first * fd)} s)`
+  }));
+  const frames = [...new Set(samples.map((x) => x.frame))].sort((a, b) => a - b);
+  const findings = [];
+  let measured = 0;
+  let captureError = null;
+  if (frames.length > 0) {
+    const source = aeFrameSource(transport2, args.compNameOrId, {
+      factor: args.downsample ?? 4,
+      tryOcio: args.colorManaged !== "off",
+      settleTimeoutMs: args.settleTimeoutMs,
+      stallMs: ctx.stallMs,
+      pixels: ctx.target.width * ctx.target.height,
+      hide: hide2
+    });
+    const dir = path26.join(ctx.outDir, `captions-${randomUUID5().slice(0, 8)}`).replace(/\\/g, "/");
+    for (let c = 0; c < frames.length; c += ctx.chunkFrames) {
+      const chunk2 = frames.slice(c, c + ctx.chunkFrames);
+      const res = await source.capture(chunk2, dir);
+      if ("error" in res) {
+        captureError = res.error;
+        outstanding.push(...res.outstanding);
+        const hidden = res.details?.hidden;
+        if (hidden?.restored === false) notes.push(captionsNotRestored(hidden.restoreError));
+        break;
+      }
+      if (res.info.hidden?.restored === false) notes.push(captionsNotRestored(res.info.hidden.restoreError));
+      if (res.info.resolution?.set && res.info.resolution.restored === false) {
+        notes.push(
+          `the comp's resolution could not be put back to ${JSON.stringify(res.info.resolution.before)} after a capture with the captions off (${res.info.resolution.restoreError ?? "unknown error"}): set it in the comp panel`
+        );
+      }
+      for (const f of res.frames) {
+        const at = samples.filter((x) => x.frame === f.frame);
+        if (!f.path) {
+          for (const x of at) skip(x.layer, `not captured: ${f.error ?? "capture failed"}`, x.frame);
+          continue;
+        }
+        try {
+          const pic = await readPicture(f.path, ctx.target, ctx.convert);
+          const sx = pic.width / plan.width;
+          const sy = pic.height / plan.height;
+          for (const x of at) {
+            const x0 = Math.max(0, Math.min(pic.width, Math.floor(x.box.x0 * sx)));
+            const y0 = Math.max(0, Math.min(pic.height, Math.floor(x.box.y0 * sy)));
+            const x1 = Math.max(0, Math.min(pic.width, Math.ceil(x.box.x1 * sx)));
+            const y1 = Math.max(0, Math.min(pic.height, Math.ceil(x.box.y1 * sy)));
+            if (x1 - x0 < CAPTION_MIN_BOX_PX || y1 - y0 < CAPTION_MIN_BOX_PX) {
+              skip(x.layer, `its box is under ${CAPTION_MIN_BOX_PX} px in the ${pic.width}\xD7${pic.height} capture`, x.frame);
+              continue;
+            }
+            const busy = busyness(pic.pic, pic.width, pic.height, [x0, y0, x1, y1]);
+            measured++;
+            if (busy > ctx.busyAbove) {
+              findings.push({
+                layer: x.layer,
+                text: x.text,
+                at: { frame: x.frame, time: r64(x.frame * fd) },
+                box: {
+                  x: r1(x.box.x0),
+                  y: r1(x.box.y0),
+                  width: r1(x.box.x1 - x.box.x0),
+                  height: r1(x.box.y1 - x.box.y0)
+                },
+                busy
+              });
+            }
+          }
+        } catch (err) {
+          for (const x of at)
+            skip(x.layer, `could not read the capture: ${err instanceof Error ? err.message : String(err)}`, x.frame);
+        }
+        await fs24.rm(f.path, { force: true });
+      }
+      if (res.outstanding.length > 0) {
+        outstanding.push(...res.outstanding);
+        captureError = "After Effects stopped writing the captures with the captions off";
+        break;
+      }
+    }
+    if (outstanding.length === 0) await fs24.rm(dir, { recursive: true, force: true });
+  }
+  if (captureError !== null && measured === 0) {
+    return {
+      section: { checked: false, reason: `the frames with the captions switched off could not be captured: ${captureError}` },
+      outstanding,
+      notes
+    };
+  }
+  findings.sort((a, b) => a.at.frame - b.at.frame || a.layer.localeCompare(b.layer));
+  const skipped2 = skippedList();
+  return {
+    section: {
+      checked: true,
+      busyAbove: ctx.busyAbove,
+      samples: measured,
+      findings: findings.slice(0, LIST_CAP),
+      ...findings.length > LIST_CAP ? { omitted: findings.length - LIST_CAP } : {},
+      skipped: skipped2.slice(0, LIST_CAP),
+      ...captureError !== null ? { captureError } : {}
+    },
+    outstanding,
+    notes
+  };
+}
+var captionsNotRestored = (why) => `a caption layer's switch could not be put back after the captions were switched off (${why ?? "unknown error"}): check the caption layers' eyes in the comp panel`;
 function idleReportOf(s, idleSeconds, idle) {
   const base = {
     heading: "Report (not faults)",

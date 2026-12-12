@@ -7,11 +7,13 @@
 //                 (comp.resolutionFactor, set before and put back afterwards,
 //                 also when the script throws), through AE's own display
 //                 transform in a colour-managed project (_captureWithOcio,
-//                 shared with ae_render_frame).
+//                 shared with ae_render_frame); for the caption measure, with
+//                 the caption layers switched off and back on the same way.
 //   structureJsx  read-only: text layers whose bounds leave the frame (or a
 //                 safe area) while visible, missing fonts and footage,
-//                 expressions in error, and when something changes on each
-//                 layer (for the idle report).
+//                 expressions in error, when something changes on each
+//                 layer (for the idle report), and the caption layers'
+//                 stretches of one text with their boxes at sample frames.
 
 import {
   COMP_CORNERS_FN,
@@ -52,6 +54,12 @@ export function planJsx(compNameOrId: string | number): string {
     `;
 }
 
+/** A caption layer to switch off for a capture: its index and the name it was read under. */
+export interface HideLayer {
+  index: number;
+  name: string;
+}
+
 /**
  * One chunk of frames. `factor` null leaves the comp's resolution as it is
  * (read-only mode); otherwise the comp is set to [factor, factor] for the
@@ -62,6 +70,14 @@ export function planJsx(compNameOrId: string | number): string {
  * Node still measures the PNG that comes back and works either way. Each
  * call returns at once and the files are written over the following seconds:
  * the settle wait in Node scales with the frame count.
+ *
+ * `hide` (the caption measure) switches those layers off for the captures:
+ * every layer is checked to still carry the name it was read under before
+ * anything changes (nothing changes when one does not), each layer's eye and
+ * lock are recorded before it is touched, and the finally that puts the
+ * resolution back puts every recorded switch back too, newest first. The
+ * whole script is one undo group (the transport's), as the resolution
+ * change is. Never asked in read-only mode.
  */
 export function captureJsx(
   compNameOrId: string | number,
@@ -69,6 +85,7 @@ export function captureJsx(
   paths: string[],
   factor: number | null,
   tryOcio: boolean,
+  hide: HideLayer[] | null = null,
 ): string {
   return `
         ${RENDER_FRAME_FN}
@@ -79,6 +96,7 @@ export function captureJsx(
         var _frameNums = ${jsxVal(frames)};
         var _paths = ${jsxVal(paths)};
         var _factor = ${jsxVal(factor)};
+        var _hide = ${jsxVal(hide)};
         var _pick = ${jsxVal(CHECK_FRAME_PICK)};
         var _ws = AE.safeGet(function () { return app.project.workingSpace; }, "None");
         var _cms = AE.safeGet(function () { return Number(app.project.colorManagementSystem); }, null);
@@ -95,8 +113,29 @@ export function captureJsx(
             }
         }
         var _res = { asked: _factor, before: null, set: false };
+        var _hid = null;
+        var _hidSaved = [];
+        if (_hide !== null) {
+            for (var _hc = 0; _hc < _hide.length; _hc++) {
+                var _hcL = AE.safeGet(function () { return comp.layer(_hide[_hc].index); }, null);
+                if (!_hcL || _hcL.name !== _hide[_hc].name) {
+                    return { ok: false, error: "captions: layer " + _hide[_hc].index + ' is no longer "' + _hide[_hc].name + '"; nothing was switched off', resolution: _res, frames: [] };
+                }
+            }
+            _hid = { layers: _hide, set: false };
+        }
         var _renderError = null;
         try {
+            if (_hide !== null) {
+                for (var _hi = 0; _hi < _hide.length; _hi++) {
+                    var _hL = comp.layer(_hide[_hi].index);
+                    var _hs = { layer: _hL, enabled: _hL.enabled, locked: !!_hL.locked };
+                    _hidSaved.push(_hs);
+                    if (_hs.locked) _hL.locked = false;
+                    if (_hL.enabled) _hL.enabled = false;
+                }
+                _hid.set = true;
+            }
             _res.before = AE.safeGet(function () { return [comp.resolutionFactor[0], comp.resolutionFactor[1]]; }, null);
             if (_factor !== null && _res.before !== null && (_res.before[0] !== _factor || _res.before[1] !== _factor)) {
                 try {
@@ -123,13 +162,29 @@ export function captureJsx(
                     _res.restoreError = AE.errText(eRestore);
                 }
             }
+            if (_hid !== null) {
+                var _notBack = [];
+                for (var _hr = _hidSaved.length - 1; _hr >= 0; _hr--) {
+                    var _hb = _hidSaved[_hr];
+                    try {
+                        if (_hb.layer.locked) _hb.layer.locked = false;
+                        if (_hb.layer.enabled !== _hb.enabled) _hb.layer.enabled = _hb.enabled;
+                        if (_hb.locked) _hb.layer.locked = true;
+                    } catch (eBack) {
+                        _notBack.push(AE.safeGet(function () { return _hb.layer.index + " " + _hb.layer.name; }, "?") + ": " + AE.errText(eBack));
+                    }
+                }
+                _hid.restored = _notBack.length === 0;
+                if (_notBack.length > 0) _hid.restoreError = _notBack.join("; ");
+            }
         }
-        if (_renderError !== null) return { ok: false, error: "capture failed: " + AE.errText(_renderError), resolution: _res, frames: _frames };
+        if (_renderError !== null) return { ok: false, error: "capture failed: " + AE.errText(_renderError), resolution: _res, hidden: _hid, frames: _frames };
         return {
             ok: true,
             frames: _frames,
             captureKind: _frames.length > 0 ? _frames[0].captureKind : null,
             resolution: _res,
+            hidden: _hid,
             workingSpace: _ws,
             bitsPerChannel: AE.safeGet(function () { return app.project.bitsPerChannel; }, 8),
             projectFile: app.project.file ? app.project.file.fsName.replace(/\\\\/g, "/") : null,
@@ -158,6 +213,8 @@ export interface StructureOptions {
   idleSeconds: number;
   /** Source of the regex that marks an expression as time-driven (IDLE_TIME_DRIVEN). */
   timeDriven: string;
+  /** Names of the caption layers whose stretches and boxes the caption measure needs (none: not read). */
+  captions?: string[];
 }
 
 /**
@@ -642,6 +699,84 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
             }
         }
 
+        // The caption layers (the caption measure): for each name, the first
+        // top-level layer of that name, its stretches of one text while
+        // visible, and its box at each stretch's sample frames. Frames are
+        // walked at their capture times ((k + pick) x frame duration) over
+        // the checked range; a frame belongs to a stretch when the layer is
+        // visible there (eye on, inside its in and out points, opacity above
+        // 0) with the same source text as the frame before (a layer that is
+        // not text has one text, null). A stretch is sampled two frames
+        // after it starts, at its middle and two frames before it ends;
+        // under five frames, once at its middle. Boxes are comp pixels.
+        var _caps = null;
+        var _capPick = ${jsxVal(CHECK_FRAME_PICK)};
+        function _capLayerNamed(name) {
+            for (var ni = 1; ni <= comp.numLayers; ni++) {
+                var NL = comp.layer(ni);
+                if (NL.name === name) return NL;
+            }
+            return null;
+        }
+        function _capSamples(a, b) {
+            var mid = Math.floor((a + b) / 2);
+            if (b - a + 1 < 5) return [mid];
+            var out = [a + 2];
+            if (mid !== a + 2) out.push(mid);
+            if (b - 2 !== mid) out.push(b - 2);
+            return out;
+        }
+        function _caption(name) {
+            var CL = _capLayerNamed(name);
+            if (!CL) return { name: name, error: 'no layer named "' + name + '" in comp ' + comp.name };
+            var out = { name: name, index: CL.index, stretches: [] };
+            if (!CL.enabled) { out.error = "hidden (eye off): not on screen"; return out; }
+            if (typeof CL.sourceRectAtTime !== "function") { out.error = "no sourceRectAtTime: its box cannot be read"; return out; }
+            var doc = CL instanceof TextLayer
+                ? AE.safeGet(function () { return CL.property("ADBE Text Properties").property("ADBE Text Document"); }, null)
+                : null;
+            var k0 = Math.round(_o.from / _fd);
+            var k1 = Math.round(_o.to / _fd);
+            var run = null;
+            for (var k = k0; k < k1; k++) {
+                var t = (k + _capPick) * _fd;
+                var vis = _visibleAt(CL, t);
+                var txt = null;
+                if (vis && doc) txt = AE.safeGet(function () { return String(doc.valueAtTime(t, false).text); }, null);
+                if (run !== null && (!vis || txt !== run.text)) { out.stretches.push(run); run = null; }
+                if (vis && run === null) run = { from: k, to: k, text: txt };
+                if (run !== null) run.to = k;
+            }
+            if (run !== null) out.stretches.push(run);
+            for (var si = 0; si < out.stretches.length; si++) {
+                var st = out.stretches[si];
+                var frames = _capSamples(st.from, st.to);
+                st.samples = [];
+                for (var fi = 0; fi < frames.length; fi++) {
+                    var ft = (frames[fi] + _capPick) * _fd;
+                    comp.time = ft;
+                    var b = null;
+                    var err = null;
+                    try { b = _boxAt(CL, ft); } catch (eCap) { err = "its box could not be read: " + AE.errText(eCap); }
+                    if (err === null && !b) err = "no readable bounds (an empty text or a zero-size box)";
+                    else if (err === null && b.error) err = b.error;
+                    st.samples.push(err !== null
+                        ? { frame: frames[fi], error: err }
+                        : { frame: frames[fi], box: { x0: _r1(b.x0), y0: _r1(b.y0), x1: _r1(b.x1), y1: _r1(b.y1) } });
+                }
+            }
+            return out;
+        }
+        if (_o.captions && _o.captions.length > 0) {
+            _caps = { layers: [] };
+            var _capPrevTime = comp.time;
+            try {
+                for (var cni = 0; cni < _o.captions.length; cni++) _caps.layers.push(_caption(_o.captions[cni]));
+            } finally {
+                comp.time = _capPrevTime;
+            }
+        }
+
         // Expressions in error, in this comp and every comp nested in it, each once.
         var _expr = { compsWalked: 0, propertiesVisited: 0, total: 0, errors: [], truncated: false };
         function _exprWalk(group, path, layerRef) {
@@ -680,7 +815,7 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
             }
         }
 
-        return {
+        var _structure = {
             ok: true,
             bounds: _bounds,
             fonts: _listMissingFonts(),
@@ -689,5 +824,7 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
             expressions: _expr,
             idle: _idle
         };
+        if (_caps !== null) _structure.captions = _caps;
+        return _structure;
     `;
 }

@@ -8,6 +8,11 @@
 // tint the whole frame, and the shadows show it first. The darkest fifth of
 // the frame by luma should carry the style's ground colour; how far its mean
 // leans from the ground's own channel balance is the tint.
+//
+// Type under a caption (busyness): a burned-in caption laid over readable type
+// in the place (a document's text, a screen) fights it. With the captions
+// switched off, the picture inside a caption's box is busy where it holds
+// type: neighbouring pixels step between light and dark.
 
 export type Rgb = [number, number, number];
 
@@ -67,4 +72,45 @@ export function shadowTint(
   const meanRgb = [0, 1, 2].map((c) => r2(((sum[c] + edge[c] * share) / want) * 255)) as Rgb;
   const d = meanRgb.map((v, c) => v - ground[c]);
   return { meanRgb, tint: r2(Math.max(...d) - Math.min(...d)) };
+}
+
+/**
+ * How busy a picture is inside `box` ([x0, y0, x1, y1] in its pixels, x1 and
+ * y1 exclusive, clamped to the picture): the mean absolute Rec. 709 luma
+ * difference (the weights of shadowTint) between neighbouring pixels across
+ * and down, both of each pair inside the box, in 0..255 codes. Flat ground
+ * reads 0; rows of type 3 px light and dark read well over 20. 0 for a box
+ * with no neighbouring pairs.
+ */
+export function busyness(
+  pic: Float32Array,
+  width: number,
+  height: number,
+  box: [number, number, number, number],
+): number {
+  const x0 = Math.max(0, Math.floor(box[0]));
+  const y0 = Math.max(0, Math.floor(box[1]));
+  const x1 = Math.min(width, Math.ceil(box[2]));
+  const y1 = Math.min(height, Math.ceil(box[3]));
+  if (x1 - x0 < 1 || y1 - y0 < 1 || pic.length < width * height * 3) return 0;
+  const luma = (x: number, y: number) => {
+    const i = (y * width + x) * 3;
+    return 0.2126 * pic[i] + 0.7152 * pic[i + 1] + 0.0722 * pic[i + 2];
+  };
+  let sum = 0;
+  let pairs = 0;
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const l = luma(x, y);
+      if (x + 1 < x1) {
+        sum += Math.abs(luma(x + 1, y) - l);
+        pairs++;
+      }
+      if (y + 1 < y1) {
+        sum += Math.abs(luma(x, y + 1) - l);
+        pairs++;
+      }
+    }
+  }
+  return pairs === 0 ? 0 : r2((sum / pairs) * 255);
 }

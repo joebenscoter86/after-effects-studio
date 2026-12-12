@@ -2,6 +2,7 @@ import { z } from "zod";
 import { type Rgb } from "../color/sheet.js";
 import type { AeTransport } from "../transport/AeTransport.js";
 import { type ColorPayload } from "./capture-shared.js";
+import { type HideLayer } from "./check-comp-jsx.js";
 export interface CapturedFrame {
     frame: number;
     /** The written file, when the capture finished. */
@@ -19,6 +20,13 @@ export interface CaptureInfo extends ColorPayload {
         setError?: string;
         restoreError?: string;
     };
+    /** The layers switched off for the capture (the caption measure), null when none were. */
+    hidden?: {
+        layers: HideLayer[];
+        set: boolean;
+        restored?: boolean;
+        restoreError?: string;
+    } | null;
 }
 export interface CaptureChunk {
     frames: CapturedFrame[];
@@ -67,9 +75,35 @@ export declare function aeFrameSource(transport: AeTransport, comp: string | num
     settleTimeoutMs?: number;
     stallMs?: number;
     pixels: number;
+    /** Layers to switch off for the captures (the caption measure); never in read-only mode. */
+    hide?: HideLayer[] | null;
 }): FrameSource;
 /** Items listed at most per list (counts are always complete). */
 export declare const LIST_CAP = 20;
+/** A caption box in comp pixels: [x0, x1) across, [y0, y1) down. */
+interface CaptionBox {
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+}
+/** One caption layer as the structure script reads it: its stretches of one text and their samples. */
+export interface CaptionLayerPayload {
+    name: string;
+    index?: number;
+    /** Why the layer cannot be measured at all (not found, eye off, no bounds function). */
+    error?: string;
+    stretches?: Array<{
+        from: number;
+        to: number;
+        text: string | null;
+        samples: Array<{
+            frame: number;
+            box?: CaptionBox;
+            error?: string;
+        }>;
+    }>;
+}
 /** One layer's on-screen span and its merged change intervals, as the structure script reads them. */
 export interface IdleLayer {
     index: number;
@@ -108,6 +142,9 @@ export declare const checkCompTool: import("./define-tool.js").ToolSpec<{
     chunkFrames: z.ZodOptional<z.ZodNumber>;
     thresholds: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodNumber, z.ZodNull]>>>;
     ground: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+    captions: z.ZodOptional<z.ZodObject<{
+        layers: z.ZodArray<z.ZodString>;
+    }, z.core.$strip>>;
     safeArea: z.ZodOptional<z.ZodObject<{
         percent: z.ZodOptional<z.ZodNumber>;
         px: z.ZodOptional<z.ZodNumber>;
@@ -131,4 +168,7 @@ export declare const checkCompTool: import("./define-tool.js").ToolSpec<{
         thumbWidth: z.ZodOptional<z.ZodNumber>;
     }, z.core.$strip>]>>;
 }>;
+/** A caption box narrower or shorter than this in the captured frame is not measured. */
+export declare const CAPTION_MIN_BOX_PX = 8;
+export {};
 //# sourceMappingURL=check-comp.d.ts.map
