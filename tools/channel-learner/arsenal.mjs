@@ -196,7 +196,7 @@ export function styleEntry(s, l, styleDoc, still, block = null) {
 
 export const PIECE_PREFIX = 'piece-';
 const PIECE_REQUIRED = ['piece', 'name', 'does', 'use it for', 'job', 'call', 'example'];
-const PIECE_SINGLE = ['piece', 'name', 'does', 'use it for', 'job', 'provides', 'needs', 'works with', 'call', 'returns', 'renderer', 'level', 'cost'];
+const PIECE_SINGLE = ['piece', 'name', 'does', 'use it for', 'job', 'provides', 'needs', 'works with', 'call', 'returns', 'renderer', 'level', 'cost', 'data'];
 /** The levels a piece may be: a recipe (one technique for one beat, the default) or a world (a lit place a film happens in). */
 const PIECE_LEVELS = ['world', 'recipe'];
 /** "0.15 s/frame, 408 frames at full size" -> { seconds_per_frame: 0.15, measured: '408 frames at full size' }; null when not so written. */
@@ -207,7 +207,8 @@ export function parsePieceCost(line) {
 
 /**
  * A piece file's header: { piece, name, does, ..., options: [[name, text]], example: [lines], notes: [text] }. A world
- * also lists its art ("art <slot>: ...") and its camera stations ("station <id>: ..."): art: [[slot, text]], stations: [[id, text]].
+ * also lists its art ("art <slot>: ...") and its camera stations ("station <id>: ..."): art: [[slot, text]], stations: [[id, text]];
+ * one built from a data file names it (data: places/<name>.json, carried into its catalog entry as data).
  */
 export function parsePieceHeader(text, file = 'piece') {
   const out = { options: [], example: [], notes: [], art: [], stations: [] };
@@ -294,6 +295,7 @@ export function pieceEntry(x, still) {
     section: { document: `${PIECE_PREFIX}${x.name}`, heading: null },
     still: still ?? null,
   };
+  if (h.data) record.data = h.data;   // a world built from a data file: where its slots and stations are (places/<name>.json)
   if (!record.still) record.no_still = 'no proof render yet: render pieces/proof/' + x.file;
   return record;
 }

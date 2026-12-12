@@ -494,6 +494,61 @@ The first video's 25 recipes all passed the check. Building them found three rec
 - **What changed.** The structure read now finds the readable things under each caption sample: text layers, layers whose comment carries `lineh=`, and the text layers of a comp laid in the checked comp, other than the captions, visible at the sample. Their source rect's corners, and two points one line apart, are projected by a temporary 3D null with a `toComp` expression (one expression per point, read at every sample time; the camera depth says when a corner is behind it), and one level down through the nesting layer's 2D transform (a 3D, collapsed or time-remapped nesting layer: not checked, with the reason). Live: the clean, small and tint builds have no caption and raise nothing; the caption build raises its three samples (busy 10.79, 11.47, 13.17), each over `page` with overlap 1. The fixed project, run again over the same range, raises nothing: its 20 samples over 7 are all listed as texture, because nothing readable lies under them. Its place's cards are comps whose faces are rendered images, so the type on them is pixels, not text; under the boxes are the map's contour lines, and at the end of the range the edge of a card's image of a screen.
 - **Rule.** Busy alone is never a finding: a caption sample is a finding only when a readable thing (a text layer, a `lineh=` page, a comp's text layers) covers more than `overlapAbove` (0.1) of its box, its lines on screen are not under `lineHeightBelow`, and the box is busier than `busyAbove` (7). Busy with nothing readable under it is listed as texture. Text baked into an image or footage is not seen as type: a place whose cards are rendered images needs a `lineh=` comment on the card layer to be checked. A thing one level down is read at its comp's own time, the checked comp's time less the nesting layer's start (and over its stretch). The first build mapped the other way, and its only nested test started at 0, where both directions agree; a review caught it. The test now lays a comp in 3 s late, and the live check lays the caption-fault place into a parent 2 s late: its findings name `page` at the mapped frames, 164, 170 and 177. (The fixed project's place layer starts at 0 s, so its result did not change.)
 
+### 92. A builder could see a station's framing only after a build and a render (place kit, cold build, 2026-12-12)
+- **What happened.** The cold build of an 11 second passage reported that the kit "takes positions as numbers and only shows the framing after a build and render", so the builder wrote its own projection outside After Effects to check a page was on screen and clear of the caption row before writing the flight.
+- **Why.** The kit had `PCS.onScreen`, but that reads through the comp's camera at a time, so a flight had to exist first, and stations are written before the flight.
+- **Rule.** `PCS.placeFraming(pl, stations, things, { row })` (`place.jsx`) frames every thing from every station through a temporary two-node camera at the station's eye and look, at the flight's default zoom. It returns `{ box, onScreen, behind, underRow }` per thing, rounded so it reads in a log, and removes everything it added, also when it throws. Its first run disagreed with a real flight resting at `far` (box right and bottom edges 1043 and 1170 against 908 and 1079). The cause: parenting a null to a scaled layer by script scales the null against its parent to keep it in place, so corners read in the null's space were 760/640 too far out. `PCS.onScreen` never showed this because it reads only the null's origin. The reading null's scale is now set back to 100. The `place-table` proof asserts the following (all pass):
+  - From `far` the page is wholly on screen ([156, 564, 908, 1079]) and clear of a row at 62 % ([1130, 1250]).
+  - From `wide` all four landmarks are on screen.
+  - `near-left` is behind the lens from `far` and not from `open`.
+  - The comp is unchanged after a normal call and after one that throws midway.
+  - The page's box from `far` equals the flight's own `PCS.onScreen` reading at its arrival, within 0 px of the 2 px allowed.
+
+### 93. Dressing a shipped place with other art kept the shipped art's foot and height (place kit, cold build, 2026-12-12)
+- **What happened.** `placeTable({ art })` swapped a cut-out's image but kept the shipped image's foot row and height, which were wrong for the builder's 2048 px images, so it rewrote the whole place's data by hand from the catalog's prose.
+- **Rule.** `placeBuild` and `placeTable` take `o.slots: { <slot id>: { file, at, width, height, foot, top, lit, keep } }`, laid over a copy of the data. An unknown slot id throws before anything is built. A cut-out given another image (by `art` or `slots.file`) with no `foot` in `slots` warns, naming the slot. `place-table.jsx` names its data file on a new single header key, `// data: places/table.json`, which `arsenal.mjs` carries into the catalog entry as `data` (a learner test pins it). The `place-table` proof dresses `landmark-1` with another image, foot, top, height and position, and `landmark-2` by `art` alone. It asserts exactly one foot warning, naming `landmark-2`, and that `landmark-1`'s top row stands 300 above the ground. It also asserts that `lit` 0.3 gives a dim of 70 and that the data object is unchanged. Breaking the warning line, and dropping the copy, each fail it.
+
+### 94. A cut-out's height silently included the transparent margin above the thing (place kit, cold build, 2026-12-12)
+- **What happened.** The builder found in the code that `placeProp`'s `height` runs from the foot row to the image's top edge, margin included, and converted every height by hand.
+- **Rule.** `placeProp`'s `height` line says what it spans. A new `top` (a slot can carry it) makes `height` the thing's own height, from `top` to `foot`. A `top` at or below the foot throws before anything is made. The `place-things` proof places a 400 x 600 cut-out (opaque rows 100 to 560) both ways: the same foot on the ground; without `top` the image's top edge is 300 up; with `top` row 100 is 300 up, within 2 px. Scaling by the foot row alone puts it at 246.4 and fails. `table.json` and its stills are unchanged.
+
+### 95. The way into a place assumed a stage of its own, starting at 0, and no dark opening (place kit, cold build, 2026-12-12)
+- **What happened.** In the reel, the stage was already a layer partway through a long main comp. `placeEnter` made its own parent comp with the stage at 0, so the builder passed a hand-made stage object, laid the dark and the place itself and deleted the parent. The kit also made no dark opening, so the builder built one by hand.
+- **Rule.**
+  - **`placeEnter` with `o.parent` and `o.stageLayer`.** It makes no comp and lays no stage layer. `t` is the parent's time; the push is keyed on the stage's camera at `(t - startTime) / stretch`, and time remapping is refused. The stage layer's out point moves only if `cutStage` is not false. The dark and the place go just above the stage layer.
+  - **`st` may be `{ comp, cam }`.** `cam` is a camera, or the unparented null its camera rides; the null is moved without turning.
+  - **`PCS.placeOpening`** makes the dark (lesson 86) and scales it open.
+  - **Proof.** The `place-enter` proof keeps its first case and still (0.00 % changed; the push is the same). It adds a stage laid 1.5 s into a main comp at 120 % under a caption, and asserts the following:
+    - No comp is made.
+    - The out, dark and in times are correct in the main comp's time.
+    - The place sits one level down, just above the stage, under the caption.
+    - The push is keyed at stage times 0.75 and 1.194 s.
+    - Nine rendered cells of the main comp at the push's last frame are within 0.1 of 255 of the ground; an opening 30 % toward the quiet colour reads 16.9 off and fails.
+  - **A rig riding a null.** The third case's first run failed (the opening spanned y to 1894) because `addCamera` leaves a camera at [0, 0, -1500] looking across the frame, so a push that only moves does not end square on. The proof sets the camera square on, as `PCS.stage` does. The header says a rig push does not turn.
+
+### 96. A page could only be revealed from its foot, last rows first (place kit, cold build, 2026-12-12)
+- **What happened.** `placeGrow` reveals a thing from the foot upward, showing its last rows first; the builder wanted a page to come up out of the ground and made the file ride up inside its comp.
+- **Rule.** `placeGrow(..., { as: 'rise' })` keys the anchor's y (the row at the ground) from its top down. A mask named `rise`, the rim's size and the rim's position follow that row by expression, so nothing shows below the ground line. A layer either grows or rises. The `place-states` proof asserts that halfway through the ground row is the middle row and the top stands half the height up. It also asserts that the mask ends at the ground row before, during and after, and that the foot is on the ground at its `at` at the end. Without the mask's expression the mask ends at row 400 when the ground row is 0, and the proof fails.
+
+### 97. A state called twice wiped what the first call keyed (place kit, cold build, 2026-12-12)
+- **What happened.** `placeGrow`, `placeDim` and `placeShow` each replaced the property's keys, so the builder hand-keyed a second growth stretch and every "dim again after lighting".
+- **Rule.** A later call on the same layer adds to what is there. Its first key must come after the last key already set, or it throws, naming the layer and both times, before anything changes. Its first key takes the value shown then, and nothing earlier is removed. The option lines say this in the same words on all three. `placeDim`'s `lit` also takes windows `[[t0, t1], ...]`, in order and at least `fade` apart, and a pool follows every later call. The `place-states` proof reads the render, not key values: a nested probe comp and `sampleImage` (it works from a script here: a red half of a test comp read [1, 0, 0, 1], the empty half [0, 0, 0, 0]). Clean results:
+  - A page lit for two windows reads 0.326, 0.93, 0.326, 0.93, 0.326 at 0.3, 0.8, 1.35, 1.9 and 2.6 s.
+  - Shown, gone and shown again reads 0.93, 0.251, 0.93.
+  - Grown in two stretches it shows 100, 300 and 600 rows.
+  - An early call throws with the keys unchanged.
+
+  Each guard was broken once to see the proof fail. With no dim-down the windows read 0.326, 0.918, 0.369, 0.93, 0.93. With `placeShow` wiping the keys the page reads 0.251, 0.251, 0.93. With `placeGrow` wiping it shows 300, 300, 600. With no time check an early call does not throw.
+
+### 98. Two option lines left the builder guessing (place kit, cold build, 2026-12-12)
+- **What happened.** The builder doubled `placeLine`'s width to 14 to see it from above, and guessed what `placeStand`'s `lineHeight` measured.
+- **Rule.** Both lines now say it. `lineHeight` is baseline to baseline, in the art's own pixels. `placeLine`'s default 7 is measured on the example table at z 2650 to 4300:
+  - From `wide` it reads 2.1 to 2.7 px where it runs away from the lens and 1.4 to 2.4 px where it runs across.
+  - From `open` it reads 2.4 to 3.9 px running away and under 1 px running across.
+  - From `landmark-1` it reads 3.4 to 6.9 px.
+
+  The proof's line of 10 reads plainly in the wide still, with its glow, so the default stays and the line says to give 12 to 14 for a high view. No still changed.
+
 ## Running a video
 
 Everything a model does goes through `run-stage.mjs`; the steps without a model (`learn.mjs`, `assemble.mjs`, `proofs/references.mjs`) are plain scripts. From the repository root, with `S` the study folder (for example `~/Assets/comp-room-studies/channel-study/<id>`):

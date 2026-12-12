@@ -6,6 +6,7 @@
 //   return PCS_PROOF('house');
 // Makes one new comp named 'CR PIECE PROOF place-things <style> (blockout)' and its page and card comps (named after it,
 // so a rerun replaces the set); touches nothing else.
+// It also places a cut-out with transparent margins with and without top, measures it and removes it again.
 // Its still is the frame at PCS_PROOF(...).frame. It throws when an assertion fails.
 function PCS_PROOF(styleName) {
   var id = styleName || PCS.STYLE_DEFAULT;
@@ -80,6 +81,22 @@ function PCS_PROOF(styleName) {
     var ts = TL.source; TL.remove(); if (ts instanceof FootageItem && ts.usedIn.length === 0) { ts.remove(); }
   }
   PCS.warnings = PCS.warnings.slice(0, shown);
+  // a cut-out with a transparent margin above and below the thing (opaque rows 100 to 560 of 600), placed both ways:
+  // without top, height spans from its foot row to the image's top edge; with top, the thing itself is height tall
+  var cut = app.project.items.addComp(c.name + ' cut-out', 400, 600, 1, 4, 30);
+  var body0 = cut.layers.addSolid(S.quiet, 'thing', 300, 460, 1); PCS.TG(body0).property('ADBE Position').setValue([200, 330]);
+  var plain = PCS.placeProp(pl, { name: 'margin prop', src: cut, at: [-300, 2600], height: 300, foot: 560, shadow: 0 });
+  var topped = PCS.placeProp(pl, { name: 'topped prop', src: cut, at: [300, 2600], height: 300, foot: 560, top: 100, shadow: 0 });
+  var f1 = PCS.toWorld(plain, [200, 560, 0], 0); var f2 = PCS.toWorld(topped, [200, 560, 0], 0);
+  if (Math.abs(f1[1]) > 1 || Math.abs(f2[1]) > 1 || !near([f1[0], f1[2]], [-300, 2600]) || !near([f2[0], f2[2]], [300, 2600])) { fail('with and without top the foot is at ' + f1.join(', ') + ' and ' + f2.join(', ') + ', not on the ground at its at'); }
+  var e1 = PCS.toWorld(plain, [200, 0, 0], 0); var v1 = PCS.toWorld(plain, [200, 100, 0], 0); var v2 = PCS.toWorld(topped, [200, 100, 0], 0);
+  if (Math.abs(e1[1] + 300) > 2) { fail('without top the image\'s top edge is ' + (-e1[1]) + ' above the ground, not height 300'); }
+  if (Math.abs(v2[1] + 300) > 2) { fail('with top the thing\'s visible top is ' + (-v2[1]) + ' above the ground, not height 300'); }
+  if (!(-v1[1] < 300 - 40)) { fail('without top the thing\'s visible top is ' + (-v1[1]) + ' above the ground; the margin should take part of height'); }
+  var tooHigh = null; try { PCS.placeProp(pl, { name: 'bad top', src: cut, height: 300, foot: 560, top: 560 }); } catch (eTop) { tooHigh = String(eTop.message || eTop); }
+  if (!tooHigh || tooHigh.indexOf('bad top') < 0) { fail('a top at the foot row did not throw naming the prop'); }
+  for (var cr = c.numLayers; cr >= 1; cr--) { var CL = c.layer(cr); if (CL.name === 'margin prop' || CL.name === 'topped prop' || CL.name === 'bad top') { CL.remove(); } }
+  var thingSrc = body0.source; cut.remove(); try { if (thingSrc.usedIn.length === 0) { thingSrc.remove(); } } catch (eSrc) {}
   // the proof's own view: a camera low over the near ground, looking down the place toward the page
   var cam = c.layers.addCamera('proof camera', [540, 960]);
   PCS.TG(cam).property('ADBE Position').setValue([0, -1050, -900]);

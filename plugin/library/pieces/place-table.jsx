@@ -7,10 +7,12 @@
 // provides: environment: place; floor: ground; light: key; camera: travel; depth: parallax; depth: shadow
 // works with: piece-place, piece-place-things, piece-place-states, piece-place-flight, piece-place-enter
 // renderer: classic
+// data: places/table.json
 // cost: 0.097 s/frame, its proof comp's 180 frames at 1080 x 1920, full resolution, motion blur and depth of field on, Classic 3D, through the render queue to an H.264 movie, 2026-12-12, an Apple silicon Mac (M5 Max); the first of two runs, the second 0.020 from the cache
-// call: PCS.placeTable({ name, duration, replace, art, things })
+// call: PCS.placeTable({ name, duration, replace, art, slots, things })
 // option name, duration, replace: the comp's name (default 'PLACE table'), its length in seconds and whether to rebuild an earlier one of that name, as PCS.place takes them
-// option art: { <slot id>: path } swaps any slot's image for another of the same kind (a missing file is a flat card and a warning)
+// option art: { <slot id>: path } swaps any slot's image for another of the same kind, keeping the slot's other fields (a missing file is a flat card and a warning). A cut-out (a landmark, the base, a near thing) keeps the shipped art's foot row and height, which fit only the shipped image, and warns: dress it with slots instead
+// option slots: { <slot id>: { file, at, width, height, foot, top, lit, keep } }: any of a slot's fields laid over the data's for this build (the data is not changed). For another cut-out give file with its own foot and top (its last and first opaque rows) and the height it should stand, e.g. slots: { 'landmark-1': { file: '/path/to/tower.png', foot: 2010, top: 64, height: 520 } }; at moves it (the stations do not follow)
 // option things: false builds the setting (ground, backdrop, lamp) and returns the stations, with no map, landmarks, plinth or near things
 // returns: { pl, things, stations }: pl as PCS.place returns it; things by slot id ('map' is placeLie's { layer, point }, the rest their layers); stations by id, { eye, look, focus }, ready for PCS.placeFlight
 // art ground: a dark graphite drafting table with a faint pale ruled grid, seen from directly above; JPEG 1024 x 1024, opaque, tileable; tiled 3 x 3 at 2560 a tile, its middle at [0, 1800], shown at 0.7 of its brightness; prompt form: ground from above
@@ -35,9 +37,10 @@
 //   var page = PCS.placeStand(t.pl, { name: 'page', src: pageComp, at: [0, 5070], width: 640, shadow: 0, lineHeight: 44 });
 //   var p = page.property('Position').value; page.property('Position').setValue([p[0], -455, p[2]]);   // up onto the plinth's top
 //   t.stations.far.focus = page; t.stations.far.reads = page;
+//   var seen = PCS.placeFraming(t.pl, t.stations, { page: page, base: t.things.base }, { row: [1130, 1250] });   // seen.far.page.onScreen 1, underRow 0: read and clear of the captions
 //   PCS.placeFlight(t.pl, { stations: t.stations, legs: [{ to: 'open', arrive: 0, travel: 0 }, { to: 'landmark-1', arrive: 1.7, travel: 1.3 }, { to: 'far', arrive: 3.4, travel: 1.4 }] });
 //   PCS.placeLine(t.pl, { name: 'route', points: [t.things.map.point(360, 1640), t.things.map.point(746, 313), [0, 4960]], t: 1.0, dur: 2.2 });
-// note: this is an example place, built from places/table.json and the art in places/table/; read the data file to make another place the same way (PCS.placeBuild(PCS.readPlace('<name>'), o)).
+// note: this is an example place, built from places/table.json and the art in places/table/; read the data file (PCS.readPlace('table')) to see each slot's fields, and to make another place the same way (PCS.placeBuild(PCS.readPlace('<name>'), o)).
 // note: for one cutaway beat with extruded objects use piece-room; a place is for a passage the camera travels through.
 // note: the map's plateau middles, in its pixels, are (414, 1575), (736, 1112), (288, 692) and (746, 313), nearest first; t.things.map.point(u, v) gives the ground position of any pixel, to lay a route along its path.
 // note: the plinth's top is 461 up at [0, 5050] (row 11 of its art); a page stood on it is set 20 behind its face, raised to a few px under that top so the plinth hides its foot, with no contact shadow (shadow: 0).

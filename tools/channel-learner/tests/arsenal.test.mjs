@@ -853,6 +853,18 @@ test('worlds: a piece with level world is a world-level entry of kind piece, wit
   assert.equal(JSON.parse(built.files.get('index.json')).counts.pieces, 2);
 });
 
+// A world built from a data file names it on a "data:" line (place-table: places/table.json), so the catalog can say
+// where a builder reads the slots and stations it would otherwise copy from prose.
+test('worlds: a "data:" header line is read as a single key and carried into the catalog entry as data; a piece without one has none', () => {
+  const withData = WORLD_TEXT.replace('// renderer: classic', '// renderer: classic\n// data: places/yard.json');
+  assert.equal(parsePieceHeader(withData).data, 'places/yard.json');
+  assert.equal(parsePieceHeader(WORLD_TEXT).data, undefined);
+  const built = buildWorld([pieceOf('yard', withData), pieceOf('flip', PIECE_TEXT.replace(/^\/\/ works with: .*\n/m, '').replace("PCS.need('plate');\n", ''))]);
+  const cat = JSON.parse(built.files.get('catalog.json'));
+  assert.equal(cat.entries.find((e) => e.id === 'piece-yard').data, 'places/yard.json');
+  assert.ok(!('data' in cat.entries.find((e) => e.id === 'piece-flip')));
+});
+
 test('worlds: calls.json holds a world\'s art and stations beside its call; a recipe piece\'s record is as before', () => {
   const built = buildWorld([pieceOf('yard', WORLD_TEXT), pieceOf('flip', PIECE_TEXT.replace(/^\/\/ works with: .*\n/m, '').replace("PCS.need('plate');\n", ''))]);
   const calls = JSON.parse(built.pieceFiles.get('calls.json'));

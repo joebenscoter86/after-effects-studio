@@ -6,7 +6,7 @@
 // provides: depth: z-stack; depth: shadow; depth: parallax
 // works with: piece-place
 // renderer: classic
-// call: PCS.placeStand(pl, { name, src, at, width, lean, rim, shadow, lineHeight, from, to }); PCS.placeLie(pl, { name, src, at, width }); PCS.placeProp(pl, { name, src, at, height, shadow, near, foot })
+// call: PCS.placeStand(pl, { name, src, at, width, lean, rim, shadow, lineHeight, from, to }); PCS.placeLie(pl, { name, src, at, width }); PCS.placeProp(pl, { name, src, at, height, shadow, near, foot, top })
 // option pl: what PCS.place returned; every layer made here is seated under its lights
 // option name: the layer's name; the rim and contact shadow are named '<name> rim' and '<name> contact'
 // option src: a comp, a footage item or the path of an image; one that cannot be read is a flat card and a warning
@@ -15,11 +15,12 @@
 // option lean: placeStand, degrees its top leans back from upright, away from the lens, about its foot (default 0)
 // option rim: placeStand, the width of its edge line in px, in the style's type colour (default 3; 0 for none)
 // option shadow: the contact shadow's opacity at the foot (placeStand default 55, placeProp default 45; 0 for none)
-// option lineHeight: placeStand, the height of one line of its type in source px; omit for a thing that is not read. Leaning past 12 degrees with it warns
+// option lineHeight: placeStand, the distance from one line of its type to the next (baseline to baseline), in the art's own pixels, before any scaling: a page comp whose text has leading 44 has lineHeight 44. It marks the thing as read (the caption check measures its lines on screen with it); omit it for a thing that is not read. Leaning past 12 degrees with it warns
 // option from, to: placeStand, when it comes in and goes out, in seconds (default the whole comp)
-// option height: placeProp, the cut-out's height (default 500)
+// option height: placeProp, how high it stands on the ground (default 500). Without top it spans from the foot row up to the image's first row, any transparent margin above the thing included, so a cut-out with a margin over it stands shorter than height by that margin; with top it is the thing's own height, from top to the foot
 // option near: placeProp, true for a thing at the lens's edge: it casts no shadow and has no contact shadow
 // option foot: placeProp, the source row the thing stands on (default its bottom edge); give it when the cut-out has a transparent margin below the thing, or the thing floats by that margin. height is then measured from that row up
+// option top: placeProp, the art's first opaque row (default none: the image's top edge); give it with foot, both measured on the image, and height is the thing's own height on the ground
 // returns: placeStand and placeProp, the layer; placeLie, { layer, point(u, v) }: point gives the ground [x, z] that source pixel (u, v) lies on
 // example:
 //   var pl = PCS.place({ name: 'PLACE 1', duration: 8, replace: true });
@@ -138,10 +139,15 @@ PCS.placeLie = function (pl, o) {
 };
 PCS.placeProp = function (pl, o) {
   var K = PCS.placeKit; var k = pl.comp.width / 1080;
+  if (o.top !== undefined && o.top !== null && o.foot !== undefined && o.foot !== null && o.top >= o.foot) { throw new Error('placeProp: "' + o.name + '" has top ' + o.top + ', not above its foot row ' + o.foot); }
   var L = K.layer(pl, 'placeProp', o, [400, 600]);
   // the foot row: a cut-out's transparent margin under the thing would leave it floating by that margin (lesson 87)
   var row = (o.foot === undefined || o.foot === null) ? L.source.height : Math.max(1, Math.min(L.source.height, o.foot));
-  var height = (o.height === undefined || o.height === null) ? 500 * k : o.height; var s = 100 * height / row;
+  // the top row: given, height spans the art itself (top to foot); not given, it spans from the image's top edge
+  var card = L.source && L.source.mainSource instanceof SolidSource;   // the stand-in card has no margin to leave out
+  var top = (o.top === undefined || o.top === null || card) ? 0 : o.top;
+  if (top < 0 || top >= row) { L.remove(); throw new Error('placeProp: "' + o.name + '" has top ' + top + ', not above its foot row ' + row); }
+  var height = (o.height === undefined || o.height === null) ? 500 * k : o.height; var s = 100 * height / (row - top);
   var at = o.at || [0, 1200 * k];
   K.foot(L, at, s, row);
   K.mat(L, !o.near, false, false);

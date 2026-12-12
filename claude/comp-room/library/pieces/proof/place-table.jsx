@@ -19,6 +19,7 @@ function PCS_PROOF(styleName, fault) {
   PCS.need('place-table'); PCS.need('place-things'); PCS.need('place-states'); PCS.need('place-flight');
   var S = PCS.S; var name = 'CR PIECE PROOF place-table ' + id;
   var fail = function (what) { throw new Error('place-table proof: ' + what); };
+  var dimOf = function (L) { var T = L.property('ADBE Effect Parade').property('dim'); return T ? T.property(3).value : 0; };
   if (fault !== undefined && fault !== null && fault !== 'tint' && fault !== 'caption' && fault !== 'small') { fail('fault "' + fault + '" is not tint, caption or small'); }
   var old = PCS.findItem(name + ' (blockout)'); if (old) { PCS.removeComp(old); }
   // with a missing ground the place still builds, as a blockout with a warning
@@ -35,6 +36,24 @@ function PCS_PROOF(styleName, fault) {
   if (thin.pl.comp.name !== bn) { fail('with landmark-1\'s art missing the comp is named "' + thin.pl.comp.name + '", not "' + bn + '"'); }
   if (!thin.things['landmark-1'] || !thin.things.map || !thin.things.base || !thin.stations.far) { fail('with landmark-1\'s art missing the build did not return its things and stations'); }
   PCS.removeComp(thin.pl.comp); PCS.warnings = [];
+  // dressed with other art: slots lays fields over a copy of the data; art alone on a cut-out warns that its foot is the shipped art's
+  var data = PCS.readPlace('table'); var lib = PCS.dir + '/places/table/';
+  var badSlot = null; try { PCS.placeBuild(data, { name: name + ' probe', duration: 1, replace: true, slots: { tower: { height: 10 } } }); } catch (eSlot) { badSlot = String(eSlot.message || eSlot); }
+  if (!badSlot || badSlot.indexOf('"tower"') < 0 || PCS.findItem(name + ' probe')) { fail('slots naming no slot of the place did not throw before building: ' + badSlot); }
+  var dressed = PCS.placeBuild(data, { name: name + ' probe', duration: 1, replace: true,
+    art: { 'landmark-2': lib + 'landmark-3.png' },
+    slots: { 'landmark-1': { file: lib + 'landmark-4.png', foot: 639, top: 40, height: 300, at: [0, 2650] }, 'near-left': { lit: 0.3 } } });
+  var footWarn = []; for (var fw = 0; fw < PCS.warnings.length; fw++) { if (PCS.warnings[fw].indexOf('no foot in slots') >= 0) { footWarn.push(PCS.warnings[fw]); } }
+  if (footWarn.length !== 1 || footWarn[0].indexOf('"landmark-2"') < 0) { fail('art on a cut-out with no foot gave ' + footWarn.length + ' foot warnings: ' + footWarn.join(' | ')); }
+  var d1 = dressed.things['landmark-1'];
+  if (d1.source.name !== 'landmark-4.png') { fail('slots file did not dress landmark-1: it shows ' + d1.source.name); }
+  var d1f = PCS.toWorld(d1, null, 0); var d1t = PCS.toWorld(d1, [d1.source.width / 2, 40, 0], 0);
+  if (Math.abs(d1f[0]) > 1 || Math.abs(d1f[2] - 2650) > 1 || Math.abs(d1f[1]) > 0.5) { fail('slots at did not move landmark-1: its foot is at ' + d1f.join(', ')); }
+  if (Math.abs(d1t[1] + 300) > 2) { fail('slots top and height: landmark-1\'s top row is ' + (-d1t[1]) + ' above the ground, not 300'); }
+  if (dimOf(dressed.things['near-left']) !== 70) { fail('slots lit 0.3 dims near-left by ' + dimOf(dressed.things['near-left']) + ', not 70'); }
+  var s1 = data.slots[3];
+  if (s1.id !== 'landmark-1' || s1.file !== 'landmark-1.png' || s1.height !== 430 || s1.at[0] !== -230 || s1.top !== undefined || data.slots[8].id !== 'near-left' || data.slots[8].lit !== 0.6) { fail('placeBuild changed the data object it was given'); }
+  PCS.removeComp(dressed.pl.comp); PCS.warnings = [];
 
   var t = PCS.placeTable({ name: name, duration: 6, replace: true });
   var pl = t.pl; var c = pl.comp;
@@ -56,7 +75,6 @@ function PCS_PROOF(styleName, fault) {
     if (Math.abs(foot[1]) > 0.5) { fail('landmark-' + (p + 1) + '\'s foot is at y ' + foot[1] + ', not on the ground'); }
     if (Math.abs(foot[0] - on[0]) > 3 || Math.abs(foot[2] - on[1]) > 3) { fail('landmark-' + (p + 1) + ' stands at [' + foot[0] + ', ' + foot[2] + '], not on its plateau at [' + on.join(', ') + ']'); }
   }
-  var dimOf = function (L) { var T = L.property('ADBE Effect Parade').property('dim'); return T ? T.property(3).value : 0; };
   if (dimOf(t.things['near-left']) !== 40 || dimOf(t.things['landmark-1']) !== 0) { fail('lit: the near cards are dimmed ' + dimOf(t.things['near-left']) + ', the observatory ' + dimOf(t.things['landmark-1'])); }
 
   // the page: a small comp of native text, standing on the plinth's top, a little behind its face
@@ -94,6 +112,20 @@ function PCS_PROOF(styleName, fault) {
     var nowY = 960 + 1400 * (mid[1] - stations.far.look[1]) / depth; var dy = (1190 - nowY) * depth / 1400;
     stations.far.eye = [stations.far.eye[0], stations.far.eye[1] - dy, stations.far.eye[2]]; stations.far.look = [stations.far.look[0], stations.far.look[1] - dy, stations.far.look[2]];
   }
+  // the framing from each station, before any flight: far frames the page on screen and clear of a caption row at
+  // 62 % of the height; wide holds the four landmarks; near-left is behind the lens from far
+  var capRow = [Math.round(c.height * 0.62) - 60, Math.round(c.height * 0.62) + 60];
+  var layersBefore = c.numLayers; var itemsBefore = app.project.numItems;
+  var framed = PCS.placeFraming(pl, stations, { page: page, base: t.things.base, map: t.things.map, 'landmark-1': t.things['landmark-1'], 'landmark-2': t.things['landmark-2'],
+    'landmark-3': t.things['landmark-3'], 'landmark-4': t.things['landmark-4'], 'near-left': t.things['near-left'] }, { row: capRow });
+  if (c.numLayers !== layersBefore || app.project.numItems !== itemsBefore) { fail('placeFraming left ' + (c.numLayers - layersBefore) + ' layers and ' + (app.project.numItems - itemsBefore) + ' items behind'); }
+  var fp = framed.far.page;
+  if (!fault && (fp.onScreen !== 1 || fp.behind || fp.underRow !== 0)) { fail('from far the page frames as ' + fp.box.join(', ') + ' (on screen ' + fp.onScreen + ', under the row ' + fp.underRow + ')'); }
+  for (var lm = 1; lm <= 4; lm++) { var fw4 = framed.wide['landmark-' + lm]; if (fw4.onScreen !== 1 || fw4.behind) { fail('from wide landmark-' + lm + ' frames as ' + fw4.box.join(', ') + ' (on screen ' + fw4.onScreen + ')'); } }
+  if (framed.far['near-left'].behind !== true) { fail('from far the near cards are behind the lens, but framing says behind ' + framed.far['near-left'].behind); }
+  if (framed.open['near-left'].behind !== false) { fail('from open the near cards are in front of the lens, but framing says behind'); }
+  var midway = null; try { PCS.placeFraming(pl, { far: stations.far }, [page, PCS.findItem(name + ' notes.md').layer(1)]); } catch (eF) { midway = String(eF.message || eF); }
+  if (!midway || c.numLayers !== layersBefore || app.project.numItems !== itemsBefore) { fail('placeFraming throwing midway left the comp changed (' + midway + ')'); }
   var legs = [
     { to: 'open', arrive: 0, travel: 0 },
     { to: 'landmark-1', arrive: 1.7, travel: 1.3 },
@@ -104,6 +136,11 @@ function PCS_PROOF(styleName, fault) {
   var mk = fl.camera.property('ADBE Marker'); var said = false;
   for (var m = 1; m <= mk.numKeys; m++) { if (mk.keyValue(m).comment === 'rest far reads=page') { said = true; } }
   if (!said) { fail('no rest marker says the page is read at far'); }
+  // the framing agrees with the real flight resting at far: the page's corners on screen at its arrival, within 2 px
+  var pr = page.sourceRectAtTime(0, false); var cs = [[pr.left, pr.top], [pr.left + pr.width, pr.top], [pr.left + pr.width, pr.top + pr.height], [pr.left, pr.top + pr.height]];
+  var bx = [Infinity, Infinity, -Infinity, -Infinity];
+  for (var cq = 0; cq < 4; cq++) { var os = PCS.onScreen(page, [cs[cq][0], cs[cq][1], 0], legs[2].arrive); bx = [Math.min(bx[0], os[0]), Math.min(bx[1], os[1]), Math.max(bx[2], os[0]), Math.max(bx[3], os[1])]; }
+  for (var bq = 0; bq < 4; bq++) { if (Math.abs(bx[bq] - fp.box[bq]) > 2) { fail('placeFraming puts the page at ' + fp.box.join(', ') + ' from far, the flight resting there at ' + bx.join(', ')); } }
   // the focus stays in front of the lens all the way: a focus point the camera has flown past reads 0, a full blur
   var fdp = fl.camera.property('ADBE Camera Options Group').property('ADBE Camera Focus Distance');
   for (var ff = 0; ff < Math.round(c.duration / c.frameDuration); ff++) {

@@ -7,6 +7,9 @@
 //   return PCS_PROOF('house');
 // Makes one new comp named 'CR PIECE PROOF place-states <style> (blockout)' and its page and card comps (named after it,
 // so a rerun replaces the set); touches nothing else.
+// Then, in a second blockout place it reads from the render and removes (named '<comp> again'): a page lit for two
+// windows (dim, lit, dim, lit, dim), a page shown, gone and shown again, a bar grown in two stretches and a page rising
+// out of the ground, each a later call adding to what is there.
 // Its still is the frames at PCS_PROOF(...).frames, side by side. It throws when an assertion fails.
 function PCS_PROOF(styleName) {
   var id = styleName || PCS.STYLE_DEFAULT;
@@ -41,6 +44,7 @@ function PCS_PROOF(styleName) {
   var shown = PCS.warnings.length;
   var prop = PCS.placeProp(pl, { name: 'prop', src: '/no/such/file.png', at: [-600, 1350], height: 420 });
   PCS.warnings = PCS.warnings.slice(0, shown);   // the prop's missing art is the place-things proof's business
+  var P_rim = function (L) { return PCS.placeStates.companions(L).rim; };
   var opa = function (L, t) { return PCS.TG(L).property('ADBE Opacity').valueAtTime(t, false); };
 
   // placeShow: the page and its rim and contact shadow come in whole at 0.2 and go whole at 3.6
@@ -105,5 +109,87 @@ function PCS_PROOF(styleName) {
   var cam = c.layers.addCamera('proof camera', [540, 960]);
   PCS.TG(cam).property('ADBE Position').setValue([0, -1050, -900]);
   PCS.TG(cam).property('ADBE Anchor Point').setValue([0, -80, 1400]);
+
+  // ---- calling a state again, and a page that rises: a second blockout place, read and removed (the still is the first) ----
+  var shownWarnings = PCS.warnings.length;
+  var xp = PCS.place({ name: name + ' again', duration: 4, replace: true }); var xc = xp.comp;
+  var xcam = xc.layers.addCamera('proof camera', [540, 960]);
+  PCS.TG(xcam).property('ADBE Position').setValue([0, -1050, -900]); PCS.TG(xcam).property('ADBE Anchor Point').setValue([0, -80, 1400]);
+  var card = function (title, w, h) {   // a plain light card, so lit, dim and gone read apart in a render
+    var pc = app.project.items.addComp(xc.name + ' ' + title, w, h, 1, 4, 30);
+    pc.layers.addSolid(S.type, title + ' paper', w, h, 1); return pc;
+  };
+  var A = PCS.placeStand(xp, { name: 'lamp page', src: card('lamp', 400, 300), at: [-280, 1500], width: 400, rim: 0, shadow: 0 });
+  var B = PCS.placeStand(xp, { name: 'show page', src: card('show', 400, 300), at: [280, 1500], width: 400, rim: 0, shadow: 0 });
+  var C = PCS.placeProp(xp, { name: 'grow bar', src: '/no/such/bar.png', at: [-560, 1100], height: 400 });
+  var R = PCS.placeStand(xp, { name: 'rise page', src: card('rise', 300, 400), at: [520, 900], width: 300, shadow: 0 });
+  PCS.warnings = PCS.warnings.slice(0, shownWarnings);   // the bar's missing art is the place-things proof's business
+  // rendered luma: the place comp laid in a probe comp, read by sampleImage at a point on screen (not key values)
+  var probe = app.project.items.addComp(xc.name + ' probe', xc.width, xc.height, 1, xc.duration, 1 / xc.frameDuration);
+  probe.layers.add(xc); var reader = probe.layers.addNull();
+  var colour = reader.property('ADBE Effect Parade').addProperty('ADBE Color Control').property(1);
+  var luma = function (L, tm) {
+    var at = PCS.onScreen(L, [L.source.width / 2, L.source.height / 2, 0], tm);
+    colour.expression = 'thisComp.layer(2).sampleImage([' + at[0] + ', ' + at[1] + '], [24, 24], true, time)';
+    var v = colour.valueAtTime(tm, false); return Math.round(1000 * (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2])) / 1000;
+  };
+  var threw = function (f) { try { f(); } catch (e) { return String(e.message || e); } return null; };
+
+  // placeDim with two windows: dim, lit, dim, lit, dim at five times, read from the render
+  PCS.placeDim(A, { lit: [[0.5, 1.0], [1.6, 2.1]], fade: 0.15 });
+  var at5 = [0.3, 0.8, 1.35, 1.9, 2.6]; var reads = [];
+  for (var a5 = 0; a5 < at5.length; a5++) { reads.push(luma(A, at5[a5])); }
+  var litLeast = Math.min(reads[1], reads[3]); var dimMost = Math.max(reads[0], reads[2], reads[4]);
+  if (!(litLeast > 1.8 * dimMost)) { fail('lit twice, the page reads ' + reads.join(', ') + ' at ' + at5.join(', ') + ' s: not dim, lit, dim, lit, dim'); }
+  // a later placeDim adds after what is there; one that starts before the keys there throws and changes nothing
+  var amtA = A.property('ADBE Effect Parade').property('dim').property(3); var nA = amtA.numKeys;
+  var early = threw(function () { PCS.placeDim(A, { lit: 1.8 }); });
+  if (!early || early.indexOf('lamp page') < 0 || amtA.numKeys !== nA) { fail('a placeDim before the keys already set did not throw cleanly (' + early + ', ' + amtA.numKeys + ' keys)'); }
+  PCS.placeDim(A, { lit: [[3.0, 3.4]], fade: 0.15 });
+  if (amtA.numKeys !== nA + 4) { fail('a later placeDim left ' + amtA.numKeys + ' keys, not ' + (nA + 4)); }
+  if (Math.abs(amtA.valueAtTime(0.8, false)) > 0.01 || !(amtA.valueAtTime(2.8, false) > 60) || Math.abs(amtA.valueAtTime(3.25, false)) > 0.01) { fail('after a later placeDim the dim amount reads ' + amtA.valueAtTime(0.8, false) + ', ' + amtA.valueAtTime(2.8, false) + ', ' + amtA.valueAtTime(3.25, false) + ' at 0.8, 2.8 and 3.25 s'); }
+  // windows out of order or closer than the fade throw before anything is made
+  if (!threw(function () { PCS.placeDim(B, { lit: [[1.0, 1.5], [1.6, 2.0]], fade: 0.2 }); }) || B.property('ADBE Effect Parade').property('dim')) { fail('windows closer than their fade did not throw before changing anything'); }
+
+  // placeShow in, out and in again, read from the render
+  PCS.placeShow(B, { from: 0.2, to: 0.8 });
+  var nB = PCS.TG(B).property('ADBE Opacity').numKeys;
+  if (!threw(function () { PCS.placeShow(B, { from: 0.5 }); }) || PCS.TG(B).property('ADBE Opacity').numKeys !== nB) { fail('a placeShow before the keys already set did not throw cleanly'); }
+  PCS.placeShow(B, { from: 1.4 });
+  var bIn = luma(B, 0.5); var bOut = luma(B, 1.1); var bAgain = luma(B, 1.9);
+  if (!(bIn > 2 * bOut && bAgain > 2 * bOut && Math.abs(bIn - bAgain) < 0.05)) { fail('shown, gone and shown again, the page reads ' + bIn + ', ' + bOut + ', ' + bAgain); }
+
+  // placeGrow in two stretches: 100 rows, then 300 from 0.6 s, then all from 1.5 s, its foot on the ground throughout
+  var ch = C.source.height;
+  PCS.placeGrow(C, { t: 0.3, dur: 0.3, rows: [100, 300] });
+  PCS.placeGrow(C, { t: 1.2, dur: 0.3, rows: [300, ch] });
+  if (PCS.warnings.length !== shownWarnings) { fail('a second stretch from where the first ended warned: ' + PCS.warnings.slice(shownWarnings).join(' | ')); }
+  var gm = C.property('ADBE Mask Parade').property('grow').property('ADBE Mask Shape');
+  var rowsAt = function (tm) { var vs = gm.valueAtTime(tm, false).vertices; var m = vs[0][1]; for (var i = 1; i < vs.length; i++) { m = Math.min(m, vs[i][1]); } return Math.round(ch - m); };
+  if (rowsAt(0.2) !== 100 || rowsAt(0.9) !== 300 || rowsAt(1.7) !== ch) { fail('growing in two stretches it shows ' + rowsAt(0.2) + ', ' + rowsAt(0.9) + ', ' + rowsAt(1.7) + ' rows at 0.2, 0.9 and 1.7 s'); }
+
+  // placeGrow as 'rise': top first, the foot arriving last, nothing below the ground line
+  var rh = R.source.height; var rw = R.source.width; var rt = 0.4; var rd = 0.8;
+  PCS.placeGrow(R, { t: rt, dur: rd, as: 'rise' });
+  var ap = PCS.TG(R).property('ADBE Anchor Point'); var rs = PCS.TG(R).property('ADBE Scale').value[1] / 100;
+  var rm = R.property('ADBE Mask Parade').property('rise').property('ADBE Mask Shape');
+  var maskFoot = function (tm) { var vs = rm.valueAtTime(tm, false).vertices; var m = vs[0][1]; for (var i = 1; i < vs.length; i++) { m = Math.max(m, vs[i][1]); } return m; };
+  var half = rt + rd / 2;
+  if (Math.abs(ap.valueAtTime(half, false)[1] - rh / 2) > 1) { fail('halfway through rising the ground is at row ' + ap.valueAtTime(half, false)[1] + ' of ' + rh + ', not the middle'); }
+  var topHalf = PCS.toWorld(R, [rw / 2, 0, 0], half);
+  if (Math.abs(topHalf[1] + rs * rh / 2) > 2) { fail('halfway through rising its top is at y ' + topHalf[1] + ', not ' + (-rs * rh / 2)); }
+  var tms = [rt - 0.1, half, rt + rd + 0.1];
+  for (var mt = 0; mt < tms.length; mt++) {
+    var gr = ap.valueAtTime(tms[mt], false)[1];
+    if (Math.abs(maskFoot(tms[mt]) - gr) > 0.5) { fail('at ' + tms[mt] + ' s the rise mask ends at row ' + maskFoot(tms[mt]) + ', not at the ground\'s row ' + gr); }
+    if (Math.abs(PCS.toWorld(R, [rw / 2, gr, 0], tms[mt])[1]) > 1) { fail('at ' + tms[mt] + ' s the row at the ground is not on the ground'); }
+  }
+  var rf = PCS.toWorld(R, [rw / 2, rh, 0], rt + rd);
+  if (Math.abs(rf[1]) > 1 || !near([rf[0], rf[2]], [520, 900])) { fail('risen, its foot is at ' + rf.join(', ') + ', not on the ground at [520, 900]'); }
+  var rimR = P_rim(R);
+  if (!rimR || Math.abs(rimR.property('ADBE Root Vectors Group').property('rim').property('ADBE Vectors Group').property('ADBE Vector Shape - Rect').property('ADBE Vector Rect Size').valueAtTime(half, false)[1] - rh / 2) > 1) { fail('halfway through rising the rim is not the shown part'); }
+  if (!threw(function () { PCS.placeGrow(R, { t: 2, rows: [0, 100] }); })) { fail('growing a layer that rises did not throw'); }
+  var pc0 = probe.layer(1).source; probe.remove(); try { if (pc0 && pc0.usedIn.length === 0) { pc0.remove(); } } catch (e0) {}
+  PCS.removeComp(xc);
   return { comp: c.name, id: c.id, frames: [0.4, 1.4, 2.4], across: true, warnings: PCS.warnings };
 }

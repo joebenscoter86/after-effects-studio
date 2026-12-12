@@ -6,7 +6,9 @@
 //   $.evalFile(File('<library>/pieces/pcs-core.jsx')); $.evalFile(File('<library>/pieces/proof/place-enter.jsx'));
 //   return PCS_PROOF('house');
 // Makes one new comp named 'CR PIECE PROOF place-enter <style>' holding its stage comp and its place comp (named after it,
-// so a rerun replaces the set); touches nothing else. It throws when an assertion fails.
+// so a rerun replaces the set). Then, for a moment, a second stage laid 1.5 s into a main comp (stretched to 120 %) and
+// entered there, and a third whose camera rides a null, each with its comps, read and removed. It throws when an
+// assertion fails.
 function PCS_PROOF(styleName) {
   var id = styleName || PCS.STYLE_DEFAULT;
   PCS.warnings = []; PCS.use(id);
@@ -75,5 +77,67 @@ function PCS_PROOF(styleName) {
   var ra = PCS.TG(fl.rigA).property('ADBE Position');
   var m0 = ra.valueAtTime(into, false); var m1 = ra.valueAtTime(into + fr, false);
   if (!(step(m0, m1) > 5)) { fail('the place\'s camera moves ' + step(m0, m1) + ' px in its first frame, so it opens on a still'); }
+
+  // ---- the way in inside a comp that already exists: a stage laid into a reel's main comp 1.5 s in, stretched to
+  // 120 %, entered with parent and stageLayer; read in the main comp's time, then removed (the still is the first case)
+  var comps = function () { var n = 0; for (var ci = 1; ci <= app.project.numItems; ci++) { if (app.project.item(ci) instanceof CompItem) { n++; } } return n; };
+  var st2 = PCS.stage({ name: name + ' stage two', duration: 2.2, replace: true }); var c2 = st2.comp;
+  var door2 = PCS.placeOpening(st2, { name: 'door', at: [540, 640, 0], size: [520, 760], round: 40, t: 0.3 });
+  if (door2.property(PCS.MG).property('ADBE Accepts Lights').value !== 0 || door2.property(PCS.MG).property('ADBE Casts Shadows').value !== 0 || door2.property(PCS.MG).property('ADBE Accepts Shadows').value !== 0) { fail('the opening takes light or shadow'); }
+  var dsc = PCS.TG(door2).property('ADBE Scale');
+  if (dsc.valueAtTime(0.2, false)[0] !== 0 || Math.abs(dsc.valueAtTime(0.5, false)[0] - 100) > 0.01) { fail('the opening is not shut at 0.2 s and open by 0.5 s'); }
+  var tb2 = PCS.placeTable({ name: name + ' place two', duration: 1.2, replace: true, things: false });
+  var old2 = PCS.findItem(name + ' main'); if (old2) { PCS.removeComp(old2); }
+  var main = app.project.items.addComp(name + ' main', 1080, 1920, 1, 6, 30); main.bgColor = S.ground;
+  main.layers.addSolid(S.quiet, 'before the stage', 1080, 1920, 1);
+  var sl2 = main.layers.add(c2); sl2.startTime = 1.5; sl2.stretch = 120; sl2.name = 'BEAT';
+  var cap2 = main.layers.addText('a caption'); cap2.name = 'caption'; cap2.outPoint = 2.2;
+  var drift2 = PCS.TG(st2.cam).property('ADBE Position');
+  var before = comps(); var t2 = 2.4; var fr2 = main.frameDuration;
+  var en2 = PCS.placeEnter({ comp: c2, cam: st2.cam }, tb2.pl, { parent: main, stageLayer: sl2, t: t2, toward: door2 });
+  if (comps() !== before) { fail('entering inside an existing comp made ' + (comps() - before) + ' comps'); }
+  if (en2.parent.id !== main.id || en2.stageLayer.index !== sl2.index) { fail('entering inside an existing comp did not use its comp and stage layer'); }
+  var end2 = Math.round((t2 + push) / fr2) * fr2; var open2 = end2 + Math.round(dark / fr2) * fr2;
+  if (Math.abs(sl2.outPoint - end2) > 0.0005) { fail('the stage layer ends at ' + sl2.outPoint + ' s, not ' + end2 + ' in the main comp'); }
+  if (!en2.dark || Math.abs(en2.dark.inPoint - end2) > 0.0005 || Math.abs(en2.dark.outPoint - open2) > 0.0005) { fail('the dark is not between ' + end2 + ' and ' + open2 + ' s in the main comp'); }
+  if (Math.abs(en2.placeLayer.inPoint - open2) > 0.0005) { fail('the place opens at ' + en2.placeLayer.inPoint + ' s, not ' + open2); }
+  if (en2.placeLayer.containingComp.id !== main.id || en2.placeLayer.source.id !== tb2.pl.comp.id) { fail('the place is not one comp level under the main comp'); }
+  if (!(en2.placeLayer.index === en2.dark.index - 1 && en2.dark.index === sl2.index - 1 && cap2.index === 1)) { fail('the place and the dark are not just above the stage layer, under the caption (' + en2.placeLayer.index + ', ' + en2.dark.index + ', ' + sl2.index + ', ' + cap2.index + ')'); }
+  // the push rides the stage's camera at the stage's own times: (main time - 1.5) / 1.2
+  var ts2 = (t2 - 1.5) / 1.2; var as2 = (end2 - fr2 - 1.5) / 1.2;
+  var hasKey = function (p, tm) { for (var kk = 1; kk <= p.numKeys; kk++) { if (Math.abs(p.keyTime(kk) - tm) < 0.0005) { return true; } } return false; };
+  if (!hasKey(drift2, ts2) || !hasKey(drift2, as2)) { fail('the push is not keyed at the stage times ' + ts2 + ' and ' + as2 + ' s'); }
+  // the last frame of the push is the dark, edge to edge, in the main comp's render: nine cells all the ground's colour
+  var lastMain = end2 - fr2;
+  var rc2 = door2.sourceRectAtTime(as2, false); var dx = []; var dy = [];
+  var dcs = [[rc2.left, rc2.top], [rc2.left + rc2.width, rc2.top], [rc2.left, rc2.top + rc2.height], [rc2.left + rc2.width, rc2.top + rc2.height]];
+  for (var dq = 0; dq < 4; dq++) { var sp2 = PCS.onScreen(door2, [dcs[dq][0], dcs[dq][1], 0], as2); dx.push(sp2[0]); dy.push(sp2[1]); }
+  if (!(Math.min.apply(null, dx) < 0 && Math.max.apply(null, dx) > c2.width && Math.min.apply(null, dy) < 0 && Math.max.apply(null, dy) > c2.height)) { fail('at the last frame of the push the opening does not cover the frame'); }
+  var probe = app.project.items.addComp(name + ' probe', main.width, main.height, 1, main.duration, 1 / fr2);
+  probe.layers.add(main); var rd = probe.layers.addNull(); var col = rd.property('ADBE Effect Parade').addProperty('ADBE Color Control').property(1);
+  var worst = 0;
+  for (var gy = 0; gy < 3; gy++) {
+    for (var gx = 0; gx < 3; gx++) {
+      col.expression = 'thisComp.layer(2).sampleImage([' + (180 + 360 * gx) + ', ' + (320 + 640 * gy) + '], [180, 320], true, time)';
+      var cv = col.valueAtTime(lastMain, false);
+      for (var ch2 = 0; ch2 < 3; ch2++) { worst = Math.max(worst, Math.abs(cv[ch2] - S.ground[ch2]) * 255); }
+    }
+  }
+  var prb = rd.source; probe.remove(); try { if (prb.usedIn.length === 0) { prb.remove(); } } catch (eP) {}
+  if (worst > 2) { fail('the last frame of the push is not the dark edge to edge: a cell is ' + worst.toFixed(1) + ' of 255 off the ground'); }
+
+  // ---- a stage whose camera rides a null: { comp, cam } with cam the null; the push moves the null, not the camera ----
+  var old3 = PCS.findItem(name + ' rig stage'); if (old3) { PCS.removeComp(old3); }
+  var c3 = app.project.items.addComp(name + ' rig stage', 1080, 1920, 1, 2, 30); c3.renderer = 'ADBE Calder'; c3.bgColor = S.quiet;
+  var rig = c3.layers.addNull(); rig.name = 'rig'; rig.threeDLayer = true;
+  var cam3 = c3.layers.addCamera('rig camera', [540, 960]); PCS.TG(cam3).property('ADBE Position').setValue([540, 960, -1500]); cam3.parent = rig;   // addCamera leaves it at [0, 0, -1500], looking across
+  var door3 = PCS.placeOpening({ comp: c3 }, { at: [540, 640, 0] });
+  var en3 = PCS.placeEnter({ comp: c3, cam: rig }, tb2.pl, { name: name + ' rig into place', t: 0.6, toward: door3 });
+  if (PCS.TG(cam3).property('ADBE Position').numKeys || !PCS.TG(rig).property('ADBE Position').numKeys) { fail('with a rig the push keyed the camera, not the null it rides'); }
+  var last3 = en3.stageLayer.outPoint - c3.frameDuration; var rc3 = door3.sourceRectAtTime(last3, false); var ex = []; var ey = [];
+  var ecs = [[rc3.left, rc3.top], [rc3.left + rc3.width, rc3.top], [rc3.left, rc3.top + rc3.height], [rc3.left + rc3.width, rc3.top + rc3.height]];
+  for (var eq = 0; eq < 4; eq++) { var sp3 = PCS.onScreen(door3, [ecs[eq][0], ecs[eq][1], 0], last3); ex.push(sp3[0]); ey.push(sp3[1]); }
+  if (!(Math.min.apply(null, ex) < 0 && Math.max.apply(null, ex) > c3.width && Math.min.apply(null, ey) < 0 && Math.max.apply(null, ey) > c3.height)) { fail('with a rig, at the last frame of the push the opening spans x ' + Math.min.apply(null, ex) + '..' + Math.max.apply(null, ex) + ', y ' + Math.min.apply(null, ey) + '..' + Math.max.apply(null, ey)); }
+  PCS.removeComp(en3.parent); PCS.removeComp(c3); PCS.removeComp(main); PCS.removeComp(c2); PCS.removeComp(tb2.pl.comp);
   return { comp: P.name, id: P.id, frames: [0.9, 1.3, 1.6, 1.9], across: true, warnings: PCS.warnings };
 }
