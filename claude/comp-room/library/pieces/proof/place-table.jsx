@@ -124,8 +124,19 @@ function PCS_PROOF(styleName, fault) {
   for (var lm = 1; lm <= 4; lm++) { var fw4 = framed.wide['landmark-' + lm]; if (fw4.onScreen !== 1 || fw4.behind) { fail('from wide landmark-' + lm + ' frames as ' + fw4.box.join(', ') + ' (on screen ' + fw4.onScreen + ')'); } }
   if (framed.far['near-left'].behind !== true) { fail('from far the near cards are behind the lens, but framing says behind ' + framed.far['near-left'].behind); }
   if (framed.open['near-left'].behind !== false) { fail('from open the near cards are in front of the lens, but framing says behind'); }
+  // the shares are measured, not only 1 or 0: from wide the near cards stand at the frame's lower-left corner, partly in it
+  var nlw = framed.wide['near-left'];
+  if (!(nlw.onScreen > 0 && nlw.onScreen < 1)) { fail('from wide the near cards frame as ' + nlw.box.join(', ') + ', on screen ' + nlw.onScreen + ', not partly'); }
+  // and a band over the page's lines is covered: a row the page lies under reads more than 0 (under the caption fault, the caption row itself)
+  var lineRow = fault === 'caption' ? capRow : [700, 800];
+  var under = PCS.placeFraming(pl, { far: stations.far }, { page: page }, { row: lineRow }).far.page.underRow;
+  if (!(under > 0)) { fail('the page lies under the row [' + lineRow.join(', ') + '] from far, but framing says underRow ' + under); }
+  if (fault === 'caption' && !(framed.far.page.underRow > 0)) { fail('under the caption fault the page\'s lines are in the caption row, but framing says underRow ' + framed.far.page.underRow); }
   var midway = null; try { PCS.placeFraming(pl, { far: stations.far }, [page, PCS.findItem(name + ' notes.md').layer(1)]); } catch (eF) { midway = String(eF.message || eF); }
   if (!midway || c.numLayers !== layersBefore || app.project.numItems !== itemsBefore) { fail('placeFraming throwing midway left the comp changed (' + midway + ')'); }
+  // throwing after its camera is made (a zoom After Effects refuses) leaves the comp as found too
+  var late = null; try { PCS.placeFraming(pl, { far: stations.far }, { page: page }, { zoom: -5 }); } catch (eZ) { late = String(eZ.message || eZ); }
+  if (!late || c.numLayers !== layersBefore || app.project.numItems !== itemsBefore) { fail('placeFraming throwing after its camera was made left the comp changed (' + late + ', ' + (c.numLayers - layersBefore) + ' layers)'); }
   var legs = [
     { to: 'open', arrive: 0, travel: 0 },
     { to: 'landmark-1', arrive: 1.7, travel: 1.3 },

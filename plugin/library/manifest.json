@@ -755,14 +755,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "1a4afa80b72f759a3c74c379888585e2cbb9cf7f7d4a7e3100a66a3f45b5ae39"
+      "sha256": "52136cc5e98ae53c1c72f7e9eea5a0f300f9be805006e6da30a55914eb45ccc8"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "32a3033365064cea89d64dc0f2b953243a064434565dd2488d10264a797604ef"
+      "sha256": "35f156ffcecda529c93850d24546e9a107c03c73f926aea5d9a082aa383db903"
     },
     {
       "id": "arsenal-jobs",
@@ -846,7 +846,7 @@
       "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
       "path": "pieces/calls.json",
       "kind": "catalog",
-      "sha256": "0ecd9e221e9b86c16d0073d03e1bb0e693b2940a9f7a5954df0047d6cac9dd68"
+      "sha256": "860de300167755030d1fcb130c9d1e92c55ea5154b53bbd90c0c3f13060d5e2e"
     },
     {
       "id": "pieces-style-dark-keynote",
@@ -1007,7 +1007,7 @@
       "title": "Piece: In from a stage to a place",
       "path": "pieces/place-enter.jsx",
       "kind": "code",
-      "sha256": "3416536d466c5e9fe0b2b7a682b5a087ddfd15640b70a9537d7ae90e93cc5fbb"
+      "sha256": "93a31949c50532c454dace41e9e42b4bb6665f040280af70d031cf2e267ae0d0"
     },
     {
       "id": "piece-place-enter-proof",
@@ -1035,14 +1035,14 @@
       "title": "Piece: What things in a place do over time",
       "path": "pieces/place-states.jsx",
       "kind": "code",
-      "sha256": "84adc4b286d382b2236f4feb462e680db99e5d9df6e9d7e30c7dfe9db93877ba"
+      "sha256": "a385c6fecab97e65a7acbaa7c0988f0c0ff3d21673004717d1d0699dd6036b31"
     },
     {
       "id": "piece-place-states-proof",
       "title": "Proof scene for the What things in a place do over time piece",
       "path": "pieces/proof/place-states.jsx",
       "kind": "code",
-      "sha256": "5244c6c857072bc597333528845afd31835b2b519ff12ff39e30db05792bca78"
+      "sha256": "a501cc3eca632382cd51df60ab8ee8e70b4b5dcf3598d645b100ce23cffde26d"
     },
     {
       "id": "piece-place-table",
@@ -1056,7 +1056,7 @@
       "title": "Proof scene for the A work table at night, seen low as a landscape piece",
       "path": "pieces/proof/place-table.jsx",
       "kind": "code",
-      "sha256": "f722dc3bf7778ce8215e5a8b16bb2cc12391688230a95fd1d43c77d5b44e2bf1"
+      "sha256": "704c4dd5bf35bfccb078b907ce77354961ed7b7f9cc2cc330eae8d173f5e94d9"
     },
     {
       "id": "piece-place-things",

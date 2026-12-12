@@ -503,6 +503,7 @@ The first video's 25 recipes all passed the check. Building them found three rec
   - `near-left` is behind the lens from `far` and not from `open`.
   - The comp is unchanged after a normal call and after one that throws midway.
   - The page's box from `far` equals the flight's own `PCS.onScreen` reading at its arrival, within 0 px of the 2 px allowed.
+  - The review found that every share was checked only at 1 or 0. The proof now also asserts that the near cards from `wide` are partly framed (0.07), and that the page from `far` covers a row over its lines ([700, 800]; under the caption fault, the caption row itself). A call that throws after its camera is made (a zoom of -5, which After Effects refuses) leaves the comp as found. Each assertion fails with the line it guards broken.
 
 ### 93. Dressing a shipped place with other art kept the shipped art's foot and height (place kit, cold build, 2026-12-12)
 - **What happened.** `placeTable({ art })` swapped a cut-out's image but kept the shipped image's foot row and height, which were wrong for the builder's 2048 px images, so it rewrote the whole place's data by hand from the catalog's prose.
@@ -537,6 +538,8 @@ The first video's 25 recipes all passed the check. Building them found three rec
   - Shown, gone and shown again reads 0.93, 0.251, 0.93.
   - Grown in two stretches it shows 100, 300 and 600 rows.
   - An early call throws with the keys unchanged.
+
+  The review found that the first key of a later call read the value after any expression, so a pool, whose opacity follows its thing's by expression, started a later call at 20 instead of 40 under a half-opaque thing. `add` now reads the value before the expression, and the proof keys a pool through a later call under a thing at opacity 50: 40, 40, 0 at 3.0, 3.2 and 3.6 s (with the old read, 20).
 
   Each guard was broken once to see the proof fail. With no dim-down the windows read 0.326, 0.918, 0.369, 0.93, 0.93. With `placeShow` wiping the keys the page reads 0.251, 0.251, 0.93. With `placeGrow` wiping it shows 300, 300, 600. With no time check an early call does not throw.
 

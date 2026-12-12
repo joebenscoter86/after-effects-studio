@@ -148,6 +148,14 @@ function PCS_PROOF(styleName) {
   PCS.placeDim(A, { lit: [[3.0, 3.4]], fade: 0.15 });
   if (amtA.numKeys !== nA + 4) { fail('a later placeDim left ' + amtA.numKeys + ' keys, not ' + (nA + 4)); }
   if (Math.abs(amtA.valueAtTime(0.8, false)) > 0.01 || !(amtA.valueAtTime(2.8, false) > 60) || Math.abs(amtA.valueAtTime(3.25, false)) > 0.01) { fail('after a later placeDim the dim amount reads ' + amtA.valueAtTime(0.8, false) + ', ' + amtA.valueAtTime(2.8, false) + ', ' + amtA.valueAtTime(3.25, false) + ' at 0.8, 2.8 and 3.25 s'); }
+  // a pool follows a later placeDim from the value its keys give, not the value scaled by its thing's opacity
+  var D2 = PCS.placeStand(xp, { name: 'pool page', src: card('pool', 300, 200), at: [0, 2200], width: 300, rim: 0, shadow: 0 });
+  PCS.TG(D2).property('ADBE Opacity').setValue(50);
+  var dp = PCS.placeDim(D2, { lit: 0.5, pool: true }).pool; var dpo = PCS.TG(dp).property('ADBE Opacity'); var nP = dpo.numKeys;
+  PCS.placeDim(D2, { lit: [[3.0, 3.4]], fade: 0.15 });
+  if (dpo.numKeys !== nP + 4 || Math.abs(dpo.valueAtTime(3.0, true) - 40) > 0.01 || Math.abs(dpo.valueAtTime(3.2, true) - 40) > 0.01 || Math.abs(dpo.valueAtTime(3.6, true)) > 0.01) {
+    fail('the pool after a later placeDim keys ' + dpo.numKeys + ' keys and reads ' + dpo.valueAtTime(3.0, true) + ', ' + dpo.valueAtTime(3.2, true) + ', ' + dpo.valueAtTime(3.6, true) + ' at 3.0, 3.2 and 3.6 s, not 40, 40, 0');
+  }
   // windows out of order or closer than the fade throw before anything is made
   if (!threw(function () { PCS.placeDim(B, { lit: [[1.0, 1.5], [1.6, 2.0]], fade: 0.2 }); }) || B.property('ADBE Effect Parade').property('dim')) { fail('windows closer than their fade did not throw before changing anything'); }
 

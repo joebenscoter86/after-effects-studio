@@ -17,7 +17,7 @@
 // option toward: what the camera pushes into: a layer in the stage, as PCS.placeOpening makes it (the push ends square on its face, close enough that it covers the frame) or a stage position [x, y, z] (the push ends 40 px short of it, along the line from the camera)
 // option at, on, offset: placeOpening, where the opening sits: at, a point [x, y, z] in the stage comp, facing the lens as an unrotated layer does; or on, a layer of the stage whose face it sits on (it is parented to it, a pixel in front, turned as it is), its middle moved by offset [x, y] in comp px (default [0, 0])
 // option size, round: placeOpening, its width and height in comp px (default [520, 760]) and its corner radius (default 40)
-// option t, open: placeOpening, when it starts to open, and the seconds it takes to scale open from nothing (default 0.2); no t: it is there from the start
+// option t, open: placeOpening, when it starts to open, in seconds in the stage comp's own time (not a parent's), and the seconds it takes to scale open from nothing (default 0.2); no t: it is there from the start
 // option push: seconds the push takes (default 0.55)
 // option dark: seconds the dark holds (default 0.1, three frames at 30 fps; at another rate the same seconds); 0 for none
 // option into: seconds into the place where it opens (default 0)

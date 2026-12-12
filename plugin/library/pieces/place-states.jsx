@@ -64,10 +64,10 @@ PCS.placeStates = {
       throw new Error(who + ': "' + L.name + '" already has keys on its ' + p.name + ' up to ' + (Math.round(last * 1000) / 1000) + ' s; a later call adds to them only after that, and this one starts at ' + (Math.round(t0 * 1000) / 1000) + ' s (nothing was changed)');
     }
   },
-  // the keys added after what is there: on a property that has keys, the first new key takes the value it shows at that
-  // time, so it holds where the earlier keys left it until the new change starts; nothing earlier is removed
+  // the keys added after what is there: on a property that has keys, the first new key takes the value its keys give at
+  // that time, so it holds where the earlier keys left it until the new change starts; nothing earlier is removed
   add: function (p, keys) {
-    if (p.numKeys) { keys[0][1] = p.valueAtTime(keys[0][0], false); }
+    if (p.numKeys) { keys[0][1] = p.valueAtTime(keys[0][0], true); }   // before any expression: a pool's opacity follows its thing's by one
     for (var i = 0; i < keys.length; i++) { p.setValueAtTime(keys[i][0], keys[i][1]); }
     PCS.ease(p);
   }
