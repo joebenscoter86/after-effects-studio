@@ -1,7 +1,9 @@
 // Proof scene for the place-flight piece: the place-things scene (a blockout place, a page titled notes.md standing on
 // the ground, a card lying in front of it, a prop beside it and a tall prop far behind) flown through by a camera: from a
 // wide opening view it swings out round to the right (one roving key) and lands over the card, rests, then hops up a
-// little on its way to the page and rests on it, focused on the page so the far prop and the ground's far edge go soft.
+// little on its way to the page and rests on it, focused on the page so the far prop and the ground's far edge go soft;
+// then it backs off to a last station, still looking at the page, focused on a point well short of half the distance
+// to it (a near thing held sharp), whose rest must keep that near focus exactly.
 // Three frames side by side: mid-swing (motion blur), the rest on the card, the rest on the page.
 // Run in one eval.run (rollback: false):
 //   $.evalFile(File('<library>/pieces/pcs-core.jsx')); $.evalFile(File('<library>/pieces/proof/place-flight.jsx'));
@@ -16,7 +18,7 @@ function PCS_PROOF(styleName) {
   var S = PCS.S; var name = 'CR PIECE PROOF place-flight ' + id;
   var fail = function (what) { throw new Error('place-flight proof: ' + what); };
   var dist = function (a, b) { return Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2)); };
-  var pl = PCS.place({ name: name, duration: 2.8, replace: true });
+  var pl = PCS.place({ name: name, duration: 4, replace: true });
   var c = pl.comp;
   // the place-things scene: a page of native text standing on the ground, a card lying in front of it, props
   var sheet = function (title, lines, w, h, paper) {
@@ -46,7 +48,8 @@ function PCS_PROOF(styleName) {
   var stations = {
     open: { eye: [0, -1050, -900], look: [0, -80, 1400], focus: [0, 0, 1200] },
     a: { eye: [380, -760, 150], look: [300, 0, 985], focus: [300, -1, 985] },
-    b: { eye: [-40, -360, 300], look: [-60, -260, 1527], focus: page, reads: page }
+    b: { eye: [-40, -360, 300], look: [-60, -260, 1527], focus: page, reads: page },
+    c: { eye: [-200, -500, 0], look: [-60, -260, 1527], focus: [-150, -450, 300] }
   };
   // validation comes first: an unknown station or overlapping legs throw before any layer is made
   var before = c.numLayers; var said = '';
@@ -63,7 +66,8 @@ function PCS_PROOF(styleName) {
   var legs = [
     { to: 'open', arrive: 0, travel: 0 },
     { to: 'a', arrive: 0.8, travel: 0.8, via: { eye: [900, -1000, -350], look: [450, -150, 1150] } },
-    { to: 'b', arrive: 2.2, travel: 0.8 }
+    { to: 'b', arrive: 2.2, travel: 0.8 },
+    { to: 'c', arrive: 3.4, travel: 0.6 }
   ];
   var hop = { t: 1.6, dur: 0.5, by: [0, -200, 0] };
   var fl = PCS.placeFlight(pl, { stations: stations, legs: legs, hops: [hop] });
@@ -72,12 +76,14 @@ function PCS_PROOF(styleName) {
   var want = {
     position: 'thisComp.layer("P_RIG_A").transform.position + thisComp.layer("P_RIG_B").transform.position',
     poi: 'thisComp.layer("P_LOOK").transform.position',
-    focus: 'var c = transform.position, l = transform.pointOfInterest - c, f = thisComp.layer("P_FOCUS").transform.position - c; Math.max(dot(f, normalize(l)), length(l) / 2);'
+    focus: ['var c = transform.position, l = transform.pointOfInterest - c, f = thisComp.layer("P_FOCUS").transform.position - c, d = dot(f, normalize(l)), s = 0;\nvar w = [',
+      '\ns > 0 ? Math.max(d, s * length(l) / 2) : d;']
   };
   var CO = cam.property('ADBE Camera Options Group');
   if (PCS.TG(cam).property('ADBE Position').expression !== want.position) { fail('the position expression is ' + PCS.TG(cam).property('ADBE Position').expression); }
   if (PCS.TG(cam).property('ADBE Anchor Point').expression !== want.poi) { fail('the point of interest expression is ' + PCS.TG(cam).property('ADBE Anchor Point').expression); }
-  if (CO.property('ADBE Camera Focus Distance').expression !== want.focus) { fail('the focus distance expression is ' + CO.property('ADBE Camera Focus Distance').expression); }
+  var fxs = CO.property('ADBE Camera Focus Distance').expression;
+  if (fxs.indexOf(want.focus[0]) !== 0 || fxs.slice(fxs.length - want.focus[1].length) !== want.focus[1]) { fail('the focus distance expression is ' + fxs); }
   var opts = [['ADBE Camera Zoom', 1400], ['ADBE Camera Aperture', 55], ['ADBE Camera Blur Level', 100], ['ADBE Camera Depth of Field', 1]];
   for (var q = 0; q < opts.length; q++) { var ov = CO.property(opts[q][0]).value; if (Math.abs(ov - opts[q][1]) > 0.01) { fail(opts[q][0] + ' is ' + ov + ', not ' + opts[q][1]); } }
   var nulls = [['P_RIG_A', fl.rigA], ['P_RIG_B', fl.rigB], ['P_LOOK', fl.look], ['P_FOCUS', fl.focus]];
@@ -110,18 +116,37 @@ function PCS_PROOF(styleName) {
   var depth = ((mid[0] - ce[0]) * L[0] + (mid[1] - ce[1]) * L[1] + (mid[2] - ce[2]) * L[2]) / ll;
   var fd = CO.property('ADBE Camera Focus Distance').valueAtTime(tb, false);
   if (Math.abs(fd - depth) > 1) { fail('resting on b the focus distance is ' + fd + ', not the page\'s depth ' + depth); }
+  // a near focus holds: resting on c, the focus distance is its focus point's depth, under half the look's distance
+  var FD = CO.property('ADBE Camera Focus Distance'); var fp = stations.c.focus;
+  var depthAt = function (tt, p) {
+    var e = PCS.toWorld(cam, [0, 0, 0], tt); var lk = PCS.TG(cam).property('ADBE Anchor Point').valueAtTime(tt, false);
+    var V = [lk[0] - e[0], lk[1] - e[1], lk[2] - e[2]]; var vl = Math.sqrt(V[0] * V[0] + V[1] * V[1] + V[2] * V[2]);
+    return { depth: ((p[0] - e[0]) * V[0] + (p[1] - e[1]) * V[1] + (p[2] - e[2]) * V[2]) / vl, half: vl / 2 };
+  };
+  for (var tc = 3.4; tc < 4 - 0.0005; tc += 0.1) {
+    var dc = depthAt(tc, fp); var fc = FD.valueAtTime(tc, false);
+    if (!(dc.depth < dc.half)) { fail('station c\'s focus is not near: its depth ' + dc.depth + ' is not under half the look\'s distance ' + dc.half); }
+    if (Math.abs(fc - dc.depth) > 0.5) { fail('resting on c at ' + tc.toFixed(2) + ' s the focus distance is ' + fc + ', not its near focus point\'s depth ' + dc.depth); }
+  }
+  // the focus distance has no step at either end of a leg: no frame's step is over three times the larger step beside it (plus 2 px)
+  var fdf = []; var nf = Math.round(c.duration / c.frameDuration);
+  for (var ff = 0; ff < nf; ff++) { fdf.push(FD.valueAtTime(ff * c.frameDuration, false)); }
+  for (var fs = 1; fs < nf - 1; fs++) {
+    var step = Math.abs(fdf[fs] - fdf[fs - 1]); var nb = Math.max(fs > 1 ? Math.abs(fdf[fs - 1] - fdf[fs - 2]) : 0, Math.abs(fdf[fs + 1] - fdf[fs]));
+    if (step > 3 * nb + 2) { fail('the focus distance jumps ' + step.toFixed(1) + ' at ' + (fs * c.frameDuration).toFixed(3) + ' s, against ' + nb.toFixed(1) + ' beside it'); }
+  }
   // the rests: markers on the camera, one per leg after the first, each lasting the rest
-  if (fl.rests.length !== 2) { fail(fl.rests.length + ' rests, not 2'); }
+  if (fl.rests.length !== 3) { fail(fl.rests.length + ' rests, not 3'); }
   var mk = cam.property('ADBE Marker');
-  if (mk.numKeys !== 2) { fail(mk.numKeys + ' markers on the camera, not 2'); }
-  var comments = ['rest a', 'rest b reads=page']; var spans = [[0.8, 1.4], [2.2, 2.8]];
-  for (var m = 0; m < 2; m++) {
+  if (mk.numKeys !== 3) { fail(mk.numKeys + ' markers on the camera, not 3'); }
+  var comments = ['rest a', 'rest b reads=page', 'rest c']; var spans = [[0.8, 1.4], [2.2, 2.8], [3.4, 4]];
+  for (var m = 0; m < 3; m++) {
     var mv = mk.keyValue(m + 1);
     if (mv.comment !== comments[m]) { fail('marker ' + (m + 1) + ' says "' + mv.comment + '", not "' + comments[m] + '"'); }
     if (Math.abs(mk.keyTime(m + 1) - spans[m][0]) > 0.001 || Math.abs(mv.duration - (spans[m][1] - spans[m][0])) > 0.001) { fail('marker ' + (m + 1) + ' runs ' + mk.keyTime(m + 1) + ' s for ' + mv.duration + ' s'); }
     if (fl.rests[m].id !== legs[m + 1].to || Math.abs(fl.rests[m].from - spans[m][0]) > 0.001 || Math.abs(fl.rests[m].to - spans[m][1]) > 0.001) { fail('rest ' + m + ' is ' + fl.rests[m].id + ' ' + fl.rests[m].from + ' to ' + fl.rests[m].to); }
   }
-  if (fl.rests[0].reads !== null || fl.rests[1].reads !== page) { fail('the rests\' reads are wrong'); }
+  if (fl.rests[0].reads !== null || fl.rests[1].reads !== page || fl.rests[2].reads !== null) { fail('the rests\' reads are wrong'); }
   // the place's stack still holds: the vignette over the lights, every rendered layer under them; the rig on top
   if (!(pl.vignette.index < pl.lamp.index && pl.lamp.index < pl.ambient.index)) { fail('the vignette is not over the lights'); }
   for (var r = 1; r <= c.numLayers; r++) {

@@ -322,7 +322,7 @@ export function structureJsx(compNameOrId, o) {
             return { x0: x0, y0: y0, x1: x1, y1: y1, via: via };
         }
         function _visibleAt(L, t) {
-            if (t < L.inPoint || t >= L.outPoint) return false;
+            if (t < Math.min(L.inPoint, L.outPoint) || t >= Math.max(L.inPoint, L.outPoint)) return false;
             var op = AE.safeGet(function () { return L.property("ADBE Transform Group").property("ADBE Opacity").valueAtTime(t, false); }, 100);
             return op > 0;
         }
@@ -882,8 +882,15 @@ export function structureJsx(compNameOrId, o) {
             if (via && via.remapped) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " has time remapping: when the rest is seen there is not worked out"; return item; }
             // A rest the viewer never sees in the checked range is listed, not measured.
             if (via && !via.enabled) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " is switched off: the rest is not seen"; return item; }
-            if (via && !(item.at >= via.inPoint && item.at < via.outPoint)) {
-                item.error = 'its layer "' + via.name + '" in ' + comp.name + " is not on at " + item.at + " s (it is on from " + _r6(via.inPoint) + " s to " + _r6(via.outPoint) + " s): the rest is not seen";
+            // A layer stretched backwards may report its in point after its out point: take the smaller and the larger.
+            var vOn = via ? Math.min(via.inPoint, via.outPoint) : 0;
+            var vOff = via ? Math.max(via.inPoint, via.outPoint) : 0;
+            if (via && !(vOn === vOn && vOff === vOff)) {
+                item.error = 'its layer "' + via.name + '" in ' + comp.name + ": its in or out point could not be read, so whether the rest is seen is not known";
+                return item;
+            }
+            if (via && !(item.at >= vOn && item.at < vOff)) {
+                item.error = 'its layer "' + via.name + '" in ' + comp.name + " is not on at " + item.at + " s (it is on from " + _r6(vOn) + " s to " + _r6(vOff) + " s): the rest is not seen";
                 return item;
             }
             if (!(item.at >= _o.from - 1e-9 && item.at < _o.to - 1e-9)) {

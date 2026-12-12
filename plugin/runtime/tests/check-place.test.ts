@@ -1712,6 +1712,45 @@ describe("structure script: the page read at each rest", () => {
     expect(late.reads).toEqual([]);
   });
 
+  it("a nesting layer whose in point is reported after its out point (stretched backwards) is on between the two", () => {
+    const proj = mockProject();
+    const comp = mockComp("Reel", proj);
+    const back = mockComp("Back", proj);
+    back.add(camera([["rest notes reads=page", 2, 1]]));
+    back.add(page("page", "place=stand srcw=600 lineh=44", 1));
+    nest(comp, back, 100, 0, { inPoint: 8, outPoint: 0 });
+    const out = run(structureJsx("Reel", OPTS), comp, proj);
+    expect(out.reading.items).toHaveLength(1);
+    expect(out.reading.items[0].error).toBeUndefined();
+    expect(out.reading.items[0]).toMatchObject({
+      place: "Back",
+      via: "Back",
+      at: 2.5,
+      lineHeightPx: 44,
+    });
+  });
+
+  it("a nesting layer whose in or out point cannot be read says so plainly, with no NaN", () => {
+    const proj = mockProject();
+    const comp = mockComp("Reel", proj);
+    const blind = mockComp("Blind", proj);
+    blind.add(camera([["rest notes reads=page", 2, 1]]));
+    blind.add(page("page", "place=stand srcw=600 lineh=44", 1));
+    const NL = nest(comp, blind, 100, 0);
+    Object.defineProperty(NL, "inPoint", {
+      get() {
+        throw new Error("the layer is busy");
+      },
+    });
+    const out = run(structureJsx("Reel", OPTS), comp, proj);
+    expect(out.reading.items).toHaveLength(1);
+    expect(out.reading.items[0].error).toMatch(
+      /"Blind" in Reel: its in or out point could not be read/,
+    );
+    expect(out.reading.items[0].error).not.toMatch(/NaN/);
+    expect(blind.reads).toEqual([]);
+  });
+
   it("a rest outside the checked range is listed with the reason and not measured", () => {
     const proj = mockProject();
     const comp = mockComp("Main", proj);
