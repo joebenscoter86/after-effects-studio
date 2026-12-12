@@ -100,6 +100,13 @@
       "sha256": "eab2f21ac006a93c9739d085ad739b1024c272fa7fc2bbbc8d15efc8248b2b89"
     },
     {
+      "id": "place-and-flight",
+      "title": "A place and a flight through it",
+      "path": "language/place-and-flight.md",
+      "kind": "technique",
+      "sha256": "1880c4e57afe09d56d8a9f9843057c86a7608b894d9564f7a2d5fe6e8c278300"
+    },
+    {
       "id": "assets-depth",
       "title": "Motion-ready art material quality and occlusion",
       "path": "language/assets-depth.md",
@@ -748,14 +755,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "5bd3325914ff9efb58df4919324a9c9de32ec8882674728c1de6f1fdf0c31835"
+      "sha256": "70b837e32046c874690f728d3891fc04f55017c7b6715c0b1bea23c446cde642"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "8c8ec532fc33619aaff0acbd8f91b0c39b3bbcb815e5fefc847a213f7019c806"
+      "sha256": "7f1a2a96ffa3ac942c8334fb55cb06ef986684f1a1c53a7675f84be40cfe9408"
     },
     {
       "id": "arsenal-jobs",
@@ -839,7 +846,7 @@
       "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
       "path": "pieces/calls.json",
       "kind": "catalog",
-      "sha256": "9157c968c1432c50ef26f0acb07506c960685b928fd26bd10d375f7f52039f0a"
+      "sha256": "a831a7954209f8ecbf2f2546d2d2e4c68d0b31c4655468557e927e7cf6e87508"
     },
     {
       "id": "pieces-style-dark-keynote",
@@ -1070,7 +1077,7 @@
       "title": "Piece: A lit place a passage happens in",
       "path": "pieces/place.jsx",
       "kind": "code",
-      "sha256": "0e1fcd9d36feef98ac430c321e0f0256a81968231c52f85d377693d56cc995d7"
+      "sha256": "e28c3d3e7c7d3afaf79c37052991a67e4ed4e2c96a037dcc43903cd788fd67f6"
     },
     {
       "id": "piece-place-proof",

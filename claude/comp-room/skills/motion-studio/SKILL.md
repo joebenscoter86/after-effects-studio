@@ -19,6 +19,8 @@ Inspect `ae_version_info` and `ae_context`, or run the plugin's doctor if no con
 
 ## Ask the arsenal per beat
 
+For a piece longer than one beat, first run `ae_arsenal` `action: "browse"` with `level: "world"` and decide whether the piece has a place (one lit 3D setting a camera flies through; read place-and-flight); then ask per beat.
+
 When planning shots, ask `ae_arsenal` per beat by the job the beat must do, before building: `action: "jobs"` lists the job ids, `action: "find"` with the beat's `job` (and its `assets`, `duration`, `mood` when known) returns a shortlist of proven techniques with a still of each, and `action: "get"` reads the chosen recipe. Pick a valid job id; never invent one. If nothing comes back, build it from the library below.
 
 ## Load the technique the scene needs
@@ -27,6 +29,7 @@ When planning shots, ask `ae_arsenal` per beat by the job the beat must do, befo
 |---|---|
 | Explanation, construction, sort, reveal or state change | construction, worked-scenes; use worked-scenes D for source-to-use transfers |
 | Camera, depth, traversal or continuous transition | camera-continuity |
+| A piece or passage set in one place; a camera that flies between things | place-and-flight, camera-continuity |
 | Product art, illustrated objects, compositing, material polish | assets-depth |
 | Animated text and kinetic typography | typography-technique, typography-recipes, typography-examples; sibling typography/SKILL.md |
 | Green-screen keying, spill, grading a keyed subject to a plate; making an element sit in its scene (grain, softness, black level, light wrap, a room's colour cast on a cut-out); cutting a person or object out of footage, with or without a green screen | keying |

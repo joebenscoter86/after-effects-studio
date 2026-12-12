@@ -409,6 +409,13 @@ describe("being found", () => {
     const skill = readFileSync(path.join(LIB, "..", "skills", "motion-studio", "SKILL.md"), "utf8");
     expect(skill).toMatch(/ae_arsenal[^.]*\bper beat\b[^.]*\bjob\b[^.]*before building/i);
   });
+
+  it("the motion-studio skill says to browse the world level and decide on a place before asking per beat", () => {
+    const skill = readFileSync(path.join(LIB, "..", "skills", "motion-studio", "SKILL.md"), "utf8");
+    const section = skill.slice(skill.indexOf("## Ask the arsenal per beat"));
+    expect(section).toMatch(/^## Ask the arsenal per beat\n\nFor a piece longer than one beat, first run `ae_arsenal` `action: "browse"` with `level: "world"` and decide whether the piece has a place/);
+    expect(skill).toContain("| A piece or passage set in one place; a camera that flies between things | place-and-flight, camera-continuity |");
+  });
 });
 
 // ---------- three levels: browse, find across levels, get for any level ----------

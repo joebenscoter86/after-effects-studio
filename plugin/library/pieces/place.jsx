@@ -25,6 +25,7 @@
 // note: the place has no camera; add one (two-node, its point of interest down the ground) or fly one through it.
 // note: colour stays where the lamp falls: keep desaturates each art layer on its own (pl.keep(layer, share) does the same to a thing put in the place), and the vignette is a black solid with an inverted soft mask. Never put a tint or colour effect over the whole frame.
 // note: PCS.readPlace(name) reads places/<name>.json beside the pieces; PCS.placeBuild(data, o) builds its setting, its things (each slot of data.slots through piece-place-things, its art from places/<name>/ or o.art[<slot id>]) and a copy of its camera stations, with o.name, o.duration the comp's and o.things false for the setting alone; it returns { pl, things, stations }. piece-place-table is such a place.
+// note: a slot in a place's data can carry lit, the share of its art's brightness it shows (default 1; below 1 a Tint named 'dim' holds it darker, which PCS.placeDim keys later if asked), and keep, the share of its art's own colour it keeps, the rest going toward the style's ground (a thing slot; the setting's ground and backdrop take keep in data.setting).
 // ---
 PCS.need('spot');
 PCS.place = function (o) {

@@ -46,6 +46,12 @@ describe("mcp server over stdio (offline)", () => {
     expect(text).toMatch(/ae_arsenal[^.]*\bper beat\b[^.]*\bjob\b[^.]*before building/i);
   });
 
+  it("the server instructions say to browse the world level for a piece longer than one beat, before asking per beat", () => {
+    const text = client.instructions() ?? "";
+    expect(text).toMatch(/for a piece longer than one beat, browse the world level first and decide whether it has a place; then ask ae_arsenal per beat/);
+    expect(text).toMatch(/\bplace-and-flight\b/);
+  });
+
   it("ae_arsenal answers offline: the job list and a refused job", async () => {
     const jobs = await client.call<{ vocab: string; jobs: Array<{ id: string }> }>("ae_arsenal", { action: "jobs" });
     expect(jobs.vocab).toBe("jobs-v1");

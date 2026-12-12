@@ -17,6 +17,7 @@ const docs = [
  ['production-workflow','Portable cold-start production workflow','language/production-workflow.md','foundation'],
  ['construction','Detailed construction timing and gesture grammar','language/construction.md','technique'],
  ['camera-continuity','Camera depth and continuous transitions','language/camera-continuity.md','technique'],
+ ['place-and-flight', 'A place and a flight through it', 'language/place-and-flight.md', 'technique'],
  ['assets-depth','Motion-ready art material quality and occlusion','language/assets-depth.md','technique'],
  ['type-evidence','Typography narration and authentic evidence','language/type-evidence.md','technique'],
  ['reference-study','Measure and transfer a reference mechanism','language/reference-study.md','technique'],
