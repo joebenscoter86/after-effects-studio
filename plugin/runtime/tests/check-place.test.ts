@@ -418,17 +418,22 @@ describe("ae_check_comp: a cast over the whole checked range", () => {
     expect(res.tint.cast.castAbove).toBe(60);
   });
 
-  it("a call that does not reach the end of the range does not judge the cast, and says so", async () => {
+  it("the first call of a split range judges its own frames: median, frames, scope, and a note that says how many of the range's frames", async () => {
     const { res } = await check(
       { ground: GROUND, maxFrames: 10 },
       fakeAe(20, washed([1.2, 1, 0.7])),
     );
     expect(res.next).not.toBeNull();
-    expect(res.tint.cast.median).toBeUndefined();
-    expect(res.tint.cast.reason).toMatch(/end of the range/);
+    expect(res.tint.cast).toMatchObject({ over: true, frames: 10, castAbove: 22 });
+    expect(res.tint.cast.median).toBeCloseTo(49, 0);
+    expect(res.tint.cast.scope).toMatch(/frames 0 to 9 only \(10 of the range's 20 frames\)/);
+    const notes = res.notes.filter((n: string) => /colour cast/.test(n));
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatch(/over this call's frames 0 to 9 \(10 of the range's 20 frames/);
+    expect(notes[0]).not.toMatch(/whole checked range/);
   });
 
-  it("the call that ends a split range judges its own frames and says so", async () => {
+  it("the last call of a split range judges its own frames and says so", async () => {
     const { res } = await check(
       { ground: GROUND, maxFrames: 10, startFrame: 10 },
       fakeAe(20, washed([1.2, 1, 0.7])),
@@ -436,7 +441,23 @@ describe("ae_check_comp: a cast over the whole checked range", () => {
     expect(res.next).toBeNull();
     expect(res.tint.cast.over).toBe(true);
     expect(res.tint.cast.frames).toBe(10);
-    expect(res.tint.cast.scope).toMatch(/frames 10 to 19 only/);
+    expect(res.tint.cast.scope).toMatch(/frames 10 to 19 only \(10 of the range's 20 frames\)/);
+    expect(res.notes.find((n: string) => /colour cast/.test(n))).toMatch(
+      /over this call's frames 10 to 19/,
+    );
+  });
+
+  it("a call over the whole range has no scope, and its note says the whole checked range", async () => {
+    const { res } = await check(
+      { ground: GROUND, maxFrames: 20 },
+      fakeAe(20, washed([1.2, 1, 0.7])),
+    );
+    expect(res.next).toBeNull();
+    expect(res.tint.cast.frames).toBe(20);
+    expect(res.tint.cast.scope).toBeUndefined();
+    expect(res.notes.find((n: string) => /colour cast/.test(n))).toMatch(
+      /colour cast over the whole checked range/,
+    );
   });
 });
 
@@ -1804,6 +1825,8 @@ describe("structure script: the page read at each rest", () => {
       fontSize?: number;
       threeD?: boolean;
       depth?: number;
+      inPoint?: number;
+      outPoint?: number;
     },
   ) {
     const w = o.w ?? 400;
@@ -1820,8 +1843,8 @@ describe("structure script: the page read at each rest", () => {
         comment: o.comment ?? "",
         enabled: true,
         threeDLayer: o.threeD === true,
-        inPoint: 0,
-        outPoint: 10,
+        inPoint: o.inPoint ?? 0,
+        outPoint: o.outPoint ?? 10,
         numProperties: 0,
         source: kind === "page" ? { width: w, height: h } : undefined,
         property: (n: string) =>
@@ -1967,6 +1990,49 @@ describe("structure script: the page read at each rest", () => {
     ]);
     expect(inner.numLayers).toBe(1);
     expect(proj.solids.numItems).toBe(0);
+  });
+
+  it("under a caption: a comp laid in 3 s late has its text read at the comp's own time (the checked comp's time less 3 s)", () => {
+    const proj = mockProject();
+    const comp = mockComp("Reel", proj);
+    comp.add(captionText());
+    const inner = mockComp("Place", proj);
+    // On only from 1.5 to 2.5 s of its own time: 4.5 to 5.5 s in the checked comp; the middle sample (frame 149) is then.
+    inner.add(
+      thing("text", "late text", { x: 0, y: 0, fontSize: 30, inPoint: 1.5, outPoint: 2.5 }),
+    );
+    const NL = nest(comp, inner, 100, 3);
+    const pos = { valueAtTime: () => [340, 1150] };
+    const anchor = { valueAtTime: () => [0, 0] };
+    const scale = { valueAtTime: () => [100, 100, 100] };
+    const rot = { valueAtTime: () => 0 };
+    const op = { valueAtTime: () => 100 };
+    const tr = {
+      property: (n: string) =>
+        ({
+          "ADBE Position": pos,
+          "ADBE Anchor Point": anchor,
+          "ADBE Scale": scale,
+          "ADBE Rotate Z": rot,
+          "ADBE Opacity": op,
+        })[n],
+    };
+    NL.property = (n: string) => (n === "ADBE Transform Group" ? tr : undefined);
+    const out = run(structureJsx("Reel", UNDER_OPTS), comp, proj);
+    const samples = samplesOf(out);
+    expect(samples.map((x: any) => x.frame)).toEqual([2, 149, 297]);
+    expect(samples[0].under).toEqual([]);
+    expect(samples[1].under).toHaveLength(1);
+    expect(samples[1].under[0]).toMatchObject({
+      layer: "late text",
+      via: "Place",
+      overlap: 1,
+      lineHeightPx: 30,
+    });
+    expect(samples[2].under).toEqual([]);
+    // Its points were read at its own time: the sample's capture time less 3 s.
+    expect(inner.reads.length).toBeGreaterThan(0);
+    expect(inner.reads.every((r: any) => Math.abs(r.t - (149.25 / 30 - 3)) < 1e-6)).toBe(true);
   });
 
   it("reads nothing when the measure is not asked for", () => {

@@ -65561,6 +65561,8 @@ function structureJsx(compNameOrId, o) {
                 outPoint: Number(AE.safeGet(function () { return NL.outPoint; }, NaN)),
                 remapped: AE.safeGet(function () { return NL.timeRemapEnabled; }, false) === true,
                 map: _mapper(start, stretch),
+                // The other way: a time in the checked comp to the nested comp's time.
+                unmap: function (t) { return stretch === 0 ? start : (t - start) * 100 / stretch; },
                 scale: function (t) {
                     var sc = AE.safeGet(function () { return NL.property("ADBE Transform Group").property("ADBE Scale").valueAtTime(t, false); }, null);
                     return sc && sc.length >= 2 ? Math.abs(sc[1]) / 100 : null;
@@ -65706,7 +65708,10 @@ function structureJsx(compNameOrId, o) {
                 if (removeError !== null) _underRemoveErrors.push(removeError);
             }
         }
-        // The same text as underPointExpression (check-comp-jsx.ts).
+        // The expression a transient 3D null carries to read one point of layer i
+        // (its source rect's fraction fx across and fy down, plus dy source pixels):
+        // [x, y] where toComp puts it, and the point's depth along the active
+        // camera's view (1 for a 2D layer, or when the comp has no camera).
         function _underExpr(i, fx, fy, dy, three) {
             var q = "[r.left + " + fx + " * r.width, r.top + " + fy + " * r.height + " + dy + ", 0]";
             return "var L = thisComp.layer(" + i + "); var r = L.sourceRectAtTime(time, false); var q = " + q + "; var p = L.toComp(q); var d = 1; " +
@@ -65776,7 +65781,7 @@ function structureJsx(compNameOrId, o) {
                         continue;
                     }
                     if (!_visibleOn(H.nest, ts)) continue;
-                    var tm = H.via.map(ts);
+                    var tm = H.via.unmap(ts);
                     if (!_visibleOn(H.L, tm)) continue;
                     var why = null;
                     if (H.via.remapped) why = 'its layer "' + H.nest.name + '" has time remapping';
@@ -66420,12 +66425,12 @@ var CHECK_COMP_SHAPE = {
   ),
   thresholds: thresholdsSchema,
   ground: external_exports.array(external_exports.number()).optional().describe(
-    "The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past tintAbove are a tinted stretch: a colour cast over the shadows. Over the whole range, `tint.cast` gives the median of each frame's chroma over luma above its shadows (warm or cool alike; near-black frames left out), judged against castAbove on the call that reaches the end of the range: a cast that leaves the shadows alone, reported as one note, not a stretch. Without it the measure is skipped: `tint.checked` is false and `tint.reason` says why. A ground whose three values are all at or below 1 is still measured, with `tint.note` saying it looks like the 0 to 1 form."
+    "The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past tintAbove are a tinted stretch: a colour cast over the shadows. Over the whole range, `tint.cast` gives the median of each frame's chroma over luma above its shadows (warm or cool alike; near-black frames left out), judged against castAbove: a cast that leaves the shadows alone, reported as one note, not a stretch. Each call judges its own frames (with `median` and `frames`; `scope` says which, of how many, when maxFrames split the range): when the cast matters, give a maxFrames that covers the range. Without it the measure is skipped: `tint.checked` is false and `tint.reason` says why. A ground whose three values are all at or below 1 is still measured, with `tint.note` saying it looks like the 0 to 1 form."
   ),
   captions: external_exports.object({
     layers: external_exports.array(external_exports.string().min(1)).min(1).describe("Names of the burned-in caption layers in the checked comp (top-level layers; the first of each name).")
   }).optional().describe(
-    "Type under a caption: for each caption layer and each stretch it is on screen with one source text (clipped to the range and to opacity above 0), three samples (two frames after it appears, its middle, two frames before it goes; a stretch under five frames once, at its middle) are captured with every caption layer switched off (one undo step, every switch put back, even when the capture fails), and the picture inside the caption's box (from the structure read, scaled to the capture) is measured: `busy`, the mean luma step between neighbouring pixels, 0 to 255. Busy alone cannot tell type from fine texture (contour lines, columns), so the structure read also finds the readable things under each sample: text layers, layers whose comment carries lineh= (a page a place stands up), and the text layers of a comp laid in the checked comp, other than the captions, visible then; their on-screen boxes are projected through the camera by a temporary null (one level down, through the nesting layer's 2D transform). A sample busier than busyAbove is a finding when such a thing covers more than overlapAbove of the caption's box and its lines (lineh=, or a text layer's font size, on screen) are not under lineHeightBelow; busier with nothing readable under it is listed in `texture`, not as a finding. Text baked into an image or footage is not seen as type. Reported as `captions` { checked, busyAbove, overlapAbove, samples, findings [{ layer, text, at, box, busy, over, via?, overlap }], texture [{ layer, text, at, box, busy, texture }], readings [{ layer, frame, busy, over? }] (every sample), tooSmall [{ layer, via, lineHeightPx, samples }], notChecked [{ layer, via, reason, samples }], skipped [{ layer, reason }] }; a layer not found, with no readable bounds, or a box under 8 px in the capture lands in skipped. Measured on the call that reaches the end of the range, with the structure checks; not in read-only mode (`captions.checked` false and `captions.reason` say why)."
+    "Type under a caption: for each caption layer and each stretch it is on screen with one source text (clipped to the range and to opacity above 0), three samples (two frames after it appears, its middle, two frames before it goes; a stretch under five frames once, at its middle) are captured with every caption layer switched off (one undo step, every switch put back, even when the capture fails), and the picture inside the caption's box (from the structure read, scaled to the capture) is measured: `busy`, the mean luma step between neighbouring pixels, 0 to 255. Busy alone cannot tell type from fine texture (contour lines, columns), so the structure read also finds the readable things under each sample: text layers, layers whose comment carries lineh= (a page a place stands up), and the text layers of a comp laid in the checked comp, other than the captions, visible then; their on-screen boxes are projected through the camera by a temporary null (one level down, through the nesting layer's 2D transform). A sample busier than busyAbove is a finding when such a thing covers more than overlapAbove of the caption's box and its lines (lineh=, or a text layer's font size, on screen) are not under lineHeightBelow; busier with nothing readable under it is listed in `texture`, not as a finding. Text baked into an image or footage is not seen as type, and a readable thing hidden behind a nearer opaque layer still counts as under the caption. Reported as `captions` { checked, busyAbove, overlapAbove, samples, findings [{ layer, text, at, box, busy, over, via?, overlap }], texture [{ layer, text, at, box, busy, texture }], readings [{ layer, frame, busy, over? }] (every sample), tooSmall [{ layer, via, lineHeightPx, samples }], notChecked [{ layer, via, reason, samples }], skipped [{ layer, reason }] }; a layer not found, with no readable bounds, or a box under 8 px in the capture lands in skipped. Measured on the call that reaches the end of the range, with the structure checks; not in read-only mode (`captions.checked` false and `captions.reason` say why)."
   ),
   safeArea: external_exports.object({
     percent: external_exports.number().min(0).max(45).optional().describe("Inset on each side, as a percent of the frame's width (left/right) and height (top/bottom)."),
@@ -66757,12 +66762,17 @@ async function checkComp(args, transport2) {
     ground: args.ground,
     tintAbove: t.tintAbove,
     max: findings?.extremes?.shadowTint ?? null,
-    cast: castSection(findings?.extremes?.cast, t.castAbove, next !== null, startIdx > 0 ? { from: ownedFrom, to: ownedTo } : null)
+    cast: castSection(
+      findings?.extremes?.cast,
+      t.castAbove,
+      owned.length < all.length ? { from: ownedFrom, to: ownedTo, frames: owned.length, of: all.length } : null
+    )
   } : { checked: false, reason: "no ground colour given" };
   const cast = report.tint.cast;
   if (cast?.over === true) {
+    const over = owned.length < all.length ? `over this call's frames ${ownedFrom} to ${ownedTo} (${owned.length} of the range's ${all.length} frames; the other calls judge their own)` : "over the whole checked range";
     notes.push(
-      `a colour cast over the whole checked range: the median over its frames of each frame's chroma over luma above its shadows is ${cast.median}, over castAbove ${t.castAbove} (a grade or wash that tints every frame, which the darkest fifth alone may not show; a place whose own materials are strongly coloured reads higher, and a style that asks for the grade is legitimate)`
+      `a colour cast ${over}: the median over its frames of each frame's chroma over luma above its shadows is ${cast.median}, over castAbove ${t.castAbove} (a grade or wash that tints every frame, which the darkest fifth alone may not show; a place whose own materials are strongly coloured reads higher, and a style that asks for the grade is legitimate)`
     );
   }
   if (args.ground && args.ground.every((v) => v <= 1)) {
@@ -66897,17 +66907,26 @@ async function checkComp(args, transport2) {
   report.notes = notes;
   return jsonResult({ result: report });
 }
-function castSection(cast, castAbove, more, part) {
-  if (more) return { castAbove, reason: "judged on the call that reaches the end of the range (next is not null)" };
+function castSection(cast, castAbove, part) {
+  const scope = part ? {
+    scope: `this call's frames ${part.from} to ${part.to} only (${part.frames} of the range's ${part.of} frames): the range was split across calls (maxFrames), so each call judges its own frames; read the calls' medians and frames together, or give a maxFrames that covers the range when the cast matters`
+  } : {};
   if (!cast || cast.median === null)
-    return { castAbove, median: null, over: false, frames: cast?.frames ?? 0, reason: "no frame to judge (every frame near-black, or none measured)" };
+    return {
+      castAbove,
+      median: null,
+      over: false,
+      frames: cast?.frames ?? 0,
+      reason: "no frame to judge (every frame near-black, or none measured)",
+      ...scope
+    };
   return {
     median: cast.median,
     castAbove,
     over: cast.median > castAbove,
     frames: cast.frames,
     ...cast.nearBlackLeftOut > 0 ? { nearBlackLeftOut: cast.nearBlackLeftOut } : {},
-    ...part ? { scope: `this call's frames ${part.from} to ${part.to} only: the range was split across calls (maxFrames), so the earlier frames are not in the median` } : {}
+    ...scope
   };
 }
 async function runStructure(args, transport2, plan, first, end, fd, captions, place) {

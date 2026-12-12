@@ -306,7 +306,7 @@ const CHECK_COMP_SHAPE = {
       "The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each " +
         "frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel " +
         "of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past " +
-        "tintAbove are a tinted stretch: a colour cast over the shadows. Over the whole range, `tint.cast` gives the median of each frame's chroma over luma above its shadows (warm or cool alike; near-black frames left out), judged against castAbove on the call that reaches the end of the range: a cast that leaves the shadows alone, reported as one note, not a stretch. Without it the measure is skipped: `tint.checked` is false and `tint.reason` says why. " +
+        "tintAbove are a tinted stretch: a colour cast over the shadows. Over the whole range, `tint.cast` gives the median of each frame's chroma over luma above its shadows (warm or cool alike; near-black frames left out), judged against castAbove: a cast that leaves the shadows alone, reported as one note, not a stretch. Each call judges its own frames (with `median` and `frames`; `scope` says which, of how many, when maxFrames split the range): when the cast matters, give a maxFrames that covers the range. Without it the measure is skipped: `tint.checked` is false and `tint.reason` says why. " +
         "A ground whose three values are all at or below 1 is still measured, with `tint.note` saying it looks like the 0 to 1 form.",
     ),
   captions: z
@@ -327,7 +327,7 @@ const CHECK_COMP_SHAPE = {
         "of a comp laid in the checked comp, other than the captions, visible then; their on-screen boxes are projected through the camera by a temporary null " +
         "(one level down, through the nesting layer's 2D transform). A sample busier than busyAbove is a finding when such a thing covers more than overlapAbove " +
         "of the caption's box and its lines (lineh=, or a text layer's font size, on screen) are not under lineHeightBelow; busier with nothing readable under it " +
-        "is listed in `texture`, not as a finding. Text baked into an image or footage is not seen as type. Reported as `captions` { checked, busyAbove, overlapAbove, samples, " +
+        "is listed in `texture`, not as a finding. Text baked into an image or footage is not seen as type, and a readable thing hidden behind a nearer opaque layer still counts as under the caption. Reported as `captions` { checked, busyAbove, overlapAbove, samples, " +
         "findings [{ layer, text, at, box, busy, over, via?, overlap }], texture [{ layer, text, at, box, busy, texture }], readings [{ layer, frame, busy, over? }] (every sample), " +
         "tooSmall [{ layer, via, lineHeightPx, samples }], notChecked [{ layer, via, reason, samples }], skipped [{ layer, reason }] }; " +
         "a layer not found, with no readable bounds, or a box under 8 px in the capture lands in skipped. Measured on the call that reaches " +
@@ -804,13 +804,21 @@ async function checkComp(args: Args, transport: AeTransport) {
         ground: args.ground,
         tintAbove: t.tintAbove,
         max: findings?.extremes?.shadowTint ?? null,
-        cast: castSection(findings?.extremes?.cast, t.castAbove, next !== null, startIdx > 0 ? { from: ownedFrom, to: ownedTo } : null),
+        cast: castSection(
+          findings?.extremes?.cast,
+          t.castAbove,
+          owned.length < all.length ? { from: ownedFrom, to: ownedTo, frames: owned.length, of: all.length } : null,
+        ),
       }
     : { checked: false, reason: "no ground colour given" };
   const cast = (report.tint as { cast?: { over?: boolean; median?: number } }).cast;
   if (cast?.over === true) {
+    const over =
+      owned.length < all.length
+        ? `over this call's frames ${ownedFrom} to ${ownedTo} (${owned.length} of the range's ${all.length} frames; the other calls judge their own)`
+        : "over the whole checked range";
     notes.push(
-      `a colour cast over the whole checked range: the median over its frames of each frame's chroma over luma above its shadows is ${cast.median}, over castAbove ${t.castAbove} ` +
+      `a colour cast ${over}: the median over its frames of each frame's chroma over luma above its shadows is ${cast.median}, over castAbove ${t.castAbove} ` +
         "(a grade or wash that tints every frame, which the darkest fifth alone may not show; a place whose own materials are strongly coloured reads higher, and a style that asks for the grade is legitimate)",
     );
   }
@@ -983,26 +991,38 @@ async function checkComp(args: Args, transport: AeTransport) {
 }
 
 /**
- * `tint.cast`: the range's colour cast. Judged only on the call that reaches
- * the end of the range; a call that starts part way judges its own frames and
- * says so.
+ * `tint.cast`: the colour cast over this call's frames. Every call judges its
+ * own; when the range is split across calls (maxFrames), `scope` says which
+ * frames, of how many, so the calls' medians and frames can be read together.
  */
 function castSection(
   cast: { median: number | null; frames: number; nearBlackLeftOut: number } | undefined,
   castAbove: number,
-  more: boolean,
-  part: { from: number; to: number } | null,
+  part: { from: number; to: number; frames: number; of: number } | null,
 ): Record<string, unknown> {
-  if (more) return { castAbove, reason: "judged on the call that reaches the end of the range (next is not null)" };
+  const scope = part
+    ? {
+        scope:
+          `this call's frames ${part.from} to ${part.to} only (${part.frames} of the range's ${part.of} frames): the range was split across calls (maxFrames), ` +
+          "so each call judges its own frames; read the calls' medians and frames together, or give a maxFrames that covers the range when the cast matters",
+      }
+    : {};
   if (!cast || cast.median === null)
-    return { castAbove, median: null, over: false, frames: cast?.frames ?? 0, reason: "no frame to judge (every frame near-black, or none measured)" };
+    return {
+      castAbove,
+      median: null,
+      over: false,
+      frames: cast?.frames ?? 0,
+      reason: "no frame to judge (every frame near-black, or none measured)",
+      ...scope,
+    };
   return {
     median: cast.median,
     castAbove,
     over: cast.median > castAbove,
     frames: cast.frames,
     ...(cast.nearBlackLeftOut > 0 ? { nearBlackLeftOut: cast.nearBlackLeftOut } : {}),
-    ...(part ? { scope: `this call's frames ${part.from} to ${part.to} only: the range was split across calls (maxFrames), so the earlier frames are not in the median` } : {}),
+    ...scope,
   };
 }
 

@@ -64,14 +64,6 @@ export declare const READING_NULL = "__mcp_reading__";
 /** The name of the null the caption measure adds to project readable things' boxes, then removes. */
 export declare const UNDER_NULL = "__mcp_under__";
 /**
- * The expression a transient 3D null carries to read one point of layer
- * `index` (its source rect's fraction fx across and fy down, plus dy source
- * pixels) in its comp's view: [x, y] where toComp puts it, and as the third
- * value the point's depth along the active camera's view (1 for a 2D layer,
- * or when the comp has no camera).
- */
-export declare function underPointExpression(index: number, fx: number, fy: number, dy: number, threeD: boolean): string;
-/**
  * The structure checks. Expressions in error are read last, and the
  * whole script runs after the capture pass. Measured live (AE 2027):
  * expressionError is filled in as soon as a broken expression is set, before

@@ -237,30 +237,6 @@ export const READING_NULL = "__mcp_reading__";
 export const UNDER_NULL = "__mcp_under__";
 
 /**
- * The expression a transient 3D null carries to read one point of layer
- * `index` (its source rect's fraction fx across and fy down, plus dy source
- * pixels) in its comp's view: [x, y] where toComp puts it, and as the third
- * value the point's depth along the active camera's view (1 for a 2D layer,
- * or when the comp has no camera).
- */
-export function underPointExpression(
-  index: number,
-  fx: number,
-  fy: number,
-  dy: number,
-  threeD: boolean,
-): string {
-  const q = `[r.left + ${fx} * r.width, r.top + ${fy} * r.height + ${dy}, 0]`;
-  return (
-    `var L = thisComp.layer(${index}); var r = L.sourceRectAtTime(time, false); var q = ${q}; var p = L.toComp(q); var d = 1; ` +
-    (threeD
-      ? "try { var c = thisComp.activeCamera; var e = c.toWorld([0, 0, 0]); d = dot(L.toWorld(q) - e, normalize(c.toWorld([0, 0, 1]) - e)); } catch (err) { d = 1; } "
-      : "") +
-    "[p[0], p[1], d]"
-  );
-}
-
-/**
  * The structure checks. Expressions in error are read last, and the
  * whole script runs after the capture pass. Measured live (AE 2027):
  * expressionError is filled in as soon as a broken expression is set, before
@@ -917,6 +893,8 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
                 outPoint: Number(AE.safeGet(function () { return NL.outPoint; }, NaN)),
                 remapped: AE.safeGet(function () { return NL.timeRemapEnabled; }, false) === true,
                 map: _mapper(start, stretch),
+                // The other way: a time in the checked comp to the nested comp's time.
+                unmap: function (t) { return stretch === 0 ? start : (t - start) * 100 / stretch; },
                 scale: function (t) {
                     var sc = AE.safeGet(function () { return NL.property("ADBE Transform Group").property("ADBE Scale").valueAtTime(t, false); }, null);
                     return sc && sc.length >= 2 ? Math.abs(sc[1]) / 100 : null;
@@ -1062,7 +1040,10 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
                 if (removeError !== null) _underRemoveErrors.push(removeError);
             }
         }
-        // The same text as underPointExpression (check-comp-jsx.ts).
+        // The expression a transient 3D null carries to read one point of layer i
+        // (its source rect's fraction fx across and fy down, plus dy source pixels):
+        // [x, y] where toComp puts it, and the point's depth along the active
+        // camera's view (1 for a 2D layer, or when the comp has no camera).
         function _underExpr(i, fx, fy, dy, three) {
             var q = "[r.left + " + fx + " * r.width, r.top + " + fy + " * r.height + " + dy + ", 0]";
             return "var L = thisComp.layer(" + i + "); var r = L.sourceRectAtTime(time, false); var q = " + q + "; var p = L.toComp(q); var d = 1; " +
@@ -1132,7 +1113,7 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
                         continue;
                     }
                     if (!_visibleOn(H.nest, ts)) continue;
-                    var tm = H.via.map(ts);
+                    var tm = H.via.unmap(ts);
                     if (!_visibleOn(H.L, tm)) continue;
                     var why = null;
                     if (H.via.remapped) why = 'its layer "' + H.nest.name + '" has time remapping';
