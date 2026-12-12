@@ -69,7 +69,7 @@ PCS.placeDim = function (L, o) {
     pool = comp.layers.addSolid(S.keyColor, L.name + ' pool', 640, 360, 1); pool.name = L.name + ' pool'; pool.comment = 'place=pool';
     pool.threeDLayer = true; pool.motionBlur = true; pool.blendingMode = BlendingMode.ADD;
     var m = pool.property('ADBE Mask Parade').addProperty('ADBE Mask Atom');
-    // the solid is wider than the oval by more than its feather, so the soft edge is never cut at the solid's bounds
+    // the solid is wider than the oval by more than its feather, so the soft edge is never cut at the solid's bounds (lesson 85)
     m.property('ADBE Mask Shape').setValue(PCS.roundRect(320, 180, 360, 160, 80)); m.property('ADBE Mask Feather').setValue([90, 90]);
     var PT = PCS.TG(pool); var s = 100 * w / 360;
     PT.property('ADBE Anchor Point').setValue([320, 180, 0]); PT.property('ADBE Position').setValue([mid[0], -0.5, mid[2]]);

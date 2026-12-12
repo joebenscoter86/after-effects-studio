@@ -59,11 +59,12 @@ PCS.placeKit = {
   // a soft dark oval lying just over the ground at a foot, a little toward the lens and left (where the lamp throws shadows)
   contact: function (pl, name, at, w, opacity) {
     var k = pl.comp.width / 1080;
-    var C = pl.comp.layers.addSolid([0, 0, 0], name, 400, 200, 1); C.name = name; C.comment = 'place=contact'; C.threeDLayer = true; C.motionBlur = true;
+    // the solid is wider than the oval by more than its feather on every side, so the soft edge is never cut at its bounds (lesson 85)
+    var C = pl.comp.layers.addSolid([0, 0, 0], name, 520, 280, 1); C.name = name; C.comment = 'place=contact'; C.threeDLayer = true; C.motionBlur = true;
     var m = C.property('ADBE Mask Parade').addProperty('ADBE Mask Atom');
-    m.property('ADBE Mask Shape').setValue(PCS.roundRect(200, 100, 360, 120, 60)); m.property('ADBE Mask Feather').setValue([60, 60]);
+    m.property('ADBE Mask Shape').setValue(PCS.roundRect(260, 140, 360, 120, 60)); m.property('ADBE Mask Feather').setValue([60, 60]);
     var T = PCS.TG(C); var s = 100 * w / 360;
-    T.property('ADBE Anchor Point').setValue([200, 100, 0]); T.property('ADBE Position').setValue([at[0] - w * 0.06, -2, at[1] - 40 * k]);
+    T.property('ADBE Anchor Point').setValue([260, 140, 0]); T.property('ADBE Position').setValue([at[0] - w * 0.06, -2, at[1] - 40 * k]);
     T.property('ADBE Scale').setValue([s, s, 100]); T.property('ADBE Rotate X').setValue(pl.lay); T.property('ADBE Opacity').setValue(opacity);
     PCS.placeKit.mat(C, false, false, false);
     return pl.seat(C);

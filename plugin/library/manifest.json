@@ -748,14 +748,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "166a319fdbdbda94f0332a007219d99a32c8e8564a7a0b2ea4714ab95294b30b"
+      "sha256": "872b4fbe6c178f2b7fce54428b70d26c95115e5f758387360f5109f3f10d83d8"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "8399f8a54cea83d2f323be452373490c0417ad23b4ee8aa41c6d2ce8365d0794"
+      "sha256": "059f09e636d5b5720dafd054d7d66a763030e467357be8e1eb7bc398dda50f20"
     },
     {
       "id": "arsenal-jobs",
@@ -1000,7 +1000,7 @@
       "title": "Piece: What things in a place do over time",
       "path": "pieces/place-states.jsx",
       "kind": "code",
-      "sha256": "89a1baafceabafa49dbd6b4c34f5f5f389e5b1194f80c760b5fe08c31074a9c5"
+      "sha256": "4d03f47f7893b9ad97b32475d9ba5d0d0000778d4519fcaffa9c6c290b529bf1"
     },
     {
       "id": "piece-place-states-proof",
@@ -1014,7 +1014,7 @@
       "title": "Piece: Things that stand and lie in a place",
       "path": "pieces/place-things.jsx",
       "kind": "code",
-      "sha256": "bd02f233325772823a2943010b0d27454e3f87e82e6047f61438e26eef7b78df"
+      "sha256": "837002d8a65576b1d3dcf59776a24c66868ee6179d2fac3887ab9f4650f2a895"
     },
     {
       "id": "piece-place-things-proof",
