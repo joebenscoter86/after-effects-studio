@@ -833,6 +833,49 @@ describe("ae_arsenal with pieces", () => {
     });
   }
 
+  // A world is a piece too: a small library holding one world piece, laid out and hashed as the shipped one is.
+  describe("a world piece", () => {
+    const WORLD = rec(1, "yard", {
+      id: "piece-yard", revision: "abcd1234", kind: "piece", level: "world", status: "proven", name: "A yard", line: "A lit yard to film in.",
+      job: "before-after", provides: ["environment: place", "floor: ground"], cost: { renderer: "classic", seconds_per_frame: 0.15, measured: "408 frames at full size" },
+      duration: null, motion: null, still: null, no_still: "no proof render yet: render pieces/proof/yard.jsx",
+      section: { document: "piece-yard", heading: null }, call: { load: "yard", functions: ["yard"], signature: "PCS.yard(comp, { t })" },
+    });
+    function library(): string {
+      const root = mkdtempSync(path.join(tmpdir(), "arsenal-world-"));
+      mkdirSync(path.join(root, "arsenal"));
+      mkdirSync(path.join(root, "pieces"));
+      const catalog = JSON.stringify({ vocab: "jobs-v1", version: "abcdef12", jobs: JOBS, levels: ["style", "world", "recipe"],
+        provides: { environment: ["room", "place"], floor: ["ground"] }, entries: [WORLD, rec(2, "a", P)] });
+      const calls = JSON.stringify({ "piece-yard": { options: [{ name: "t", text: "start time in seconds" }], returns: "the place", example: "PCS.yard(comp, { t: 0 });", notes: ["an example place."],
+        art: [{ slot: "back-wall", text: "the far wall, 1024 x 1024, opaque" }, { slot: "lamp", text: "a cut-out lamp, transparent" }],
+        stations: [{ id: "wide", text: "the whole yard from the gate" }] } });
+      const docs = [["arsenal-catalog", "arsenal/catalog.json", catalog], ["pieces-calls", "pieces/calls.json", calls], ["piece-yard", "pieces/yard.jsx", "PCS.yard = function (comp, o) {};\n"]] as const;
+      for (const [, p, t] of docs) writeFileSync(path.join(root, p), t);
+      writeFileSync(path.join(root, "manifest.json"), JSON.stringify({ documents: docs.map(([id, p, t]) => ({ id, path: p, kind: "catalog", sha256: createHash("sha256").update(t).digest("hex") })) }));
+      return root;
+    }
+
+    it("browse at level world lists it, and find by environment: place returns it", () => {
+      const root = library();
+      try {
+        const c = loadCatalog(root);
+        expect(browseCatalog(c, { level: "world", include_unpictured: true }).tiles.map((t) => t.id)).toEqual(["piece-yard"]);
+        expect(browseCatalog(c, { level: "recipe", include_unpictured: true }).tiles.map((t) => t.id)).toEqual(["02-a"]);
+        expect(findByProvides(c, { provides: ["environment: place"], status: "any" }).results.map((r) => r.id)).toEqual(["piece-yard"]);
+      } finally { rmSync(root, { recursive: true, force: true }); }
+    });
+
+    it("get prints world level, runnable code, then its art and stations after the options", () => {
+      const root = library();
+      try {
+        const t = recipeReply("piece-yard", undefined, root);
+        expect(t.split("\n")[0]).toMatch(/^ae_arsenal piece piece-yard@abcd1234 \(proven; world level, runnable code; renderer classic;/);
+        expect(t).toContain("\noptions:\n  t: start time in seconds\nart:\n  back-wall: the far wall, 1024 x 1024, opaque\n  lamp: a cut-out lamp, transparent\nstations:\n  wide: the whole yard from the gate\nreturns: the place\n");
+      } finally { rmSync(root, { recursive: true, force: true }); }
+    });
+  });
+
   it("browse labels a piece as runnable", async () => {
     const t = text(await call({ action: "browse", level: "recipe" }));
     expect(t).toMatch(/Tile 1: piece-\w+ · [^·]+ · recipe · piece \(runnable; get returns its call\) · provides/);

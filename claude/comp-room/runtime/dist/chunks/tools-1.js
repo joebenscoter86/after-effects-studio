@@ -3353,7 +3353,7 @@ function pieceReply(r, warning, catalog, root = LIBRARY) {
 	const load = `$.evalFile(File(${JSON.stringify(path.join(dir, "pcs-core.jsx"))})); ${[...others, call.load].map((n) => `PCS.need('${n}');`).join(" ")}`;
 	const version = catalog.version;
 	return [
-		`ae_arsenal piece ${r.id}@${r.revision} (${r.status}; recipe level, runnable code; renderer ${r.cost.renderer}; catalog ${version}; file library/pieces/${call.load}.jsx, readable with ae_library ${r.section.document})`,
+		`ae_arsenal piece ${r.id}@${r.revision} (${r.status}; ${r.level === "world" ? "world" : "recipe"} level, runnable code; renderer ${r.cost.renderer}; catalog ${version}; file library/pieces/${call.load}.jsx, readable with ae_library ${r.section.document})`,
 		warning,
 		`${r.name}: ${r.line}`,
 		r.use_for ? `use it for: ${r.use_for}` : null,
@@ -3363,6 +3363,8 @@ function pieceReply(r, warning, catalog, root = LIBRARY) {
 		`  ${load}`,
 		`call: ${call.signature}`,
 		...call.options.length ? ["options:", ...call.options.map((o) => `  ${o.name}: ${o.text}`)] : [],
+		...call.art?.length ? ["art:", ...call.art.map((a) => `  ${a.slot}: ${a.text}`)] : [],
+		...call.stations?.length ? ["stations:", ...call.stations.map((st) => `  ${st.id}: ${st.text}`)] : [],
 		call.returns ? `returns: ${call.returns}` : null,
 		"example:",
 		...call.example.split("\n").map((l) => `  ${l}`),

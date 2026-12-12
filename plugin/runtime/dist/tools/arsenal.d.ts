@@ -7,7 +7,10 @@ export type PieceCall = {
     functions?: string[];
     signature: string;
 };
-/** The rest of a piece's call, in library/pieces/calls.json by entry id: its options, what it returns, a short example and notes. */
+/**
+ * The rest of a piece's call, in library/pieces/calls.json by entry id: its options, what it returns, a short example
+ * and notes; a world also its art slots (the pictures it is built from) and its camera stations.
+ */
 export type PieceCallDetail = {
     options: Array<{
         name: string;
@@ -16,6 +19,14 @@ export type PieceCallDetail = {
     returns: string | null;
     example: string;
     notes: string[];
+    art?: Array<{
+        slot: string;
+        text: string;
+    }>;
+    stations?: Array<{
+        id: string;
+        text: string;
+    }>;
 };
 /**
  * One catalog entry at any level. A recipe has a job (or is a build aid); a piece is a recipe that is runnable code;
@@ -220,8 +231,8 @@ export declare function listJobs(root?: string): {
 };
 /**
  * How to call a piece, not prose: the line that loads it (with this install's absolute library path), the call, its
- * options, what it returns, a short example, the pieces it works with and its notes. The options, returns, example and
- * notes are read from pieces/calls.json (LESSONS 83). The piece's file and calls.json are read through the manifest,
+ * options (and a world's art and stations), what it returns, a short example, the pieces it works with and its notes. The
+ * options, art, stations, returns, example and notes are read from pieces/calls.json (LESSONS 83). The piece's file and calls.json are read through the manifest,
  * so a file that changed since the catalog was built is refused, never run.
  */
 export declare function pieceReply(r: ArsenalEntry, warning: string | null, catalog: ArsenalCatalog, root?: string): string;

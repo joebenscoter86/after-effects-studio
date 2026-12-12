@@ -196,11 +196,21 @@ export function styleEntry(s, l, styleDoc, still, block = null) {
 
 export const PIECE_PREFIX = 'piece-';
 const PIECE_REQUIRED = ['piece', 'name', 'does', 'use it for', 'job', 'call', 'example'];
-const PIECE_SINGLE = ['piece', 'name', 'does', 'use it for', 'job', 'provides', 'needs', 'works with', 'call', 'returns', 'renderer'];
+const PIECE_SINGLE = ['piece', 'name', 'does', 'use it for', 'job', 'provides', 'needs', 'works with', 'call', 'returns', 'renderer', 'level', 'cost'];
+/** The levels a piece may be: a recipe (one technique for one beat, the default) or a world (a lit place a film happens in). */
+const PIECE_LEVELS = ['world', 'recipe'];
+/** "0.15 s/frame, 408 frames at full size" -> { seconds_per_frame: 0.15, measured: '408 frames at full size' }; null when not so written. */
+export function parsePieceCost(line) {
+  const m = String(line ?? '').match(/^\s*(\d+(?:\.\d+)?)\s*s\/frame\s*,\s*(\S.*?)\s*$/);
+  return m ? { seconds_per_frame: Number(m[1]), measured: m[2] } : null;
+}
 
-/** A piece file's header: { piece, name, does, ..., options: [[name, text]], example: [lines], notes: [text] }. */
+/**
+ * A piece file's header: { piece, name, does, ..., options: [[name, text]], example: [lines], notes: [text] }. A world
+ * also lists its art ("art <slot>: ...") and its camera stations ("station <id>: ..."): art: [[slot, text]], stations: [[id, text]].
+ */
 export function parsePieceHeader(text, file = 'piece') {
-  const out = { options: [], example: [], notes: [] };
+  const out = { options: [], example: [], notes: [], art: [], stations: [] };
   let inExample = false;
   let ended = false;
   for (const raw of text.split('\n')) {
@@ -209,6 +219,8 @@ export function parsePieceHeader(text, file = 'piece') {
     if (/^---\s*$/.test(line)) { ended = true; break; }
     if (inExample && /^\s{2,}\S/.test(line)) { out.example.push(line.replace(/^\s{2}/, '')); continue; }
     inExample = false;
+    const named = line.match(/^(art|station) ([a-z0-9][a-z0-9-]*):\s*(.*)$/);   // slot and station ids may be hyphenated
+    if (named) { out[named[1] === 'art' ? 'art' : 'stations'].push([named[2], named[3].trim()]); continue; }
     const m = line.match(/^([a-z][A-Za-z0-9 ,]*?):\s*(.*)$/);   // option names may be camelCase or a list (option h, gap:)
     if (!m) continue;
     const [, key, value] = m;
@@ -246,6 +258,8 @@ export function piecesProblems(pieces, { jobs = [], vocab = {}, ids = [] } = {})
     for (const j of [job, ...support].filter(Boolean)) if (!jobs.includes(j)) p.push(`${where}: job "${j}" is not in the job vocabulary`);
     p.push(...providesProblems(listOf(h.provides), vocab, where));
     if (h.renderer && !RENDERERS.includes(h.renderer)) p.push(`${where}: renderer "${h.renderer}" is not one of ${RENDERERS.join(', ')}`);
+    if (h.level !== undefined && !PIECE_LEVELS.includes(h.level)) p.push(`${where}: level "${h.level}" is not ${PIECE_LEVELS.join(' or ')}`);
+    if (h.cost !== undefined && !parsePieceCost(h.cost)) p.push(`${where}: cost "${h.cost}" is not "<seconds> s/frame, <how measured>"`);
     for (const w of listOf(h['works with'])) if (!known.has(w)) p.push(`${where}: works with ${w}, which is in no catalog`);
     if (!x.proof) p.push(`${where}: no proof scene at pieces/proof/${x.file}`);
   }
@@ -262,7 +276,8 @@ export const functionsOf = (text) => [...new Set([...text.matchAll(/^PCS\.([A-Za
 const requiresOf = (text) => [...new Set([...text.matchAll(/PCS\.need\(\s*['"]([a-z0-9-]+)['"]\s*\)/g)].map((m) => m[1]))];
 
 /**
- * One catalog entry for a piece: level recipe, kind piece, with its call instead of prose. The call keeps what find and
+ * One catalog entry for a piece: level recipe (or world, when its header says so), kind piece, with its call instead of
+ * prose; a measured cost (seconds a frame and how it was measured) joins the renderer when the header has one. The call keeps what find and
  * the load line need (load, functions, signature); the rest of it is in pieces/calls.json (pieceCall). The revision is
  * the hash of the whole file, header and all, so it covers the call detail wherever that is written (LESSONS 83).
  */
@@ -270,10 +285,10 @@ export function pieceEntry(x, still) {
   const h = x.header;
   const [job, support] = parseJobLine(h.job);
   const record = {
-    id: `${PIECE_PREFIX}${x.name}`, revision: sha8(x.text), level: 'recipe', name: h.name, line: h.does, use_for: h['use it for'],
+    id: `${PIECE_PREFIX}${x.name}`, revision: sha8(x.text), level: h.level ?? 'recipe', name: h.name, line: h.does, use_for: h['use it for'],
     status: still ? 'proven' : 'unproven', kind: 'piece', job, support, mood: [], needs: listOf(h.needs),
     duration: null, motion: null, difficulty: null, taught_by: 1, variants: [],
-    provides: listOf(h.provides).map(normProvides), cost: { renderer: h.renderer ?? 'advanced-3d' }, composes: listOf(h['works with']), shelf: 'shipped',
+    provides: listOf(h.provides).map(normProvides), cost: { renderer: h.renderer ?? 'advanced-3d', ...(parsePieceCost(h.cost) ?? {}) }, composes: listOf(h['works with']), shelf: 'shipped',
     requires: requiresOf(x.text),
     call: { load: x.name, functions: functionsOf(x.text), signature: h.call },
     section: { document: `${PIECE_PREFIX}${x.name}`, heading: null },
@@ -283,10 +298,15 @@ export function pieceEntry(x, still) {
   return record;
 }
 
-/** A piece's call detail, as pieces/calls.json holds it: its options, what it returns, a short example and notes. */
+/**
+ * A piece's call detail, as pieces/calls.json holds it: its options, what it returns, a short example and notes; a
+ * world (or a piece with art or station lines) also its art slots and camera stations.
+ */
 export function pieceCall(x) {
   const h = x.header;
-  return { options: h.options.map(([name, text]) => ({ name, text })), returns: h.returns ?? null, example: h.example.join('\n'), notes: h.notes };
+  const own = h.level === 'world' || h.art.length || h.stations.length
+    ? { art: h.art.map(([slot, text]) => ({ slot, text })), stations: h.stations.map(([id, text]) => ({ id, text })) } : {};
+  return { options: h.options.map(([name, text]) => ({ name, text })), returns: h.returns ?? null, example: h.example.join('\n'), notes: h.notes, ...own };
 }
 
 // ---------- styles as data: pieces/styles/<id>.json ----------

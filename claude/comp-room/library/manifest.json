@@ -755,7 +755,7 @@
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "ceaa30410f32e3f6a7674cb42f855eacfb53125880a533e45089c853bfe83a10"
+      "sha256": "bf2d628af84442c4d6cf14d2f5e1058055b76d814ea21beaed971a04db755c90"
     },
     {
       "id": "arsenal-jobs",

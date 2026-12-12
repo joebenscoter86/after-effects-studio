@@ -28,8 +28,14 @@ export type Level = (typeof LEVELS)[number];
 
 /** How to call a piece, as the catalog has it: the file to load, the functions it defines and the call. */
 export type PieceCall = { load: string; functions?: string[]; signature: string };
-/** The rest of a piece's call, in library/pieces/calls.json by entry id: its options, what it returns, a short example and notes. */
-export type PieceCallDetail = { options: Array<{ name: string; text: string }>; returns: string | null; example: string; notes: string[] };
+/**
+ * The rest of a piece's call, in library/pieces/calls.json by entry id: its options, what it returns, a short example
+ * and notes; a world also its art slots (the pictures it is built from) and its camera stations.
+ */
+export type PieceCallDetail = {
+  options: Array<{ name: string; text: string }>; returns: string | null; example: string; notes: string[];
+  art?: Array<{ slot: string; text: string }>; stations?: Array<{ id: string; text: string }>;
+};
 /**
  * One catalog entry at any level. A recipe has a job (or is a build aid); a piece is a recipe that is runnable code;
  * a style entry is a style or a world.
@@ -401,8 +407,8 @@ export function listJobs(root = LIBRARY) {
 
 /**
  * How to call a piece, not prose: the line that loads it (with this install's absolute library path), the call, its
- * options, what it returns, a short example, the pieces it works with and its notes. The options, returns, example and
- * notes are read from pieces/calls.json (LESSONS 83). The piece's file and calls.json are read through the manifest,
+ * options (and a world's art and stations), what it returns, a short example, the pieces it works with and its notes. The
+ * options, art, stations, returns, example and notes are read from pieces/calls.json (LESSONS 83). The piece's file and calls.json are read through the manifest,
  * so a file that changed since the catalog was built is refused, never run.
  */
 export function pieceReply(r: ArsenalEntry, warning: string | null, catalog: ArsenalCatalog, root = LIBRARY): string {
@@ -420,7 +426,7 @@ export function pieceReply(r: ArsenalEntry, warning: string | null, catalog: Ars
   const load = `$.evalFile(File(${JSON.stringify(path.join(dir, "pcs-core.jsx"))})); ${[...others, call.load].map((n) => `PCS.need('${n}');`).join(" ")}`;
   const version = catalog.version;
   return [
-    `ae_arsenal piece ${r.id}@${r.revision} (${r.status}; recipe level, runnable code; renderer ${r.cost.renderer}; catalog ${version}; file library/pieces/${call.load}.jsx, readable with ae_library ${r.section.document})`,
+    `ae_arsenal piece ${r.id}@${r.revision} (${r.status}; ${r.level === "world" ? "world" : "recipe"} level, runnable code; renderer ${r.cost.renderer}; catalog ${version}; file library/pieces/${call.load}.jsx, readable with ae_library ${r.section.document})`,
     warning,
     `${r.name}: ${r.line}`,
     r.use_for ? `use it for: ${r.use_for}` : null,
@@ -430,6 +436,8 @@ export function pieceReply(r: ArsenalEntry, warning: string | null, catalog: Ars
     `  ${load}`,
     `call: ${call.signature}`,
     ...(call.options.length ? ["options:", ...call.options.map((o) => `  ${o.name}: ${o.text}`)] : []),
+    ...(call.art?.length ? ["art:", ...call.art.map((a) => `  ${a.slot}: ${a.text}`)] : []),
+    ...(call.stations?.length ? ["stations:", ...call.stations.map((st) => `  ${st.id}: ${st.text}`)] : []),
     call.returns ? `returns: ${call.returns}` : null,
     "example:",
     ...call.example.split("\n").map((l) => `  ${l}`),

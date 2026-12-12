@@ -761,7 +761,7 @@ test('pieces: the shipped calls.json holds the call detail of every shipped piec
   assert.deepEqual(Object.keys(calls), pieces.map((e) => e.id));
   for (const e of pieces) {
     assert.deepEqual(Object.keys(e.call), ['load', 'functions', 'signature'], e.id);
-    assert.deepEqual(Object.keys(calls[e.id]), ['options', 'returns', 'example', 'notes'], e.id);
+    assert.deepEqual(Object.keys(calls[e.id]), ['options', 'returns', 'example', 'notes', ...(e.level === 'world' ? ['art', 'stations'] : [])], e.id);
     assert.ok(calls[e.id].example.trim(), `${e.id} has an example`);
   }
   const manifest = JSON.parse(fs.readFileSync(path.join(lib, 'manifest.json'), 'utf8'));
@@ -806,6 +806,53 @@ test('pieces: the build refuses an unknown job or provides word, a works-with id
   assert.match(bad((t) => t.replace('piece: flip', 'piece: flop')), /says "piece: flop", but its file is flip\.jsx/);
   assert.match(bad((t) => t, false), /no proof scene at pieces\/proof\/flip\.jsx/);
   assert.throws(() => buildPieces([pieceOf('flip', PIECE_TEXT.replace('job: before-after', 'job: make-it-pop')), pieceOf('plate', PLATE_TEXT)]), /refused: .*make-it-pop/);
+});
+
+// A world is a piece too: a lit place a film happens in, with the art it is built from, its camera stations and a
+// measured cost. Its header says level: world; it ships as a world-level catalog entry, still runnable code.
+const WORLD_TEXT = PIECE_TEXT.replace(/^\/\/ piece: flip$/m, '// piece: yard').replace(/^\/\/ works with: .*\n/m, '').replace("PCS.need('plate');\n", '')
+  .replace('// provides: motion: flip', '// level: world\n// provides: environment: place; motion: flip\n// renderer: classic\n// cost: 0.15 s/frame, 408 frames at full size')
+  .replace('// returns: the layer', '// returns: the layer\n// art back-wall: the far wall, 1024 x 1024, opaque\n// art lamp: a cut-out lamp, transparent\n// station wide: the whole yard from the gate');
+const WORLD_VOCAB = { ...PIECE_VOCAB, environment: ['place'] };
+const buildWorld = (pieces) => {
+  const { dir, catalog } = fixture([{ slug: 'p', status: 'proven' }], { '01-p': 'x.png' });
+  try {
+    return buildArsenal({ catalog, jobs: JOBS, examples: EXAMPLES, draftsDir: dir, stills: { '01-p': Buffer.from('jpeg') }, creators: [],
+      levels: { ...levelsFor(catalog), provides: WORLD_VOCAB, styles: {} }, styles: [], styleDocs: {}, pieces });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+};
+
+test('worlds: a piece with level world is a world-level entry of kind piece, with its measured cost', () => {
+  const built = buildWorld([pieceOf('yard', WORLD_TEXT), pieceOf('flip', PIECE_TEXT.replace(/^\/\/ works with: .*\n/m, '').replace("PCS.need('plate');\n", ''))]);
+  const cat = JSON.parse(built.files.get('catalog.json'));
+  const yard = cat.entries.find((e) => e.id === 'piece-yard');
+  assert.equal(yard.level, 'world');
+  assert.equal(yard.kind, 'piece');
+  assert.deepEqual(yard.cost, { renderer: 'classic', seconds_per_frame: 0.15, measured: '408 frames at full size' });
+  assert.deepEqual(yard.provides, ['environment: place', 'motion: flip']);
+  assert.deepEqual(Object.keys(yard.call), ['load', 'functions', 'signature']);
+  // a piece without a level line stays a recipe, its cost the renderer alone
+  const flip = cat.entries.find((e) => e.id === 'piece-flip');
+  assert.equal(flip.level, 'recipe');
+  assert.deepEqual(flip.cost, { renderer: 'advanced-3d' });
+  assert.equal(JSON.parse(built.files.get('index.json')).counts.pieces, 2);
+});
+
+test('worlds: calls.json holds a world\'s art and stations beside its call; a recipe piece\'s record is as before', () => {
+  const built = buildWorld([pieceOf('yard', WORLD_TEXT), pieceOf('flip', PIECE_TEXT.replace(/^\/\/ works with: .*\n/m, '').replace("PCS.need('plate');\n", ''))]);
+  const calls = JSON.parse(built.pieceFiles.get('calls.json'));
+  assert.deepEqual(calls['piece-yard'].art, [{ slot: 'back-wall', text: 'the far wall, 1024 x 1024, opaque' }, { slot: 'lamp', text: 'a cut-out lamp, transparent' }]);
+  assert.deepEqual(calls['piece-yard'].stations, [{ id: 'wide', text: 'the whole yard from the gate' }]);
+  assert.deepEqual(Object.keys(calls['piece-flip']), ['options', 'returns', 'example', 'notes']);
+});
+
+test('worlds: the build refuses a level other than world or recipe, and a cost not written "<seconds> s/frame, <how measured>", naming the file', () => {
+  const bad = (text) => piecesProblems([pieceOf('yard', text)], { jobs: ['before-after', 'hand-over'], vocab: WORLD_VOCAB, ids: [] }).join('; ');
+  assert.equal(bad(WORLD_TEXT), '');
+  assert.equal(bad(WORLD_TEXT.replace('// level: world', '// level: recipe')), '');
+  assert.match(bad(WORLD_TEXT.replace('// level: world', '// level: film')), /piece yard\.jsx: level "film" is not world or recipe/);
+  assert.match(bad(WORLD_TEXT.replace('0.15 s/frame, 408 frames', 'quick')), /piece yard\.jsx: cost "quick at full size" is not "<seconds> s\/frame, <how measured>"/);
+  assert.throws(() => buildWorld([pieceOf('yard', WORLD_TEXT.replace('// level: world', '// level: film'))]), /refused: .*yard\.jsx: level "film"/);
 });
 
 test('pieces: the shipped folder reads clean, each with a proof scene, and the core is not a piece', () => {
