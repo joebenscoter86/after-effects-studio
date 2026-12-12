@@ -467,7 +467,7 @@ export function pieceData(data: string, root = LIBRARY): { head: string; block: 
     };
   }
   return {
-    head: `data: ${shown}, the place's own data${keys.length ? ` (its ${listWords(keys)})` : ""}, below the notes`,
+    head: `data: ${shown}, its own data file${keys.length ? ` (its ${listWords(keys)})` : ""}, below the notes`,
     block: ["", `data (${shown}):`, dataLayout(value)],
   };
 }

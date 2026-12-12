@@ -76,6 +76,8 @@ type Paint = (k: number, w: number, h: number) => Float64Array;
  * comp's width (default 1080; the height keeps the 9:16 shape).
  * `hiddenLost`: a capture with layers switched off writes its files but its
  * call fails as if After Effects took it and the answer never came back.
+ * `hiddenNotRestored`: such a capture reports that a layer's switch could not
+ * be put back, with this error.
  */
 function fakeAe(
   frames: number,
@@ -86,6 +88,7 @@ function fakeAe(
     calls?: EvalRequest[];
     width?: number;
     hiddenLost?: boolean;
+    hiddenNotRestored?: string;
     plan?: Record<string, unknown>;
   } = {},
 ): AeTransport {
@@ -159,7 +162,12 @@ function fakeAe(
             set: factor !== null && factor !== 1,
             restored: true,
           },
-          hidden: hide !== null ? { layers: hide, set: true, restored: true } : null,
+          hidden:
+            hide === null
+              ? null
+              : opts.hiddenNotRestored !== undefined
+                ? { layers: hide, set: true, restored: false, restoreError: opts.hiddenNotRestored }
+                : { layers: hide, set: true, restored: true },
           workingSpace: "None",
           bitsPerChannel: 8,
           projectFile: null,
@@ -297,6 +305,28 @@ describe("ae_check_comp: a wash over the frame", () => {
       fakeAe(10, (k, w, h) => place([10, 10, 11], k, w, h)),
     );
     expect(plain.res.tint.note).toBeUndefined();
+  });
+
+  it("a true black ground [0, 0, 0] is measured with no note about the 0 to 1 form", async () => {
+    const { res } = await check({ ground: [0, 0, 0] }, fakeAe(6, flatPlace));
+    expect(res.tint.checked).toBe(true);
+    expect(res.tint.note).toBeUndefined();
+  });
+
+  it("with a ground given, the missing-footage and colour-managed paths say tint was not checked, and why", async () => {
+    for (const plan of [
+      { missingFootage: [{ id: 9, name: "gone.png", path: "/no/gone.png" }] },
+      { workingSpace: "sRGB IEC61966-2.1", colorManagementSystem: 0 },
+    ]) {
+      const withGround = await check({ ground: GROUND }, fakeAe(6, flatPlace, { plan }));
+      expect(withGround.res.picture.checked).toBe(false);
+      expect(withGround.res.tint).toEqual({
+        checked: false,
+        reason: "the picture checks were not run (see `picture`)",
+      });
+      const without = await check({}, fakeAe(6, flatPlace, { plan }));
+      expect(without.res.tint).toEqual({ checked: false, reason: "no ground colour given" });
+    }
   });
 
   it("rejects a ground that is not an RGB triple 0 to 255", async () => {
@@ -822,6 +852,35 @@ describe("ae_check_comp: type under a caption", () => {
     expect(res.notes.some((n: string) => /not confirmed.*caption layers' eyes/.test(n))).toBe(true);
   });
 
+  it("a capture with the captions off that could not put a switch back says so in a note, naming the error", async () => {
+    const { res, isError } = await check(
+      { captions: { layers: ["Captions"] } },
+      fakeAe(30, flatPlace, {
+        structure: ONE_CAPTION,
+        hiddenNotRestored: "3 Captions: layer is locked",
+      }),
+    );
+    expect(isError).toBe(false);
+    expect(res.captions.checked).toBe(true);
+    const said = res.notes.filter((n: string) => /could not be put back/.test(n));
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatch(/3 Captions: layer is locked.*caption layers' eyes/);
+  });
+
+  it("every sample's busy is listed up to 300, and how many more were left out", async () => {
+    const at = Array.from({ length: 305 }, (_, i) => i);
+    const structure = withCaptions([
+      captionLayer("Captions", 3, [{ from: 0, to: 305, text: "the line", at }]),
+    ]);
+    const { res } = await check(
+      { captions: { layers: ["Captions"] }, maxFrames: 400, downsample: 8, sheet: false },
+      fakeAe(305, flatPlace, { structure }),
+    );
+    expect(res.captions.samples).toBe(305);
+    expect(res.captions.readings).toHaveLength(300);
+    expect(res.captions.readingsOmitted).toBe(5);
+  }, 60_000);
+
   it("a capture with the captions off that reports back adds no such note", async () => {
     const { res } = await check(
       { captions: { layers: ["Captions"] } },
@@ -1035,7 +1094,21 @@ describe("ae_check_comp: type too small", () => {
     };
     const { res } = await check({}, fakeAe(6, flatPlace, { structure }));
     expect(res.structure.reading.checked).toBe(true);
-    expect(res.notes.some((n: string) => /__mcp_reading__.*Main: layer locked/.test(n))).toBe(true);
+    // Once, in the report's notes; not again in the section.
+    expect(
+      res.notes.filter((n: string) => /__mcp_reading__.*Main: layer locked/.test(n)),
+    ).toHaveLength(1);
+    expect(res.structure.reading.notes).toBeUndefined();
+  });
+
+  it("findings past the list's cap say how many were left out", async () => {
+    const items = Array.from({ length: 23 }, (_, i) =>
+      readItem({ rest: `r${i}`, lineHeightPx: 20 }),
+    );
+    const { res } = await check({}, fakeAe(6, flatPlace, { structure: withReading(items) }));
+    expect(res.structure.reading.findings).toHaveLength(20);
+    expect(res.structure.reading.findingsOmitted).toBe(3);
+    expect(res.structure.reading.omitted).toBe(3);
   });
 
   it("a measuring null left behind is noted on the missing-footage and ICC-managed paths too", async () => {
@@ -1168,6 +1241,28 @@ describe("capture script: caption layers switched off", () => {
     ]);
     expect(out.hidden).toMatchObject({ set: true, restored: true });
     expect(comp.resolutionFactor).toEqual([1, 1]);
+  });
+
+  it("reports a switch it could not put back, names the layer and the error, and still puts the others back", () => {
+    const { comp, layers, seen } = mockComp();
+    // "Words" can be switched off, but switching it back on throws.
+    let wordsOn = true;
+    Object.defineProperty(layers[2], "enabled", {
+      get: () => wordsOn,
+      set: (v: boolean) => {
+        if (v) throw new Error("the layer is locked by another script");
+        wordsOn = v;
+      },
+    });
+    const out = run(captureJsx("Main", [0], ["/a/0.png"], 4, false, HIDE), comp, (p) => ({
+      fsName: p,
+    }));
+    expect(out.ok).toBe(true);
+    expect(seen).toEqual([[true, false, false]]);
+    expect(out.hidden).toMatchObject({ set: true, restored: false });
+    expect(out.hidden.restoreError).toMatch(/^3 Words: the layer is locked by another script$/);
+    // The caption layer went back on and locked as it was.
+    expect([layers[1].enabled, layers[1].locked]).toEqual([true, true]);
   });
 
   it("changes nothing when a layer is no longer the caption it was read as", () => {
@@ -1540,16 +1635,40 @@ describe("structure script: the page read at each rest", () => {
     });
   }
 
-  /** A layer in `outer` that shows `inner`, at `scale` percent, starting at `start` s. */
+  /** A 2D transform: anchor, position, scale (percent, both axes), rotation 0, opacity 100. */
+  function transform2D(anchor: number[], position: number[], scale: number) {
+    const v = (x: unknown) => ({ valueAtTime: () => x });
+    const props: Record<string, unknown> = {
+      "ADBE Anchor Point": v(anchor),
+      "ADBE Position": v(position),
+      "ADBE Scale": v([scale, scale, 100]),
+      "ADBE Rotate Z": v(0),
+      "ADBE Opacity": v(100),
+    };
+    return { property: (n: string) => props[n] };
+  }
+
+  /**
+   * A layer in `outer` that shows `inner`, at `scale` percent round the comp's middle, starting at `start` s; with
+   * `parent`, parented to it; `threeD` and `collapse` set those switches.
+   */
   function nest(
     outer: Record<string, any>,
     inner: Record<string, any>,
     scale: number,
     start = 0,
-    o: { enabled?: boolean; inPoint?: number; outPoint?: number } = {},
+    o: {
+      enabled?: boolean;
+      inPoint?: number;
+      outPoint?: number;
+      parent?: Record<string, any>;
+      threeD?: boolean;
+      collapse?: boolean;
+      anchor?: number[];
+      position?: number[];
+    } = {},
   ) {
-    const sc = { valueAtTime: () => [scale, scale, 100] };
-    const tr = { property: (n: string) => (n === "ADBE Scale" ? sc : undefined) };
+    const tr = transform2D(o.anchor ?? [540, 960], o.position ?? [540, 960], scale);
     return outer.add(
       Object.assign(new AVLayer(), {
         name: inner.name,
@@ -1560,9 +1679,28 @@ describe("structure script: the page read at each rest", () => {
         stretch: 100,
         numProperties: 0,
         source: inner,
+        parent: o.parent ?? null,
+        threeDLayer: o.threeD === true,
+        collapseTransformation: o.collapse === true,
         property: (n: string) => (n === "ADBE Transform Group" ? tr : undefined),
       }),
     );
+  }
+
+  /** A null in `outer` at `scale` percent, its anchor at (0, 0) and its position `position`: a parent for a nesting layer. */
+  function scaledNull(outer: Record<string, any>, scale: number, position: number[]) {
+    const tr = transform2D([0, 0], position, scale);
+    return outer.add({
+      name: "scale null",
+      enabled: true,
+      nullLayer: true,
+      inPoint: 0,
+      outPoint: 10,
+      numProperties: 0,
+      parent: null,
+      threeDLayer: false,
+      property: (n: string) => (n === "ADBE Transform Group" ? tr : undefined),
+    });
   }
 
   it("projects two points lineh apart down the page's middle at the rest's middle, and leaves the comp and project as found", () => {
@@ -2140,6 +2278,89 @@ describe("structure script: the page read at each rest", () => {
     expect(risen.reading.items[0].lineHeightPx).toBe(33);
     const s2 = risen.captions.layers[0].stretches[0].samples.find((x: any) => x.frame === 149);
     expect(s2.under.find((u: any) => u.layer === "rising page").lineHeightPx).toBe(33);
+  });
+
+  it("a place nested by a layer parented to a 50% null: both measures map the line through the whole chain and give one figure", () => {
+    const proj = mockProject();
+    const comp = mockComp("Reel", proj);
+    comp.add(captionText());
+    const place = mockComp("Place", proj);
+    place.add(camera([["rest far reads=page", 4.88, 0.2]]));
+    // Its lines 44 source px; the nesting layer is at 100 %, its parent null at 50 % round the frame's middle.
+    place.add(
+      thing("page", "page", { x: 240, y: 1240, w: 600, h: 400, comment: "place=stand lineh=44" }),
+    );
+    const half = scaledNull(comp, 50, [540, 960]);
+    nest(comp, place, 100, 0, { parent: half, position: [0, 0] });
+    const out = run(structureJsx("Reel", { ...OPTS, captions: ["Captions"] }), comp, proj);
+    expect(out.ok).toBe(true);
+    const sample = out.captions.layers[0].stretches[0].samples.find((x: any) => x.frame === 149);
+    const under = sample.under.find((u: any) => u.layer === "page");
+    expect(under).toMatchObject({ via: "Place", overlap: 0.75, lineHeightPx: 22 });
+    expect(under.box).toEqual({ x0: 390, y0: 1100, x1: 690, y1: 1300 });
+    expect(out.reading.items).toEqual([
+      {
+        layer: "page",
+        rest: "far",
+        place: "Place",
+        via: "Place",
+        at: 4.975,
+        lineh: 44,
+        scale: 0.5,
+        lineHeightPx: 22,
+      },
+    ]);
+    expect(place.numLayers).toBe(2);
+    expect(proj.solids.numItems).toBe(0);
+  });
+
+  it("a 3D nesting layer and a collapsed one: both measures list the place's page with the reason, and measure nothing", () => {
+    for (const [o, why] of [
+      [{ threeD: true }, "is 3D"],
+      [{ collapse: true }, "collapses transformations"],
+    ] as const) {
+      const proj = mockProject();
+      const comp = mockComp("Reel", proj);
+      comp.add(captionText());
+      const place = mockComp("Place", proj);
+      place.add(camera([["rest far reads=page", 4.88, 0.2]]));
+      place.add(
+        thing("page", "page", { x: 240, y: 1100, w: 600, h: 400, comment: "place=stand lineh=44" }),
+      );
+      nest(comp, place, 100, 0, o);
+      const out = run(structureJsx("Reel", { ...OPTS, captions: ["Captions"] }), comp, proj);
+      const sample = out.captions.layers[0].stretches[0].samples.find((x: any) => x.frame === 149);
+      expect(sample.under).toEqual([]);
+      expect(sample.notChecked).toEqual([
+        { layer: "page", via: "Place", reason: `its layer "Place" ${why}` },
+      ]);
+      expect(out.reading.items).toHaveLength(1);
+      expect(out.reading.items[0].lineHeightPx).toBeUndefined();
+      expect(out.reading.items[0].error).toMatch(new RegExp(`its layer "Place" in Reel ${why}`));
+      expect(place.reads).toEqual([]);
+    }
+  });
+
+  it("under a caption: a guide layer and a layer used as a track matte show nothing themselves and are not listed", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj);
+    comp.add(captionText());
+    comp.add(thing("text", "note", { x: 340, y: 1100, fontSize: 40 }));
+    comp.add(
+      Object.assign(thing("text", "guide note", { x: 340, y: 1100, fontSize: 40 }), {
+        guideLayer: true,
+      }),
+    );
+    comp.add(
+      Object.assign(thing("text", "matte note", { x: 340, y: 1100, fontSize: 40 }), {
+        isTrackMatte: true,
+      }),
+    );
+    const out = run(structureJsx("Main", UNDER_OPTS), comp, proj);
+    for (const x of samplesOf(out)) {
+      expect(x.under.map((u: any) => u.layer)).toEqual(["note"]);
+      expect(x.notChecked).toEqual([]);
+    }
   });
 
   it("a page whose rise mask shows nothing yet lies under no caption and is not measured at its rest", () => {

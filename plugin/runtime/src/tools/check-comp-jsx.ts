@@ -802,8 +802,10 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
         // Effects files with it, and a Solids folder made for it) is removed
         // in a finally, even when the measurement throws; the whole script is
         // one undo step (the transport's). The place is the checked comp or a comp laid in it
-        // (one level down: times are mapped to the checked comp and the
-        // height multiplied by that layer's y scale); a place deeper down is
+        // (one level down: times are mapped to the checked comp and the line's
+        // two ends through that layer's 2D transform, its parents included, as
+        // the caption measure maps them; a 3D, collapsed or time-remapped
+        // nesting layer is listed with the reason); a place deeper down is
         // listed, not measured. So is a rest the viewer never sees: its
         // middle outside the checked range, or a nested place whose layer is
         // switched off or not on at that time. A throw while reading one rest
@@ -840,24 +842,22 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
             }
             return out;
         }
-        // The layer that lays a place in the checked comp: its time map and its y scale.
+        // The layer that lays a place in the checked comp: its time map, and
+        // the layer itself (its 2D transform maps the place's points up).
         function _viaOf(NL) {
             var start = Number(AE.safeGet(function () { return NL.startTime; }, 0)) || 0;
             var stretch = Number(AE.safeGet(function () { return NL.stretch; }, 100));
             if (!(stretch === stretch)) stretch = 100;
             return {
                 name: String(AE.safeGet(function () { return NL.name; }, "?")),
+                layer: NL,
                 enabled: AE.safeGet(function () { return NL.enabled; }, true) !== false,
                 inPoint: Number(AE.safeGet(function () { return NL.inPoint; }, NaN)),
                 outPoint: Number(AE.safeGet(function () { return NL.outPoint; }, NaN)),
                 remapped: AE.safeGet(function () { return NL.timeRemapEnabled; }, false) === true,
                 map: _mapper(start, stretch),
                 // The other way: a time in the checked comp to the nested comp's time.
-                unmap: function (t) { return stretch === 0 ? start : (t - start) * 100 / stretch; },
-                scale: function (t) {
-                    var sc = AE.safeGet(function () { return NL.property("ADBE Transform Group").property("ADBE Scale").valueAtTime(t, false); }, null);
-                    return sc && sc.length >= 2 ? Math.abs(sc[1]) / 100 : null;
-                }
+                unmap: function (t) { return stretch === 0 ? start : (t - start) * 100 / stretch; }
             };
         }
         // One rest's item: measured, or listed with the reason it was not
@@ -888,6 +888,10 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
             var tc = _restAt(r, via);
             var item = { layer: r.reads, rest: r.id, place: P.name, via: via ? via.name : null, at: _r6(tc) };
             if (via && via.remapped) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " has time remapping: when the rest is seen there is not worked out"; return item; }
+            // As the caption measure: a 3D or collapsed nesting layer draws the place through the checked comp's own
+            // camera, which a 2D mapping does not follow.
+            if (via && AE.safeGet(function () { return via.layer.threeDLayer; }, false)) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " is 3D: its line is not mapped to the checked comp"; return item; }
+            if (via && AE.safeGet(function () { return via.layer.collapseTransformation; }, false)) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " collapses transformations: its line is not mapped to the checked comp"; return item; }
             // A rest the viewer never sees in the checked range is listed, not measured.
             if (via && !via.enabled) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " is switched off: the rest is not seen"; return item; }
             // A layer stretched backwards may report its in point after its out point: take the smaller and the larger.
@@ -913,11 +917,6 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
             var lh = _linehOf(TL);
             if (lh === null) { item.error = "its comment has no lineh= word (the height of one of its lines, source pixels)"; return item; }
             item.lineh = lh;
-            var sc = 1;
-            if (via) {
-                sc = via.scale(tc);
-                if (sc === null) { item.error = 'the scale of its layer "' + via.name + '" in ' + comp.name + " could not be read"; return item; }
-            }
             var tp = via ? via.unmap(tc) : tc;
             var three = AE.safeGet(function () { return TL.threeDLayer; }, false) === true;
             var got = null;
@@ -928,8 +927,17 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
                 return item;
             }
             if (got.error) { item.error = got.error; return item; }
-            item.scale = _r6(sc);
-            item.lineHeightPx = _r1(got.line * sc);
+            // One level down: the line's two ends through the nesting layer's 2D transform, its parents included.
+            var line = got.line;
+            if (via) {
+                var a0 = _toComp2D(via.layer, got.ends[0], tc);
+                var a1 = _toComp2D(via.layer, got.ends[1], tc);
+                if (a0 === null || a1 === null) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " has a 3D parent: its line is not mapped to the checked comp"; return item; }
+                line = Math.sqrt((a1[0] - a0[0]) * (a1[0] - a0[0]) + (a1[1] - a0[1]) * (a1[1] - a0[1]));
+            }
+            // scale: what the nesting took the line by (1 in the checked comp itself)
+            item.scale = _r6(got.line > 0 ? line / got.line : 1);
+            item.lineHeightPx = _r1(line);
             return item;
         }
         if (_o.reading) {
@@ -966,7 +974,7 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
         // lineh= (a page a place stands up), and, through a comp layer, the
         // text layers its comp holds (the union of their own boxes, so a
         // page's margins do not count). At each sample time where a thing is
-        // visible (eye on, inside its in and out points, opacity above 0;
+        // visible (not a guide layer or a track matte, eye on, inside its in and out points, opacity above 0;
         // through its nesting layer, that layer too), its source rect's
         // corners and two points one line apart down its middle are read in
         // its comp by a transient 3D null with a toComp expression (one
@@ -1081,7 +1089,11 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
             if (/(?:^|\\s)lineh=[0-9]/.test(c)) return "page";
             return null;
         }
+        // Seen in the picture: not a guide layer (it never renders) nor a layer used as a track matte (it shows
+        // nothing itself), its eye on, inside its in and out points, its opacity above 0.
         function _visibleOn(L, t) {
+            if (AE.safeGet(function () { return L.guideLayer; }, false) === true) return false;
+            if (AE.safeGet(function () { return L.isTrackMatte; }, false) === true) return false;
             if (AE.safeGet(function () { return L.enabled; }, true) === false) return false;
             return AE.safeGet(function () { return _visibleAt(L, t); }, false) === true;
         }

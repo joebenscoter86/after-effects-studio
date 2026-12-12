@@ -4,7 +4,6 @@ import { type PlanPayload } from "./check-comp-shared.js";
 /** What the caption measure reads of the tool's arguments. */
 export interface CaptionArgs {
     compNameOrId: string | number;
-    downsample?: number;
     colorManaged?: "auto" | "off";
     settleTimeoutMs?: number;
     captions?: {
@@ -85,6 +84,8 @@ export declare function measureCaptions(transport: AeTransport, args: CaptionArg
     overlapAbove: number;
     lineHeightBelow: number;
     chunkFrames: number;
+    /** The capture's downsample factor, as the tool resolved it (default 4). */
+    downsample: number;
     stallMs?: number;
 }): Promise<{
     section: Record<string, unknown>;

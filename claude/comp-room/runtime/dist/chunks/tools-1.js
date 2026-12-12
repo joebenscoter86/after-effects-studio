@@ -892,8 +892,10 @@ function structureJsx(compNameOrId, o) {
         // Effects files with it, and a Solids folder made for it) is removed
         // in a finally, even when the measurement throws; the whole script is
         // one undo step (the transport's). The place is the checked comp or a comp laid in it
-        // (one level down: times are mapped to the checked comp and the
-        // height multiplied by that layer's y scale); a place deeper down is
+        // (one level down: times are mapped to the checked comp and the line's
+        // two ends through that layer's 2D transform, its parents included, as
+        // the caption measure maps them; a 3D, collapsed or time-remapped
+        // nesting layer is listed with the reason); a place deeper down is
         // listed, not measured. So is a rest the viewer never sees: its
         // middle outside the checked range, or a nested place whose layer is
         // switched off or not on at that time. A throw while reading one rest
@@ -930,24 +932,22 @@ function structureJsx(compNameOrId, o) {
             }
             return out;
         }
-        // The layer that lays a place in the checked comp: its time map and its y scale.
+        // The layer that lays a place in the checked comp: its time map, and
+        // the layer itself (its 2D transform maps the place's points up).
         function _viaOf(NL) {
             var start = Number(AE.safeGet(function () { return NL.startTime; }, 0)) || 0;
             var stretch = Number(AE.safeGet(function () { return NL.stretch; }, 100));
             if (!(stretch === stretch)) stretch = 100;
             return {
                 name: String(AE.safeGet(function () { return NL.name; }, "?")),
+                layer: NL,
                 enabled: AE.safeGet(function () { return NL.enabled; }, true) !== false,
                 inPoint: Number(AE.safeGet(function () { return NL.inPoint; }, NaN)),
                 outPoint: Number(AE.safeGet(function () { return NL.outPoint; }, NaN)),
                 remapped: AE.safeGet(function () { return NL.timeRemapEnabled; }, false) === true,
                 map: _mapper(start, stretch),
                 // The other way: a time in the checked comp to the nested comp's time.
-                unmap: function (t) { return stretch === 0 ? start : (t - start) * 100 / stretch; },
-                scale: function (t) {
-                    var sc = AE.safeGet(function () { return NL.property("ADBE Transform Group").property("ADBE Scale").valueAtTime(t, false); }, null);
-                    return sc && sc.length >= 2 ? Math.abs(sc[1]) / 100 : null;
-                }
+                unmap: function (t) { return stretch === 0 ? start : (t - start) * 100 / stretch; }
             };
         }
         // One rest's item: measured, or listed with the reason it was not
@@ -978,6 +978,10 @@ function structureJsx(compNameOrId, o) {
             var tc = _restAt(r, via);
             var item = { layer: r.reads, rest: r.id, place: P.name, via: via ? via.name : null, at: _r6(tc) };
             if (via && via.remapped) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " has time remapping: when the rest is seen there is not worked out"; return item; }
+            // As the caption measure: a 3D or collapsed nesting layer draws the place through the checked comp's own
+            // camera, which a 2D mapping does not follow.
+            if (via && AE.safeGet(function () { return via.layer.threeDLayer; }, false)) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " is 3D: its line is not mapped to the checked comp"; return item; }
+            if (via && AE.safeGet(function () { return via.layer.collapseTransformation; }, false)) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " collapses transformations: its line is not mapped to the checked comp"; return item; }
             // A rest the viewer never sees in the checked range is listed, not measured.
             if (via && !via.enabled) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " is switched off: the rest is not seen"; return item; }
             // A layer stretched backwards may report its in point after its out point: take the smaller and the larger.
@@ -1003,11 +1007,6 @@ function structureJsx(compNameOrId, o) {
             var lh = _linehOf(TL);
             if (lh === null) { item.error = "its comment has no lineh= word (the height of one of its lines, source pixels)"; return item; }
             item.lineh = lh;
-            var sc = 1;
-            if (via) {
-                sc = via.scale(tc);
-                if (sc === null) { item.error = 'the scale of its layer "' + via.name + '" in ' + comp.name + " could not be read"; return item; }
-            }
             var tp = via ? via.unmap(tc) : tc;
             var three = AE.safeGet(function () { return TL.threeDLayer; }, false) === true;
             var got = null;
@@ -1018,8 +1017,17 @@ function structureJsx(compNameOrId, o) {
                 return item;
             }
             if (got.error) { item.error = got.error; return item; }
-            item.scale = _r6(sc);
-            item.lineHeightPx = _r1(got.line * sc);
+            // One level down: the line's two ends through the nesting layer's 2D transform, its parents included.
+            var line = got.line;
+            if (via) {
+                var a0 = _toComp2D(via.layer, got.ends[0], tc);
+                var a1 = _toComp2D(via.layer, got.ends[1], tc);
+                if (a0 === null || a1 === null) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " has a 3D parent: its line is not mapped to the checked comp"; return item; }
+                line = Math.sqrt((a1[0] - a0[0]) * (a1[0] - a0[0]) + (a1[1] - a0[1]) * (a1[1] - a0[1]));
+            }
+            // scale: what the nesting took the line by (1 in the checked comp itself)
+            item.scale = _r6(got.line > 0 ? line / got.line : 1);
+            item.lineHeightPx = _r1(line);
             return item;
         }
         if (_o.reading) {
@@ -1056,7 +1064,7 @@ function structureJsx(compNameOrId, o) {
         // lineh= (a page a place stands up), and, through a comp layer, the
         // text layers its comp holds (the union of their own boxes, so a
         // page's margins do not count). At each sample time where a thing is
-        // visible (eye on, inside its in and out points, opacity above 0;
+        // visible (not a guide layer or a track matte, eye on, inside its in and out points, opacity above 0;
         // through its nesting layer, that layer too), its source rect's
         // corners and two points one line apart down its middle are read in
         // its comp by a transient 3D null with a toComp expression (one
@@ -1171,7 +1179,11 @@ function structureJsx(compNameOrId, o) {
             if (/(?:^|\\s)lineh=[0-9]/.test(c)) return "page";
             return null;
         }
+        // Seen in the picture: not a guide layer (it never renders) nor a layer used as a track matte (it shows
+        // nothing itself), its eye on, inside its in and out points, its opacity above 0.
         function _visibleOn(L, t) {
+            if (AE.safeGet(function () { return L.guideLayer; }, false) === true) return false;
+            if (AE.safeGet(function () { return L.isTrackMatte; }, false) === true) return false;
             if (AE.safeGet(function () { return L.enabled; }, true) === false) return false;
             return AE.safeGet(function () { return _visibleAt(L, t); }, false) === true;
         }
@@ -1652,7 +1664,7 @@ async function measureCaptions(transport, args, plan, layers, ctx) {
 	let captureError = null;
 	if (frames.length > 0) {
 		const source = aeFrameSource(transport, args.compNameOrId, {
-			factor: args.downsample ?? 4,
+			factor: ctx.downsample,
 			tryOcio: args.colorManaged !== "off",
 			settleTimeoutMs: args.settleTimeoutMs,
 			stallMs: ctx.stallMs,
@@ -1774,6 +1786,7 @@ async function measureCaptions(transport, args, plan, layers, ctx) {
 			texture: texture.slice(0, 20),
 			...texture.length > 20 ? { textureOmitted: texture.length - 20 } : {},
 			readings: readings.slice(0, READINGS_CAP),
+			...readings.length > READINGS_CAP ? { readingsOmitted: readings.length - READINGS_CAP } : {},
 			...tooSmall.size > 0 ? { tooSmall: [...tooSmall.values()].slice(0, 20) } : {},
 			...notChecked.size > 0 ? { notChecked: [...notChecked.values()].slice(0, 20) } : {},
 			skipped: skipped.slice(0, 20),
@@ -1863,7 +1876,7 @@ function readingSection(payload, o) {
 			items: items.slice(0, 20),
 			...items.length > 20 ? { omitted: items.length - 20 } : {},
 			findings: findings.slice(0, 20),
-			...notes.length > 0 ? { notes } : {}
+			...findings.length > 20 ? { findingsOmitted: findings.length - 20 } : {}
 		},
 		notes
 	};
@@ -1926,6 +1939,15 @@ function countBy(items, kindOf) {
 	const out = {};
 	for (const it of items) out[kindOf(it)] = (out[kindOf(it)] ?? 0) + 1;
 	return out;
+}
+function tintNotMeasured(args) {
+	return args.ground ? {
+		checked: false,
+		reason: "the picture checks were not run (see `picture`)"
+	} : {
+		checked: false,
+		reason: "no ground colour given"
+	};
 }
 function sampled(first, end, every) {
 	const out = [];
@@ -2021,6 +2043,7 @@ async function checkComp(args, transport) {
 		const ran = await runStructure(args, transport, plan, first, end, fd, [], place);
 		report.structure = ran.report;
 		report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
+		report.tint = tintNotMeasured(args);
 		report.next = null;
 		report.timings = { totalSeconds: r3((performance.now() - started) / 1e3) };
 		report.notes = [...notes, ...ran.notes];
@@ -2034,6 +2057,7 @@ async function checkComp(args, transport) {
 		const ran = await runStructure(args, transport, plan, first, end, fd, [], place);
 		report.structure = ran.report;
 		report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
+		report.tint = tintNotMeasured(args);
 		report.next = null;
 		report.timings = { totalSeconds: r3((performance.now() - started) / 1e3) };
 		report.notes = [...notes, ...ran.notes];
@@ -2207,16 +2231,13 @@ async function checkComp(args, transport) {
 			frames: owned.length,
 			of: all.length
 		} : null)
-	} : {
-		checked: false,
-		reason: "no ground colour given"
-	};
+	} : tintNotMeasured(args);
 	const cast = report.tint.cast;
 	if (cast?.over === true) {
 		const over = owned.length < all.length ? `over this call's frames ${ownedFrom} to ${ownedTo} (${owned.length} of the range's ${all.length} frames; the other calls judge their own)` : "over the whole checked range";
 		notes.push(`a colour cast ${over}: the median over its frames of each frame's chroma over luma above its shadows is ${cast.median}, over castAbove ${t.castAbove} (a grade or wash that tints every frame, which the darkest fifth alone may not show; a place whose own materials are strongly coloured reads higher, and a style that asks for the grade is legitimate)`);
 	}
-	if (args.ground && args.ground.every((v) => v <= 1)) report.tint.note = `the ground colour ${JSON.stringify(args.ground)} looks like the style block's 0 to 1 form (every value at or below 1), so the shadows were measured against near-black: \`ground\` is 0 to 255, multiply each value by 255 (the house's 0.063, 0.063, 0.071 is [16, 16, 18])`;
+	if (args.ground && args.ground.every((v) => v <= 1) && args.ground.some((v) => v > 0)) report.tint.note = `the ground colour ${JSON.stringify(args.ground)} looks like the style block's 0 to 1 form (every value at or below 1), so the shadows were measured against near-black: \`ground\` is 0 to 255, multiply each value by 255 (the house's 0.063, 0.063, 0.071 is [16, 16, 18])`;
 	notes.push(...findings?.notes ?? []);
 	let structureSeconds = 0;
 	let structure = null;
@@ -2249,6 +2270,7 @@ async function checkComp(args, transport) {
 			overlapAbove: t.overlapAbove,
 			lineHeightBelow: t.lineHeightBelow,
 			chunkFrames,
+			downsample,
 			stallMs: args.stallTimeoutMs
 		});
 		captionsSeconds = (performance.now() - c0) / 1e3;
@@ -2616,7 +2638,7 @@ function init_check_comp() {
 			chunkFrames: number().int().min(1).max(300).optional().describe("Frames per After Effects script (default 100). A script returns as soon as it has asked for the frames; the files arrive over the following seconds. The next chunk is asked for only once every capture of this one has finished, so After Effects never holds more than one chunk in its queue."),
 			thresholds: thresholdsSchema,
 			ground: array(number()).optional().describe("The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past tintAbove are a tinted stretch: a colour cast over the shadows. Over the whole range, `tint.cast` gives the median of each frame's chroma over luma above its shadows (warm or cool alike; near-black frames left out), judged against castAbove: a cast that leaves the shadows alone, reported as one note, not a stretch. Each call judges its own frames (with `median` and `frames`; `scope` says which, of how many, when maxFrames split the range): when the cast matters, give a maxFrames that covers the range. Without it the measure is skipped: `tint.checked` is false and `tint.reason` says why. A ground whose three values are all at or below 1 is still measured, with `tint.note` saying it looks like the 0 to 1 form."),
-			captions: object$1({ layers: array(string$1().min(1)).min(1).describe("Names of the burned-in caption layers in the checked comp (top-level layers; the first of each name).") }).optional().describe("Type under a caption: for each caption layer and each stretch it is on screen with one source text (clipped to the range and to opacity above 0), three samples (two frames after it appears, its middle, two frames before it goes; a stretch under five frames once, at its middle) are captured with every caption layer switched off (one undo step, every switch put back, even when the capture fails), and the picture inside the caption's box (from the structure read, scaled to the capture) is measured: `busy`, the mean luma step between neighbouring pixels, 0 to 255. Busy alone cannot tell type from fine texture (contour lines, columns), so the structure read also finds the readable things under each sample: text layers, layers whose comment carries lineh= (a page a place stands up), and the text layers of a comp laid in the checked comp, other than the captions, visible then; their on-screen boxes (of what shows of them then: a page's grow or rise mask cuts it) are projected through the camera by a temporary null (one level down, through the nesting layer's 2D transform). A sample busier than busyAbove is a finding when such a thing covers more than overlapAbove of the caption's box and its lines (lineh=, or a text layer's font size, on screen) are not under lineHeightBelow; busier with nothing readable under it is listed in `texture`, not as a finding. Text baked into an image or footage is not seen as type, and a readable thing hidden behind a nearer opaque layer still counts as under the caption. Reported as `captions` { checked, busyAbove, overlapAbove, samples, findings [{ layer, text, at, box, busy, over, via?, overlap }], texture [{ layer, text, at, box, busy, texture }], readings [{ layer, frame, busy, over? }] (every sample), tooSmall [{ layer, via, lineHeightPx, at, samples }] (at: the frame of its smallest sample), notChecked [{ layer, via, reason, samples }], skipped [{ layer, reason }] }; a layer not found, with no readable bounds, or a box under 8 px in the capture lands in skipped. Measured on the call that reaches the end of the range, with the structure checks; not in read-only mode (`captions.checked` false and `captions.reason` say why)."),
+			captions: object$1({ layers: array(string$1().min(1)).min(1).describe("Names of the burned-in caption layers in the checked comp (top-level layers; the first of each name).") }).optional().describe("Type under a caption: for each caption layer and each stretch it is on screen with one source text (clipped to the range and to opacity above 0), three samples (two frames after it appears, its middle, two frames before it goes; a stretch under five frames once, at its middle) are captured with every caption layer switched off (each capture chunk its own undo step, every switch put back, even when the capture fails), and the picture inside the caption's box (from the structure read, scaled to the capture) is measured: `busy`, the mean luma step between neighbouring pixels, 0 to 255. Busy alone cannot tell type from fine texture (contour lines, columns), so the structure read also finds the readable things under each sample: text layers, layers whose comment carries lineh= (a page a place stands up), and the text layers of a comp laid in the checked comp, other than the captions, visible then (eye on, inside its in and out points, its layer opacity above 0: a text animator's opacity is not counted; not a guide layer or a track matte); their on-screen boxes (of what shows of them then: a page's grow or rise mask cuts it) are projected through the camera by a temporary null (one level down, through the nesting layer's 2D transform). A sample busier than busyAbove is a finding when such a thing covers more than overlapAbove of the caption's box and its lines (lineh=, or a text layer's font size, on screen) are not under lineHeightBelow; busier with nothing readable under it is listed in `texture`, not as a finding. Text baked into an image or footage is not seen as type, and a readable thing hidden behind a nearer opaque layer still counts as under the caption. Reported as `captions` { checked, busyAbove, overlapAbove, samples, findings [{ layer, text, at, box, busy, over, via?, overlap }], texture [{ layer, text, at, box, busy, texture }], readings [{ layer, frame, busy, over? }] (every sample), tooSmall [{ layer, via, lineHeightPx, at, samples }] (at: the frame of its smallest sample), notChecked [{ layer, via, reason, samples }], skipped [{ layer, reason }] }; a layer not found, with no readable bounds, or a box under 8 px in the capture lands in skipped. Measured on the call that reaches the end of the range, with the structure checks; not in read-only mode (`captions.checked` false and `captions.reason` say why)."),
 			safeArea: object$1({
 				percent: number().min(0).max(45).optional().describe("Inset on each side, as a percent of the frame's width (left/right) and height (top/bottom)."),
 				px: number().min(0).optional().describe("Inset on each side, comp pixels.")
@@ -4467,7 +4489,7 @@ function pieceData(data, root = LIBRARY) {
 		]
 	};
 	return {
-		head: `data: ${shown}, the place's own data${keys.length ? ` (its ${listWords(keys)})` : ""}, below the notes`,
+		head: `data: ${shown}, its own data file${keys.length ? ` (its ${listWords(keys)})` : ""}, below the notes`,
 		block: [
 			"",
 			`data (${shown}):`,

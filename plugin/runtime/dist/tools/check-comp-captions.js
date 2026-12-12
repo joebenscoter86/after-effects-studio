@@ -130,7 +130,7 @@ export async function measureCaptions(transport, args, plan, layers, ctx) {
     let captureError = null;
     if (frames.length > 0) {
         const source = aeFrameSource(transport, args.compNameOrId, {
-            factor: args.downsample ?? 4,
+            factor: ctx.downsample,
             tryOcio: args.colorManaged !== "off",
             settleTimeoutMs: args.settleTimeoutMs,
             stallMs: ctx.stallMs,
@@ -251,6 +251,7 @@ export async function measureCaptions(transport, args, plan, layers, ctx) {
             texture: texture.slice(0, LIST_CAP),
             ...(texture.length > LIST_CAP ? { textureOmitted: texture.length - LIST_CAP } : {}),
             readings: readings.slice(0, READINGS_CAP),
+            ...(readings.length > READINGS_CAP ? { readingsOmitted: readings.length - READINGS_CAP } : {}),
             ...(tooSmall.size > 0 ? { tooSmall: [...tooSmall.values()].slice(0, LIST_CAP) } : {}),
             ...(notChecked.size > 0 ? { notChecked: [...notChecked.values()].slice(0, LIST_CAP) } : {}),
             skipped: skipped.slice(0, LIST_CAP),

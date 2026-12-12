@@ -24,7 +24,8 @@ export function readingNotMeasured(readOnly, reason) {
 }
 /**
  * `structure.reading` from the structure script's payload, and the notes it
- * adds (a measuring null left behind). `comp` is the checked comp: every
+ * adds (a measuring null left behind), which go in the report's own notes
+ * once, not in the section too. `comp` is the checked comp: every
  * height is in its pixels.
  */
 export function readingSection(payload, o) {
@@ -68,7 +69,7 @@ export function readingSection(payload, o) {
             items: items.slice(0, LIST_CAP),
             ...(items.length > LIST_CAP ? { omitted: items.length - LIST_CAP } : {}),
             findings: findings.slice(0, LIST_CAP),
-            ...(notes.length > 0 ? { notes } : {}),
+            ...(findings.length > LIST_CAP ? { findingsOmitted: findings.length - LIST_CAP } : {}),
         },
         notes,
     };

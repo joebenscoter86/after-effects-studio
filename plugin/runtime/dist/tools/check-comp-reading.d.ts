@@ -33,7 +33,8 @@ export declare function scaledLineHeightFloor(width: number): number;
 export declare function readingNotMeasured(readOnly: boolean, reason: string): Record<string, unknown>;
 /**
  * `structure.reading` from the structure script's payload, and the notes it
- * adds (a measuring null left behind). `comp` is the checked comp: every
+ * adds (a measuring null left behind), which go in the report's own notes
+ * once, not in the section too. `comp` is the checked comp: every
  * height is in its pixels.
  */
 export declare function readingSection(payload: ReadingPayload | undefined, o: {

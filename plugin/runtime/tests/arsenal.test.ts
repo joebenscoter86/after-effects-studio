@@ -897,7 +897,7 @@ describe("ae_arsenal with pieces", () => {
     it("get on the example place carries its data after the call lines, and one head line says so", async () => {
       const t = text(await call({ action: "get", id: "piece-place-table" }));
       const lines = t.split("\n");
-      const head = lines.findIndex((l) => /^data: pieces\/places\/table\.json, the place's own data \(its id, title, setting, slots and stations\), below the notes$/.test(l));
+      const head = lines.findIndex((l) => /^data: pieces\/places\/table\.json, its own data file \(its id, title, setting, slots and stations\), below the notes$/.test(l));
       expect(head, t).toBeGreaterThan(0);
       expect(head).toBeLessThan(lines.findIndex((l) => l.startsWith("load (")));
       // the call lines first: the data comes after the last note
@@ -926,7 +926,7 @@ describe("ae_arsenal with pieces", () => {
 
     it("a small file is printed whole as JSON, after the notes", () => withRoot({ "places/yard.json": '{"id":"yard","stations":{"wide":{"eye":[0,-400,200]}}}' }, (root) => {
       const t = reply(root, "places/yard.json");
-      expect(t).toMatch(/^data: pieces\/places\/yard\.json, the place's own data \(its id and stations\), below the notes$/m);
+      expect(t).toMatch(/^data: pieces\/places\/yard\.json, its own data file \(its id and stations\), below the notes$/m);
       expect(t.trimEnd().endsWith("}")).toBe(true);
       expect(dataBlock(t)).toEqual({ id: "yard", stations: { wide: { eye: [0, -400, 200] } } });
     }));

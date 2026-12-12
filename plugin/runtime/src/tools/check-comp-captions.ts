@@ -27,7 +27,6 @@ import {
 /** What the caption measure reads of the tool's arguments. */
 export interface CaptionArgs {
   compNameOrId: string | number;
-  downsample?: number;
   colorManaged?: "auto" | "off";
   settleTimeoutMs?: number;
   captions?: { layers: string[] };
@@ -132,6 +131,8 @@ export async function measureCaptions(
     overlapAbove: number;
     lineHeightBelow: number;
     chunkFrames: number;
+    /** The capture's downsample factor, as the tool resolved it (default 4). */
+    downsample: number;
     stallMs?: number;
   },
 ): Promise<{ section: Record<string, unknown>; outstanding: string[]; notes: string[] }> {
@@ -258,7 +259,7 @@ export async function measureCaptions(
   let captureError: string | null = null;
   if (frames.length > 0) {
     const source = aeFrameSource(transport, args.compNameOrId, {
-      factor: args.downsample ?? 4,
+      factor: ctx.downsample,
       tryOcio: args.colorManaged !== "off",
       settleTimeoutMs: args.settleTimeoutMs,
       stallMs: ctx.stallMs,
@@ -385,6 +386,9 @@ export async function measureCaptions(
       texture: texture.slice(0, LIST_CAP),
       ...(texture.length > LIST_CAP ? { textureOmitted: texture.length - LIST_CAP } : {}),
       readings: readings.slice(0, READINGS_CAP),
+      ...(readings.length > READINGS_CAP
+        ? { readingsOmitted: readings.length - READINGS_CAP }
+        : {}),
       ...(tooSmall.size > 0 ? { tooSmall: [...tooSmall.values()].slice(0, LIST_CAP) } : {}),
       ...(notChecked.size > 0 ? { notChecked: [...notChecked.values()].slice(0, LIST_CAP) } : {}),
       skipped: skipped.slice(0, LIST_CAP),

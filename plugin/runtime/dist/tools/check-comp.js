@@ -206,11 +206,11 @@ const CHECK_COMP_SHAPE = {
         .optional()
         .describe("Type under a caption: for each caption layer and each stretch it is on screen with one source text (clipped to the range and to " +
         "opacity above 0), three samples (two frames after it appears, its middle, two frames before it goes; a stretch under five frames " +
-        "once, at its middle) are captured with every caption layer switched off (one undo step, every switch put back, even when the " +
+        "once, at its middle) are captured with every caption layer switched off (each capture chunk its own undo step, every switch put back, even when the " +
         "capture fails), and the picture inside the caption's box (from the structure read, scaled to the capture) is measured: `busy`, " +
         "the mean luma step between neighbouring pixels, 0 to 255. Busy alone cannot tell type from fine texture (contour lines, columns), so the structure " +
         "read also finds the readable things under each sample: text layers, layers whose comment carries lineh= (a page a place stands up), and the text layers " +
-        "of a comp laid in the checked comp, other than the captions, visible then; their on-screen boxes (of what shows of them then: a page's grow or rise mask cuts it) are projected through the camera by a temporary null " +
+        "of a comp laid in the checked comp, other than the captions, visible then (eye on, inside its in and out points, its layer opacity above 0: a text animator's opacity is not counted; not a guide layer or a track matte); their on-screen boxes (of what shows of them then: a page's grow or rise mask cuts it) are projected through the camera by a temporary null " +
         "(one level down, through the nesting layer's 2D transform). A sample busier than busyAbove is a finding when such a thing covers more than overlapAbove " +
         "of the caption's box and its lines (lineh=, or a text layer's font size, on screen) are not under lineHeightBelow; busier with nothing readable under it " +
         "is listed in `texture`, not as a finding. Text baked into an image or footage is not seen as type, and a readable thing hidden behind a nearer opaque layer still counts as under the caption. Reported as `captions` { checked, busyAbove, overlapAbove, samples, " +
@@ -363,6 +363,12 @@ export const checkCompTool = defineTool({
         return checkComp(args, transport);
     },
 });
+/** The tint section when the shadows are not measured: no ground given, or the picture checks not run. */
+function tintNotMeasured(args) {
+    return args.ground
+        ? { checked: false, reason: "the picture checks were not run (see `picture`)" }
+        : { checked: false, reason: "no ground colour given" };
+}
 /** The frames of the range, from frame `first` (inclusive) to `end` (exclusive), every `every`. */
 function sampled(first, end, every) {
     const out = [];
@@ -466,6 +472,7 @@ async function checkComp(args, transport) {
         const ran = await runStructure(args, transport, plan, first, end, fd, [], place);
         report.structure = ran.report;
         report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
+        report.tint = tintNotMeasured(args);
         report.next = null;
         report.timings = { totalSeconds: r3((performance.now() - started) / 1000) };
         report.notes = [...notes, ...ran.notes];
@@ -484,6 +491,7 @@ async function checkComp(args, transport) {
         const ran = await runStructure(args, transport, plan, first, end, fd, [], place);
         report.structure = ran.report;
         report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
+        report.tint = tintNotMeasured(args);
         report.next = null;
         report.timings = { totalSeconds: r3((performance.now() - started) / 1000) };
         report.notes = [...notes, ...ran.notes];
@@ -651,7 +659,7 @@ async function checkComp(args, transport) {
             max: findings?.extremes?.shadowTint ?? null,
             cast: castSection(findings?.extremes?.cast, t.castAbove, owned.length < all.length ? { from: ownedFrom, to: ownedTo, frames: owned.length, of: all.length } : null),
         }
-        : { checked: false, reason: "no ground colour given" };
+        : tintNotMeasured(args);
     const cast = report.tint.cast;
     if (cast?.over === true) {
         const over = owned.length < all.length
@@ -660,7 +668,8 @@ async function checkComp(args, transport) {
         notes.push(`a colour cast ${over}: the median over its frames of each frame's chroma over luma above its shadows is ${cast.median}, over castAbove ${t.castAbove} ` +
             "(a grade or wash that tints every frame, which the darkest fifth alone may not show; a place whose own materials are strongly coloured reads higher, and a style that asks for the grade is legitimate)");
     }
-    if (args.ground && args.ground.every((v) => v <= 1)) {
+    // All at or below 1 and not all 0: a true black ground [0, 0, 0] is 0 to 255 too.
+    if (args.ground && args.ground.every((v) => v <= 1) && args.ground.some((v) => v > 0)) {
         report.tint.note =
             `the ground colour ${JSON.stringify(args.ground)} looks like the style block's 0 to 1 form (every value at or below 1), so the shadows were measured against near-black: \`ground\` is 0 to 255, multiply each value by 255 (the house's 0.063, 0.063, 0.071 is [16, 16, 18])`;
     }
@@ -711,6 +720,7 @@ async function checkComp(args, transport) {
             overlapAbove: t.overlapAbove,
             lineHeightBelow: t.lineHeightBelow,
             chunkFrames,
+            downsample,
             stallMs: args.stallTimeoutMs,
         });
         captionsSeconds = (performance.now() - c0) / 1000;
