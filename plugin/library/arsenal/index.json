@@ -2,7 +2,7 @@
  "arsenal": "The library at three levels: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in) and recipes (one technique for one beat). Among the recipes, pieces are runnable code: one file each, called by name. Every entry has a still and says what it provides. Look at a level as pictures with ae_arsenal browse; ask per beat by job, by what an entry provides, or in plain words, with find (by job, main-job entries first and pieces first among them; in plain words, pieces first); read any entry with get (a piece answers with its call); list the jobs and the provides vocabulary with jobs.",
  "tool": "ae_arsenal",
  "vocab": "jobs-v1",
- "version": "4a3af5a7",
+ "version": "74580cd1",
  "documents": [
   {
    "id": "arsenal-index",
@@ -221,6 +221,18 @@
    "kind": "code"
   },
   {
+   "id": "piece-place-flight",
+   "title": "Piece: A camera that flies from one thing to the next in a place",
+   "path": "pieces/place-flight.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place-flight-proof",
+   "title": "Proof scene for the A camera that flies from one thing to the next in a place piece",
+   "path": "pieces/proof/place-flight.jsx",
+   "kind": "code"
+  },
+  {
    "id": "piece-place-states",
    "title": "Piece: What things in a place do over time",
    "path": "pieces/place-states.jsx",
@@ -402,10 +414,10 @@
   }
  ],
  "counts": {
-  "recipes": 198,
+  "recipes": 199,
   "proven": 149,
-  "stills": 194,
-  "pieces": 23,
+  "stills": 195,
+  "pieces": 24,
   "style_blocks": 5,
   "styles": 34,
   "worlds": 4

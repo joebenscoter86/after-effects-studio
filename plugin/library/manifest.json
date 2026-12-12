@@ -748,14 +748,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "872b4fbe6c178f2b7fce54428b70d26c95115e5f758387360f5109f3f10d83d8"
+      "sha256": "3849a4c7f3bc524f26ca7bcb5ccc310f6c3c4708038a0e9c3f719d54d915ca3e"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "059f09e636d5b5720dafd054d7d66a763030e467357be8e1eb7bc398dda50f20"
+      "sha256": "70af74a1cb04f85a314f1ca1904e0666200e787e4610c4c13094e3122caba6c5"
     },
     {
       "id": "arsenal-jobs",
@@ -839,7 +839,7 @@
       "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
       "path": "pieces/calls.json",
       "kind": "catalog",
-      "sha256": "ff5314f2f32f309678bccb5e2b52b996db6e3d18154fac82c05e59a543eb5b45"
+      "sha256": "77bc8a46c0fa871a00550959f6d626ae8062cc701398cf083627e977b0271f3c"
     },
     {
       "id": "pieces-style-dark-keynote",
@@ -994,6 +994,20 @@
       "path": "pieces/proof/picture-face.jsx",
       "kind": "code",
       "sha256": "5b9559f20d6a87171094451d1041677365d04c3910a792b19a3bee93ee6e68c7"
+    },
+    {
+      "id": "piece-place-flight",
+      "title": "Piece: A camera that flies from one thing to the next in a place",
+      "path": "pieces/place-flight.jsx",
+      "kind": "code",
+      "sha256": "fe0f9b978e2a2323dd69c28ec95d0c34afb007d583ce71cf7c7f0009c7741270"
+    },
+    {
+      "id": "piece-place-flight-proof",
+      "title": "Proof scene for the A camera that flies from one thing to the next in a place piece",
+      "path": "pieces/proof/place-flight.jsx",
+      "kind": "code",
+      "sha256": "34ad6b88f07a66ff0e25df76b74884f4e6d4fe33c189f02553a496374981ddcd"
     },
     {
       "id": "piece-place-states",

@@ -1,0 +1,135 @@
+// Proof scene for the place-flight piece: the place-things scene (a blockout place, a page titled notes.md standing on
+// the ground, a card lying in front of it, a prop beside it and a tall prop far behind) flown through by a camera: from a
+// wide opening view it swings out round to the right (one roving key) and lands over the card, rests, then hops up a
+// little on its way to the page and rests on it, focused on the page so the far prop and the ground's far edge go soft.
+// Three frames side by side: mid-swing (motion blur), the rest on the card, the rest on the page.
+// Run in one eval.run (rollback: false):
+//   $.evalFile(File('<library>/pieces/pcs-core.jsx')); $.evalFile(File('<library>/pieces/proof/place-flight.jsx'));
+//   return PCS_PROOF('house');
+// Makes one new comp named 'CR PIECE PROOF place-flight <style> (blockout)' and its page and card comps (named after it,
+// so a rerun replaces the set); touches nothing else.
+// Its still is the frames at PCS_PROOF(...).frames, side by side. It throws when an assertion fails.
+function PCS_PROOF(styleName) {
+  var id = styleName || PCS.STYLE_DEFAULT;
+  PCS.warnings = []; PCS.use(id);
+  PCS.need('place-things'); PCS.need('place-flight');
+  var S = PCS.S; var name = 'CR PIECE PROOF place-flight ' + id;
+  var fail = function (what) { throw new Error('place-flight proof: ' + what); };
+  var dist = function (a, b) { return Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2)); };
+  var pl = PCS.place({ name: name, duration: 2.8, replace: true });
+  var c = pl.comp;
+  // the place-things scene: a page of native text standing on the ground, a card lying in front of it, props
+  var sheet = function (title, lines, w, h, paper) {
+    var pc = app.project.items.addComp(c.name + ' ' + title, w, h, 1, 4, 30); pc.bgColor = paper;
+    var bg = pc.layers.addSolid(paper, title + ' paper', w, h, 1); bg.name = 'paper';
+    var head = pc.layers.addText(title); PCS.setText(head, { size: 58, color: S.type, anchor: 'left' });
+    var hd = head.property('ADBE Text Properties').property('ADBE Text Document'); var hv = hd.value; hv.justification = ParagraphJustification.LEFT_JUSTIFY; hd.setValue(hv);
+    var hr = head.sourceRectAtTime(0, false); PCS.TG(head).property('ADBE Anchor Point').setValue([hr.left, hr.top, 0]); PCS.TG(head).property('ADBE Position').setValue([56, 60]);
+    if (lines) {
+      var body = pc.layers.addText(lines.join('\r')); var bd = body.property('ADBE Text Properties').property('ADBE Text Document'); var bv = bd.value;
+      bv.fontSize = 32; bv.fillColor = S.type; bv.justification = ParagraphJustification.LEFT_JUSTIFY; bv.leading = 44;
+      var fo = PCS.font(S.weight); if (fo) { bv.fontObject = fo; } bd.setValue(bv);
+      var br = body.sourceRectAtTime(0, false); PCS.TG(body).property('ADBE Anchor Point').setValue([br.left, br.top, 0]); PCS.TG(body).property('ADBE Position').setValue([56, 170]);
+    }
+    return pc;
+  };
+  var notes = ['- water the plants on monday', '- the blue chair goes by the door', '- call back about the lamp', '- buy rope and two hooks', '- the shelf is 90 cm wide', '- sweep before friday'];
+  var pageSrc = sheet('notes.md', notes, 760, 520, S.surface);
+  var page = PCS.placeStand(pl, { name: 'page', src: pageSrc, at: [-60, 1500], width: 760, lean: 6, lineHeight: 44 });
+  var cardSrc = sheet('card', null, 600, 380, S.quiet);
+  PCS.placeLie(pl, { name: 'card', src: cardSrc, at: [300, 820], width: 520 });
+  var shown = PCS.warnings.length;
+  PCS.placeProp(pl, { name: 'prop', src: '/no/such/file.png', at: [-600, 1350], height: 420 });
+  PCS.placeProp(pl, { name: 'far prop', src: '/no/such/file.png', at: [700, 4000], height: 1500 });
+  PCS.warnings = PCS.warnings.slice(0, shown);   // the props' missing art is the place-things proof's business
+
+  var stations = {
+    open: { eye: [0, -1050, -900], look: [0, -80, 1400], focus: [0, 0, 1200] },
+    a: { eye: [380, -760, 150], look: [300, 0, 985], focus: [300, -1, 985] },
+    b: { eye: [-40, -360, 300], look: [-60, -260, 1527], focus: page, reads: page }
+  };
+  // validation comes first: an unknown station or overlapping legs throw before any layer is made
+  var before = c.numLayers; var said = '';
+  try { PCS.placeFlight(pl, { stations: stations, legs: [{ to: 'open', arrive: 0, travel: 0 }, { to: 'nowhere', arrive: 1, travel: 0.5 }] }); } catch (e1) { said = String(e1); }
+  if (said.indexOf('"nowhere"') < 0) { fail('an unknown station did not throw a message naming it: ' + said); }
+  if (c.numLayers !== before) { fail('an unknown station left ' + (c.numLayers - before) + ' layers behind'); }
+  said = '';
+  try {
+    PCS.placeFlight(pl, { stations: stations, legs: [{ to: 'open', arrive: 0, travel: 0 }, { to: 'a', arrive: 1, travel: 0.5 }, { to: 'b', arrive: 1.2, travel: 0.5 }] });
+  } catch (e2) { said = String(e2); }
+  if (said.indexOf('"a"') < 0 || said.indexOf('"b"') < 0) { fail('overlapping legs did not throw a message naming both stations: ' + said); }
+  if (c.numLayers !== before) { fail('overlapping legs left ' + (c.numLayers - before) + ' layers behind'); }
+
+  var legs = [
+    { to: 'open', arrive: 0, travel: 0 },
+    { to: 'a', arrive: 0.8, travel: 0.8, via: { eye: [900, -1000, -350], look: [450, -150, 1150] } },
+    { to: 'b', arrive: 2.2, travel: 0.8 }
+  ];
+  var hop = { t: 1.6, dur: 0.5, by: [0, -200, 0] };
+  var fl = PCS.placeFlight(pl, { stations: stations, legs: legs, hops: [hop] });
+  var cam = fl.camera;
+  if (cam.name !== 'P camera' || !(cam instanceof CameraLayer)) { fail('no camera named "P camera"'); }
+  var want = {
+    position: 'thisComp.layer("P_RIG_A").transform.position + thisComp.layer("P_RIG_B").transform.position',
+    poi: 'thisComp.layer("P_LOOK").transform.position',
+    focus: 'var c = transform.position, l = transform.pointOfInterest - c, f = thisComp.layer("P_FOCUS").transform.position - c; dot(f, normalize(l));'
+  };
+  var CO = cam.property('ADBE Camera Options Group');
+  if (PCS.TG(cam).property('ADBE Position').expression !== want.position) { fail('the position expression is ' + PCS.TG(cam).property('ADBE Position').expression); }
+  if (PCS.TG(cam).property('ADBE Anchor Point').expression !== want.poi) { fail('the point of interest expression is ' + PCS.TG(cam).property('ADBE Anchor Point').expression); }
+  if (CO.property('ADBE Camera Focus Distance').expression !== want.focus) { fail('the focus distance expression is ' + CO.property('ADBE Camera Focus Distance').expression); }
+  var opts = [['ADBE Camera Zoom', 1400], ['ADBE Camera Aperture', 55], ['ADBE Camera Blur Level', 100], ['ADBE Camera Depth of Field', 1]];
+  for (var q = 0; q < opts.length; q++) { var ov = CO.property(opts[q][0]).value; if (Math.abs(ov - opts[q][1]) > 0.01) { fail(opts[q][0] + ' is ' + ov + ', not ' + opts[q][1]); } }
+  var nulls = [['P_RIG_A', fl.rigA], ['P_RIG_B', fl.rigB], ['P_LOOK', fl.look], ['P_FOCUS', fl.focus]];
+  for (var n = 0; n < nulls.length; n++) { if (!nulls[n][1] || nulls[n][1].name !== nulls[n][0] || !nulls[n][1].nullLayer || !nulls[n][1].threeDLayer) { fail('no 3D null named ' + nulls[n][0]); } }
+  // at each arrival the camera's world position is the station's eye, and it looks at the station's look
+  for (var i = 0; i < legs.length; i++) {
+    var st = stations[legs[i].to]; var t = legs[i].arrive;
+    var eye = PCS.toWorld(cam, [0, 0, 0], t);
+    if (dist(eye, st.eye) > 1) { fail('at ' + t + ' s the camera is at [' + eye.join(', ') + '], not station ' + legs[i].to + '\'s eye [' + st.eye.join(', ') + ']'); }
+    var poi = PCS.TG(cam).property('ADBE Anchor Point').valueAtTime(t, false);
+    if (dist(poi, st.look) > 1) { fail('at ' + t + ' s the camera looks at [' + poi.join(', ') + '], not station ' + legs[i].to + '\'s look'); }
+  }
+  // the rest creeps: just before leaving station a the eye has drifted by the default creep, [0, -4, 30]
+  var crept = PCS.TG(fl.rigA).property('ADBE Position').valueAtTime(legs[2].arrive - legs[2].travel, false);
+  if (dist(crept, [380, -764, 180]) > 0.5) { fail('the eye at the end of rest a is [' + crept.join(', ') + '], not crept to [380, -764, 180]'); }
+  // the swing: on its way to a the eye goes out wide to the right, well past both stations' x, through the roving key
+  var wide = -1e9; var ra = PCS.TG(fl.rigA).property('ADBE Position');
+  for (var sw = 0; sw <= 24; sw++) { wide = Math.max(wide, ra.valueAtTime(legs[1].arrive * sw / 24, false)[0]); }
+  if (!(wide > 800)) { fail('on the way to a the camera reaches x ' + wide + ' at most, not swung wide to the right'); }
+  var roving = 0; for (var rk = 1; rk <= ra.numKeys; rk++) { if (ra.keyRoving(rk)) { roving++; } }
+  if (roving !== 1) { fail(roving + ' roving keys on the eye, not 1'); }
+  // the hop: rig B is up by its 'by' halfway through, and back at zero by the arrival at b
+  var hb = PCS.TG(fl.rigB).property('ADBE Position');
+  if (dist(hb.valueAtTime(hop.t + hop.dur / 2, false), hop.by) > 0.5) { fail('halfway through the hop rig B is at ' + hb.valueAtTime(hop.t + hop.dur / 2, false).join(', ')); }
+  if (dist(hb.valueAtTime(legs[2].arrive, false), [0, 0, 0]) > 0.01) { fail('rig B has not come back by the arrival at b'); }
+  // focus locks: resting on b, the focus distance is the page's middle's depth along the view
+  var tb = 2.5; var ce = PCS.toWorld(cam, [0, 0, 0], tb); var cl = PCS.TG(cam).property('ADBE Anchor Point').valueAtTime(tb, false);
+  var mid = PCS.toWorld(page, [pageSrc.width / 2, pageSrc.height / 2, 0], tb);
+  var L = [cl[0] - ce[0], cl[1] - ce[1], cl[2] - ce[2]]; var ll = Math.sqrt(L[0] * L[0] + L[1] * L[1] + L[2] * L[2]);
+  var depth = ((mid[0] - ce[0]) * L[0] + (mid[1] - ce[1]) * L[1] + (mid[2] - ce[2]) * L[2]) / ll;
+  var fd = CO.property('ADBE Camera Focus Distance').valueAtTime(tb, false);
+  if (Math.abs(fd - depth) > 1) { fail('resting on b the focus distance is ' + fd + ', not the page\'s depth ' + depth); }
+  // the rests: markers on the camera, one per leg after the first, each lasting the rest
+  if (fl.rests.length !== 2) { fail(fl.rests.length + ' rests, not 2'); }
+  var mk = cam.property('ADBE Marker');
+  if (mk.numKeys !== 2) { fail(mk.numKeys + ' markers on the camera, not 2'); }
+  var comments = ['rest a', 'rest b reads=page']; var spans = [[0.8, 1.4], [2.2, 2.8]];
+  for (var m = 0; m < 2; m++) {
+    var mv = mk.keyValue(m + 1);
+    if (mv.comment !== comments[m]) { fail('marker ' + (m + 1) + ' says "' + mv.comment + '", not "' + comments[m] + '"'); }
+    if (Math.abs(mk.keyTime(m + 1) - spans[m][0]) > 0.001 || Math.abs(mv.duration - (spans[m][1] - spans[m][0])) > 0.001) { fail('marker ' + (m + 1) + ' runs ' + mk.keyTime(m + 1) + ' s for ' + mv.duration + ' s'); }
+    if (fl.rests[m].id !== legs[m + 1].to || Math.abs(fl.rests[m].from - spans[m][0]) > 0.001 || Math.abs(fl.rests[m].to - spans[m][1]) > 0.001) { fail('rest ' + m + ' is ' + fl.rests[m].id + ' ' + fl.rests[m].from + ' to ' + fl.rests[m].to); }
+  }
+  if (fl.rests[0].reads !== null || fl.rests[1].reads !== page) { fail('the rests\' reads are wrong'); }
+  // the place's stack still holds: the vignette over the lights, every rendered layer under them; the rig on top
+  if (!(pl.vignette.index < pl.lamp.index && pl.lamp.index < pl.ambient.index)) { fail('the vignette is not over the lights'); }
+  for (var r = 1; r <= c.numLayers; r++) {
+    var RL = c.layer(r); if (RL.index === pl.vignette.index || !(RL instanceof AVLayer) || RL.nullLayer) { continue; }
+    if (RL.index < pl.ambient.index) { fail('"' + RL.name + '" sits above the lights'); }
+  }
+  var rig = [cam, fl.rigA, fl.rigB, fl.look, fl.focus];
+  for (var g = 0; g < rig.length; g++) { if (rig[g].index > pl.vignette.index) { fail('"' + rig[g].name + '" sits under the vignette, between the lights and the things'); } }
+  if (!c.motionBlur) { fail('the comp\'s motion blur is off'); }
+  return { comp: c.name, id: c.id, frames: [0.2, 1.3, 2.6], across: true, warnings: PCS.warnings };
+}

@@ -1,0 +1,151 @@
+// piece: place-flight
+// name: A camera that flies from one thing to the next in a place
+// does: Flies a two-node camera through a lit Classic 3D place on stacked control nulls: it moves through named stations by a list of legs timed in seconds, lands on each with a long ease, rests there with a slow creep, can swing wide through one roving key and hop over something on the way, and keeps its focus locked on the thing it looks at, with depth of field on so what is far goes soft. Each rest is a marker on the camera saying which station it is and what is read there.
+// use it for: the camera of a place: going from the thing being talked about to the next one, landing and resting long enough to read it; not a cutaway beat's push-in on one object
+// job: move-camera; support: add-depth, hand-over
+// provides: camera: travel; camera: depth-of-field; camera: focus-lock; depth: parallax
+// works with: piece-place, piece-place-things, piece-place-states, 02-camera-null-rig-and-depth-spacing, 04-eased-camera-move-with-overlapping-null-keys
+// renderer: classic
+// call: PCS.placeFlight(pl, { stations, legs, hops, zoom, aperture, blur })
+// option pl: what PCS.place returned
+// option stations: { <id>: { eye, look, focus, reads } }: eye, where the camera is [x, y, z]; look, the point it looks at; focus, a point or a layer it focuses on (default its look; a layer is focused at its middle, and followed if it moves); reads, the layer read at this station (named in its rest's marker)
+// option legs: [{ to, arrive, travel, via, creep }], in order: to, a station id; arrive, when it lands, in seconds; travel, seconds the move takes (the first leg's 0: the opening view); via { eye, look }, one roving key halfway, so the move swings wide through it; creep [dx, dy, dz], how far the eye drifts while it rests after landing (default [0, -4, 30])
+// option hops: [{ t, dur, by }]: a rise and fall of the eye by [x, y, z] from t over dur seconds, on top of the path (default none)
+// option zoom: the camera's zoom (default 1400)
+// option aperture: its aperture (default 55); blur: its blur level in percent (default 100)
+// returns: { camera, rigA, rigB, look, focus, rests: [{ id, from, to, reads }] }: the camera 'P camera', the nulls P_RIG_A (the path), P_RIG_B (the hops), P_LOOK and P_FOCUS, and the rests in order (reads is the layer, or null)
+// example:
+//   var pl = PCS.place({ name: 'PLACE 1', duration: 6, replace: true });
+//   var page = PCS.placeStand(pl, { name: 'notes', src: notesComp, at: [0, 1500], width: 760 });
+//   var fl = PCS.placeFlight(pl, {
+//     stations: { wide: { eye: [0, -1050, -900], look: [0, -80, 1400] }, notes: { eye: [0, -360, 300], look: [0, -260, 1500], focus: page, reads: page } },
+//     legs: [{ to: 'wide', arrive: 0, travel: 0 }, { to: 'notes', arrive: 2, travel: 1.2, via: { eye: [700, -900, -300], look: [200, -150, 1300] } }],
+//     hops: [{ t: 1.2, dur: 0.5, by: [0, -200, 0] }]
+//   });
+// note: each leg keys the eye and the look at arrive - travel (where the last rest left them) and at arrive (the new station), easing 60 out and 85 in; between an arrival and the next departure the eye creeps, easing 50/50. The focus null moves over the leg's last 6 frames, by an expression on P_FOCUS.
+// note: the camera's position is P_RIG_A plus P_RIG_B and its point of interest P_LOOK, by expression; its focus distance is P_FOCUS's depth along the view, so whatever P_FOCUS sits on is sharp.
+// note: rest markers: on 'P camera', one per leg after the first, from its arrive to the next leg's departure (the last to the comp's end), comment 'rest <id>' or 'rest <id> reads=<layer name>'.
+// note: it throws, before making any layer, when a leg names an unknown station, when a leg leaves before the one before it arrives (naming both), when a leg after the first has no travel, or when the comp already has a flight.
+// note: the nulls and the camera go on top of the stack, over the vignette: they take no light, so they never sit between the lights and the things. The comp's motion blur (the place sets it) blurs the move.
+// note: default distances are for a comp 1080 wide, and scale by its width / 1080.
+// ---
+PCS.need('place');
+PCS.placeFlight = function (pl, o) {
+  o = o || {}; var comp = pl.comp; var k = comp.width / 1080; var fr = comp.frameDuration;
+  var dflt = function (v, d) { return (v === undefined || v === null) ? d : v; };
+  var st = o.stations || {}; var legs = o.legs || [];
+  // validation first: nothing is made until the whole flight is known to be sound
+  if (!legs.length) { throw new Error('placeFlight: legs is empty'); }
+  for (var c = 1; c <= comp.numLayers; c++) {
+    var nm = comp.layer(c).name;
+    if (nm === 'P camera' || nm === 'P_RIG_A' || nm === 'P_RIG_B' || nm === 'P_LOOK' || nm === 'P_FOCUS') { throw new Error('placeFlight: "' + comp.name + '" already has a flight (a layer named ' + nm + ')'); }
+  }
+  for (var v = 0; v < legs.length; v++) {
+    var lg = legs[v];
+    if (!st.hasOwnProperty(lg.to) || !st[lg.to] || !st[lg.to].eye || !st[lg.to].look) { throw new Error('placeFlight: leg ' + (v + 1) + ' goes to "' + lg.to + '", which is no station with an eye and a look'); }
+    if (v === 0) { continue; }
+    var travel = dflt(lg.travel, 0);
+    if (!(travel > 0)) { throw new Error('placeFlight: the leg to "' + lg.to + '" has no travel; only the first leg may have none'); }
+    if (lg.arrive - travel < legs[v - 1].arrive - 0.0005) {
+      throw new Error('placeFlight: the leg to "' + lg.to + '" leaves at ' + (lg.arrive - travel) + ' s, before the leg to "' + legs[v - 1].to + '" arrives at ' + legs[v - 1].arrive + ' s');
+    }
+  }
+  var add = function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; };
+  var creepOf = function (lg) { return lg.creep || [0, -4 * k, 30 * k]; };
+  var focusOf = function (s) { return dflt(s.focus, s.look); };
+  // key rows [time, value, ease out, ease in]; a row at the time of the one before it merges into it
+  var push = function (rows, t, val, out, inn) {
+    var last = rows[rows.length - 1];
+    if (last && Math.abs(last[0] - t) < fr / 2) { last[1] = val; last[2] = out; return; }
+    rows.push([t, val, out, inn]);
+  };
+  var keyRows = function (p, rows) {
+    while (p.numKeys > 0) { p.removeKey(1); }
+    for (var i = 0; i < rows.length; i++) { p.setValueAtTime(rows[i][0], rows[i][1]); }
+    var B = KeyframeInterpolationType.BEZIER;
+    for (var j = 1; j <= p.numKeys; j++) {
+      var row = rows[j - 1];
+      p.setInterpolationTypeAtKey(j, B, B);
+      p.setTemporalEaseAtKey(j, [new KeyframeEase(0, Math.max(0.1, row[3]))], [new KeyframeEase(0, Math.max(0.1, row[2]))]);
+      p.setSpatialAutoBezierAtKey(j, false); p.setSpatialTangentsAtKey(j, [0, 0, 0], [0, 0, 0]);
+    }
+  };
+  // one roving key: the move passes through it on its way, without stopping, and swings wide
+  var rove = function (p, t, val) {
+    p.setValueAtTime(t, val); var j = p.nearestKeyIndex(t); var B = KeyframeInterpolationType.BEZIER;
+    p.setInterpolationTypeAtKey(j, B, B); p.setSpatialAutoBezierAtKey(j, true);
+    try { p.setRovingAtKey(j, true); } catch (e) { PCS.warnings.push('placeFlight: the key at ' + t + ' s could not rove: ' + e.toString()); }
+  };
+  var eyeRows = []; var lookRows = []; var rests = []; var end = comp.duration;
+  for (var i = 0; i < legs.length; i++) {
+    var s = st[legs[i].to]; var arrive = legs[i].arrive;
+    if (i > 0) {
+      var ps = st[legs[i - 1].to]; var dep = arrive - legs[i].travel;
+      var rested = dep - legs[i - 1].arrive >= fr / 2;   // with no rest between the legs there is no creep
+      push(eyeRows, dep, rested ? add(ps.eye, creepOf(legs[i - 1])) : ps.eye, 60, 50); push(lookRows, dep, ps.look, 60, 50);
+    }
+    push(eyeRows, arrive, s.eye, 50, 85); push(lookRows, arrive, s.look, 50, 85);
+    if (i > 0) {
+      var to = (i + 1 < legs.length) ? legs[i + 1].arrive - legs[i + 1].travel : end;
+      rests.push({ id: legs[i].to, from: arrive, to: to, reads: s.reads || null });
+    }
+  }
+  var lastLeg = legs[legs.length - 1];
+  if (end > lastLeg.arrive + fr / 2) { push(eyeRows, end, add(st[lastLeg.to].eye, creepOf(lastLeg)), 50, 50); push(lookRows, end, st[lastLeg.to].look, 50, 50); }
+  // the nulls: the path, the hops on top of it, the look and the focus
+  var made = function (name, p) {
+    var N = comp.layers.addNull(); N.name = name; N.threeDLayer = true;
+    PCS.TG(N).property('ADBE Anchor Point').setValue([0, 0, 0]); PCS.TG(N).property('ADBE Position').setValue(p);
+    return N;
+  };
+  var first = st[legs[0].to]; var f0 = focusOf(first);
+  var rigA = made('P_RIG_A', first.eye); var rigB = made('P_RIG_B', [0, 0, 0]); var look = made('P_LOOK', first.look);
+  var focus = made('P_FOCUS', (f0 instanceof Array) ? f0 : first.look);
+  keyRows(PCS.TG(rigA).property('ADBE Position'), eyeRows); keyRows(PCS.TG(look).property('ADBE Position'), lookRows);
+  for (var r = 1; r < legs.length; r++) {
+    var via = legs[r].via; if (!via) { continue; }
+    var mid = legs[r].arrive - legs[r].travel / 2;
+    if (via.eye) { rove(PCS.TG(rigA).property('ADBE Position'), mid, via.eye); }
+    if (via.look) { rove(PCS.TG(look).property('ADBE Position'), mid, via.look); }
+  }
+  // the hops: up by 'by' halfway, back to nothing at the end
+  var hops = (o.hops || []).slice(0); hops.sort(function (a, b) { return a.t - b.t; });
+  if (hops.length) {
+    var hopRows = [];
+    for (var h = 0; h < hops.length; h++) {
+      push(hopRows, hops[h].t, [0, 0, 0], 50, 50); push(hopRows, hops[h].t + hops[h].dur / 2, hops[h].by, 50, 50); push(hopRows, hops[h].t + hops[h].dur, [0, 0, 0], 50, 50);
+    }
+    keyRows(PCS.TG(rigB).property('ADBE Position'), hopRows);
+  }
+  // the focus: each station's point, or its layer's middle followed live; it moves over the leg's last 6 frames
+  var spec = function (f) {
+    if (f instanceof Array) { return '[' + f[0] + ', ' + f[1] + ', ' + f[2] + ']'; }
+    var at = (f.source && f.source.width) ? '[' + f.source.width / 2 + ', ' + f.source.height / 2 + ', 0]' : PCS.ref(f) + '.transform.anchorPoint';
+    return PCS.ref(f) + '.toWorld(' + at + ')';
+  };
+  var ex = 'function at(i) {\n';
+  for (var e = 0; e < legs.length; e++) { ex += '  if (i == ' + e + ') { return ' + spec(focusOf(st[legs[e].to])) + '; }\n'; }
+  ex += '  return value;\n}\nvar w = [';
+  for (var q = 0; q < legs.length; q++) {
+    var t1 = legs[q].arrive; var t0 = q ? Math.max(t1 - 6 * fr, t1 - legs[q].travel) : t1;
+    ex += (q ? ', ' : '') + '[' + t0 + ', ' + t1 + ']';
+  }
+  ex += '];\nvar v = at(0);\nfor (var i = 1; i < w.length; i++) { if (time >= w[i][0]) { v = (w[i][1] > w[i][0]) ? ease(time, w[i][0], w[i][1], at(i - 1), at(i)) : at(i); } }\nv;';
+  PCS.TG(focus).property('ADBE Position').expression = ex;
+  // the camera: two nodes, on the rig; depth of field on, its focus on P_FOCUS
+  var cam = comp.layers.addCamera('P camera', [comp.width / 2, comp.height / 2]); cam.name = 'P camera';
+  cam.autoOrient = AutoOrientType.CAMERA_OR_POINT_OF_INTEREST;
+  PCS.TG(cam).property('ADBE Position').expression = 'thisComp.layer("P_RIG_A").transform.position + thisComp.layer("P_RIG_B").transform.position';
+  PCS.TG(cam).property('ADBE Anchor Point').expression = 'thisComp.layer("P_LOOK").transform.position';
+  var CO = cam.property('ADBE Camera Options Group');
+  CO.property('ADBE Camera Zoom').setValue(dflt(o.zoom, 1400 * k)); CO.property('ADBE Camera Depth of Field').setValue(1);
+  CO.property('ADBE Camera Aperture').setValue(dflt(o.aperture, 55 * k)); CO.property('ADBE Camera Blur Level').setValue(dflt(o.blur, 100));
+  CO.property('ADBE Camera Focus Distance').expression = 'var c = transform.position, l = transform.pointOfInterest - c, f = thisComp.layer("P_FOCUS").transform.position - c; dot(f, normalize(l));';
+  // the rests, as markers on the camera that last the rest
+  var mk = cam.property('ADBE Marker');
+  for (var m = 0; m < rests.length; m++) {
+    var mv = new MarkerValue('rest ' + rests[m].id + (rests[m].reads ? ' reads=' + rests[m].reads.name : ''));
+    mv.duration = Math.max(0, rests[m].to - rests[m].from); mk.setValueAtTime(rests[m].from, mv);
+  }
+  return { camera: cam, rigA: rigA, rigB: rigB, look: look, focus: focus, rests: rests };
+};
