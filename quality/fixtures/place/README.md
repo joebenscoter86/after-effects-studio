@@ -14,7 +14,7 @@ and each was checked with this worktree's `ae_check_comp` (`node tools/pieces/ca
 
 and the default thresholds (whole work area, 0 to 6 s, every frame, downsample 4).
 
-Every frame is frame 111 (3.7 s), the middle of the rest at `far`, where the camera reads the page. Each was captured the way the check captures: the comp's resolution set to quarter for the capture and put back, `saveFrameToPng`, the check's colour conversion and `readPicture` to 270 x 480 (the runtime's `aeFrameSource`, `colorConversion` and `readPicture`, from `plugin/runtime/dist`), written as 8-bit sRGB PNG.
+Every frame is frame 111 (3.7 s), the middle of the rest at `far`, where the camera reads the page. Since 2026-12-12 the proof's legs to `far` and `wide` take 2.6 and 2.0 s (at 1.4 and 1.2 s they streaked the clock tower), so the same rest now runs from 4.6 s to 5.2 s and its middle is frame 147 (4.9 s); the frames here were captured before, at the old times, and show the same view. Each was captured the way the check captures: the comp's resolution set to quarter for the capture and put back, `saveFrameToPng`, the check's colour conversion and `readPicture` to 270 x 480 (the runtime's `aeFrameSource`, `colorConversion` and `readPicture`, from `plugin/runtime/dist`), written as 8-bit sRGB PNG.
 
 | File | Build | What it shows | Measured |
 |---|---|---|---|

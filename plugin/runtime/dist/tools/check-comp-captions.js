@@ -109,10 +109,15 @@ export async function measureCaptions(transport, args, plan, layers, ctx) {
                     layer: u.layer,
                     via: u.via,
                     lineHeightPx: u.lineHeightPx,
+                    at: { frame: x.frame, time: r6(x.frame * fd) },
                     samples: 0,
                 };
                 e.samples++;
-                e.lineHeightPx = Math.min(e.lineHeightPx, u.lineHeightPx);
+                // The figure is the smallest sample's, with its frame.
+                if (u.lineHeightPx < e.lineHeightPx) {
+                    e.lineHeightPx = u.lineHeightPx;
+                    e.at = { frame: x.frame, time: r6(x.frame * fd) };
+                }
                 tooSmall.set(key, e);
                 continue;
             }

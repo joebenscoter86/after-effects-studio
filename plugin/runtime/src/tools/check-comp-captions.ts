@@ -208,7 +208,13 @@ export async function measureCaptions(
   const readings: Array<{ layer: string; frame: number; busy: number; over?: string }> = [];
   const tooSmall = new Map<
     string,
-    { layer: string; via: string | null; lineHeightPx: number; samples: number }
+    {
+      layer: string;
+      via: string | null;
+      lineHeightPx: number;
+      at: { frame: number; time: number };
+      samples: number;
+    }
   >();
   const notChecked = new Map<
     string,
@@ -232,10 +238,15 @@ export async function measureCaptions(
           layer: u.layer,
           via: u.via,
           lineHeightPx: u.lineHeightPx,
+          at: { frame: x.frame, time: r6(x.frame * fd) },
           samples: 0,
         };
         e.samples++;
-        e.lineHeightPx = Math.min(e.lineHeightPx, u.lineHeightPx);
+        // The figure is the smallest sample's, with its frame.
+        if (u.lineHeightPx < e.lineHeightPx) {
+          e.lineHeightPx = u.lineHeightPx;
+          e.at = { frame: x.frame, time: r6(x.frame * fd) };
+        }
         tooSmall.set(key, e);
         continue;
       }

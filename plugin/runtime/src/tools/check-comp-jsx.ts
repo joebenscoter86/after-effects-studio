@@ -791,15 +791,17 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
         // marks each rest on its camera "P camera": "rest <id> reads=<layer
         // name>" (the name runs to the end and may hold spaces), with a
         // duration; a rest under two frames is a pass-through and is passed
-        // over. At the rest's middle (its time plus half its duration), two
-        // points of the read layer's middle column, lineh source pixels apart
-        // (its comment word lineh=, from the place kit) around its middle row,
-        // are projected through the camera by a toComp expression on a null
-        // added for it; the line's height on screen is the distance between
-        // them, comp pixels. The null (and the solid After Effects files with
-        // it, and a Solids folder made for it) is removed in a finally, even
-        // when the measurement throws; the whole script is one undo step (the
-        // transport's). The place is the checked comp or a comp laid in it
+        // over. In the frame that holds the rest's middle (its time plus half
+        // its duration), read at the time the captured frames are read at,
+        // the page's line is measured as the caption measure measures it
+        // (_pageLines: two points lineh source pixels apart, lineh its comment
+        // word from the place kit, round the middle of what shows of it, a
+        // grow or rise mask included, projected through the camera by a toComp
+        // expression on a transient null); the line's height on screen is the
+        // distance between them, comp pixels. The null (and the solid After
+        // Effects files with it, and a Solids folder made for it) is removed
+        // in a finally, even when the measurement throws; the whole script is
+        // one undo step (the transport's). The place is the checked comp or a comp laid in it
         // (one level down: times are mapped to the checked comp and the
         // height multiplied by that layer's y scale); a place deeper down is
         // listed, not measured. So is a rest the viewer never sees: its
@@ -838,49 +840,6 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
             }
             return out;
         }
-        // The two points' comp positions in P at t, by a null with a toComp
-        // expression, or the reason they could not be read. The null is
-        // removed whatever happens; removeError says if it could not be.
-        function _project(P, TL, pts, t) {
-            var root = AE.safeGet(function () { return app.project.rootFolder; }, null);
-            var rootBefore = root ? AE.safeGet(function () { return root.numItems; }, null) : null;
-            var nul = null;
-            var nulSrc = null;
-            var out = null;
-            var removeError = null;
-            try {
-                nul = P.layers.addNull();
-                nulSrc = AE.safeGet(function () { return nul.source; }, null);
-                nul.name = _readNull;
-                var pos = nul.property("ADBE Transform Group").property("ADBE Position");
-                var got = [];
-                for (var pi = 0; pi < pts.length; pi++) {
-                    pos.expression = "thisComp.layer(" + TL.index + ").toComp([" + pts[pi][0] + ", " + pts[pi][1] + ", 0])";
-                    var v = pos.valueAtTime(t, false);
-                    var ee = AE.safeGet(function () { return pos.expressionError; }, "");
-                    if (ee) throw new Error("the toComp expression failed: " + ee);
-                    got.push([v[0], v[1]]);
-                }
-                out = { points: got };
-            } catch (eP) {
-                out = { error: "its line could not be projected: " + AE.errText(eP) };
-            } finally {
-                if (nul !== null) {
-                    try { nul.remove(); } catch (eRm) { removeError = 'the layer "' + _readNull + '" in comp ' + P.name + " could not be removed: " + AE.errText(eRm); }
-                }
-                if (nulSrc !== null && removeError === null) {
-                    var folder = AE.safeGet(function () { return nulSrc.parentFolder; }, null);
-                    try { nulSrc.remove(); } catch (eRs) { removeError = "the solid of the null could not be removed from the project: " + AE.errText(eRs); }
-                    if (removeError === null && folder && root && folder !== root && rootBefore !== null &&
-                        AE.safeGet(function () { return root.numItems; }, 0) > rootBefore &&
-                        AE.safeGet(function () { return folder.numItems; }, 1) === 0) {
-                        try { folder.remove(); } catch (eRf) { removeError = "the Solids folder made for the null could not be removed: " + AE.errText(eRf); }
-                    }
-                }
-            }
-            if (removeError !== null) out.removeError = removeError;
-            return out;
-        }
         // The layer that lays a place in the checked comp: its time map and its y scale.
         function _viaOf(NL) {
             var start = Number(AE.safeGet(function () { return NL.startTime; }, 0)) || 0;
@@ -904,6 +863,13 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
         // One rest's item: measured, or listed with the reason it was not
         // (a throw anywhere in the measure becomes the reason, so one bad
         // rest never ends the structure read).
+        // When a rest is read, in the checked comp: in the frame that holds its
+        // middle, where the captured frames are read (the frame's start plus
+        // _capPick of a frame), as the caption measure reads its samples.
+        function _restAt(r, via) {
+            var mid = via ? via.map(r.t) : r.t;
+            return (Math.floor(mid / _fd + 1e-6) + _capPick) * _fd;
+        }
         function _measureRestSafe(P, r, via) {
             var base = function () {
                 return { layer: r.reads, rest: r.id, place: AE.safeGet(function () { return P.name; }, "?"), via: via ? via.name : null, at: null };
@@ -913,13 +879,14 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
                 return _measureRest(P, r, via);
             } catch (eM) {
                 var it1 = base();
-                it1.at = AE.safeGet(function () { return _r6(via ? via.map(r.t) : r.t); }, null);
+                it1.at = AE.safeGet(function () { return _r6(_restAt(r, via)); }, null);
                 it1.error = "it could not be measured: " + AE.errText(eM);
                 return it1;
             }
         }
         function _measureRest(P, r, via) {
-            var item = { layer: r.reads, rest: r.id, place: P.name, via: via ? via.name : null, at: _r6(via ? via.map(r.t) : r.t) };
+            var tc = _restAt(r, via);
+            var item = { layer: r.reads, rest: r.id, place: P.name, via: via ? via.name : null, at: _r6(tc) };
             if (via && via.remapped) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " has time remapping: when the rest is seen there is not worked out"; return item; }
             // A rest the viewer never sees in the checked range is listed, not measured.
             if (via && !via.enabled) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " is switched off: the rest is not seen"; return item; }
@@ -946,21 +913,23 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
             var lh = _linehOf(TL);
             if (lh === null) { item.error = "its comment has no lineh= word (the height of one of its lines, source pixels)"; return item; }
             item.lineh = lh;
-            var sw = AE.safeGet(function () { return TL.source.width; }, null);
-            var sh = AE.safeGet(function () { return TL.source.height; }, null);
-            if (!(sw > 0) || !(sh > 0)) { item.error = "it has no source size, so its middle is not known"; return item; }
             var sc = 1;
             if (via) {
-                sc = via.scale(item.at);
+                sc = via.scale(tc);
                 if (sc === null) { item.error = 'the scale of its layer "' + via.name + '" in ' + comp.name + " could not be read"; return item; }
             }
-            var pr = _project(P, TL, [[sw / 2, sh / 2 - lh / 2], [sw / 2, sh / 2 + lh / 2]], r.t);
-            if (pr.removeError) _reading.removeErrors.push(pr.removeError);
-            if (pr.error) { item.error = pr.error; return item; }
-            var dx = pr.points[1][0] - pr.points[0][0];
-            var dy = pr.points[1][1] - pr.points[0][1];
+            var tp = via ? via.unmap(tc) : tc;
+            var three = AE.safeGet(function () { return TL.threeDLayer; }, false) === true;
+            var got = null;
+            try {
+                _withNull(P, _readNull, _reading.removeErrors, function (pos) { got = _pageLines(pos, TL, lh, three, [tp], false)[0]; });
+            } catch (eP) {
+                item.error = "its line could not be projected: " + AE.errText(eP);
+                return item;
+            }
+            if (got.error) { item.error = got.error; return item; }
             item.scale = _r6(sc);
-            item.lineHeightPx = _r1(Math.sqrt(dx * dx + dy * dy) * sc);
+            item.lineHeightPx = _r1(got.line * sc);
             return item;
         }
         if (_o.reading) {
@@ -1012,7 +981,7 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
         // "notChecked".
         var _underNullName = ${jsxVal(UNDER_NULL)};
         var _underRemoveErrors = [];
-        function _withNull(P, fn) {
+        function _withNull(P, nullName, removeErrors, fn) {
             var root = AE.safeGet(function () { return app.project.rootFolder; }, null);
             var rootBefore = root ? AE.safeGet(function () { return root.numItems; }, null) : null;
             var nul = null;
@@ -1020,13 +989,13 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
             try {
                 nul = P.layers.addNull();
                 nulSrc = AE.safeGet(function () { return nul.source; }, null);
-                nul.name = _underNullName;
+                nul.name = nullName;
                 nul.threeDLayer = true;
                 return fn(nul.property("ADBE Transform Group").property("ADBE Position"));
             } finally {
                 var removeError = null;
                 if (nul !== null) {
-                    try { nul.remove(); } catch (eRm) { removeError = 'the layer "' + _underNullName + '" in comp ' + P.name + " could not be removed: " + AE.errText(eRm); }
+                    try { nul.remove(); } catch (eRm) { removeError = 'the layer "' + nullName + '" in comp ' + P.name + " could not be removed: " + AE.errText(eRm); }
                 }
                 if (nulSrc !== null && removeError === null) {
                     var folder = AE.safeGet(function () { return nulSrc.parentFolder; }, null);
@@ -1037,18 +1006,74 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
                         try { folder.remove(); } catch (eRf) { removeError = "the Solids folder made for the null could not be removed: " + AE.errText(eRf); }
                     }
                 }
-                if (removeError !== null) _underRemoveErrors.push(removeError);
+                if (removeError !== null) removeErrors.push(removeError);
             }
         }
-        // The expression a transient 3D null carries to read one point of layer i
-        // (its source rect's fraction fx across and fy down, plus dy source pixels):
-        // [x, y] where toComp puts it, and the point's depth along the active
-        // camera's view (1 for a 2D layer, or when the comp has no camera).
-        function _underExpr(i, fx, fy, dy, three) {
-            var q = "[r.left + " + fx + " * r.width, r.top + " + fy + " * r.height + " + dy + ", 0]";
-            return "var L = thisComp.layer(" + i + "); var r = L.sourceRectAtTime(time, false); var q = " + q + "; var p = L.toComp(q); var d = 1; " +
+        // What shows of layer i when the expression is read: its source rect,
+        // cut to the bounds of its mask named grow or rise (what the place
+        // kit's placeGrow keys; a page with placeRows shows whole). With pt
+        // [fx, fy, dy], the expression a transient 3D null carries to read the
+        // point fx across and fy down what shows, plus dy source pixels: [x, y]
+        // where toComp puts it, and its depth along the active camera's view
+        // (1 for a 2D layer, or when the comp has no camera). With no pt: what
+        // shows, [width, height, 0] in source pixels.
+        function _shownExpr(i, pt, three) {
+            var head = "var L = thisComp.layer(" + i + "); var r = L.sourceRectAtTime(time, false); var s = { left: r.left, top: r.top, width: r.width, height: r.height }; " +
+                "var mp = null; try { mp = L.mask('grow').maskPath; } catch (e0) { try { mp = L.mask('rise').maskPath; } catch (e1) { mp = null; } } " +
+                "if (mp) { var vs = mp.points(); if (vs.length > 0) { var a0 = vs[0][0], b0 = vs[0][1], a1 = a0, b1 = b0; " +
+                "for (var k = 1; k < vs.length; k++) { a0 = Math.min(a0, vs[k][0]); a1 = Math.max(a1, vs[k][0]); b0 = Math.min(b0, vs[k][1]); b1 = Math.max(b1, vs[k][1]); } " +
+                "var x0 = Math.max(s.left, a0), y0 = Math.max(s.top, b0), x1 = Math.min(s.left + s.width, a1), y1 = Math.min(s.top + s.height, b1); " +
+                "s = { left: x0, top: y0, width: Math.max(0, x1 - x0), height: Math.max(0, y1 - y0) }; } } ";
+            if (!pt) return head + "[s.width, s.height, 0]";
+            var q = "[s.left + " + pt[0] + " * s.width, s.top + " + pt[1] + " * s.height + " + pt[2] + ", 0]";
+            return head + "var q = " + q + "; var p = L.toComp(q); var d = 1; " +
                 (three ? "try { var c = thisComp.activeCamera; var e = c.toWorld([0, 0, 0]); d = dot(L.toWorld(q) - e, normalize(c.toWorld([0, 0, 1]) - e)); } catch (err) { d = 1; } " : "") +
                 "[p[0], p[1], d]";
+        }
+        // The points a thing is read by: what shows of it at each time (its
+        // size), its four corners when corners is true, and, with a line
+        // height lh, two points lh apart round its middle. One entry per time:
+        // { size, corners, line } (line: their distance on screen, its comp's
+        // pixels; null with no lh), or { error } when nothing of it shows then
+        // or a point is behind the camera. Both the caption measure and the
+        // reading measure read a page's line by this one function.
+        function _pageLines(pos, L, lh, three, ts, corners) {
+            var pts = corners ? [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]] : [];
+            if (lh > 0) { pts.push([0.5, 0.5, -lh / 2]); pts.push([0.5, 0.5, lh / 2]); }
+            var read = function (expr) {
+                pos.expression = expr;
+                var row = [];
+                for (var n = 0; n < ts.length; n++) {
+                    var v = pos.valueAtTime(ts[n], false);
+                    var ee = AE.safeGet(function () { return pos.expressionError; }, "");
+                    if (ee) throw new Error("the toComp expression failed: " + ee);
+                    row.push([v[0], v[1], v[2]]);
+                }
+                return row;
+            };
+            var sizes = read(_shownExpr(L.index, null, three));
+            var vals = [];
+            for (var pq = 0; pq < pts.length; pq++) vals.push(read(_shownExpr(L.index, pts[pq], three)));
+            var out = [];
+            for (var nr = 0; nr < ts.length; nr++) {
+                if (!(sizes[nr][0] > 0 && sizes[nr][1] > 0)) { out.push({ error: "nothing of it shows (its grow or rise mask shows none of it)" }); continue; }
+                var cs = [];
+                var behind = false;
+                for (var cq = 0; cq < pts.length; cq++) {
+                    var w = vals[cq][nr];
+                    if (three && !(w[2] > 0)) behind = true;
+                    cs.push([w[0], w[1]]);
+                }
+                if (behind) { out.push({ error: "a corner is behind the camera" }); continue; }
+                var e = { size: [sizes[nr][0], sizes[nr][1]], corners: corners ? cs.slice(0, 4) : null, line: null, ends: null };
+                if (lh > 0) {
+                    var a = cs[cs.length - 2], b = cs[cs.length - 1];
+                    e.ends = [a, b];
+                    e.line = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
+                }
+                out.push(e);
+            }
+            return out;
         }
         function _underKind(L) {
             if (L instanceof TextLayer) return "text";
@@ -1131,43 +1156,37 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
             for (var pc = 0; pc < byComp.length; pc++) {
                 var B = byComp[pc];
                 try {
-                    _withNull(B.P, function (pos) {
+                    _withNull(B.P, _underNullName, _underRemoveErrors, function (pos) {
                         for (var bt = 0; bt < B.things.length; bt++) {
                             var T = B.things[bt];
                             var three = AE.safeGet(function () { return T.L.threeDLayer; }, false) === true;
                             var lh = null;
                             if (T.kind === "page") lh = _linehOf(T.L);
                             else lh = AE.safeGet(function () { return Number(T.L.property("ADBE Text Properties").property("ADBE Text Document").valueAtTime(T.need[0].t, false).fontSize); }, null);
-                            var pts = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]];
-                            if (lh > 0) { pts.push([0.5, 0.5, -lh / 2]); pts.push([0.5, 0.5, lh / 2]); }
-                            var vals = [];
-                            for (var pq = 0; pq < pts.length; pq++) {
-                                pos.expression = _underExpr(T.L.index, pts[pq][0], pts[pq][1], pts[pq][2], three);
-                                var row = [];
-                                for (var nq = 0; nq < T.need.length; nq++) {
-                                    var v = pos.valueAtTime(T.need[nq].t, false);
-                                    var ee = AE.safeGet(function () { return pos.expressionError; }, "");
-                                    if (ee) throw new Error("the toComp expression failed: " + ee);
-                                    row.push([v[0], v[1], v[2]]);
-                                }
-                                vals.push(row);
-                            }
+                            var ts = [];
+                            for (var nt = 0; nt < T.need.length; nt++) ts.push(T.need[nt].t);
+                            var seen = _pageLines(pos, T.L, lh, three, ts, true);
                             for (var nr = 0; nr < T.need.length; nr++) {
                                 var N = T.need[nr];
-                                var cs = [];
-                                var behind = false;
-                                for (var cq = 0; cq < pts.length; cq++) {
-                                    var w = vals[cq][nr];
-                                    if (three && !(w[2] > 0)) behind = true;
-                                    var m = [w[0], w[1]];
-                                    if (T.nest !== null) {
-                                        m = _toComp2D(T.nest, m, N.tc);
-                                        if (m === null) break;
-                                    }
-                                    cs.push(m);
+                                var g = seen[nr];
+                                if (g.error) {
+                                    // Nothing of it shows: nothing lies under the caption (not a reason to list it).
+                                    if (/nothing of it shows/.test(g.error)) continue;
+                                    T.at["f" + N.frame] = { error: g.error };
+                                    continue;
                                 }
-                                if (behind) { T.at["f" + N.frame] = { error: "a corner is behind the camera" }; continue; }
-                                if (cs.length < pts.length) { T.at["f" + N.frame] = { error: 'its layer "' + T.nest.name + '" is 3D or has a 3D parent' }; continue; }
+                                var cs = g.corners.slice(0);
+                                if (g.ends) { cs.push(g.ends[0]); cs.push(g.ends[1]); }
+                                if (T.nest !== null) {
+                                    var mapped = [];
+                                    for (var cq = 0; cq < cs.length; cq++) {
+                                        var m = _toComp2D(T.nest, cs[cq], N.tc);
+                                        if (m === null) break;
+                                        mapped.push(m);
+                                    }
+                                    if (mapped.length < cs.length) { T.at["f" + N.frame] = { error: 'its layer "' + T.nest.name + '" is 3D or has a 3D parent' }; continue; }
+                                    cs = mapped;
+                                }
                                 var bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
                                 for (var cc = 0; cc < 4; cc++) {
                                     if (cs[cc][0] < bx0) bx0 = cs[cc][0];

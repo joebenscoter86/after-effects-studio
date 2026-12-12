@@ -210,12 +210,12 @@ const CHECK_COMP_SHAPE = {
         "capture fails), and the picture inside the caption's box (from the structure read, scaled to the capture) is measured: `busy`, " +
         "the mean luma step between neighbouring pixels, 0 to 255. Busy alone cannot tell type from fine texture (contour lines, columns), so the structure " +
         "read also finds the readable things under each sample: text layers, layers whose comment carries lineh= (a page a place stands up), and the text layers " +
-        "of a comp laid in the checked comp, other than the captions, visible then; their on-screen boxes are projected through the camera by a temporary null " +
+        "of a comp laid in the checked comp, other than the captions, visible then; their on-screen boxes (of what shows of them then: a page's grow or rise mask cuts it) are projected through the camera by a temporary null " +
         "(one level down, through the nesting layer's 2D transform). A sample busier than busyAbove is a finding when such a thing covers more than overlapAbove " +
         "of the caption's box and its lines (lineh=, or a text layer's font size, on screen) are not under lineHeightBelow; busier with nothing readable under it " +
         "is listed in `texture`, not as a finding. Text baked into an image or footage is not seen as type, and a readable thing hidden behind a nearer opaque layer still counts as under the caption. Reported as `captions` { checked, busyAbove, overlapAbove, samples, " +
         "findings [{ layer, text, at, box, busy, over, via?, overlap }], texture [{ layer, text, at, box, busy, texture }], readings [{ layer, frame, busy, over? }] (every sample), " +
-        "tooSmall [{ layer, via, lineHeightPx, samples }], notChecked [{ layer, via, reason, samples }], skipped [{ layer, reason }] }; " +
+        "tooSmall [{ layer, via, lineHeightPx, at, samples }] (at: the frame of its smallest sample), notChecked [{ layer, via, reason, samples }], skipped [{ layer, reason }] }; " +
         "a layer not found, with no readable bounds, or a box under 8 px in the capture lands in skipped. Measured on the call that reaches " +
         "the end of the range, with the structure checks; not in read-only mode (`captions.checked` false and `captions.reason` say why)."),
     safeArea: z
@@ -300,7 +300,7 @@ export const checkCompTool = defineTool({
         "Given the reel's `captions` layers, type under a caption: the picture in each caption's box, captured with the captions " +
         "switched off, is measured for how busy it is, and a busy sample is a finding when a readable thing (a text layer, a page) lies under it (`captions`: a caption laid over readable type in the place). " +
         "Type too small: at each rest of a place's flight that reads a page (a camera \"P camera\" marker \"rest <id> reads=<layer>\"), in the comp or a comp laid in it, " +
-        "the on-screen height of one of the page's lines (`structure.reading`, against lineHeightBelow). " +
+        "the on-screen height of one of the page's lines in the frame that holds the rest's middle (`structure.reading`, against lineHeightBelow; measured as the caption check measures a page's line, round the middle of what shows of it, so the two agree in a frame both read). " +
         "Structure, read from the project on the call that reaches the end of the range: text layers whose bounds " +
         "leave the frame (or `safeArea`) while visible — layer, time range, edge, by how many pixels, partly or " +
         "wholly outside — missing fonts and footage, expressions in error (in nested comps too), and a report (not " +

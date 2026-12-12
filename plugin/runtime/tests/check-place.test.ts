@@ -678,7 +678,13 @@ describe("ae_check_comp: type under a caption", () => {
     expect(res.captions.findings).toEqual([]);
     expect(res.captions.texture).toHaveLength(3);
     expect(res.captions.tooSmall).toEqual([
-      { layer: "far page", via: null, lineHeightPx: 12, samples: 3 },
+      {
+        layer: "far page",
+        via: null,
+        lineHeightPx: 12,
+        at: { frame: 2, time: 0.066667 },
+        samples: 3,
+      },
     ]);
     const lower = await check(
       { captions: { layers: ["Captions"] }, thresholds: { overlapAbove: 0.01 } },
@@ -919,6 +925,39 @@ describe("ae_check_comp: type too small", () => {
     // The structure script was asked to measure it.
     const s = calls.find((c) => c.label === "check_comp_structure")!;
     expect(s.code).toMatch(/"reading":true/);
+  });
+
+  it("a page too small under a caption in a frame the reading measured too is listed by both, with that frame and one figure", async () => {
+    const rising = { ...PAGE_UNDER, layer: "rising page", lineHeightPx: 22 };
+    const structure = {
+      ...withCaptions([
+        captionLayer("Captions", 3, [
+          { from: 0, to: 29, text: "the line", at: [14], under: [rising] },
+        ]),
+      ]),
+      reading: {
+        items: [
+          readItem({ layer: "rising page", rest: "far", at: (14 + 0.25) / 30, lineHeightPx: 22 }),
+        ],
+        removeErrors: [],
+      },
+    };
+    const { res } = await check(
+      { captions: { layers: ["Captions"] } },
+      fakeAe(30, flatPlace, { structure, hidden: underType(CAPTION_BOX) }),
+    );
+    expect(res.captions.tooSmall).toEqual([
+      {
+        layer: "rising page",
+        via: null,
+        lineHeightPx: 22,
+        at: { frame: 14, time: 0.466667 },
+        samples: 1,
+      },
+    ]);
+    const finding = res.structure.reading.findings[0];
+    expect(finding).toMatchObject({ layer: "rising page", rest: "far", lineHeightPx: 22 });
+    expect(finding.at.frame).toBe(res.captions.tooSmall[0].at.frame);
   });
 
   it("a 1920-wide comp uses a floor of 46", async () => {
@@ -1375,6 +1414,7 @@ describe("structure script: the page read at each rest", () => {
   function mockComp(name: string, proj: Proj, o: { throwOnRead?: boolean } = {}) {
     const list: Record<string, any>[] = [];
     const reads: Array<{ t: number; pt: number[]; expression: string }> = [];
+    const sizes: Array<{ t: number; size: number[] }> = [];
     const comp: Record<string, any> = Object.assign(new CompItem(), {
       name,
       id: name.length,
@@ -1384,6 +1424,7 @@ describe("structure script: the page read at each rest", () => {
       duration: 10,
       time: 0,
       reads,
+      sizes,
     });
     Object.defineProperty(comp, "numLayers", { get: () => list.length });
     comp.layer = (i: number) => list[i - 1];
@@ -1413,25 +1454,38 @@ describe("structure script: the page read at each rest", () => {
           expressionError: "",
           valueAtTime(t: number) {
             if (o.throwOnRead) throw new Error("the expression engine stopped");
-            const u =
-              /^var L = thisComp\.layer\((\d+)\); var r = L\.sourceRectAtTime\(time, false\); var q = \[r\.left \+ ([-\d.e]+) \* r\.width, r\.top \+ ([-\d.e]+) \* r\.height \+ ([-\d.e]+), 0\];/.exec(
+            // The shared expression: what shows of layer i (its source rect cut to its grow or rise
+            // mask's bounds, which a mock layer gives as maskBoundsAt), then a point of it or its size.
+            const h =
+              /^var L = thisComp\.layer\((\d+)\); var r = L\.sourceRectAtTime\(time, false\);/.exec(
                 pos.expression,
-              );
-            if (u) {
-              const L = comp.layer(Number(u[1]));
-              const r = L.sourceRectAtTime(t);
-              const pt = [
-                r.left + Number(u[2]) * r.width,
-                r.top + Number(u[3]) * r.height + Number(u[4]),
-              ];
-              const d = /activeCamera/.test(pos.expression) && L.depthAt ? L.depthAt(pt, t) : 1;
-              reads.push({ t, pt, expression: pos.expression });
-              return [...L.toCompAt(pt, t), d];
+              )!;
+            const L = comp.layer(Number(h[1]));
+            const r = L.sourceRectAtTime(t);
+            let sh = { left: r.left, top: r.top, width: r.width, height: r.height };
+            const mb = L.maskBoundsAt ? L.maskBoundsAt(t) : null;
+            if (mb) {
+              const x0 = Math.max(sh.left, mb[0]);
+              const y0 = Math.max(sh.top, mb[1]);
+              const x1 = Math.min(sh.left + sh.width, mb[2]);
+              const y1 = Math.min(sh.top + sh.height, mb[3]);
+              sh = { left: x0, top: y0, width: Math.max(0, x1 - x0), height: Math.max(0, y1 - y0) };
             }
-            const m = /^thisComp\.layer\((\d+)\)\.toComp\(\[([^\]]*)\]\)$/.exec(pos.expression)!;
-            const pt = m[2].split(",").map(Number);
+            if (/\[s\.width, s\.height, 0\]$/.test(pos.expression)) {
+              sizes.push({ t, size: [sh.width, sh.height] });
+              return [sh.width, sh.height, 0];
+            }
+            const u =
+              /var q = \[s\.left \+ ([-\d.e]+) \* s\.width, s\.top \+ ([-\d.e]+) \* s\.height \+ ([-\d.e]+), 0\];/.exec(
+                pos.expression,
+              )!;
+            const pt = [
+              sh.left + Number(u[1]) * sh.width,
+              sh.top + Number(u[2]) * sh.height + Number(u[3]),
+            ];
+            const d = /activeCamera/.test(pos.expression) && L.depthAt ? L.depthAt(pt, t) : 1;
             reads.push({ t, pt, expression: pos.expression });
-            return [...comp.layer(Number(m[1])).toCompAt(pt, t), 0];
+            return [...L.toCompAt(pt, t), d];
           },
         };
         const tr = { property: (n: string) => (n === "ADBE Position" ? pos : undefined) };
@@ -1481,6 +1535,7 @@ describe("structure script: the page read at each rest", () => {
       numProperties: 0,
       source: { width: 600, height: 800 },
       property: () => undefined,
+      sourceRectAtTime: () => ({ left: 0, top: 0, width: 600, height: 800 }),
       toCompAt: (pt: number[]) => [540 + (pt[0] - 300) * seen, 960 + (pt[1] - 400) * seen],
     });
   }
@@ -1529,7 +1584,7 @@ describe("structure script: the page read at each rest", () => {
         rest: "notes",
         place: "Main",
         via: null,
-        at: 1.5,
+        at: 1.508333,
         lineh: 44,
         scale: 1,
         lineHeightPx: 22,
@@ -1537,11 +1592,13 @@ describe("structure script: the page read at each rest", () => {
     ]);
     expect(out.reading.removeErrors).toEqual([]);
     // Two reads, at the rest's middle, 44 source pixels apart down the middle column; the page's index after the null was added.
-    expect(comp.reads.map((r: any) => [r.t, r.pt])).toEqual([
-      [1.5, [300, 378, 0]],
-      [1.5, [300, 422, 0]],
+    // Read in the frame that holds the rest's middle (frame 45), a quarter of a frame in, as the caption measure reads.
+    expect(comp.reads.map((r: any) => [Math.round(r.t * 1e6) / 1e6, r.pt])).toEqual([
+      [1.508333, [300, 378]],
+      [1.508333, [300, 422]],
     ]);
-    expect(comp.reads[0].expression).toMatch(/^thisComp\.layer\(3\)/);
+    expect(comp.reads[0].expression).toMatch(/^var L = thisComp\.layer\(3\)/);
+    expect(comp.sizes.map((r: any) => r.size)).toEqual([[600, 800]]);
     expect(comp.numLayers).toBe(2);
     expect(comp.layer(1).name).toBe("P camera");
     expect(proj.root.numItems).toBe(4);
@@ -1583,13 +1640,13 @@ describe("structure script: the page read at each rest", () => {
         rest: "notes",
         place: "Place",
         via: "Place",
-        at: 3.5,
+        at: 3.508333,
         lineh: 44,
         scale: 0.5,
         lineHeightPx: 22,
       },
     ]);
-    expect(place.reads[0].t).toBe(2.5);
+    expect(place.reads[0].t).toBeCloseTo(2.508333, 5);
   });
 
   it("a place nested two levels down is listed, not measured", () => {
@@ -1663,7 +1720,7 @@ describe("structure script: the page read at each rest", () => {
       at: null,
     });
     expect(out.reading.items[0].error).toMatch(/could not be read.*the marker is gone/);
-    expect(out.reading.items[1]).toMatchObject({ rest: "b", at: 3.5, lineHeightPx: 44 });
+    expect(out.reading.items[1]).toMatchObject({ rest: "b", at: 3.508333, lineHeightPx: 44 });
   });
 
   it("a throw while measuring one rest becomes that rest's reason; the next rest and the rest of the report survive", () => {
@@ -1702,7 +1759,7 @@ describe("structure script: the page read at each rest", () => {
       rest: "a",
       place: "Main",
       via: null,
-      at: 1.5,
+      at: 1.508333,
     });
     expect(out.reading.items[0].error).toMatch(/could not be measured.*the layer went away/);
     expect(out.reading.items[1]).toMatchObject({ rest: "b", lineHeightPx: 44 });
@@ -1722,12 +1779,12 @@ describe("structure script: the page read at each rest", () => {
     nest(comp, late, 100, 1, { inPoint: 4, outPoint: 8 });
     const out = run(structureJsx("Reel", OPTS), comp, proj);
     expect(out.reading.items).toHaveLength(2);
-    expect(out.reading.items[0]).toMatchObject({ place: "Off", via: "Off", at: 2.5 });
+    expect(out.reading.items[0]).toMatchObject({ place: "Off", via: "Off", at: 2.508333 });
     expect(out.reading.items[0].error).toMatch(/"Off" in Reel is switched off/);
     expect(out.reading.items[0].lineHeightPx).toBeUndefined();
-    expect(out.reading.items[1]).toMatchObject({ place: "Late", via: "Late", at: 3.5 });
+    expect(out.reading.items[1]).toMatchObject({ place: "Late", via: "Late", at: 3.508333 });
     expect(out.reading.items[1].error).toMatch(
-      /"Late" in Reel is not on at 3.5 s \(it is on from 4 s to 8 s\)/,
+      /"Late" in Reel is not on at 3.508333 s \(it is on from 4 s to 8 s\)/,
     );
     expect(off.reads).toEqual([]);
     expect(late.reads).toEqual([]);
@@ -1746,7 +1803,7 @@ describe("structure script: the page read at each rest", () => {
     expect(out.reading.items[0]).toMatchObject({
       place: "Back",
       via: "Back",
-      at: 2.5,
+      at: 2.508333,
       lineHeightPx: 44,
     });
   });
@@ -1784,9 +1841,9 @@ describe("structure script: the page read at each rest", () => {
     comp.add(page("page", "place=stand srcw=600 lineh=44", 1));
     const out = run(structureJsx("Main", { ...OPTS, from: 0, to: 4 }), comp, proj);
     expect(out.reading.items[0]).toMatchObject({ rest: "a", lineHeightPx: 44 });
-    expect(out.reading.items[1]).toMatchObject({ rest: "b", at: 5.5 });
+    expect(out.reading.items[1]).toMatchObject({ rest: "b", at: 5.508333 });
     expect(out.reading.items[1].error).toMatch(/outside the checked range \(0 s to 4 s\)/);
-    expect(comp.reads.map((r: any) => r.t)).toEqual([1.5, 1.5]);
+    expect(comp.reads.map((r: any) => Math.round(r.t * 1e6) / 1e6)).toEqual([1.508333, 1.508333]);
   });
 
   // --- what lies under a caption -------------------------------------------------
@@ -2033,6 +2090,79 @@ describe("structure script: the page read at each rest", () => {
     // Its points were read at its own time: the sample's capture time less 3 s.
     expect(inner.reads.length).toBeGreaterThan(0);
     expect(inner.reads.every((r: any) => Math.abs(r.t - (149.25 / 30 - 3)) < 1e-6)).toBe(true);
+  });
+
+  it("a page mid-rise under a caption: both measures read its line by one function, in the same frame, on what shows of it", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj);
+    comp.add(captionText());
+    // The flight rests on the page from 4.88 s for 0.2 s: its middle, 4.98 s, is in frame 149, the caption's middle sample.
+    comp.add(camera([["rest far reads=rising page", 4.88, 0.2]]));
+    // A page 600 x 800 seen in perspective: rows lower down are nearer, so a line there is taller on screen.
+    // Half way through rising, its rise mask shows its top 400 rows.
+    const f = (y: number) => 1000 + 0.25 * y + (y * y) / 1600;
+    const pg = thing("page", "rising page", {
+      x: 0,
+      y: 0,
+      w: 600,
+      h: 800,
+      comment: "place=stand lineh=44",
+    });
+    pg.toCompAt = (pt: number[]) => [540 + (pt[0] - 300) * 0.5, f(pt[1])];
+    pg.maskBoundsAt = () => [0, 0, 600, 400];
+    comp.add(pg);
+    const out = run(structureJsx("Main", { ...OPTS, captions: ["Captions"] }), comp, proj);
+    expect(out.ok).toBe(true);
+    const sample = out.captions.layers[0].stretches[0].samples.find((x: any) => x.frame === 149);
+    const under = sample.under.find((u: any) => u.layer === "rising page");
+    // Its box ends where its shown rows end (row 400, at y 1200), not at its foot (row 800, at 1600).
+    expect(under.box).toEqual({ x0: 390, y0: 1000, x1: 690, y1: 1200 });
+    // Both read the line round the middle of what shows (row 200): 22 px; round the whole page's middle (row 400) it is 33.
+    expect(under.lineHeightPx).toBe(22);
+    expect(out.reading.items).toEqual([
+      {
+        layer: "rising page",
+        rest: "far",
+        place: "Main",
+        via: null,
+        at: 4.975,
+        lineh: 44,
+        scale: 1,
+        lineHeightPx: 22,
+      },
+    ]);
+    // Read at one time, a quarter of a frame into frame 149, by both.
+    const times: number[] = comp.reads.map((r: any) => Math.round(r.t * 1e6) / 1e6);
+    expect([...new Set(times)].sort((a, b) => a - b)).toEqual([0.075, 4.975, 9.908333]);
+    // Risen whole, the same page's line is read round row 400 by both.
+    pg.maskBoundsAt = undefined;
+    const risen = run(structureJsx("Main", { ...OPTS, captions: ["Captions"] }), comp, proj);
+    expect(risen.reading.items[0].lineHeightPx).toBe(33);
+    const s2 = risen.captions.layers[0].stretches[0].samples.find((x: any) => x.frame === 149);
+    expect(s2.under.find((u: any) => u.layer === "rising page").lineHeightPx).toBe(33);
+  });
+
+  it("a page whose rise mask shows nothing yet lies under no caption and is not measured at its rest", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj);
+    comp.add(captionText());
+    comp.add(camera([["rest far reads=rising page", 4.88, 0.2]]));
+    const pg = thing("page", "rising page", {
+      x: 240,
+      y: 1150,
+      w: 600,
+      h: 800,
+      comment: "place=stand lineh=44",
+    });
+    pg.maskBoundsAt = () => [0, 0, 600, 0];
+    comp.add(pg);
+    const out = run(structureJsx("Main", { ...OPTS, captions: ["Captions"] }), comp, proj);
+    for (const x of out.captions.layers[0].stretches[0].samples) {
+      expect(x.under).toEqual([]);
+      expect(x.notChecked).toEqual([]);
+    }
+    expect(out.reading.items[0].lineHeightPx).toBeUndefined();
+    expect(out.reading.items[0].error).toMatch(/nothing of it shows/);
   });
 
   it("reads nothing when the measure is not asked for", () => {
