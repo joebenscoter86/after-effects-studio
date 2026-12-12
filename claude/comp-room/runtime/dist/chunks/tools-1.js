@@ -3338,8 +3338,14 @@ function listJobs(root = LIBRARY) {
 	};
 }
 function pieceReply(r, warning, catalog, root = LIBRARY) {
-	const call = r.call;
-	if (!call) throw new Error(`the arsenal is inconsistent: piece ${r.id} has no call`);
+	const signature = r.call;
+	if (!signature) throw new Error(`the arsenal is inconsistent: piece ${r.id} has no call`);
+	const detail = JSON.parse(readLibraryEntry("pieces-calls", root).content)[r.id];
+	if (!detail) throw new Error(`the arsenal is inconsistent: pieces/calls.json has no call for ${r.id}`);
+	const call = {
+		...signature,
+		...detail
+	};
 	readLibraryEntry(r.section.document, root);
 	const dir = path.join(realpathSync(root), "pieces");
 	const calls = (e) => e.call?.functions?.length ? e.call.functions : [e.call?.load ?? ""];

@@ -1,0 +1,25 @@
+ae_arsenal piece piece-room@33f90ba4 (proven; recipe level, runnable code; renderer advanced-3d; catalog <version>; file library/pieces/room.jsx, readable with ae_library piece-room)
+Lit room for a full-frame cutaway: Makes the full-frame setting for a cutaway: a floor and a back wall, a key that casts shadows, a front fill, a cool wash on the wall and a two-node camera looking down into the room that pushes in slowly with depth of field, all coloured by the style.
+use it for: a cutaway beat where objects stand or lie in a place (documents on a floor, a device on a desk, chosen items standing up); never behind the speaker's face card
+jobs: establish-place, add-depth, move-camera, light-the-hero; provides: environment: room; floor: ground; light: key; light: fill; camera: push; camera: depth-of-field; depth: shadow; needs: nothing
+
+load (in eval.run with rollback: false; the house style is on until PCS.use picks another, by style block name or a style object):
+  $.evalFile(File("<library>/pieces/pcs-core.jsx")); PCS.need('plate'); PCS.need('spot'); PCS.need('room');
+call: PCS.room({ name, duration, comp, t, dur, cam })
+options:
+  name, duration: a new comp's name and length in seconds
+  comp: build the room inside this comp instead (piece-hand-over does this); its lights then rise from 0 at t over dur
+  t, dur: with comp, when the room's lights come up (default 0) and over how long (0.8)
+  cam: with comp, the camera to take over from t; without it a new camera named 'cam' is made
+  camDur: with cam, how long the camera takes to reach the room's view, default dur
+returns: { comp, floor, wall, key, fill, wash, env, cam, floorY, stand(h, x, z), lie(x, z, depth) }
+example:
+  var rm = PCS.room({ name: 'CUTAWAY 2', duration: 5 });
+  var card = PCS.plate(rm.comp, { name: 'card', w: 560, h: 380, round: 30, tilt: [0, -10], pos: rm.stand(380, 540, 700) });
+  PCS.spot(rm.comp, { name: 'pool', on: card, from: 'above', t: 1.2, dimKey: 0.4 });
+works with: piece-plate, piece-spot, piece-stand-up, piece-hand-over, piece-picture-face
+loads itself: spot
+note: colours come from the style: its wall and floor values when it has them, else the wall from its backplate and quiet colour and the floor from its backplate and surface. The wash takes its wash colour, else its fill colour.
+note: rm.stand(h, x, z) is the position for an upright plate h tall standing on the floor at x, z; rm.lie(x, z, depth) for one lying flat, face up (give it tilt [-90, 0]).
+note: a pool on something in the room comes from above (piece-spot with from: 'above'), so it also lights the floor around it; from the front it would splash the wall.
+note: the light picture is set for a 1080 x 1920 frame with the camera's own framing; objects read best between z 300 and 1600 on the floor.

@@ -748,14 +748,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "4db69b0d54106a18ff6fed42e93080f94b8e87308c9126d6d59ca42d71d378d2"
+      "sha256": "9ff656453e7f43e176c6828a44b12d8048c62bb4a30ebd5be47e3992161e7b7a"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "d71d2ffe65209a362a8e91986e016a2c5db14a2b8e014f32847021fd7ec39237"
+      "sha256": "ceaa30410f32e3f6a7674cb42f855eacfb53125880a533e45089c853bfe83a10"
     },
     {
       "id": "arsenal-jobs",
@@ -833,6 +833,13 @@
       "path": "pieces/pcs-core.jsx",
       "kind": "code",
       "sha256": "7c1a201d2167e7b78027fd993c1c6e5af57dffca8f1b048db1cf350d81594037"
+    },
+    {
+      "id": "pieces-calls",
+      "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
+      "path": "pieces/calls.json",
+      "kind": "catalog",
+      "sha256": "b0b5491794e62269b3d8a2adbdca5419415a33a056fd3c5e49531096b046f4b5"
     },
     {
       "id": "pieces-style-dark-keynote",

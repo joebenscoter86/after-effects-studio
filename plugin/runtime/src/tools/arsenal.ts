@@ -26,10 +26,10 @@ const LIBRARY = path.resolve(PACKAGE_ROOT, "../library");
 export const LEVELS = ["style", "world", "recipe"] as const;
 export type Level = (typeof LEVELS)[number];
 
-/** How to call a piece: the file to load, the call, its options, what it returns, a short example and notes. */
-export type PieceCall = {
-  load: string; functions?: string[]; signature: string; options: Array<{ name: string; text: string }>; returns: string | null; example: string; notes: string[];
-};
+/** How to call a piece, as the catalog has it: the file to load, the functions it defines and the call. */
+export type PieceCall = { load: string; functions?: string[]; signature: string };
+/** The rest of a piece's call, in library/pieces/calls.json by entry id: its options, what it returns, a short example and notes. */
+export type PieceCallDetail = { options: Array<{ name: string; text: string }>; returns: string | null; example: string; notes: string[] };
 /**
  * One catalog entry at any level. A recipe has a job (or is a build aid); a piece is a recipe that is runnable code;
  * a style entry is a style or a world.
@@ -401,12 +401,16 @@ export function listJobs(root = LIBRARY) {
 
 /**
  * How to call a piece, not prose: the line that loads it (with this install's absolute library path), the call, its
- * options, what it returns, a short example, the pieces it works with and its notes. The piece's file is read through
- * the manifest, so a file that changed since the catalog was built is refused, never run.
+ * options, what it returns, a short example, the pieces it works with and its notes. The options, returns, example and
+ * notes are read from pieces/calls.json (LESSONS 83). The piece's file and calls.json are read through the manifest,
+ * so a file that changed since the catalog was built is refused, never run.
  */
 export function pieceReply(r: ArsenalEntry, warning: string | null, catalog: ArsenalCatalog, root = LIBRARY): string {
-  const call = r.call;
-  if (!call) throw new Error(`the arsenal is inconsistent: piece ${r.id} has no call`);
+  const signature = r.call;
+  if (!signature) throw new Error(`the arsenal is inconsistent: piece ${r.id} has no call`);
+  const detail = (JSON.parse(readLibraryEntry("pieces-calls", root).content) as Record<string, PieceCallDetail>)[r.id];
+  if (!detail) throw new Error(`the arsenal is inconsistent: pieces/calls.json has no call for ${r.id}`);
+  const call = { ...signature, ...detail };
   readLibraryEntry(r.section.document, root);
   const dir = path.join(realpathSync(root), "pieces");
   // The load line loads every piece the example calls, so the example runs as written.

@@ -717,8 +717,7 @@ test('pieces: an entry is a recipe of kind piece with its call, the pieces it lo
   assert.deepEqual(flip.composes, ['piece-plate']);
   assert.deepEqual(flip.requires, ['plate']);
   assert.equal(flip.use_for, 'something that turns over');
-  assert.deepEqual(flip.call, { load: 'flip', functions: ['flip'], signature: 'PCS.flip(layer, { t, axis })', options: [{ name: 't', text: 'start time in seconds' }, { name: 'axis', text: "'y' or 'x'" }],
-    returns: 'the layer', example: 'PCS.flip(pill, { t: 1.2 });\nPCS.flip(pill, { t: 3.0 });   // and back', notes: ['put the back face on first.'] });
+  assert.equal(flip.call.signature, 'PCS.flip(layer, { t, axis })');
   assert.equal(flip.still.path, 'arsenal/stills/piece-flip.jpg');
   const plate = cat.entries[1];
   assert.equal(plate.still, null);
@@ -726,7 +725,75 @@ test('pieces: an entry is a recipe of kind piece with its call, the pieces it lo
   assert.match(plate.no_still, /render pieces\/proof\/plate\.jsx/);
   const index = JSON.parse(built.files.get('index.json'));
   assert.equal(index.counts.pieces, 2);
-  for (const id of ['pieces-core-jsx', 'piece-flip', 'piece-flip-proof']) assert.ok(index.documents.some((d) => d.id === id), id);
+  for (const id of ['pieces-core-jsx', 'pieces-calls', 'piece-flip', 'piece-flip-proof']) assert.ok(index.documents.some((d) => d.id === id), id);
+  assert.equal(index.documents.find((d) => d.id === 'pieces-calls').path, 'pieces/calls.json');
+});
+
+// Lesson 83: the catalog neared the package file limit again (lesson 74 said it would), so a piece's call detail
+// (options, returns, example, notes) moved to pieces/calls.json; the catalog keeps what find and the load line need.
+test('pieces: catalog call keeps load, functions and signature only', () => {
+  const built = buildPieces([pieceOf('flip', PIECE_TEXT), pieceOf('plate', PLATE_TEXT)]);
+  const flip = JSON.parse(built.files.get('catalog.json')).entries.find((e) => e.id === 'piece-flip');
+  assert.deepEqual(flip.call, { load: 'flip', functions: ['flip'], signature: 'PCS.flip(layer, { t, axis })' });
+});
+
+test('pieces: calls.json holds options, returns, example and notes for every piece id', () => {
+  const built = buildPieces([pieceOf('flip', PIECE_TEXT), pieceOf('plate', PLATE_TEXT)]);
+  const text = built.pieceFiles.get('calls.json');
+  const calls = JSON.parse(text);
+  assert.deepEqual(Object.keys(calls), ['piece-flip', 'piece-plate']);
+  assert.deepEqual(calls['piece-flip'], { options: [{ name: 't', text: 'start time in seconds' }, { name: 'axis', text: "'y' or 'x'" }],
+    returns: 'the layer', example: 'PCS.flip(pill, { t: 1.2 });\nPCS.flip(pill, { t: 3.0 });   // and back', notes: ['put the back face on first.'] });
+  // one id per line, so a diff shows which piece's call changed
+  const lines = text.trimEnd().split('\n');
+  for (const [id, c] of Object.entries(calls)) assert.ok(lines.some((l) => l.replace(/,$/, '') === `${JSON.stringify(id)}: ${JSON.stringify(c)}`), `${id} sits on one line of its own`);
+  assert.equal(lines.length, Object.keys(calls).length + 2);
+  // the name guard and the package file limit cover it like the arsenal's own files
+  assert.throws(() => buildPieces([pieceOf('flip', PIECE_TEXT.replace('put the back face on first.', 'as Anthropic does it.')), pieceOf('plate', PLATE_TEXT)]), /names a private name: Anthropic/);
+});
+
+test('pieces: the shipped calls.json holds the call detail of every shipped piece, and nothing else', () => {
+  const lib = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'plugin', 'library');
+  const cat = JSON.parse(fs.readFileSync(path.join(lib, 'arsenal', 'catalog.json'), 'utf8'));
+  const calls = JSON.parse(fs.readFileSync(path.join(lib, 'pieces', 'calls.json'), 'utf8'));
+  const pieces = cat.entries.filter((e) => e.kind === 'piece');
+  assert.ok(pieces.length >= 20);
+  assert.deepEqual(Object.keys(calls), pieces.map((e) => e.id));
+  for (const e of pieces) {
+    assert.deepEqual(Object.keys(e.call), ['load', 'functions', 'signature'], e.id);
+    assert.deepEqual(Object.keys(calls[e.id]), ['options', 'returns', 'example', 'notes'], e.id);
+    assert.ok(calls[e.id].example.trim(), `${e.id} has an example`);
+  }
+  const manifest = JSON.parse(fs.readFileSync(path.join(lib, 'manifest.json'), 'utf8'));
+  assert.ok(manifest.documents.some((d) => d.id === 'pieces-calls' && d.path === 'pieces/calls.json'), 'the manifest lists calls.json');
+});
+
+// A piece's revision is the hash of its whole file, header and all, so moving its call detail out of the catalog
+// changes no revision and every pinned piece id keeps resolving with no warning. Compared with the catalog at the
+// commit before the move, for each piece whose file has not changed since.
+const BEFORE_MOVE = '6628135';
+test('pieces: every piece revision equals its revision before the move', (t) => {
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+  const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const old = git('show', `${BEFORE_MOVE}:plugin/library/arsenal/catalog.json`);
+  if (old.status !== 0) { t.skip(`commit ${BEFORE_MOVE} is not in this clone`); return; }
+  const before = JSON.parse(old.stdout).entries.filter((e) => e.kind === 'piece');
+  const now = new Map(JSON.parse(fs.readFileSync(path.join(root, 'plugin', 'library', 'arsenal', 'catalog.json'), 'utf8')).entries.map((e) => [e.id, e]));
+  let compared = 0;
+  for (const e of before) {
+    const file = `plugin/library/pieces/${e.call.load}.jsx`;
+    const then = git('show', `${BEFORE_MOVE}:${file}`).stdout;
+    if (!fs.existsSync(path.join(root, file)) || fs.readFileSync(path.join(root, file), 'utf8') !== then) continue;   // the piece itself changed since
+    assert.equal(now.get(e.id)?.revision, e.revision, `${e.id}@${e.revision}`);
+    compared++;
+  }
+  assert.ok(compared > 0, 'no piece left unchanged to compare');
+});
+
+test('pieces: catalog.json is under 240,000 bytes', () => {
+  const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'plugin', 'library', 'arsenal', 'catalog.json');
+  const bytes = fs.statSync(file).size;
+  assert.ok(bytes < 240_000, `catalog.json is ${bytes} bytes`);
 });
 
 test('pieces: the build refuses an unknown job or provides word, a works-with id in no catalog, a missing field and a missing proof scene', () => {

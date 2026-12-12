@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { arsenalTool, browseCatalog, findByProvides, findTechniques, listJobs, loadCatalog, parseProvides, queryWords, recipeReply, stem, type ArsenalCatalog, type ArsenalRecipe, type BeatAsk } from "../src/tools/arsenal.js";
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 
 const LIB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "library");
 const JOBS = ["before-after", "point-at-detail", "light-the-hero", "finish-the-look", "add-depth", "hand-over"];
@@ -783,11 +783,12 @@ describe("ae_arsenal with pieces", () => {
     // land-on's example stands the card up first: PCS.standUp lives in stand-up.jsx
     const t = text(await call({ action: "get", id: "piece-land-on" }));
     expect(t).toMatch(/PCS\.need\('stand-up'\); PCS\.need\('land-on'\);$/m);
-    // every PCS call in every example is loaded by that piece's load line (or by the core)
+    // every PCS call in every example (pieces/calls.json) is loaded by that piece's load line (or by the core)
+    const examples = JSON.parse(readFileSync(path.join(LIB, "pieces", "calls.json"), "utf8")) as Record<string, { example: string }>;
     for (const p of pieces) {
       const reply = text(await call({ action: "get", id: p.id }));
       const loaded = [...reply.matchAll(/PCS\.need\('([a-z0-9-]+)'\)/g)].map((m) => m[1]);
-      for (const [, f] of p.call!.example.matchAll(/PCS\.([A-Za-z0-9_]+)\(/g)) {
+      for (const [, f] of examples[p.id].example.matchAll(/PCS\.([A-Za-z0-9_]+)\(/g)) {
         const owner = pieces.find((o) => o.call!.functions?.includes(f));
         if (owner) expect(loaded, `${p.id} example calls PCS.${f}`).toContain(owner.call!.load);
       }
@@ -804,6 +805,33 @@ describe("ae_arsenal with pieces", () => {
     expect(ids("a number as a 3d object")[0]).toBe("piece-type3d");
     expect(ids("change what a card says")[0]).toBe("piece-swap-face");
   });
+
+  // LESSONS 83: a piece's options, returns, example and notes live in pieces/calls.json, not in the catalog.
+  const callsFile = () => JSON.parse(readFileSync(path.join(LIB, "pieces", "calls.json"), "utf8")) as Record<string, { options: Array<{ name: string; text: string }>; returns: string | null; example: string; notes: string[] }>;
+
+  it("get on piece-room prints its options, returns, example and notes", async () => {
+    const entry = loadCatalog(LIB).entries.find((e) => e.id === "piece-room")!;
+    expect(Object.keys(entry.call!)).toEqual(["load", "functions", "signature"]);
+    const detail = callsFile()["piece-room"];
+    const t = text(await call({ action: "get", id: "piece-room" }));
+    expect(t).toMatch(/^options:\n  name, duration: /m);
+    for (const o of detail.options) expect(t).toContain(`\n  ${o.name}: ${o.text}\n`);
+    expect(t).toContain(`\nreturns: ${detail.returns}\n`);
+    expect(t).toContain(`\nexample:\n  ${detail.example.split("\n")[0]}\n`);
+    for (const n of detail.notes) expect(t).toContain(`\nnote: ${n}`);
+  });
+
+  // The replies as they were before the move (commit 6628135), with this install's library path and the catalog
+  // version written as placeholders. A piece whose file changed since has another revision, and is not compared.
+  for (const id of ["piece-room", "piece-spot", "piece-hand-over"]) {
+    const before = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures", "piece-replies", `${id}.txt`), "utf8").trimEnd();
+    const pinned = /@([0-9a-f]{8}) /.exec(before.split("\n")[0])![1];
+    const same = loadCatalog(LIB).entries.find((e) => e.id === id)?.revision === pinned;
+    it.skipIf(!same)(`get on ${id} answers exactly as before the call detail moved`, async () => {
+      const t = text(await call({ action: "get", id })).split(realpathSync(LIB)).join("<library>").replace(/; catalog [0-9a-f]{8};/, "; catalog <version>;");
+      expect(t.split("\n").filter((l) => !l.startsWith("Still of "))).toEqual(before.split("\n"));
+    });
+  }
 
   it("browse labels a piece as runnable", async () => {
     const t = text(await call({ action: "browse", level: "recipe" }));

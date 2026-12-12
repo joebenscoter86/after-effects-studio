@@ -83,6 +83,12 @@
    "kind": "code"
   },
   {
+   "id": "pieces-calls",
+   "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
+   "path": "pieces/calls.json",
+   "kind": "catalog"
+  },
+  {
    "id": "pieces-style-dark-keynote",
    "title": "Style block: Dark keynote (for pieces) (PCS.use('dark-keynote'))",
    "path": "pieces/styles/dark-keynote.json",
