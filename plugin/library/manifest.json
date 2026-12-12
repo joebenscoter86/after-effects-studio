@@ -748,14 +748,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "9ff656453e7f43e176c6828a44b12d8048c62bb4a30ebd5be47e3992161e7b7a"
+      "sha256": "4ddae0cd53b32e4233cdfcc58b23e22c33b238a080254d9cbfe2befd2abdfa94"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "bf2d628af84442c4d6cf14d2f5e1058055b76d814ea21beaed971a04db755c90"
+      "sha256": "6742afaf66c8523d2d6c50639cfbf9525bcccf4a4fec51956be1df4a2a7b6b04"
     },
     {
       "id": "arsenal-jobs",
@@ -839,7 +839,7 @@
       "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
       "path": "pieces/calls.json",
       "kind": "catalog",
-      "sha256": "b0b5491794e62269b3d8a2adbdca5419415a33a056fd3c5e49531096b046f4b5"
+      "sha256": "7e08ff5261d6ef41e5b44b632013cbc8df15af77afed4c679e050e600a784995"
     },
     {
       "id": "pieces-style-dark-keynote",
@@ -994,6 +994,20 @@
       "path": "pieces/proof/picture-face.jsx",
       "kind": "code",
       "sha256": "5b9559f20d6a87171094451d1041677365d04c3910a792b19a3bee93ee6e68c7"
+    },
+    {
+      "id": "piece-place",
+      "title": "Piece: A lit place a passage happens in",
+      "path": "pieces/place.jsx",
+      "kind": "code",
+      "sha256": "f277080184dfa0f76540644b7c6bcc0787ceee3c6a9c6516bd787fe1b956292c"
+    },
+    {
+      "id": "piece-place-proof",
+      "title": "Proof scene for the A lit place a passage happens in piece",
+      "path": "pieces/proof/place.jsx",
+      "kind": "code",
+      "sha256": "eb8de4129a21021411d92a13cb2c46d66748a78874d5c882e4ec564949f0ce77"
     },
     {
       "id": "piece-plate",

@@ -1,0 +1,151 @@
+// piece: place
+// name: A lit place a passage happens in
+// does: Makes a Classic 3D place: a ground plane tiled from an image, a far backdrop, one lamp that casts shadows, a low ambient and a soft vignette, from the art you give it; with no art each slot is a flat card in the style's colours and the comp is marked as a blockout. Builds a place from its data too.
+// use it for: a passage or a whole piece that happens in one place, with things standing and lying on the ground and a camera that goes to them; not one cutaway beat with extruded objects (piece-room does that)
+// job: establish-place; support: add-depth, light-the-hero
+// provides: environment: place; floor: ground; light: key; depth: shadow
+// renderer: classic
+// call: PCS.place({ name, duration, width, height, fps, replace, ground, backdrop, lamp, ambient, vignette })
+// option name, duration: the new comp's name and length in seconds (default 10); a comp with an art slot missing is named '<name> (blockout)'
+// option width, height, fps: the comp's size and rate (default 1080 x 1920 at 30); every default distance scales by width / 1080
+// option replace: true rebuilds the comp in its place: an earlier comp of this name (or its blockout) is removed first with what only it used, and the new one goes in the same folder. It refuses a comp used inside another
+// option ground: { art, tile, size, keep }: art, the path of a tileable image seen from above; tile [across, deep], how many times it repeats (default [2, 3], mirrored at the edges); size, the side of one tile on the ground (default 2048); keep, the share of the art's own colour kept (default 0.10, the rest goes toward the style's ground)
+// option backdrop: { art, z, scale, keep }: art, the far picture; z, its distance (default 9500); scale, percent of the art's size (default 720); keep (default 0.45). It takes no light
+// option lamp: { from, at, intensity, cone, feather, shadow, diffusion, color }: the one spot light, from [x, y, z] at [x, y, z] (default from [2600, -3800, 7600], up and right behind the place, at [-200, 0, 2200]); intensity 150, cone 78, feather 90, shadow (its darkness, default 80; 0 casts none), diffusion 30, color the style's key colour
+// option ambient: the ambient light's intensity (default 28)
+// option vignette: the corners' darkening as opacity (default 60; 0 for none)
+// returns: { comp, ground, backdrop, lamp, ambient, vignette, lay, blockout, at(x, z), seat(layer), warnings }
+// example:
+//   var pl = PCS.place({ name: 'PLACE 1', duration: 8, replace: true, ground: { art: '/path/to/ground.jpg' }, backdrop: { art: '/path/to/backdrop.jpg' } });
+//   var spotOnGround = pl.at(-300, 1400);
+//   var built = PCS.placeBuild(PCS.readPlace('table'), { name: 'PLACE 2', duration: 8 });
+// note: the place's coordinates: the ground is the plane y = 0, up is negative y, z grows away from the lens and x = 0 is the middle; pl.at(x, z) is the point [x, 0, z] on the ground. The ground's middle is at z 1800 and it reaches 1.5 tiles toward the lens and away from it.
+// note: pl.lay is the X rotation (90 or -90) that lays a flat layer down with its top edge nearest the lens; it is measured on the ground, so use it for anything you lay on the ground.
+// note: in Classic 3D a light reaches only the layers below it in the stack. A layer added to the place lands on top, unlit and casting no shadow, until pl.seat(layer) puts it under the lights.
+// note: the place has no camera; add one (two-node, its point of interest down the ground) or fly one through it.
+// note: colour stays where the lamp falls: keep desaturates each art layer on its own, and the vignette is a black solid with an inverted soft mask. Never put a tint or colour effect over the whole frame.
+// note: PCS.readPlace(name) reads places/<name>.json beside the pieces; PCS.placeBuild(data, o) builds its setting, with o.art ({ ground, backdrop }) giving art paths and o.name, o.duration the comp's; it returns { pl, things, stations }.
+// ---
+PCS.need('spot');
+PCS.place = function (o) {
+  o = o || {}; var S = PCS.S;
+  var W = o.width || 1080; var H = o.height || 1920; var k = W / 1080;
+  var gr = o.ground || {}; var bd = o.backdrop || {}; var lp = o.lamp || {};
+  var dflt = function (v, d) { return (v === undefined || v === null) ? d : v; };
+  var sc = function (v) { return [v[0] * k, v[1] * k, v[2] * k]; };
+  var blank = o.name + ' (blockout)'; var folder = null; var same = [];
+  for (var i = 1; i <= app.project.numItems; i++) {
+    var it = app.project.item(i); if (it instanceof CompItem && (it.name === o.name || it.name === blank)) { same.push(it); }
+  }
+  if (same.length && !o.replace) { PCS.warnings.push('place: a comp named "' + same[0].name + '" already exists; pass replace: true to rebuild it in its place'); }
+  if (same.length && o.replace) {
+    for (var u = 0; u < same.length; u++) { if (same[u].usedIn.length) { throw new Error('place: "' + same[u].name + '" is used inside ' + same[u].usedIn[0].name + ', so it was not replaced'); } }
+    folder = same[0].parentFolder;
+    for (var r = 0; r < same.length; r++) { PCS.removeComp(same[r]); }
+  }
+  // which art slots have a file; a missing one is a flat card and a warning
+  var art = function (slot, path) {
+    if (path && new File(path).exists) { return PCS.importOnce(path); }
+    PCS.warnings.push('place: no ' + slot + ' art' + (path ? ' at ' + path : ' given') + '; a flat card stands in');
+    return null;
+  };
+  var gArt = art('ground', gr.art); var bArt = art('backdrop', bd.art);
+  var blockout = !gArt || !bArt;
+  var comp = app.project.items.addComp(blockout ? blank : o.name, W, H, 1, dflt(o.duration, 10), dflt(o.fps, 30));
+  if (folder && folder !== app.project.rootFolder) { comp.parentFolder = folder; }
+  comp.bgColor = S.ground; comp.motionBlur = true; comp.shutterAngle = 180;
+  comp.renderer = 'ADBE Advanced 3d';
+  if (comp.renderer !== 'ADBE Advanced 3d') { throw new Error('place: the Classic 3D renderer did not take'); }
+  var mat = function (L, cast, lights, shadows) {
+    PCS.sp(L, PCS.MG, 'ADBE Casts Shadows', cast ? 1 : 0); PCS.sp(L, PCS.MG, 'ADBE Accepts Lights', lights ? 1 : 0); PCS.sp(L, PCS.MG, 'ADBE Accepts Shadows', shadows ? 1 : 0);
+  };
+  // keep: a Tint on this one layer maps the art to grey leaning to the ground's hue, and keeps that share of its own colour
+  var keep = function (L, share) {
+    var g = S.ground; var m = Math.max(g[0], g[1], g[2]);
+    var T = L.property('ADBE Effect Parade').addProperty('ADBE Tint'); T.name = 'keep';
+    T.property(1).setValue([0, 0, 0]); T.property(2).setValue([1 - (m - g[0]), 1 - (m - g[1]), 1 - (m - g[2])]);
+    T.property(3).setValue(Math.round(100 * (1 - Math.max(0, Math.min(1, share)))));
+  };
+  // the ground: one tile 'size' across, repeated tile[0] x tile[1] with mirrored edges, its middle at z 1800
+  var tile = gr.tile || [2, 3]; var side = dflt(gr.size, 2048 * k); var gz = 1800 * k; var ground;
+  if (gArt) {
+    ground = comp.layers.add(gArt);
+    var mt = ground.property('ADBE Effect Parade').addProperty('ADBE Tile');
+    mt.property('Output Width').setValue(100 * tile[0]); mt.property('Output Height').setValue(100 * tile[1]); mt.property('Mirror Edges').setValue(1);
+    keep(ground, dflt(gr.keep, 0.10));
+  } else {
+    ground = comp.layers.addSolid(S.surface, 'place ground', Math.round(side * tile[0]), Math.round(side * tile[1]), 1);
+  }
+  ground.name = 'place ground'; ground.comment = 'place=ground'; ground.threeDLayer = true; ground.motionBlur = true;
+  if (gArt) { var gs = 100 * side / gArt.width; PCS.TG(ground).property('ADBE Scale').setValue([gs, gs, 100]); }
+  PCS.TG(ground).property('ADBE Anchor Point').setValue([ground.source.width / 2, ground.source.height / 2, 0]);
+  PCS.TG(ground).property('ADBE Position').setValue([0, 0, gz]);
+  // which way X rotation lays a layer's +y away from the lens: measured, not assumed
+  var lay = 90; PCS.TG(ground).property('ADBE Rotate X').setValue(lay);
+  if (PCS.toWorld(ground, [ground.source.width / 2, ground.source.height, 0], 0)[2] < gz) { lay = -90; PCS.TG(ground).property('ADBE Rotate X').setValue(lay); }
+  mat(ground, false, true, true);
+  // the backdrop: far off, takes no light, fills the frame from wherever the camera goes
+  var backdrop;
+  if (bArt) { backdrop = comp.layers.add(bArt); keep(backdrop, dflt(bd.keep, 0.45)); }
+  else { backdrop = comp.layers.addSolid(PCS.mix(S.ground, S.quiet, 0.5), 'place backdrop', 1520, 2688, 1); }
+  backdrop.name = 'place backdrop'; backdrop.comment = 'place=backdrop'; backdrop.threeDLayer = true; backdrop.motionBlur = true;
+  var bs = dflt(bd.scale, 720 * k);
+  PCS.TG(backdrop).property('ADBE Anchor Point').setValue([backdrop.source.width / 2, backdrop.source.height / 2, 0]);
+  PCS.TG(backdrop).property('ADBE Position').setValue([0, -1500 * k, dflt(bd.z, 9500 * k)]);
+  PCS.TG(backdrop).property('ADBE Scale').setValue([bs, bs, 100]);
+  mat(backdrop, false, false, false);
+  // the lamp, up and to the right behind the place, so shadows fall toward the lens; a low ambient under it
+  var dark = dflt(lp.shadow, 80);
+  var lamp = PCS.spot(comp, {
+    name: 'place lamp', pos: lp.from || sc([2600, -3800, 7600]), aim: lp.at || sc([-200, 0, 2200]), color: lp.color || S.keyColor,
+    intensity: dflt(lp.intensity, 150), cone: dflt(lp.cone, 78), feather: dflt(lp.feather, 90), shadow: dark > 0, darkness: dark, diffusion: dflt(lp.diffusion, 30)
+  });
+  var ambient = comp.layers.addLight('place ambient', [W / 2, H / 2]); ambient.lightType = LightType.AMBIENT;
+  PCS.sp(ambient, 'ADBE Light Options Group', 'ADBE Light Intensity', dflt(o.ambient, 28));
+  // the vignette: black, an inverted soft ellipse; nothing else over the frame
+  var vig = comp.layers.addSolid([0, 0, 0], 'place vignette', W, H, 1); vig.comment = 'place=vignette';
+  var rx = W * 750 / 1080; var ry = H * 1100 / 1920; var cx = W / 2; var cy = H * 900 / 1920; var e = 0.5523;
+  var sh = new Shape();
+  sh.vertices = [[cx, cy - ry], [cx + rx, cy], [cx, cy + ry], [cx - rx, cy]];
+  sh.inTangents = [[-e * rx, 0], [0, -e * ry], [e * rx, 0], [0, e * ry]];
+  sh.outTangents = [[e * rx, 0], [0, e * ry], [-e * rx, 0], [0, -e * ry]];
+  sh.closed = true;
+  var mk = vig.property('ADBE Mask Parade').addProperty('ADBE Mask Atom');
+  mk.property('ADBE Mask Shape').setValue(sh); mk.property('ADBE Mask Feather').setValue([520 * k, 520 * k]); mk.inverted = true;
+  var vo = dflt(o.vignette, 60); PCS.TG(vig).property('ADBE Opacity').setValue(vo); if (!vo) { vig.enabled = false; }
+  // In Classic 3D a light reaches only the layers below it: the lights go to the top, under the 2D vignette, and every
+  // layer put in the place is seated under them (pl.seat), or it is neither lit nor casts a shadow.
+  ground.moveToEnd(); backdrop.moveToEnd(); ambient.moveToBeginning(); lamp.moveToBeginning(); vig.moveToBeginning();
+  return {
+    comp: comp, ground: ground, backdrop: backdrop, lamp: lamp, ambient: ambient, vignette: vig, lay: lay, blockout: blockout,
+    at: function (x, z) { return [x, 0, z]; },
+    seat: function (L) { if (L.index < ambient.index) { L.moveAfter(ambient); } return L; },
+    warnings: PCS.warnings
+  };
+};
+// A place's data file: places/<name>.json beside the pieces.
+PCS.readPlace = function (name) {
+  var path = PCS.dir + '/places/' + name + '.json'; var f = new File(path); f.encoding = 'UTF-8';
+  if (!f.exists) { throw new Error('readPlace: no place file at ' + path); }
+  if (!f.open('r')) { throw new Error('readPlace: could not open ' + path); }
+  var text = f.read(); f.close();
+  return eval('(' + text + ')');   // ExtendScript has no JSON object; these are our own shipped data files
+};
+// Builds a place from its data: the setting from data.setting (PCS.place's options), with o.art's paths for its art slots.
+// Things and stations are added here as the kit grows; for now both come back empty.
+PCS.placeBuild = function (data, o) {
+  o = o || {}; var set = data.setting || {}; var opt = {}; var key; var sub; var part;
+  for (key in set) {
+    if (!set.hasOwnProperty(key)) { continue; }
+    if (set[key] && typeof set[key] === 'object' && !(set[key] instanceof Array)) {
+      part = {}; for (sub in set[key]) { if (set[key].hasOwnProperty(sub)) { part[sub] = set[key][sub]; } } opt[key] = part;
+    } else { opt[key] = set[key]; }
+  }
+  var slots = ['ground', 'backdrop'];
+  for (var i = 0; i < slots.length; i++) {
+    if (o.art && o.art[slots[i]]) { if (!opt[slots[i]]) { opt[slots[i]] = {}; } opt[slots[i]].art = o.art[slots[i]]; }
+  }
+  opt.name = o.name || data.title || data.id; if (o.duration !== undefined) { opt.duration = o.duration; }
+  if (o.replace !== undefined) { opt.replace = o.replace; }
+  return { pl: PCS.place(opt), things: {}, stations: {} };
+};
