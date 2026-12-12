@@ -1,5 +1,5 @@
 // Proof scene for the place-enter piece: a minimal face card beat (a stage, a stand-in speaker card and one dark plate
-// above it, an opening that takes no light) goes into a blockout place: from t 1.0 the stage's camera pushes into the dark plate until it fills the
+// above it, an opening that takes no light) goes into the example world place-table: from t 1.0 the stage's camera pushes into the dark plate until it fills the
 // frame, the frame holds the ground's dark for three frames, and the place opens with its camera already travelling.
 // Four frames side by side: the stage, mid-push, the dark, the place.
 // Run in one eval.run (rollback: false):
@@ -10,7 +10,7 @@
 function PCS_PROOF(styleName) {
   var id = styleName || PCS.STYLE_DEFAULT;
   PCS.warnings = []; PCS.use(id);
-  PCS.need('stage'); PCS.need('plate'); PCS.need('place'); PCS.need('place-flight'); PCS.need('place-enter');
+  PCS.need('stage'); PCS.need('plate'); PCS.need('place-table'); PCS.need('place-flight'); PCS.need('place-enter');
   var S = PCS.S; var name = 'CR PIECE PROOF place-enter ' + id;
   var fail = function (what) { throw new Error('place-enter proof: ' + what); };
   var old = PCS.findItem(name); if (old) { PCS.removeComp(old); }
@@ -30,12 +30,10 @@ function PCS_PROOF(styleName) {
   fc.moveToBeginning();
   var door = PCS.plate(c, { name: 'door', w: 520, h: 760, round: 40, color: S.ground, pos: [540, 640, 0] });
   PCS.sp(door, PCS.MG, 'ADBE Accepts Lights', 0);   // an opening: it takes no light, so it renders as the ground's dark
-  // the place, its camera already on its way when it opens
-  var pl = PCS.place({ name: name + ' place', duration: 1.2, replace: true });
-  var fl = PCS.placeFlight(pl, {
-    stations: { far: { eye: [0, -900, -1100], look: [0, -120, 1500] }, near: { eye: [120, -620, -200], look: [0, -80, 1800] } },
-    legs: [{ to: 'far', arrive: 0, travel: 0 }, { to: 'near', arrive: 1.0, travel: 1.0 }]
-  });
+  // the place (the example table), its camera already on its way from the opening view to the first landmark when it opens
+  var tb = PCS.placeTable({ name: name + ' place', duration: 1.2, replace: true }); var pl = tb.pl;
+  if (pl.blockout) { fail('the table place built as a blockout: ' + PCS.warnings.join(' | ')); }
+  var fl = PCS.placeFlight(pl, { stations: tb.stations, legs: [{ to: 'open', arrive: 0, travel: 0 }, { to: 'landmark-1', arrive: 1.0, travel: 1.0 }] });
   var t = 1.0; var into = 0.25;
   var drift = PCS.TG(st.cam).property('ADBE Position');
   var keysBefore = drift.numKeys;

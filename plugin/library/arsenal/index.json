@@ -1,8 +1,8 @@
 {
- "arsenal": "The library at three levels: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in) and recipes (one technique for one beat). Among the recipes, pieces are runnable code: one file each, called by name. Every entry has a still and says what it provides. Look at a level as pictures with ae_arsenal browse; ask per beat by job, by what an entry provides, or in plain words, with find (by job, main-job entries first and pieces first among them; in plain words, pieces first); read any entry with get (a piece answers with its call); list the jobs and the provides vocabulary with jobs.",
+ "arsenal": "The library at three levels: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in) and recipes (one technique for one beat). Pieces are runnable code: one file each, called by name; most are recipes, and a piece can also be a world (a whole place built from its own art). Every entry has a still and says what it provides. Look at a level as pictures with ae_arsenal browse; ask per beat by job, by what an entry provides, or in plain words, with find (by job, main-job entries first and pieces first among them; in plain words, pieces first); read any entry with get (a piece answers with its call); list the jobs and the provides vocabulary with jobs.",
  "tool": "ae_arsenal",
  "vocab": "jobs-v1",
- "version": "c22f143f",
+ "version": "2fc3c52d",
  "documents": [
   {
    "id": "arsenal-index",
@@ -257,6 +257,18 @@
    "kind": "code"
   },
   {
+   "id": "piece-place-table",
+   "title": "Piece: A work table at night, seen low as a landscape",
+   "path": "pieces/place-table.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place-table-proof",
+   "title": "Proof scene for the A work table at night, seen low as a landscape piece",
+   "path": "pieces/proof/place-table.jsx",
+   "kind": "code"
+  },
+  {
    "id": "piece-place-things",
    "title": "Piece: Things that stand and lie in a place",
    "path": "pieces/place-things.jsx",
@@ -428,10 +440,10 @@
  "counts": {
   "recipes": 200,
   "proven": 149,
-  "stills": 196,
-  "pieces": 25,
+  "stills": 197,
+  "pieces": 26,
   "style_blocks": 5,
   "styles": 34,
-  "worlds": 4
+  "worlds": 5
  }
 }

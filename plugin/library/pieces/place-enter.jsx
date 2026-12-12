@@ -7,7 +7,8 @@
 // works with: piece-stage, piece-place, piece-place-flight
 // renderer: classic
 // call: PCS.placeEnter(st, pl, { parent, name, t, toward, push, dark, into })
-// option st: what PCS.stage returned; pl: what PCS.place returned
+// option st: what PCS.stage returned
+// option pl: what PCS.place returned (or the pl of a built place, as PCS.placeTable returns it)
 // option parent: a comp to lay both in (default a new one, Classic 3D, the stage's size, the ground's colour, lasting to the place's end)
 // option name: the new parent comp's name (default '<stage> into <place>')
 // option t: when the push starts, in seconds (required); the stage layer starts at 0, so t is the same in the stage and the parent

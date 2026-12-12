@@ -618,7 +618,7 @@ export function buildArsenal({ catalog, jobs, examples, draftsDir, stills = {}, 
     ]),
   ];
   const index = {
-    arsenal: 'The library at three levels: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in) and recipes (one technique for one beat). Among the recipes, pieces are runnable code: one file each, called by name. Every entry has a still and says what it provides. Look at a level as pictures with ae_arsenal browse; ask per beat by job, by what an entry provides, or in plain words, with find (by job, main-job entries first and pieces first among them; in plain words, pieces first); read any entry with get (a piece answers with its call); list the jobs and the provides vocabulary with jobs.',
+    arsenal: 'The library at three levels: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in) and recipes (one technique for one beat). Pieces are runnable code: one file each, called by name; most are recipes, and a piece can also be a world (a whole place built from its own art). Every entry has a still and says what it provides. Look at a level as pictures with ae_arsenal browse; ask per beat by job, by what an entry provides, or in plain words, with find (by job, main-job entries first and pieces first among them; in plain words, pieces first); read any entry with get (a piece answers with its call); list the jobs and the provides vocabulary with jobs.',
     tool: 'ae_arsenal', vocab: catalog.vocab, version, documents,
     counts: {
       recipes: records.length, proven: records.filter((r) => r.status === 'proven').length, stills: Object.keys(shippedStills).length,
@@ -730,12 +730,22 @@ export function readStyles(stylesDir) {
 
 // ---------- the README gallery ----------
 
-/** The README block that shows every shipped still (paths relative to the package root). */
-export function galleryBlock(catalog) {
+/**
+ * The README block that shows every shipped still (paths relative to the package root), and after them the art a
+ * world piece is built from (placeArt: [{ place, slot, path }], path relative to library/), since every bundled image
+ * is shown in the README (the directory rule).
+ */
+export function galleryBlock(catalog, placeArt = []) {
   const all = catalog.entries ?? [];
   const shown = all.filter((r) => r.still && r.kind !== 'style');
   const styled = all.filter((r) => r.still && r.kind === 'style');
-  if (!shown.length && !styled.length) return 'No proven technique has a still yet.';
+  const art = placeArt.length ? [
+    '',
+    'The art the example worlds are built from, one image per slot of their place.',
+    '',
+    ...placeArt.map((a) => `![The ${a.place} place: ${a.slot}](library/${a.path})`),
+  ] : [];
+  if (!shown.length && !styled.length) return ['No proven technique has a still yet.', ...art].join('\n');
   return [
     ...(styled.length ? [
       'Styles and worlds in the library: the visual styles, each a frame of its own proof build. ae_arsenal browse shows them by level.',
@@ -749,7 +759,21 @@ export function galleryBlock(catalog) {
       const n = r.variants?.length ?? 0;
       return `![${r.name}${n ? ` (${n} variant${n === 1 ? '' : 's'})` : ''}](library/${r.still.path})`;
     }),
+    ...art,
   ].join('\n');
+}
+
+/** The images under pieces/places/<place>/, the art the world pieces are built from: [{ place, slot, path }], sorted. */
+export function readPlaceArt(piecesDir) {
+  const root = piecesDir ? path.join(piecesDir, 'places') : null;
+  if (!root || !fs.existsSync(root)) return [];
+  const out = [];
+  for (const place of fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
+    for (const f of fs.readdirSync(path.join(root, place)).filter((n) => /\.(png|jpe?g)$/i.test(n)).sort()) {
+      out.push({ place, slot: f.replace(/\.[^.]+$/, ''), path: `pieces/places/${place}/${f}` });
+    }
+  }
+  return out;
 }
 
 export function withGallery(readme, block) {
@@ -808,7 +832,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const res = writeArsenal({ catalog, jobs, examples, draftsDir: drafts, outDir: out, rendersRoot: arg(argv, '--renders', ROOT), creators,
       levels, styles, styleDocs, styleProofs: arg(argv, '--style-proofs', null), pieces, styleBlocks, stylesProof, piecesDir });
     const readme = arg(argv, '--readme', path.join(ROOT, 'claude', 'src', 'README.md'));
-    fs.writeFileSync(readme, withGallery(fs.readFileSync(readme, 'utf8'), galleryBlock(JSON.parse(res.files.get('catalog.json')))));
+    fs.writeFileSync(readme, withGallery(fs.readFileSync(readme, 'utf8'), galleryBlock(JSON.parse(res.files.get('catalog.json')), readPlaceArt(piecesDir))));
     if (!argv.includes('--no-manifest')) {
       const m = spawnSync(process.execPath, [path.join(ROOT, 'plugin', 'scripts', 'manifest.mjs')], { encoding: 'utf8' });
       if (m.status !== 0) throw new Error(`manifest: ${m.stderr}`);

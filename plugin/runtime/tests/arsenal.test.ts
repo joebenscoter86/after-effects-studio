@@ -521,11 +521,13 @@ describe("the shipped catalog at three levels", () => {
     }
   });
 
-  it("every recipe is level recipe; every visual style is a style or a world, readable through ae_library", () => {
+  it("every recipe is level recipe (a piece may be a world); every visual style is a style or a world, readable through ae_library", () => {
     const c = cat();
     const manifest = JSON.parse(readFileSync(path.join(LIB, "manifest.json"), "utf8")) as { documents: Array<{ id: string }> };
     const styles = JSON.parse(readFileSync(path.join(LIB, "styles", "index.json"), "utf8")) as { styles: Array<{ id: string }> };
-    for (const e of c.entries.filter((x) => x.kind !== "style")) expect(e.level, e.id).toBe("recipe");
+    for (const e of c.entries.filter((x) => x.kind !== "style")) expect(e.level, e.id).toBe(e.kind === "piece" && e.level === "world" ? "world" : "recipe");
+    // the shipped world piece: the example place, at level world
+    expect(c.entries.find((x) => x.id === "piece-place-table")?.level).toBe("world");
     // the visual styles; the house and example style blocks are style entries of their own (role), tested below
     const styleEntries = c.entries.filter((x) => x.kind === "style" && !x.role);
     expect(styleEntries.map((e) => e.id).sort()).toEqual(styles.styles.map((s) => `style-${s.id}`).sort());
@@ -698,13 +700,13 @@ describe("pieces in the shipped catalog", () => {
   const cat = () => loadCatalog(LIB);
   const pieces = () => cat().entries.filter((e) => e.kind === "piece");
 
-  it("every piece is a proven recipe with a still, a call, readable files, and known partners", () => {
+  it("every piece is a proven recipe or world with a still, a call, readable files, and known partners", () => {
     const c = cat();
     const manifest = JSON.parse(readFileSync(path.join(LIB, "manifest.json"), "utf8")) as { documents: Array<{ id: string; path: string }> };
     expect(pieces().length).toBeGreaterThan(0);
     expect(manifest.documents.some((d) => d.id === "pieces-core-jsx" && d.path === "pieces/pcs-core.jsx")).toBe(true);
     for (const p of pieces()) {
-      expect(p.level, p.id).toBe("recipe");
+      expect(["recipe", "world"], p.id).toContain(p.level);
       expect(p.status, p.id).toBe("proven");
       expect(p.still, p.id).not.toBeNull();
       expect(p.call!.signature, p.id).toMatch(/^PCS\.\w+\(/);

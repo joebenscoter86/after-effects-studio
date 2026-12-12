@@ -473,7 +473,11 @@ test('bundled images follow the directory image rule', async () => {
     for (const img of images) {
       const base = path.basename(img);
       const stem = base.replace(/\.[^.]+$/, '');
-      if (spans.some((s) => s.includes(base) || (s.includes(stem) && /\*/.test(s)) || s.includes(img))) named.push(`${rel} names ${img}`);
+      // a glob on the image's name (`01-p*`, `*-p.jpg`, `ground.*`), not any span holding the word and a star: the place
+      // art's plain stems (base, map, ground) turn up in code such as `layer.startTime = base + i * step`
+      const esc = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const glob = new RegExp(`\\*[\\w-]*${esc}\\b|\\b${esc}[\\w-]*\\*|\\b${esc}\\.[*{]`);
+      if (spans.some((s) => s.includes(base) || glob.test(s) || s.includes(img))) named.push(`${rel} names ${img}`);
     }
   }
   assert.deepEqual(named, []);

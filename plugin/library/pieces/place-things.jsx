@@ -6,7 +6,7 @@
 // provides: depth: z-stack; depth: shadow; depth: parallax
 // works with: piece-place
 // renderer: classic
-// call: PCS.placeStand(pl, { name, src, at, width, lean, rim, shadow, lineHeight, from, to }); PCS.placeLie(pl, { name, src, at, width }); PCS.placeProp(pl, { name, src, at, height, shadow, near })
+// call: PCS.placeStand(pl, { name, src, at, width, lean, rim, shadow, lineHeight, from, to }); PCS.placeLie(pl, { name, src, at, width }); PCS.placeProp(pl, { name, src, at, height, shadow, near, foot })
 // option pl: what PCS.place returned; every layer made here is seated under its lights
 // option name: the layer's name; the rim and contact shadow are named '<name> rim' and '<name> contact'
 // option src: a comp, a footage item or the path of an image; one that cannot be read is a flat card and a warning
@@ -19,6 +19,7 @@
 // option from, to: placeStand, when it comes in and goes out, in seconds (default the whole comp)
 // option height: placeProp, the cut-out's height (default 500)
 // option near: placeProp, true for a thing at the lens's edge: it casts no shadow and has no contact shadow
+// option foot: placeProp, the source row the thing stands on (default its bottom edge); give it when the cut-out has a transparent margin below the thing, or the thing floats by that margin. height is then measured from that row up
 // returns: placeStand and placeProp, the layer; placeLie, { layer, point(u, v) }: point gives the ground [x, z] that source pixel (u, v) lies on
 // example:
 //   var pl = PCS.place({ name: 'PLACE 1', duration: 8, replace: true });
@@ -69,10 +70,10 @@ PCS.placeKit = {
     PCS.placeKit.mat(C, false, false, false);
     return pl.seat(C);
   },
-  // stands a layer with its foot's middle at the ground position [x, z], scaled to s percent
-  foot: function (L, at, s) {
+  // stands a layer with its foot's middle at the ground position [x, z], scaled to s percent; row, the source row it stands on
+  foot: function (L, at, s, row) {
     var T = PCS.TG(L);
-    T.property('ADBE Anchor Point').setValue([L.source.width / 2, L.source.height, 0]);
+    T.property('ADBE Anchor Point').setValue([L.source.width / 2, (row === undefined || row === null) ? L.source.height : row, 0]);
     T.property('ADBE Position').setValue([at[0], 0, at[1]]); T.property('ADBE Scale').setValue([s, s, 100]);
   }
 };
@@ -138,9 +139,11 @@ PCS.placeLie = function (pl, o) {
 PCS.placeProp = function (pl, o) {
   var K = PCS.placeKit; var k = pl.comp.width / 1080;
   var L = K.layer(pl, 'placeProp', o, [400, 600]);
-  var height = (o.height === undefined || o.height === null) ? 500 * k : o.height; var s = 100 * height / L.source.height;
+  // the foot row: a cut-out's transparent margin under the thing would leave it floating by that margin (lesson 87)
+  var row = (o.foot === undefined || o.foot === null) ? L.source.height : Math.max(1, Math.min(L.source.height, o.foot));
+  var height = (o.height === undefined || o.height === null) ? 500 * k : o.height; var s = 100 * height / row;
   var at = o.at || [0, 1200 * k];
-  K.foot(L, at, s);
+  K.foot(L, at, s, row);
   K.mat(L, !o.near, false, false);
   L.comment = 'place=prop' + (o.near ? ' near=1' : '');
   var shadow = (o.shadow === undefined || o.shadow === null) ? 45 : o.shadow;

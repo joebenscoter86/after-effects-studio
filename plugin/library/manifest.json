@@ -748,14 +748,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "bd574c44a31421baabfe11c66dd09b907e56ac048464d3d67592ac32f850e718"
+      "sha256": "bc652c852a7844dc76a5a50cac74b8bb21ec81839cd05e66892815b0025aa98e"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "87bc7398d128b123ee96f25c043ab68ad44e186212d0878b00b4f77584dd205c"
+      "sha256": "f7fbed9cc02584cc5cd2347d2ab482518112298f03bb4679879bd56d2fc84a63"
     },
     {
       "id": "arsenal-jobs",
@@ -839,7 +839,7 @@
       "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
       "path": "pieces/calls.json",
       "kind": "catalog",
-      "sha256": "623c31cd64f2a41181f369ff6450c8a2c1d6cb46913e23f5edd9874a2aee24c3"
+      "sha256": "1ffaf9d2205b81d8ffa3a143213aed96072c3cb2e4b51a31866e25648416a1fc"
     },
     {
       "id": "pieces-style-dark-keynote",
@@ -1000,14 +1000,14 @@
       "title": "Piece: In from a stage to a place",
       "path": "pieces/place-enter.jsx",
       "kind": "code",
-      "sha256": "fdec033095221be5bee0bc000d5bc5541259e7d647c9250e84cc941ad2db7a52"
+      "sha256": "901c692113d7991d66f71ca21e305b1c04cf31cac830616e303a08ffb2797a9c"
     },
     {
       "id": "piece-place-enter-proof",
       "title": "Proof scene for the In from a stage to a place piece",
       "path": "pieces/proof/place-enter.jsx",
       "kind": "code",
-      "sha256": "0214a6f5e2e6dc2c4b5685613b549e3d953d26bc7b7c0f6bfc3c6d7eaeec4b60"
+      "sha256": "f0381e94b4d5c10813ed3e44779e2a07573ef783dac4995e26af6150756b33e6"
     },
     {
       "id": "piece-place-flight",
@@ -1038,11 +1038,25 @@
       "sha256": "7284902bfa3e722fab6336f619b85aa35fc18a3da6562ef9fa533b08d4c4ffd9"
     },
     {
+      "id": "piece-place-table",
+      "title": "Piece: A work table at night, seen low as a landscape",
+      "path": "pieces/place-table.jsx",
+      "kind": "code",
+      "sha256": "339db3f559dc5db09f642dd4f7f97472dd81da4b25ea6a16ca40572fe3134256"
+    },
+    {
+      "id": "piece-place-table-proof",
+      "title": "Proof scene for the A work table at night, seen low as a landscape piece",
+      "path": "pieces/proof/place-table.jsx",
+      "kind": "code",
+      "sha256": "e50b765b48d7e7608c47894dfd0224ba564d8eb9875e97ed961474cd1d2aced6"
+    },
+    {
       "id": "piece-place-things",
       "title": "Piece: Things that stand and lie in a place",
       "path": "pieces/place-things.jsx",
       "kind": "code",
-      "sha256": "837002d8a65576b1d3dcf59776a24c66868ee6179d2fac3887ab9f4650f2a895"
+      "sha256": "ae55832cb2a44bff44fb44be8f6c3d92189b630bb5c9650893265d4ac0b74ac3"
     },
     {
       "id": "piece-place-things-proof",
@@ -1056,7 +1070,7 @@
       "title": "Piece: A lit place a passage happens in",
       "path": "pieces/place.jsx",
       "kind": "code",
-      "sha256": "f277080184dfa0f76540644b7c6bcc0787ceee3c6a9c6516bd787fe1b956292c"
+      "sha256": "a11751563326ce7d29616d9a465d19ff32759eff46757a1ea6fc41d6ba2d1830"
     },
     {
       "id": "piece-place-proof",

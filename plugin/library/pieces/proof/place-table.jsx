@@ -1,0 +1,127 @@
+// Proof scene for the place-table world: the table built whole from its shipped art, a page of native text (notes.md)
+// standing on the plinth's top at the far end, an accent line laid along the map's path from the first landmark to the
+// plinth, and a camera flown through four of its stations: the low opening view (the near things soft at the lens's
+// edge), the first landmark, the page on the plinth (read there) and the wide view from high on the right.
+// Four frames side by side: open, landmark-1, far, wide.
+// Run in one eval.run (rollback: false):
+//   $.evalFile(File('<library>/pieces/pcs-core.jsx')); $.evalFile(File('<library>/pieces/proof/place-table.jsx'));
+//   return PCS_PROOF('house');
+// PCS_PROOF(style, fault) takes a second argument for the picture checks' fixtures, absent for the proof itself:
+//   'tint'     a sepia Tint adjustment layer over the whole frame;
+//   'caption'  a caption (a 2D text layer named 'caption', centred, its middle at 62% of the frame's height) with the
+//              far station moved so the page's lines lie under it while the camera rests there;
+//   'small'    the far station's eye pulled back along its view, so the page's lines are small.
+// Makes one new comp named 'CR PIECE PROOF place-table <style>' and its page comp (named after it, so a rerun replaces
+// the set), and for a moment a second, art-less comp that it removes; touches nothing else. It throws when an assertion fails.
+function PCS_PROOF(styleName, fault) {
+  var id = styleName || PCS.STYLE_DEFAULT;
+  PCS.warnings = []; PCS.use(id);
+  PCS.need('place-table'); PCS.need('place-things'); PCS.need('place-states'); PCS.need('place-flight');
+  var S = PCS.S; var name = 'CR PIECE PROOF place-table ' + id;
+  var fail = function (what) { throw new Error('place-table proof: ' + what); };
+  if (fault !== undefined && fault !== null && fault !== 'tint' && fault !== 'caption' && fault !== 'small') { fail('fault "' + fault + '" is not tint, caption or small'); }
+  var old = PCS.findItem(name + ' (blockout)'); if (old) { PCS.removeComp(old); }
+  // with a missing ground the place still builds, as a blockout with a warning
+  var probe = PCS.placeTable({ name: name + ' probe', duration: 1, replace: true, things: false, art: { ground: '/no/such.png' } });
+  if (probe.pl.blockout !== true) { fail('with no ground art the place is not marked a blockout'); }
+  if (PCS.warnings.length !== 1 || PCS.warnings[0].indexOf('/no/such.png') < 0) { fail('a missing ground gave ' + PCS.warnings.length + ' warnings: ' + PCS.warnings.join(' | ')); }
+  var probeThings = 0; for (var pk in probe.things) { if (probe.things.hasOwnProperty(pk)) { probeThings++; } }
+  if (probeThings) { fail('things: false still built ' + probeThings + ' things'); }
+  PCS.removeComp(probe.pl.comp); PCS.warnings = [];
+
+  var t = PCS.placeTable({ name: name, duration: 6, replace: true });
+  var pl = t.pl; var c = pl.comp;
+  if (pl.blockout !== false) { fail('the shipped art is there, but the place is a blockout'); }
+  if (PCS.warnings.length) { fail('the shipped art gave warnings: ' + PCS.warnings.join(' | ')); }
+  if (c.renderer !== 'ADBE Advanced 3d') { fail('renderer is ' + c.renderer); }
+  var want = ['open', 'landmark-1', 'landmark-2', 'landmark-3', 'landmark-4', 'far', 'wide'];
+  for (var w = 0; w < want.length; w++) {
+    var st = t.stations[want[w]];
+    if (!st || !st.eye || !st.look || st.eye.length !== 3 || st.look.length !== 3) { fail('no station "' + want[w] + '" with an eye and a look'); }
+  }
+  var slots = ['map', 'landmark-1', 'landmark-2', 'landmark-3', 'landmark-4', 'base', 'near-left', 'near-right'];
+  for (var s = 0; s < slots.length; s++) { if (!t.things[slots[s]]) { fail('no thing for slot ' + slots[s]); } }
+  // each landmark stands on its plateau: its foot is where the map's plateau middle (measured on the art) lies
+  var map = t.things.map; var plateaus = [[414, 1575], [736, 1112], [288, 692], [746, 313]];
+  for (var p = 0; p < 4; p++) {
+    var L = t.things['landmark-' + (p + 1)]; var on = map.point(plateaus[p][0], plateaus[p][1]);
+    var foot = PCS.toWorld(L, null, 0);   // its anchor is its foot (its slot's foot row)
+    if (Math.abs(foot[1]) > 0.5) { fail('landmark-' + (p + 1) + '\'s foot is at y ' + foot[1] + ', not on the ground'); }
+    if (Math.abs(foot[0] - on[0]) > 3 || Math.abs(foot[2] - on[1]) > 3) { fail('landmark-' + (p + 1) + ' stands at [' + foot[0] + ', ' + foot[2] + '], not on its plateau at [' + on.join(', ') + ']'); }
+  }
+  var dimOf = function (L) { var T = L.property('ADBE Effect Parade').property('dim'); return T ? T.property(3).value : 0; };
+  if (dimOf(t.things['near-left']) !== 40 || dimOf(t.things['landmark-1']) !== 0) { fail('lit: the near cards are dimmed ' + dimOf(t.things['near-left']) + ', the observatory ' + dimOf(t.things['landmark-1'])); }
+
+  // the page: a small comp of native text, standing on the plinth's top, a little behind its face
+  var pc = app.project.items.addComp(c.name + ' notes.md', 760, 520, 1, 6, 30); pc.bgColor = S.surface;
+  var bg = pc.layers.addSolid(S.surface, 'notes paper', 760, 520, 1); bg.name = 'paper';
+  var head = pc.layers.addText('notes.md'); PCS.setText(head, { size: 58, color: S.type, anchor: 'left' });
+  var hd = head.property('ADBE Text Properties').property('ADBE Text Document'); var hv = hd.value; hv.justification = ParagraphJustification.LEFT_JUSTIFY; hd.setValue(hv);
+  var hr = head.sourceRectAtTime(0, false); PCS.TG(head).property('ADBE Anchor Point').setValue([hr.left, hr.top, 0]); PCS.TG(head).property('ADBE Position').setValue([56, 60]);
+  var notes = ['- water the plants on monday', '- the blue chair goes by the door', '- call back about the lamp', '- buy rope and two hooks', '- the shelf is 90 cm wide', '- sweep before friday'];
+  var body = pc.layers.addText(notes.join('\r')); var bd = body.property('ADBE Text Properties').property('ADBE Text Document'); var bv = bd.value;
+  bv.fontSize = 32; bv.fillColor = S.type; bv.justification = ParagraphJustification.LEFT_JUSTIFY; bv.leading = 44;
+  var fo = PCS.font(S.weight); if (fo) { bv.fontObject = fo; } bd.setValue(bv);
+  var br = body.sourceRectAtTime(0, false); PCS.TG(body).property('ADBE Anchor Point').setValue([br.left, br.top, 0]); PCS.TG(body).property('ADBE Position').setValue([56, 170]);
+  var base = t.things.base; var top = PCS.toWorld(base, [base.source.width / 2, 11, 0], 0);   // row 11: the plinth's top edge in its art
+  var page = PCS.placeStand(pl, { name: 'page', src: pc, at: [top[0], top[2] + 20], width: 640, shadow: 0, lineHeight: 44 });
+  var pp = PCS.TG(page).property('ADBE Position'); var pv0 = pp.value; pp.setValue([pv0[0], top[1] + 6, pv0[2]]);
+
+  // the line: from the observatory along the map's path, over each plateau, to the plinth's front
+  var path = [[360, 1640], [300, 1440], [310, 1340], [470, 1285], [650, 1255], [720, 1200], [736, 1112], [770, 1000], [700, 920], [520, 875], [360, 830],
+    [288, 692], [320, 580], [470, 480], [650, 420], [746, 313], [790, 150], [800, 0]];
+  var pts = []; for (var q = 0; q < path.length; q++) { pts.push(map.point(path[q][0], path[q][1])); }
+  pts.push([top[0], top[2] - 90]);
+  var line = PCS.placeLine(pl, { name: 'route', points: pts, t: 1.0, dur: 2.2, width: 10 });
+
+  // the flight: open, the first landmark, the page on the plinth (read there), then high and wide
+  var stations = t.stations; stations.far.focus = page; stations.far.reads = page;
+  var pageLines = function () { return PCS.toWorld(page, [380, 170 + 3 * 44, 0], 0); };   // the middle of the page's lines
+  if (fault === 'small') {
+    var e = stations.far.eye; var k0 = stations.far.look;
+    stations.far.eye = [k0[0] + (e[0] - k0[0]) * 3.2, k0[1] + (e[1] - k0[1]) * 3.2, k0[2] + (e[2] - k0[2]) * 3.2];
+  }
+  if (fault === 'caption') {
+    // lift the camera so the lines drop to the caption row: on screen, y moves by zoom * dy / depth
+    var mid = pageLines(); var depth = mid[2] - stations.far.eye[2];
+    var nowY = 960 + 1400 * (mid[1] - stations.far.look[1]) / depth; var dy = (1190 - nowY) * depth / 1400;
+    stations.far.eye = [stations.far.eye[0], stations.far.eye[1] - dy, stations.far.eye[2]]; stations.far.look = [stations.far.look[0], stations.far.look[1] - dy, stations.far.look[2]];
+  }
+  var legs = [
+    { to: 'open', arrive: 0, travel: 0 },
+    { to: 'landmark-1', arrive: 1.7, travel: 1.3 },
+    { to: 'far', arrive: 3.4, travel: 1.4 },
+    { to: 'wide', arrive: 5.2, travel: 1.2 }
+  ];
+  var fl = PCS.placeFlight(pl, { stations: stations, legs: legs, hops: [{ t: 2.1, dur: 1.2, by: [0, -260, 0] }] });
+  var mk = fl.camera.property('ADBE Marker'); var said = false;
+  for (var m = 1; m <= mk.numKeys; m++) { if (mk.keyValue(m).comment === 'rest far reads=page') { said = true; } }
+  if (!said) { fail('no rest marker says the page is read at far'); }
+  // at far, the page's lines are on screen and (unless asked otherwise) clear of the caption row
+  var restFar = 3.7; var lt = PCS.onScreen(page, [380, 170, 0], restFar); var lb = PCS.onScreen(page, [380, 170 + 6 * 44, 0], restFar);
+  if (lt[1] < 0 || lb[1] > c.height || lt[0] < 0 || lt[0] > c.width) { fail('at far the page\'s lines are off screen (' + lt.join(', ') + ' to ' + lb.join(', ') + ')'); }
+  var row = Math.round(c.height * 0.62);
+  if (!fault && lb[1] > row - 60) { fail('at far the page\'s last line is at y ' + lb[1] + ', into the caption row at ' + row); }
+  var lineHeightOnScreen = (lb[1] - lt[1]) / 6;
+  if (!fault && lineHeightOnScreen < 40) { fail('at far one line of the page is ' + lineHeightOnScreen + ' px high, too small to read'); }
+  if (fault === 'small' && lineHeightOnScreen > 24) { fail('the small fault left the lines ' + lineHeightOnScreen + ' px high'); }
+  if (fault === 'caption') {
+    if (!(lt[1] - 40 < row && lb[1] + 40 > row)) { fail('the caption row at ' + row + ' does not lie over the page\'s lines (' + lt[1] + ' to ' + lb[1] + ')'); }
+    var cap = c.layers.addText('what it learns'); cap.name = 'caption'; PCS.setText(cap, { size: 64, color: S.type });
+    PCS.TG(cap).property('ADBE Position').setValue([c.width / 2, row]);
+  }
+  if (fault === 'tint') {
+    var adj = c.layers.addSolid([0, 0, 0], 'sepia', c.width, c.height, 1); adj.adjustmentLayer = true;
+    var tn = adj.property('ADBE Effect Parade').addProperty('ADBE Tint');
+    tn.property(1).setValue([0.16, 0.10, 0.04]); tn.property(2).setValue([1, 0.86, 0.62]); tn.property(3).setValue(70);
+  }
+  // the line lies on the table and stays the accent colour
+  var lc = line.layer.property('ADBE Root Vectors Group').property('line').property('ADBE Vectors Group').property('ADBE Vector Graphic - Stroke').property('ADBE Vector Stroke Color').value;
+  if (Math.abs(lc[0] - S.accent[0]) > 0.002 || Math.abs(lc[1] - S.accent[1]) > 0.002 || Math.abs(lc[2] - S.accent[2]) > 0.002) { fail('the line is not the accent colour'); }
+  // every rendered layer sits under the lights, the vignette over them
+  for (var r = 1; r <= c.numLayers; r++) {
+    var RL = c.layer(r); if (RL.index === pl.vignette.index || !(RL instanceof AVLayer) || RL.nullLayer || RL.adjustmentLayer || RL.name === 'caption') { continue; }
+    if (RL.index < pl.ambient.index) { fail('"' + RL.name + '" sits above the lights'); }
+  }
+  return { comp: c.name, id: c.id, frames: [0.3, 2.0, 3.6, 5.4], across: true, warnings: PCS.warnings };
+}

@@ -10,7 +10,7 @@
 // option width, height, fps: the comp's size and rate (default 1080 x 1920 at 30); every default distance scales by width / 1080
 // option replace: true rebuilds the comp in its place: an earlier comp of this name (or its blockout) is removed first with what only it used, and the new one goes in the same folder. It refuses a comp used inside another
 // option ground: { art, tile, size, keep }: art, the path of a tileable image seen from above; tile [across, deep], how many times it repeats (default [2, 3], mirrored at the edges); size, the side of one tile on the ground (default 2048); keep, the share of the art's own colour kept (default 0.10, the rest goes toward the style's ground)
-// option backdrop: { art, z, scale, keep }: art, the far picture; z, its distance (default 9500); scale, percent of the art's size (default 720); keep (default 0.45). It takes no light
+// option backdrop: { art, z, x, y, scale, keep }: art, the far picture; z, its distance (default 9500); x, y, where its middle hangs (default 0, -1500; move it to bring a part of the art, a lamp's beam say, into view); scale, percent of the art's size (default 720); keep (default 0.45). It takes no light
 // option lamp: { from, at, intensity, cone, feather, shadow, diffusion, color }: the one spot light, from [x, y, z] at [x, y, z] (default from [2600, -3800, 7600], up and right behind the place, at [-200, 0, 2200]); intensity 150, cone 78, feather 90, shadow (its darkness, default 80; 0 casts none), diffusion 30, color the style's key colour
 // option ambient: the ambient light's intensity (default 28)
 // option vignette: the corners' darkening as opacity (default 60; 0 for none)
@@ -24,7 +24,7 @@
 // note: in Classic 3D a light reaches only the layers below it in the stack. A layer added to the place lands on top, unlit and casting no shadow, until pl.seat(layer) puts it under the lights.
 // note: the place has no camera; add one (two-node, its point of interest down the ground) or fly one through it.
 // note: colour stays where the lamp falls: keep desaturates each art layer on its own, and the vignette is a black solid with an inverted soft mask. Never put a tint or colour effect over the whole frame.
-// note: PCS.readPlace(name) reads places/<name>.json beside the pieces; PCS.placeBuild(data, o) builds its setting, with o.art ({ ground, backdrop }) giving art paths and o.name, o.duration the comp's; it returns { pl, things, stations }.
+// note: PCS.readPlace(name) reads places/<name>.json beside the pieces; PCS.placeBuild(data, o) builds its setting, its things (each slot of data.slots through piece-place-things, its art from places/<name>/ or o.art[<slot id>]) and a copy of its camera stations, with o.name, o.duration the comp's and o.things false for the setting alone; it returns { pl, things, stations }. piece-place-table is such a place.
 // ---
 PCS.need('spot');
 PCS.place = function (o) {
@@ -91,7 +91,7 @@ PCS.place = function (o) {
   backdrop.name = 'place backdrop'; backdrop.comment = 'place=backdrop'; backdrop.threeDLayer = true; backdrop.motionBlur = true;
   var bs = dflt(bd.scale, 720 * k);
   PCS.TG(backdrop).property('ADBE Anchor Point').setValue([backdrop.source.width / 2, backdrop.source.height / 2, 0]);
-  PCS.TG(backdrop).property('ADBE Position').setValue([0, -1500 * k, dflt(bd.z, 9500 * k)]);
+  PCS.TG(backdrop).property('ADBE Position').setValue([dflt(bd.x, 0), dflt(bd.y, -1500 * k), dflt(bd.z, 9500 * k)]);
   PCS.TG(backdrop).property('ADBE Scale').setValue([bs, bs, 100]);
   mat(backdrop, false, false, false);
   // the lamp, up and to the right behind the place, so shadows fall toward the lens; a low ambient under it
@@ -131,21 +131,57 @@ PCS.readPlace = function (name) {
   var text = f.read(); f.close();
   return eval('(' + text + ')');   // ExtendScript has no JSON object; these are our own shipped data files
 };
-// Builds a place from its data: the setting from data.setting (PCS.place's options), with o.art's paths for its art slots.
-// Things and stations are added here as the kit grows; for now both come back empty.
+// Builds a place from its data: the setting from data.setting (PCS.place's options), then each slot in data.slots, in order,
+// and a copy of data.stations. A slot's image is places/<id>/<file>, or o.art[<slot id>] when given; one that cannot be
+// read stands in as the kit's flat card, with a warning (and the comp is a blockout when it is the ground or the backdrop).
+// Slot kinds: ground and backdrop (the setting's art), lie (PCS.placeLie, width), prop (PCS.placeProp, height and foot),
+// near (a prop at the lens's edge) and base (a prop something else stands on). A slot's lit (default 1) is the share of
+// its art's brightness it shows: below 1, a Tint named 'dim' holds it darker, which PCS.placeDim keys later if asked.
+// o.things false builds the setting and the stations only. Returns { pl, things: { <slot id>: layer, or placeLie's
+// { layer, point } for a lie }, stations }.
 PCS.placeBuild = function (data, o) {
-  o = o || {}; var set = data.setting || {}; var opt = {}; var key; var sub; var part;
+  o = o || {}; var set = data.setting || {}; var opt = {}; var key; var sub; var part; var art = o.art || {};
+  var copy = function (v) {
+    if (v instanceof Array) { var a = []; for (var n = 0; n < v.length; n++) { a.push(copy(v[n])); } return a; }
+    if (v && typeof v === 'object') { var c = {}; for (var q in v) { if (v.hasOwnProperty(q)) { c[q] = copy(v[q]); } } return c; }
+    return v;
+  };
   for (key in set) {
     if (!set.hasOwnProperty(key)) { continue; }
     if (set[key] && typeof set[key] === 'object' && !(set[key] instanceof Array)) {
       part = {}; for (sub in set[key]) { if (set[key].hasOwnProperty(sub)) { part[sub] = set[key][sub]; } } opt[key] = part;
     } else { opt[key] = set[key]; }
   }
-  var slots = ['ground', 'backdrop'];
-  for (var i = 0; i < slots.length; i++) {
-    if (o.art && o.art[slots[i]]) { if (!opt[slots[i]]) { opt[slots[i]] = {}; } opt[slots[i]].art = o.art[slots[i]]; }
+  var slots = data.slots || []; var dir = PCS.dir + '/places/' + data.id + '/';
+  var pathOf = function (s) { return art[s.id] || (s.file ? dir + s.file : null); };
+  var setSlots = ['ground', 'backdrop'];
+  for (var i = 0; i < setSlots.length; i++) {
+    var path = art[setSlots[i]] || null;
+    for (var j = 0; j < slots.length && !path; j++) { if (slots[j].kind === setSlots[i]) { path = pathOf(slots[j]); } }
+    if (path) { if (!opt[setSlots[i]]) { opt[setSlots[i]] = {}; } opt[setSlots[i]].art = path; }
   }
   opt.name = o.name || data.title || data.id; if (o.duration !== undefined) { opt.duration = o.duration; }
   if (o.replace !== undefined) { opt.replace = o.replace; }
-  return { pl: PCS.place(opt), things: {}, stations: {} };
+  var pl = PCS.place(opt); var things = {};
+  var dim = function (L, lit) {
+    if (lit === undefined || lit >= 1) { return; }
+    var T = L.property('ADBE Effect Parade').addProperty('ADBE Tint'); T.name = 'dim';
+    T.property(1).setValue([0, 0, 0]); T.property(2).setValue([0, 0, 0]); T.property(3).setValue(Math.round(100 * (1 - Math.max(0, lit))));
+  };
+  for (var g = 0; g < slots.length; g++) {
+    if (slots[g].kind === 'ground') { dim(pl.ground, slots[g].lit); } else if (slots[g].kind === 'backdrop') { dim(pl.backdrop, slots[g].lit); }
+  }
+  if (o.things !== false) {
+    PCS.need('place-things');
+    for (var t = 0; t < slots.length; t++) {
+      var s = slots[t]; var made; var L;
+      if (s.kind === 'ground' || s.kind === 'backdrop') { continue; }
+      if (s.kind === 'lie') { made = PCS.placeLie(pl, { name: s.id, src: pathOf(s), at: s.at, width: s.width }); L = made.layer; }
+      else if (s.kind === 'prop' || s.kind === 'near' || s.kind === 'base') { made = L = PCS.placeProp(pl, { name: s.id, src: pathOf(s), at: s.at, height: s.height, foot: s.foot, near: s.kind === 'near' }); }
+      else { throw new Error('placeBuild: slot "' + s.id + '" is of kind "' + s.kind + '", not ground, backdrop, lie, prop, near or base'); }
+      L.comment += ' slot=' + s.kind; dim(L, s.lit);
+      things[s.id] = made;
+    }
+  }
+  return { pl: pl, things: things, stations: copy(data.stations || {}) };
 };

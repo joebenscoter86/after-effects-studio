@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { buildCatalog } from '../catalog.mjs';
-import { scrubRecipe, buildArsenal, writeArsenal, galleryBlock, withGallery, creatorsOf, publicJobs, publicStatus, JOBS_REWORDING, PRIVATE_NAMES, levelsProblems, readStyles, parseProvides, parsePieceHeader, parseJobLine, readPieces, piecesProblems, readStyleBlocks, styleBlockProblems, BLOCK_KEYS } from '../arsenal.mjs';
+import { scrubRecipe, buildArsenal, writeArsenal, galleryBlock, readPlaceArt, withGallery, creatorsOf, publicJobs, publicStatus, JOBS_REWORDING, PRIVATE_NAMES, levelsProblems, readStyles, parseProvides, parsePieceHeader, parseJobLine, readPieces, piecesProblems, readStyleBlocks, styleBlockProblems, BLOCK_KEYS } from '../arsenal.mjs';
 
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'arsenal.mjs');
 const ACCEPTED = 'status: proven (accepted by the owner 2026-11-14: rebuilt and compared)';
@@ -455,6 +455,21 @@ test('gallery: a recipe with variants shows how many', () => {
   assert.match(block, /^!\[Round dots \(2 variants\)\]\(library\/arsenal\/stills\/01-p\.jpg\)$/m);
   assert.match(block, /^!\[One more \(1 variant\)\]\(/m);
   assert.match(block, /^!\[Plain\]\(/m);
+});
+
+test('gallery: a world\'s place art is shown, one image per slot, after the stills', () => {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'arsenal-places-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'places', 'yard'), { recursive: true });
+    for (const f of ['map.jpg', 'tree.png', 'notes.txt']) fs.writeFileSync(path.join(dir, 'places', 'yard', f), 'x');
+    fs.writeFileSync(path.join(dir, 'places', 'yard.json'), '{}');
+    const art = readPlaceArt(dir);
+    assert.deepEqual(art, [{ place: 'yard', slot: 'map', path: 'pieces/places/yard/map.jpg' }, { place: 'yard', slot: 'tree', path: 'pieces/places/yard/tree.png' }]);
+    const block = galleryBlock({ entries: [{ id: '01-p', name: 'Plain', still: { path: 'arsenal/stills/01-p.jpg' }, variants: [] }] }, art);
+    assert.match(block, /^!\[The yard place: map\]\(library\/pieces\/places\/yard\/map\.jpg\)$/m);
+    assert.ok(block.indexOf('01-p.jpg') < block.indexOf('yard/map.jpg'));
+    assert.deepEqual(readPlaceArt(path.join(dir, 'none')), []);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 // ---------- writeArsenal ----------
