@@ -9,7 +9,8 @@
 // so a rerun replaces the set); touches nothing else.
 // Then, in a second blockout place it reads from the render and removes (named '<comp> again'): a page lit for two
 // windows (dim, lit, dim, lit, dim), a page shown, gone and shown again, a bar grown in two stretches and a page rising
-// out of the ground, each a later call adding to what is there.
+// out of the ground, each a later call adding to what is there. And in a third (named '<comp> rows'), one band of rows
+// lit on a standing page, moved by a later call and brought back; on a page that moves and grows; and on a lying page, either way round.
 // Its still is the frames at PCS_PROOF(...).frames, side by side. It throws when an assertion fails.
 function PCS_PROOF(styleName) {
   var id = styleName || PCS.STYLE_DEFAULT;
@@ -199,5 +200,61 @@ function PCS_PROOF(styleName) {
   if (!threw(function () { PCS.placeGrow(R, { t: 2, rows: [0, 100] }); })) { fail('growing a layer that rises did not throw'); }
   var pc0 = probe.layer(1).source; probe.remove(); try { if (pc0 && pc0.usedIn.length === 0) { pc0.remove(); } } catch (e0) {}
   PCS.removeComp(xc);
+
+  // ---- placeRows: one band of a page lit, the rest dimmed, read from the render in a third blockout place (removed) ----
+  var rp = PCS.place({ name: name + ' rows', duration: 4, replace: true }); var rc = rp.comp;
+  var rcam = rc.layers.addCamera('proof camera', [540, 960]);
+  PCS.TG(rcam).property('ADBE Position').setValue([0, -1050, -900]); PCS.TG(rcam).property('ADBE Anchor Point').setValue([0, -80, 1400]);
+  var plain = function (title, w, h) { var pc = app.project.items.addComp(rc.name + ' ' + title, w, h, 1, 4, 30); pc.layers.addSolid(S.type, title + ' paper', w, h, 1); return pc; };
+  var P1 = PCS.placeStand(rp, { name: 'rows page', src: plain('rows', 400, 300), at: [-260, 1200], width: 500, shadow: 0 });
+  var P2 = PCS.placeStand(rp, { name: 'moving page', src: plain('moving', 400, 300), at: [300, 1200], width: 400, shadow: 0 });
+  var P3 = PCS.placeLie(rp, { name: 'lying page', src: plain('lying', 400, 300), at: [0, 500], width: 500 });
+  PCS.warnings = PCS.warnings.slice(0, shownWarnings);
+  var rprobe = app.project.items.addComp(rc.name + ' probe', rc.width, rc.height, 1, rc.duration, 1 / rc.frameDuration);
+  rprobe.layers.add(rc); var rreader = rprobe.layers.addNull();
+  var rcol = rreader.property('ADBE Effect Parade').addProperty('ADBE Color Control').property(1);
+  // the rendered luma, 0 to 255, round a point of a page's art at a time
+  var at255 = function (L, uv, tm) {
+    var o2 = PCS.onScreen(L, [uv[0], uv[1], 0], tm);
+    rcol.expression = 'thisComp.layer(2).sampleImage([' + o2[0] + ', ' + o2[1] + '], [3, 3], true, time)';
+    var v = rcol.valueAtTime(tm, false); return Math.round(2550 * (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2])) / 10;
+  };
+  var keptRows = function (what, a, b) { if (Math.abs(a - b) > 2) { fail(what + ' reads ' + b + ', not unchanged from ' + a + ' (within 2)'); } };
+  var dimmed = function (what, a, b) { if (!(b > 0.30 * a && b < 0.40 * a)) { fail(what + ' reads ' + b + ', not about 0.35 of its ' + a); } };
+  // a standing page: rows 120 to 180 lit from 0.3, then rows 200 to 260 from 1.2, the whole page back from 2.0
+  var IN1 = [200, 150]; var OUT = [200, 60]; var IN2 = [200, 230];
+  var b1 = at255(P1, IN1, 0.2); var bo = at255(P1, OUT, 0.2); var b2 = at255(P1, IN2, 0.2);
+  var v1 = PCS.placeRows(P1, { rows: [120, 180], t: 0.3 }).veil;
+  if (!v1 || !v1.parent || v1.parent.index !== P1.index || v1.index < rp.ambient.index) { fail('the veil is not a child of its page seated under the lights'); }
+  var mat3 = [['ADBE Casts Shadows', 0], ['ADBE Accepts Lights', 0], ['ADBE Accepts Shadows', 0]];
+  for (var m3 = 0; m3 < 3; m3++) { if (v1.property(PCS.MG).property(mat3[m3][0]).value !== mat3[m3][1]) { fail('the veil\'s ' + mat3[m3][0] + ' is on'); } }
+  PCS.placeRows(P1, { rows: [200, 260], t: 1.2, until: 2.0 });
+  var vo = PCS.TG(v1).property('ADBE Opacity'); var nV = vo.numKeys;
+  if (!threw(function () { PCS.placeRows(P1, { rows: [0, 50], t: 1.5 }); }) || vo.numKeys !== nV) { fail('a placeRows before the keys already set did not throw cleanly'); }
+  keptRows('the lit rows at 0.9 s', b1, at255(P1, IN1, 0.9)); dimmed('above the rows at 0.9 s', bo, at255(P1, OUT, 0.9)); dimmed('the next rows at 0.9 s', b2, at255(P1, IN2, 0.9));
+  keptRows('the moved rows at 1.8 s', b2, at255(P1, IN2, 1.8)); dimmed('the first rows at 1.8 s', b1, at255(P1, IN1, 1.8));
+  keptRows('the first rows back at 2.6 s', b1, at255(P1, IN1, 2.6)); keptRows('above the rows back at 2.6 s', bo, at255(P1, OUT, 2.6));
+  // a page that moves and grows: its veil follows, and what the page does not show yet is not dimmed
+  var pp2 = PCS.TG(P2).property('ADBE Position'); var p20 = pp2.value;
+  pp2.setValueAtTime(1.0, p20); pp2.setValueAtTime(1.4, [p20[0] + 140, p20[1], p20[2] - 120]);
+  PCS.placeGrow(P2, { t: 2.5, dur: 0.3, rows: [150, 300] });
+  // (each read against the same point at the same time before the rows were set: the vignette darkens a page that moves)
+  var g18 = at255(P2, [200, 210], 1.8); var u18 = at255(P2, [200, 280], 1.8); var hid9 = at255(P2, [200, 60], 0.9); var a32 = at255(P2, [200, 60], 3.2);
+  PCS.placeRows(P2, { rows: [180, 240], t: 0.3 });
+  keptRows('the moved page\'s lit rows at 1.8 s', g18, at255(P2, [200, 210], 1.8)); dimmed('the moved page under its rows at 1.8 s', u18, at255(P2, [200, 280], 1.8));
+  keptRows('where the page is not grown yet, at 0.9 s', hid9, at255(P2, [200, 60], 0.9));
+  dimmed('the grown page above its rows at 3.2 s', a32, at255(P2, [200, 60], 3.2));
+  // a lying page
+  var l0 = at255(P3.layer, [200, 150], 0.2); var lo0 = at255(P3.layer, [200, 250], 0.2);
+  PCS.placeRows(P3, { rows: [100, 200], t: 0.3 });
+  keptRows('the lying page\'s lit rows at 0.9 s', l0, at255(P3.layer, [200, 150], 0.9)); dimmed('the lying page under its rows at 0.9 s', lo0, at255(P3.layer, [200, 250], 0.9));
+  // a lying page turned the other way round (its face's -z points into the ground): the veil still sits on its upper side
+  var P4 = PCS.placeLie(rp, { name: 'turned page', src: plain('turned', 400, 300), at: [380, 450], width: 300 });
+  var rx4 = PCS.TG(P4.layer).property('ADBE Rotate X'); rx4.setValue(-rx4.value);
+  var t0 = at255(P4.layer, [200, 150], 0.2); var to0 = at255(P4.layer, [200, 250], 0.2);
+  PCS.placeRows(P4, { rows: [100, 200], t: 0.3 });
+  keptRows('the turned page\'s lit rows at 0.9 s', t0, at255(P4.layer, [200, 150], 0.9)); dimmed('the turned page under its rows at 0.9 s', to0, at255(P4.layer, [200, 250], 0.9));
+  var rpc = rprobe.layer(1).source; rprobe.remove(); try { if (rpc && rpc.usedIn.length === 0) { rpc.remove(); } } catch (e5) {}
+  PCS.removeComp(rc);
   return { comp: c.name, id: c.id, frames: [0.4, 1.4, 2.4], across: true, warnings: PCS.warnings };
 }

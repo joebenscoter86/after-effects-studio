@@ -50,7 +50,8 @@ const GROUP_META = [
     id: "library",
     title: "Library",
     blurb:
-      "The bundled documents and the catalog of styles, worlds, recipes and pieces; offline, no After Effects.",
+      "The bundled documents and the catalog of styles, worlds, recipes and pieces; offline, no After Effects.\n\n" +
+      "The `ae_library` listing is text: a first line saying how to read one document, then the list as JSON.",
   },
 ];
 

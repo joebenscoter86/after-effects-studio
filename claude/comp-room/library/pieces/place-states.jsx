@@ -1,27 +1,28 @@
 // piece: place-states
 // name: What things in a place do over time
-// does: Gives things in a lit Classic 3D place their moments: one stays dim until its moment and then lights (or lights and dims again over several windows), with a warm pool on the ground under it; one comes in and goes whole, with its rim and contact shadow; one grows up from its foot or rises out of the ground; and an accent line with a soft glow draws itself along the ground between them, its end known at every moment so a camera can follow it.
-// use it for: keeping a place alive while the camera travels it: the thing being talked about lights while the rest wait in the dark, a route drawn from one thing to the next, a stack or a bar that grows as a number goes up
+// does: Gives things in a lit Classic 3D place their moments: one stays dim until its moment and then lights (or lights and dims again over several windows), with a warm pool on the ground under it; one band of a page's lines stays lit while the rest of the page dims; one comes in and goes whole, with its rim and contact shadow; one grows up from its foot or rises out of the ground; and an accent line with a soft glow draws itself along the ground between them, its end known at every moment so a camera can follow it.
+// use it for: keeping a place alive while the camera travels it: the thing being talked about lights while the rest wait in the dark, a route drawn from one thing to the next, a stack or a bar that grows as a number goes up, the one line of a page being talked about
 // job: keep-it-alive; support: light-the-hero
 // provides: light: glow; motion: draw-on
 // works with: piece-place, piece-place-things
 // renderer: classic
-// call: PCS.placeDim(layer, { lit, fade, dim, pool }); PCS.placeShow(layer, { from, to, dur }); PCS.placeLine(pl, { name, points, t, dur, width }); PCS.placeGrow(layer, { t, dur, rows, as })
-// option layer: a thing PCS.placeStand, PCS.placeLie or PCS.placeProp made (placeLie's .layer); its rim and contact shadow go with it
+// call: PCS.placeDim(layer, { lit, fade, dim, pool }); PCS.placeShow(layer, { from, to, dur }); PCS.placeLine(pl, { name, points, t, dur, width }); PCS.placeGrow(layer, { t, dur, rows, as }); PCS.placeRows(layer, { rows, t, fade, dim, until })
+// option layer: a thing PCS.placeStand, PCS.placeLie or PCS.placeProp made (placeLie's .layer); its rim and contact shadow go with it. placeRows takes a standing or lying page (placeLie's { layer, point } too)
 // option lit: placeDim (required): a time in seconds, when it starts to light (dim before, as built from lit + fade); or windows [[t0, t1], ...], in order, each at least fade long and fade apart: it starts to light at each t0 and to dim at each t1, lit inside each window and dim outside. Calling again: a second call on the same layer adds to what is there: its times must come after the keys already set (it throws, changing nothing, when they do not), it starts from what the thing shows then, and nothing earlier is removed
 // option dur: seconds the change takes (placeShow 0.15, placeLine 1, placeGrow 0.5; placeDim takes it as fade)
-// option fade: placeDim, seconds each lighting and each dimming takes (default 0.2)
-// option dim: placeDim, the share of its brightness it keeps while dim (default 0.35); its colours stay, only darker
+// option fade: placeDim, seconds each lighting and each dimming takes (default 0.2); placeRows, seconds the rest of the page takes to dim, the lit rows to move and until to bring it back (default 0.3)
+// option dim: placeDim and placeRows, the share of its brightness it (placeRows: the page outside the rows) keeps while dim (default 0.35); its colours stay, only darker
 // option pool: placeDim, true adds a warm pool of light on the ground under it, in the style's key colour, that comes up as it lights and goes down as it dims; once made, the pool follows every later placeDim on the thing
 // option from, to: placeShow, when it comes in and when it goes, in seconds (from default 0; no to: it stays). Calling again: a second call on the same layer adds to what is there: its times must come after the keys already set (it throws, changing nothing, when they do not), it starts from what the thing shows then, and nothing earlier is removed, so in, out and in again is two calls
 // option pl: placeLine, what PCS.place returned
 // option name: placeLine, the line's layer name (default 'line'); its glow is '<name> glow'
 // option points: placeLine, the ground positions [[x, z], ...] it runs through, in order, two or more; straight between them
-// option t: placeLine and placeGrow, when it starts (default 0)
+// option t: placeLine, placeGrow and placeRows, when it starts (default 0)
 // option width: placeLine, the line's width on the ground in comp px (default 7, scaled by width / 1080). On screen it narrows with distance, and a stretch running away from the lens narrows again with how flat it lies. Measured on the example table at z 2650 to 4300: from the wide view (high on the right) the default reads 2.1 to 2.7 px wide where it runs away from the lens and 1.4 to 2.4 where it runs across; from the low opening view 2.4 to 3.9 running away but under 1 px running across; from landmark-1 3.4 to 6.9 running away. The glow (four times as wide) carries it, but give 12 to 14 for a line to be followed from a high view
-// option rows: placeGrow, [fromPx, toPx]: how much of the source shows before t and from t + dur; for 'grow' measured up from its bottom edge (required), for 'rise' how much stands above the ground, measured down from its top edge (default [0, its foot row]: from nothing to standing whole). Calling again: a second call on the same layer adds to what is there: its times must come after the keys already set (it throws, changing nothing, when they do not), it starts from what the thing shows then, and nothing earlier is removed; rows[0] is then what shows (a different one warns)
+// option rows: placeRows (required), [y0, y1], the top and bottom of the lines kept lit, in the art's own pixels (the rows of the page's source, from its top edge, before any scaling); placeGrow, [fromPx, toPx]: how much of the source shows before t and from t + dur; for 'grow' measured up from its bottom edge (required), for 'rise' how much stands above the ground, measured down from its top edge (default [0, its foot row]: from nothing to standing whole). Calling again: a second call on the same layer adds to what is there: its times must come after the keys already set (it throws, changing nothing, when they do not), it starts from what the thing shows then, and nothing earlier is removed; rows[0] is then what shows (a different one warns)
+// option until: placeRows, when the whole page comes back, in seconds, at least t + fade (default never). Calling again: a second call on the same page adds to what is there: its times must come after the keys already set (it throws, changing nothing, when they do not), it starts from what the page shows then, and nothing earlier is removed, so the lit rows move from where they were to its rows over its fade
 // option as: placeGrow, 'grow' (default): revealed from its foot upward, standing still, its last rows first; 'rise': it comes up out of the ground, its top first and its foot arriving last, with nothing shown below the ground line. One layer either grows or rises
-// returns: placeDim, { layer, pool } (pool is null without pool: true); placeShow and placeGrow, the layer; placeLine, { layer, glow, head(t) }: head gives the ground [x, z] of the line's drawn end at time t
+// returns: placeDim, { layer, pool } (pool is null without pool: true); placeShow and placeGrow, the layer; placeLine, { layer, glow, head(t) }: head gives the ground [x, z] of the line's drawn end at time t; placeRows, { veil }: the layer that dims the page
 // example:
 //   var pl = PCS.place({ name: 'PLACE 1', duration: 8, replace: true });
 //   var page = PCS.placeStand(pl, { name: 'notes', src: notesComp, at: [0, 1500], width: 760 });
@@ -35,11 +36,14 @@
 //   var sign = PCS.placeStand(pl, { name: 'sign', src: signComp, at: [300, 1700], width: 400 });
 //   PCS.placeGrow(sign, { t: 0.5, dur: 0.8, as: 'rise' });     // a page coming up out of the ground, top first
 //   camNull.property('Position').expression = '...';   // or key a camera on route.head(t) at a few times
+//   PCS.placeRows(page, { rows: [214, 262], t: 2.2 });            // the line at rows 214 to 262 stays lit, the rest of the page dims
+//   PCS.placeRows(page, { rows: [302, 350], t: 3.4, until: 5 });  // a later call: the lit rows move down a line, then the page comes back
 // note: the line and its glow take no light and cast no shadow, so they render as the accent itself; the glow is a wider, blurred, half-opaque stroke of the same colour in normal blend, so it never clips toward white. The line lies at y = -2, its glow at y = -1.5.
 // note: placeDim keys a Tint named 'dim' (black and white both mapped to black) from 100 x (1 - dim) at lit to 0 at lit + fade, on the thing and its rim (with windows, back to 100 x (1 - dim) at each t1 + fade). The pool is '<name> pool', additive, and follows the thing's opacity by expression, so placeShow fades it too.
 // note: companions are found as place-things makes them: the rim is the child layer with comment word 'place=rim', the contact shadow the layer named '<name> contact' with 'place=contact'. placeShow keys opacity on all of them, each to its own full value.
 // note: placeGrow 'grow' masks the source with a mask named 'grow' from its foot up (the bottom edge, which is the near edge of a lying thing), and keys the rim to the shown part. 'rise' keys the anchor point's y (the source row at the ground) and a mask named 'rise' follows it by expression, as the rim does; the comment word 'rise=<foot row>' keeps the row it stands on whole. 'rise' is for a thing that stands (placeStand, placeProp), not one that lies.
-// note: comment words: the line 'place=line', its glow 'place=glow', a pool 'place=pool'.
+// note: placeRows lays a black solid '<page name> rows' (comment 'place=rows margin=<px>') on the page as its child, 2 px in front of its face, overhanging it by its rim's width (not below its foot) so the rim dims too; a mask named 'rows' cuts the lit rows out of it, and a mask named 'page' follows the page's grow or rise mask. Its opacity is 100 x (1 - dim), so the rows keep exactly what they showed, and it follows the page's opacity by expression. It takes no light, casts and accepts no shadow, and sits under the lights.
+// note: comment words: the line 'place=line', its glow 'place=glow', a pool 'place=pool', a veil 'place=rows'.
 // ---
 PCS.need('place-things');
 PCS.placeStates = {
@@ -257,4 +261,69 @@ PCS.placeGrow = function (L, o) {
     P.add(rimPos, [[t, [sw / 2, sh - o.rows[0] / 2, -1]], [t + dur, [sw / 2, sh - o.rows[1] / 2, -1]]]);
   }
   return L;
+};
+// One band of rows of a page lit, the rest of it dimmed: a black veil riding on the page, just in front of its face (and
+// of its rim), with the rows cut out of it. Its opacity is the dimming, so the rows keep exactly what they showed.
+PCS.placeRows = function (L, o) {
+  o = o || {}; var P = PCS.placeStates; var comp;
+  if (L && L.layer && L.point) { L = L.layer; }   // placeLie's { layer, point }
+  if (!(L instanceof AVLayer) || !L.source) { throw new Error('placeRows: give it a page a place-things piece made'); }
+  comp = L.containingComp;
+  var sw = L.source.width; var sh = L.source.height; var rows = o.rows;
+  if (!(rows instanceof Array) || rows.length !== 2 || !(rows[1] > rows[0]) || rows[0] < 0 || rows[1] > sh) { throw new Error('placeRows: rows is [y0, y1], the top and bottom of the lines kept, in the art\'s own pixels (0 to ' + sh + '), y1 below y0'); }
+  var t = P.dflt(o.t, 0); var fade = P.dflt(o.fade, 0.3); var keep = Math.max(0, Math.min(1, P.dflt(o.dim, 0.35)));
+  var D = 100 * (1 - keep); var until = o.until;
+  if (until !== undefined && until !== null && !(until >= t + fade - 0.0005)) { throw new Error('placeRows: until (' + until + ' s) comes before the rows have lit (t + fade, ' + (t + fade) + ' s)'); }
+  var veil = null;
+  for (var i = 1; i <= comp.numLayers; i++) {
+    var C = comp.layer(i);
+    if (C.name === L.name + ' rows' && C.parent && C.parent.index === L.index && (' ' + C.comment + ' ').indexOf(' place=rows ') >= 0) { veil = C; }
+  }
+  // the veil overhangs the page by its rim's width, so the rim dims with it; m is that margin, in the page's pixels
+  var co = P.companions(L); var m = 0;
+  if (co.rim) {
+    try { m = Math.ceil(co.rim.property('ADBE Root Vectors Group').property('rim').property('ADBE Vectors Group').property('ADBE Vector Graphic - Stroke').property('ADBE Vector Stroke Width').value / 2) + 1; } catch (eR) { m = 0; }
+  }
+  if (veil) { m = PCS.num(veil, 'margin', 0); }
+  var band = function (r) { var s = new Shape(); s.vertices = [[0, r[0] + m], [sw + 2 * m, r[0] + m], [sw + 2 * m, r[1] + m], [0, r[1] + m]]; s.closed = true; return s; };
+  var opa; var cut;
+  if (veil) {
+    // a later call: checked before anything changes, then it adds after the keys there
+    opa = PCS.TG(veil).property('ADBE Opacity'); cut = veil.property('ADBE Mask Parade').property('rows').property('ADBE Mask Shape');
+    P.after('placeRows', L, opa, t); P.after('placeRows', L, cut, t);
+    var was = cut.numKeys ? null : cut.value;
+    var ck = [[t, was], [t + fade, band(rows)]]; P.add(cut, ck);
+    var ok = [[t, 0], [t + fade, D]]; if (until !== undefined && until !== null) { ok.push([until, D], [until + fade, 0]); }
+    P.add(opa, ok);
+    return { veil: veil };
+  }
+  veil = comp.layers.addSolid([0, 0, 0], L.name + ' rows', sw + 2 * m, sh + 2 * m, 1);
+  veil.name = L.name + ' rows'; veil.comment = 'place=rows margin=' + m; veil.threeDLayer = true; veil.motionBlur = true;
+  veil.parent = L; PCS.zero(veil);
+  var VT = PCS.TG(veil);
+  VT.property('ADBE Anchor Point').setValue([sw / 2 + m, sh / 2 + m, 0]); VT.property('ADBE Scale').setValue([100, 100, 100]);
+  // just in front of the face, toward the lens for a standing page and up from the ground for a lying one: measured
+  VT.property('ADBE Position').setValue([sw / 2, sh / 2, -2]);
+  var a0 = PCS.toWorld(L, [sw / 2, sh / 2, 0], t); var a1 = PCS.toWorld(veil, [sw / 2 + m, sh / 2 + m, 0], t);
+  if ((a1[1] - a0[1]) + (a1[2] - a0[2]) > 0) { VT.property('ADBE Position').setValue([sw / 2, sh / 2, 2]); }
+  // where the page shows: all of it, or what its grow or rise mask shows, with the margin round it but not below its
+  // foot (a rising page's foot is the ground line, and nothing shows under it)
+  var masks = veil.property('ADBE Mask Parade');
+  var shown = masks.addProperty('ADBE Mask Atom'); shown.name = 'page'; shown.maskMode = MaskMode.ADD;
+  shown.property('ADBE Mask Shape').expression = 'var m = ' + m + ', p = null;\n' +
+    'try { p = parent.mask("grow").maskPath; } catch (e) { try { p = parent.mask("rise").maskPath; } catch (e2) { p = null; } }\n' +
+    'var x0 = 0, y0 = 0, x1 = ' + sw + ', y1 = ' + sh + ';\n' +
+    'if (p) { var q = p.points(); x0 = 1e9; y0 = 1e9; x1 = -1e9; y1 = -1e9; for (var i = 0; i < q.length; i++) { x0 = Math.min(x0, q[i][0]); y0 = Math.min(y0, q[i][1]); x1 = Math.max(x1, q[i][0]); y1 = Math.max(y1, q[i][1]); } }\n' +
+    'if (x1 - x0 < 0.5 || y1 - y0 < 0.5) { x0 = x1 = y0 = y1 = 0; m = 0; }\n' +
+    'createPath([[x0, y0], [x1 + 2 * m, y0], [x1 + 2 * m, y1 + m], [x0, y1 + m]], [], [], true);';
+  cut = masks.addProperty('ADBE Mask Atom'); cut.name = 'rows'; cut.maskMode = MaskMode.SUBTRACT;
+  cut.property('ADBE Mask Shape').setValue(band(rows));
+  opa = VT.property('ADBE Opacity');
+  var keys = [[t, 0], [t + fade, D]]; if (until !== undefined && until !== null) { keys.push([until, D], [until + fade, 0]); }
+  PCS.kf(opa, keys);
+  opa.expression = 'value * parent.transform.opacity / 100;';
+  PCS.placeKit.mat(veil, false, false, false);
+  veil.inPoint = L.inPoint; veil.outPoint = L.outPoint;
+  var amb = P.named(comp, 'place ambient'); if (amb && veil.index < amb.index) { veil.moveAfter(amb); }   // seated, as pl.seat does
+  return { veil: veil };
 };

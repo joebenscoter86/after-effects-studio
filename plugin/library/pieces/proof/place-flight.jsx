@@ -10,6 +10,9 @@
 //   return PCS_PROOF('house');
 // Makes one new comp named 'CR PIECE PROOF place-flight <style> (blockout)' and its page and card comps (named after it,
 // so a rerun replaces the set); touches nothing else.
+// Then, in two blockout places it reads and removes (named '<comp> fast' and '<comp> whip'): two legs of 0.63 s in the
+// example place's scale that warn as too fast, a one-frame hop between close stations that does not, and the same legs
+// marked fast: true, which warn not and key the same.
 // Its still is the frames at PCS_PROOF(...).frames, side by side. It throws when an assertion fails.
 function PCS_PROOF(styleName) {
   var id = styleName || PCS.STYLE_DEFAULT;
@@ -156,5 +159,40 @@ function PCS_PROOF(styleName) {
   var rig = [cam, fl.rigA, fl.rigB, fl.look, fl.focus];
   for (var g = 0; g < rig.length; g++) { if (rig[g].index > pl.vignette.index) { fail('"' + rig[g].name + '" sits under the vignette, between the lights and the things'); } }
   if (!c.motionBlur) { fail('the comp\'s motion blur is off'); }
+  // no leg of this flight is too fast to read: each picture is under 0.3 and nothing warned
+  for (var pg = 0; pg < fl.legs.length; pg++) { if (!(fl.legs[pg].picture <= 0.3)) { fail('the leg ' + fl.legs[pg].from + ' to ' + fl.legs[pg].to + ' moves ' + fl.legs[pg].picture + ' of the frame in one frame'); } }
+  for (var wn = 0; wn < PCS.warnings.length; wn++) { if (PCS.warnings[wn].indexOf('placeFlight:') === 0) { fail('the proof\'s own flight warned: ' + PCS.warnings[wn]); } }
+
+  // ---- a leg too fast to read: two legs of 0.63 s in the example place's scale warn, a short hop does not, and fast:
+  // true silences a leg without changing a key (in blockout places of their own, read and removed; the still is the first) ----
+  var shownW = PCS.warnings.length;
+  var cold = {
+    low: { eye: [-420, -140, 1056], look: [-230, -150, 2650] }, map: { eye: [900, -3400, 400], look: [0, 0, 2500] },
+    plinth: { eye: [0, -700, 4000], look: [0, -330, 5070] }, beside: { eye: [30, -710, 4020], look: [20, -330, 5070] }
+  };
+  var f19 = 19 / 30;
+  var coldLegs = function (fast) {
+    return [{ to: 'low', arrive: 0, travel: 0 }, { to: 'map', arrive: f19, travel: f19, fast: fast }, { to: 'plinth', arrive: 1.5 + f19, travel: f19, fast: fast }, { to: 'beside', arrive: 2.6, travel: 1 / 30 }];
+  };
+  var flown = function (label, fast) {
+    var xp = PCS.place({ name: name + ' ' + label, duration: 3, replace: true }); PCS.warnings = PCS.warnings.slice(0, shownW);
+    var xf = PCS.placeFlight(xp, { stations: cold, legs: coldLegs(fast) });
+    var rows = []; var rp = PCS.TG(xf.rigA).property('ADBE Position');
+    for (var rk2 = 1; rk2 <= rp.numKeys; rk2++) { rows.push(rp.keyTime(rk2).toFixed(4) + ':' + rp.keyValue(rk2).join(',')); }
+    var said2 = PCS.warnings.slice(shownW); PCS.warnings = PCS.warnings.slice(0, shownW); PCS.removeComp(xp.comp);
+    return { legs: xf.legs, said: said2, keys: rows.join(' ') };
+  };
+  var slow = flown('fast', false);
+  var names = ['low to map', 'map to plinth'];
+  if (slow.said.length !== 2) { fail('two legs of 0.63 s gave ' + slow.said.length + ' warnings: ' + slow.said.join(' | ')); }
+  for (var cw = 0; cw < 2; cw++) {
+    var said3 = slow.said[cw]; var need = /at least ([\d.]+) s/.exec(said3);
+    if (said3.indexOf('the leg ' + names[cw] + ' ') < 0 || said3.indexOf(' 0.63 s') < 0 || !need || !(parseFloat(need[1]) > 1)) { fail('the warning for ' + names[cw] + ' does not name the leg, its 0.63 s and a longer time: ' + said3); }
+    if (!(slow.legs[cw].picture > 0.3)) { fail('the leg ' + names[cw] + ' moves only ' + slow.legs[cw].picture + ' of the frame in one frame'); }
+  }
+  if (!(slow.legs[2].picture < 0.3)) { fail('the one-frame hop to beside moves ' + slow.legs[2].picture + ' of the frame, not under 0.3'); }
+  var whip = flown('whip', true);
+  if (whip.said.length) { fail('fast: true still warned: ' + whip.said.join(' | ')); }
+  if (whip.keys !== slow.keys) { fail('the warning changed the keys: ' + slow.keys + ' against ' + whip.keys); }
   return { comp: c.name, id: c.id, frames: [0.2, 1.3, 2.6], across: true, warnings: PCS.warnings };
 }

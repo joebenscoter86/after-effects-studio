@@ -144,6 +144,11 @@ function PCS_PROOF(styleName, fault) {
     { to: 'wide', arrive: 5.2, travel: 1.2 }
   ];
   var fl = PCS.placeFlight(pl, { stations: stations, legs: legs, hops: [{ t: 2.1, dur: 1.2, by: [0, -260, 0] }] });
+  // no leg of the example's flight is too fast to read (the small fault pulls far back, so its legs may warn)
+  if (!fault) {
+    for (var pg = 0; pg < fl.legs.length; pg++) { if (!(fl.legs[pg].picture <= 0.3)) { fail('the leg ' + fl.legs[pg].from + ' to ' + fl.legs[pg].to + ' moves ' + fl.legs[pg].picture + ' of the frame in one frame'); } }
+    for (var wn = 0; wn < PCS.warnings.length; wn++) { if (PCS.warnings[wn].indexOf('placeFlight:') === 0) { fail('the flight warned: ' + PCS.warnings[wn]); } }
+  }
   var mk = fl.camera.property('ADBE Marker'); var said = false;
   for (var m = 1; m <= mk.numKeys; m++) { if (mk.keyValue(m).comment === 'rest far reads=page') { said = true; } }
   if (!said) { fail('no rest marker says the page is read at far'); }

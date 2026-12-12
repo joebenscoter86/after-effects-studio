@@ -7,18 +7,27 @@ A place is one lit 3D setting a passage happens in: a ground, a backdrop far beh
 - For a piece longer than one beat, run `ae_arsenal` `action: "browse"` with `level: "world"` before you plan beat by beat, and decide whether the piece, or a passage of it, has a place. Then ask the arsenal per beat for what happens inside the place.
 - A place suits a passage the camera travels: several ideas, each one a landmark, arriving at one thing. For a single cutaway beat with extruded objects, use `piece-room`.
 - `piece-place-table` is the worked example (`ae_arsenal get`). It has seven stations, a map lying on a table, four landmarks on the map's path and a plinth at the end for the thing the passage arrives at. Start from it or from its data, then put the passage's own pages and screens in it.
-- The pieces are `piece-place` (the setting), `piece-place-things` (things that stand, lie, or are cut-outs), `piece-place-states` (dim then lit, in and out, grow, a line drawn along the ground), `piece-place-flight` (the camera) and `piece-place-enter` (the way in from a stage). `ae_arsenal get` on each gives its call.
+- The pieces are `piece-place` (the setting), `piece-place-things` (things that stand, lie, or are cut-outs), `piece-place-states` (dim then lit, in and out, grow or rise, one line of a page lit, a line drawn along the ground), `piece-place-flight` (the camera) and `piece-place-enter` (the way in from a stage). `ae_arsenal get` on each gives its call.
 
 ## The place
 
 - A place has a floor, one light with a direction, and things near and far. Cover any frame with your hand and it must still say where the light is: one lamp casts the shadows the whole set agrees on, and the near things sit soft at the frame's edges.
 - One place for a passage. Things have positions on the ground, `[x, z]` (the ground is `y = 0`, up is negative `y`, `z` grows away from the lens), and the camera goes to them. Nothing arrives at the lens from nowhere. A thing that appears does so where it stands (`PCS.placeShow`) or grows from its foot (`PCS.placeGrow`).
 - Warmth only where the lamp falls; the ground stays the style's ground colour. Each art layer keeps only a share of its own colour (`keep`), and the vignette darkens only the corners. No tint or colour effect goes over the whole frame. In the first test of a place, a tan wash covered every frame; after the fix, the darkest fifth of each frame read neutral, RGB 5 to 14.
-- A thing waits dim until its moment and lights on it (`PCS.placeDim`: 0.35 of its brightness until `lit`, with an optional warm pool on the ground under it). That way the landmark being talked about is the one in the light.
+- A thing waits dim until its moment and lights on it (`PCS.placeDim`: 0.35 of its brightness until `lit`, with an optional warm pool on the ground under it). That way the landmark being talked about is the one in the light. A thing that lights more than once takes windows, `lit: [[t0, t1], ...]`.
+
+## States
+
+- A second call of a state on the same thing adds to what is there, and it must start after the keys already set or it throws, changing nothing. Before this rule each call wiped the last, and a newcomer's build keyed every dim-again by hand.
+- `PCS.placeGrow` reveals a thing from its foot, its last rows first: a bar or a stack that grows. `as: 'rise'` brings a thing up out of the ground, its top first: a page or a sign that arrives. A newcomer wanted the second and had only the first.
+- The one line being talked about: `PCS.placeRows(page, { rows: [y0, y1], t })` keeps that band of a standing or lying page lit and dims the rest to 0.35. Rows are the art's own pixels, top and bottom of the lines kept. A later call moves the lit band; `until` brings the whole page back. In its proof the lit rows render unchanged (237.1 of 255 before and after) and the rest at 0.35 (83). A newcomer built it by hand, a dark veil with a hole over one line.
 
 ## The flight
 
 - A station per idea. On each spoken idea the camera arrives, stops and the landmark lights, and the camera holds until the next idea. One long glide past several things reads as blur: in the first test, frames 1134 to 1193 glided past the landmarks and none of them read.
+- A station per idea means going there. The example place has a station for each landmark (`landmark-1` to `landmark-4`); its `wide` view is for the moment the passage is about the whole place. In a newcomer's build one high view held four landmarks at about 100 px of 1920, and none of them read.
+- Before the flight is written, run `PCS.placeFraming(pl, stations, things, { row })` for every station, with `row` the caption row. The thing an idea is about stands at least a sixth of the frame's height at its station: the example's landmark stations give their landmarks 0.17 to 0.31 of it (333 to 590 px of 1920, measured as the cut-out's whole layer), and its `wide` view gives them 0.05 to 0.09. A read page has `underRow` 0. A near prop at a rest has `underRow` 0 too: in a newcomer's build a soft stack of cards sat under three caption rows for two seconds.
+- A leg too fast to read warns, naming the leg and the time it needs. `PCS.placeFlight` measures, in each frame of a leg, how far the view turns plus how far the eye moves in distances to the look, as a share of the frame's height (each leg's `picture` in what it returns). Over 0.3 it warns. Two legs of 0.63 s in a newcomer's build measured 0.38 and 0.43 and rendered as smears; the example place's legs run at 0.23 and under. Give the leg the time the warning names by leaving earlier, or cut to the station. A `via` swings the path and does not slow it: the 0.38 leg measured 0.35 to 0.43 with one. `fast: true` on a leg keeps a whip that is meant to smear.
 - The camera always follows something: a thing being carried, a line being drawn (`PCS.placeLine` returns `head(t)`, the drawn end at any time), or a look that leads to the next landmark.
 - A swing past a near object needs that object's lit edge in frame as it passes, or the pass is a smear. Give the leg a `via` key that keeps the edge in view.
 - A leg lands with a long ease (60 out, 85 in) and rests with a slow creep (default `[0, -4, 30]`). Motion blur shows the travel. Time `arrive` to the idea's first word, and let the rest run until the next idea.
@@ -32,6 +41,8 @@ A place is one lit 3D setting a passage happens in: a ground, a backdrop far beh
 ## Into and out of a place
 
 - The way in is a push from the stage into something dark that fills the frame, a hold on the dark, and then the place opens. The push takes 0.55 s and the dark holds 0.1 s (three frames at 30 fps). The place opens already moving, or the cut out of the dark lands on a still frame: its first leg leaves at 0, and `into` 0.2 to 0.3 s opens the place partway through that leg.
+- When the stage is already a layer of a longer comp, give `PCS.placeEnter` `parent` and `stageLayer`. It makes no comp, keys the push on the stage's own time and lays the dark and the place just above the stage. `PCS.placeOpening` makes the dark it pushes into: the ground's colour, taking no light. A newcomer built both by hand.
+- `ae_check_comp` reports the dark hold as stutters and the place opening as a cut. They are the way in; a report says so and leaves them.
 - Leaving is a plain cut on a held frame. Other ways in and out are added once they are proven.
 
 ## The art
@@ -57,6 +68,7 @@ Before building, open every image at full size. Make again any image with a colo
 - A slot has `id`, `kind` (ground, backdrop, lie, prop, near or base), `file`, `at` [x, z], `width` for a lying thing, and `height` and `foot` for a cut-out. It can also carry `lit`, the share of its art's brightness it shows (default 1), and `keep`, the share of its own colour it keeps (the rest goes toward the style's ground; the ground's and backdrop's `keep` go in `setting`).
 - A station has `eye`, `look` and `focus`. Set `focus` and `reads` to a layer in code, once the page they name exists.
 - A slot with no art is a flat card in the style's colours, and the comp is named `<name> (blockout)`. Block out the flight on cards before the art exists.
+- To dress a shipped place with other art, read its data with `ae_arsenal get` (the place's setting, slots and stations come with the piece), then pass `slots: { <slot id>: { file, foot, top, height } }`, each cut-out's own, measured on its image: `foot` its last opaque row, `top` its first, `height` the thing's own height. A newcomer's build swapped the images with `art` alone, every cut-out kept the shipped image's foot and height, and it rewrote the whole data by hand. `art` alone on a cut-out now warns.
 
 ## What the builds taught
 
@@ -74,6 +86,7 @@ Run `ae_check_comp` on the delivered comp with these arguments:
 - `ground`: the style's ground colour as `[r, g, b]`, each 0 to 255. A style stores it as 0 to 1, so multiply by 255 (0.063, 0.063, 0.071 is `[16, 16, 18]`).
 - `captions: { layers: [...] }`: the names of the caption layers.
 - `maxFrames`: enough frames to cover the range when the cast matters, because each call judges the cast on its own frames.
+- `from` and `to`: seconds from the comp's start, the range of a passage inside a longer comp. The caption, reading and structure measures come with the call that reaches the range's end: when `maxFrames` splits the range, call again with `startFrame` until it does. A newcomer's build never found them.
 
 It reports measures against thresholds, never a pass or a fail:
 

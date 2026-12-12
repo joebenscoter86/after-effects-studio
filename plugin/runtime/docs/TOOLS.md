@@ -50,6 +50,8 @@ Atomic operation dispatch — discover with `ae_catalog`, execute with `ae_do`.
 
 The bundled documents and the catalog of styles, worlds, recipes and pieces; offline, no After Effects.
 
+The `ae_library` listing is text: a first line saying how to read one document, then the list as JSON.
+
 | Tool         | Description                                                                                                                                                                                                                                                                                |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `ae_library` | Read the bundled production-derived motion language, detailed choreography/camera/material modules, worked scenes and native JSX.                                                                                                                                                          |

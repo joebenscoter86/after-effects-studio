@@ -169,11 +169,11 @@ test('call: <tool> --describe prints the description, then the input schema as J
 });
 
 test('call: an argument the tool does not take exits 2 before the call, naming it and the keys the tool takes', built, () => {
-  // ae_check_comp would start a whole-comp check (and need After Effects) if it were called
-  const r = call('ae_check_comp', '{"compNameOrId":"x","start":1}');
+  // ae_library is offline, so a broken refusal calls it and fails here rather than reaching After Effects
+  const r = call('ae_library', '{"documnet":"place-and-flight"}');
   assert.equal(r.status, 2, r.stderr);
-  assert.match(r.stderr, /ae_check_comp has no argument start/);
-  assert.match(r.stderr, /it takes: compNameOrId, from, to,/);
+  assert.match(r.stderr, /ae_library has no argument documnet/);
+  assert.match(r.stderr, /it takes: document, query, section/);
   assert.equal(r.stdout, '');
 });
 

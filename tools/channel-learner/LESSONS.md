@@ -552,6 +552,26 @@ The first video's 25 recipes all passed the check. Building them found three rec
 
   The proof's line of 10 reads plainly in the wide still, with its glow, so the default stays and the line says to give 12 to 14 for a high view. No still changed.
 
+### 99. A leg flown too fast came out as a smear, and nothing said so (place kit, cold build, 2026-12-12)
+- **What happened.** The cold build flew to the plinth in 0.63 s, from eye [900, -3400, 400] looking at [0, 0, 2500] to eye [0, -700, 4000] looking at [0, -330, 5070], and the render was a blurred smear. A second leg of 0.63 s, up from eye [-420, -140, 1056] to that first eye, smeared for five frames. The checks were silent: motion blur is not a fault they look for.
+- **Why.** `placeFlight` keyed any travel it was given. Distance alone does not say a leg is too fast: a hop between close stations can take a frame, and a long leg seen from far can read. What smears is how far the picture crosses the frame in one frame.
+- **Rule.** `placeFlight` measures each leg from its keyed path (vias and hops included): in each frame, the angle the view turns plus the eye's travel in distances to the look, as a share of the frame's height seen as an angle (from the zoom). Over 0.3 it warns, naming the leg (`<from> to <to>`), its travel and a time that brings it to 0.2. It changes no key, returns each leg's `picture`, and `fast: true` on a leg silences it. Measured:
+  - The two cold-build legs, in the example place's scale: 0.38 (high over the table to the plinth; suggests 1.3 s) and 0.43 (up from low; 1.4 s). The second leg's look is not in the report; with the look at the first landmark it is 0.43, with the opening view's look 0.47.
+  - The `place-table` proof's legs: 0.07, 0.15 and 0.23. The `place-flight` proof's: 0.19, 0.11 and 0.07. The `place-enter` proof's one leg: 0.09. A one-frame hop of 37 px between close stations: 0.03.
+  - Rendered near its fastest frame in the example place, the 0.38 leg is a smear at 0.63 s, still soft at 0.9 s (0.27) and reads at 1.3 s (0.19), so the suggestion aims at 0.2, not the limit.
+  - A `via` does not slow a leg: the same leg with three vias measured 0.43, 0.43 and 0.35.
+
+  The `place-table` proof asserts its legs are under 0.3 with no warning (unless a fault is asked for); a limit of 0.2 fails it on `far to wide`. The `place-flight` proof asserts the same of its own legs, flies the two cold legs and a one-frame hop in a blockout place of its own (two warnings naming the legs, 0.63 s and a longer time; the hop under 0.3), and flies them again with `fast: true` (no warning, the same keys). Each guard was broken once to see it fail: a limit of 0.1 (the proof's own leg warned), of 0.5 (no warnings), a measure per second of travel instead of per frame (the hop warned at 0.96), `fast` ignored, a key added when warning, and the leg named `low -> map`.
+
+### 100. No piece lit one line of a page (place kit, cold build, 2026-12-12)
+- **What happened.** The cold build lit the rule being talked about by hand: a dark veil with a hole over line 41.
+- **Rule.** `PCS.placeRows(page, { rows: [y0, y1], t, fade, dim, until })` (`place-states.jsx`) lays a black solid on the page as its child, 2 px in front of its face (measured toward the lens for a standing page and up for a lying one), overhanging it by the rim's width so the rim dims too. A subtracted mask named `rows` cuts out the lit rows (the art's own pixels), and a mask named `page` follows the page's grow or rise mask by expression. Its opacity, 100 x (1 - dim), is the dimming, so the rows keep exactly what they showed; it follows the page's opacity, takes no light, casts and accepts no shadow and is seated under the lights. A later call follows lesson 97's rule and moves the lit band. The `place-states` proof reads the render in a third blockout place:
+  - A standing page (luma 237.1 of 255): the lit rows read 237.1 at 0.9 s, the rows above and below 83 (0.35). A later call moves the band: the new rows 237.1, the old 83. `until` brings all back to 237.1. An early call throws with the keys unchanged.
+  - A page that moves (and so passes through the vignette) and then grows: against the same point at the same time before the rows were set, the lit rows are unchanged within 2 and the rest falls to 0.35; where the page has not grown yet the ground reads the same (65.6); once grown, that part dims.
+  - A lying page, and a lying page turned the other way round: lit rows unchanged, the rest at 0.35.
+
+  Each guard was broken once: no dimming (the rest read 0), the rows mask added instead of subtracted (the lit rows read 83), the veil not seated, its material left on, no time check, a later call that does not move the band, `until` ignored, the page mask not following the grow mask (the ungrown part read 23.1 for 65.6), the side not measured (the turned page read 242 for 242), and no parent.
+
 ## Running a video
 
 Everything a model does goes through `run-stage.mjs`; the steps without a model (`learn.mjs`, `assemble.mjs`, `proofs/references.mjs`) are plain scripts. From the repository root, with `S` the study folder (for example `~/Assets/comp-room-studies/channel-study/<id>`):
