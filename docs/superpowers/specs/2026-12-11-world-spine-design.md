@@ -121,6 +121,8 @@ Left to the builder: whether these live in `ae_check_comp` or a sibling tool, an
 
 ### 1.5 The camera recipes
 
+*Corrected 2026-12-11: this branch was already merged when the design was written (pull request 57, `main` at 13fe711); the local `main` read for the design was stale. The recipes are in. What follows is kept as written.*
+
 Branch `adobe/3d-camera-animations-teardown-be4393` (9 commits ahead of `main`, 170 files) holds 30 camera recipes from three tutorials, 20 proven: stacked control nulls, chained moves, a new backdrop at the speed peak, cut-outs in depth scaled to refill. All 30 are Classic 3D (checked in the branch's catalog), and the branch merges into `main` with no conflicts (checked 2026-12-11).
 
 The kit does not call these recipes: it builds its own rig, as the test's script did. The merge is for the catalog, so the place entry can list the recipes it composes and a brief can find the camera moves on their own. It is therefore independent of the kit and can land before or beside it. It goes as its own pull request carrying the whole branch, as earlier learner branches did (recipes with their proof scripts, learner tooling and lessons). *(Claude's call.)*
