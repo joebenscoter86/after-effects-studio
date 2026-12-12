@@ -13,7 +13,7 @@
 // picture as the viewer sees it (stage 'output' of ae_render_frame).
 
 import type { Box } from "./matte.js";
-import { shadowTint, type Rgb, type ShadowTint } from "./place-measures.js";
+import { frameCast, shadowTint, type Rgb, type ShadowTint } from "./place-measures.js";
 import {
   DIFF_DEFAULTS,
   pictureChange,
@@ -46,8 +46,12 @@ export interface WatchThresholds extends Omit<DiffThresholds, "amplify"> {
   clipLowShare: number | null;
   /** A frame is tinted when its darkest fifth leans from the ground colour by more than this, 0..255 (needs a ground colour). */
   tintAbove: number;
+  /** The checked range has a colour cast when the median of its frames' frameCast (chroma over luma x 100 above the shadows) is over this (needs a ground colour). */
+  castAbove: number;
   /** A caption sample is a finding when the picture in its box (captions off) is busier than this, 0..255 (needs `captions`). */
   busyAbove: number;
+  /** A caption sample counts a readable thing under it when the thing's on-screen box covers more than this share of the caption's box, 0..1. */
+  overlapAbove: number;
   /** A page read at a rest is a finding when one of its lines is shorter on screen than this, comp pixels (26 at 1080 wide; the default scales with the comp's width). */
   lineHeightBelow: number;
 }
@@ -82,6 +86,12 @@ export type WatchThresholdArgs = Partial<WatchThresholds>;
  *   build washed by a sepia tint 28.4 to 32.0; at 8 the clean build sat
  *   within a third of the line. A cast that sits in the mid-tones over
  *   near-black shadows is not seen by this measure (LESSONS 88).
+ * - castAbove 22: the median over the checked range of each frame's median
+ *   chroma over luma x 100 above its shadows (frameCast). Measured live
+ *   (LESSONS 88): the example table's builds 14.4 to 14.5, a fixed earlier
+ *   build 12.0 and 12.4, the sepia build 48.8, the earlier build before its
+ *   fix 29.4. A place whose own materials are strongly coloured reads higher:
+ *   raise castAbove for it.
  * - busyAbove 7: seven 8-bit steps of luma, on average, between neighbouring
  *   pixels inside a caption's box with the captions off. Measured live on the
  *   place kit's example table (LESSONS 88): the clean build 4.3 in the
@@ -115,7 +125,9 @@ export const WATCH_DEFAULTS: WatchThresholds = {
   clipHighShare: 0.005,
   clipLowShare: null,
   tintAbove: 12,
+  castAbove: 22,
   busyAbove: 7,
+  overlapAbove: 0.1,
   lineHeightBelow: 26,
 };
 
@@ -141,7 +153,9 @@ const LIMITS: Record<
   clipHighShare: { min: 0, max: 1, above: true },
   clipLowShare: { min: 0, max: 1, above: true, nullable: true },
   tintAbove: { min: 0, max: 255 },
+  castAbove: { min: 0, max: 10000 },
   busyAbove: { min: 0, max: 255 },
+  overlapAbove: { min: 0, max: 1 },
   lineHeightBelow: { min: 0, max: 10000 },
 };
 
@@ -205,6 +219,8 @@ export interface FrameMeasure {
   clipLow: ClipStats;
   /** The darkest fifth's colour against the ground (place-measures.ts); only when a ground colour is given. */
   shadow?: ShadowTint | null;
+  /** How coloured the frame is above its shadows (frameCast); only when a ground colour is given. */
+  cast?: number | null;
 }
 
 const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
@@ -388,6 +404,8 @@ export interface PieceFindings {
     pairChange: { median: number; max: number };
     /** With a ground colour: the most tinted frame's darkest fifth; null when no frame could be measured. */
     shadowTint?: { tint: number; meanRgb: Rgb; frame: number; time: number } | null;
+    /** With a ground colour: the median of the owned frames' frameCast, near-black frames left out (null when none is left). */
+    cast?: { median: number | null; frames: number; nearBlackLeftOut: number };
   } | null;
   notes: string[];
 }
@@ -443,7 +461,10 @@ export class PieceWatcher {
   add(f: WatchFrame): void {
     const t0 = performance.now();
     const m = measureFrame(f.pic, f.width, f.height, this.t);
-    if (this.o.ground) m.shadow = shadowTint(f.pic, f.width, f.height, this.o.ground);
+    if (this.o.ground) {
+      m.shadow = shadowTint(f.pic, f.width, f.height, this.o.ground);
+      m.cast = frameCast(f.pic, f.width, f.height);
+    }
     this.frames.push({ frame: f.frame, m });
     const p = this.prev;
     if (p !== null) {
@@ -583,7 +604,7 @@ export class PieceWatcher {
           median: changes.length > 0 ? changes[Math.floor((changes.length - 1) / 2)] : 0,
           max: changes.length > 0 ? changes[changes.length - 1] : 0,
         },
-        ...(this.o.ground ? { shadowTint: tinted } : {}),
+        ...(this.o.ground ? { shadowTint: tinted, cast: this.castOf(owned) } : {}),
       };
     }
 
@@ -596,6 +617,21 @@ export class PieceWatcher {
       extremes,
       notes,
     };
+  }
+
+  /** The median of the frames' frameCast, near-black frames (a fade) left out so they do not drag it. */
+  private castOf(owned: FrameRecord[]): { median: number | null; frames: number; nearBlackLeftOut: number } {
+    const t = this.t;
+    const values: number[] = [];
+    let black = 0;
+    for (const f of owned) {
+      if (f.m.darkShare >= t.blackShare || f.m.meanLuma <= t.blackMean) black++;
+      else if (typeof f.m.cast === "number") values.push(f.m.cast);
+    }
+    values.sort((a, b) => a - b);
+    const k = values.length;
+    const median = k === 0 ? null : k % 2 ? values[(k - 1) / 2] : r6((values[k / 2 - 1] + values[k / 2]) / 2);
+    return { median, frames: k, nearBlackLeftOut: black };
   }
 
   private spansOwned(s: Stretch): boolean {

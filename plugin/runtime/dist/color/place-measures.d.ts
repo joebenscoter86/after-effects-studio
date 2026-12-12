@@ -22,4 +22,12 @@ export declare function shadowTint(pic: Float32Array, width: number, height: num
  * with no neighbouring pairs.
  */
 export declare function busyness(pic: Float32Array, width: number, height: number, box: [number, number, number, number]): number;
+/**
+ * How coloured a frame is above its shadows: over the pixels brighter than
+ * the darkest fifth by Rec. 709 luma (and above two 8-bit steps), the median
+ * of chroma over luma x 100, where chroma is the largest minus the smallest
+ * channel. Sign-free: a warm and a cool cast read alike; a grey picture
+ * reads 0. Median to the nearest 0.05. Null for a picture with no pixels.
+ */
+export declare function frameCast(pic: Float32Array, width: number, height: number): number | null;
 //# sourceMappingURL=place-measures.d.ts.map

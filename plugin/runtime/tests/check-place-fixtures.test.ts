@@ -9,6 +9,8 @@
 // ground [16, 16, 18], the caption's box from the live report):
 //   tint   ok.png 5.83 (darkest fifth 30.68, 28.96, 26.85)   tint.png 30.09 (54.98, 42.25, 26.89)
 //   busy   ok.png 4.3   caption-hidden.png 11.76   caption.png (caption showing) 35.57
+//   cast (frameCast) ok.png 15.13, tint.png 46.2; over the whole range (the check's median of
+//   frames) clean 14.48, caption 14.48, small 14.43, tint 48.78, against castAbove 22.
 //   tintAbove 12: ok 6.2 under (51 %), tint.png 18.1 over. busyAbove 7: ok 2.7 under (39 %),
 //   caption-hidden.png 4.8 over (68 %).
 //   The live checks over all 180 frames: clean tint at worst 7.04 (frame 76, a near landmark
@@ -25,7 +27,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { busyness, shadowTint } from "../src/color/place-measures.js";
+import { busyness, frameCast, shadowTint } from "../src/color/place-measures.js";
 import { decodePng } from "../src/color/png16.js";
 import { WATCH_DEFAULTS } from "../src/color/watch.js";
 
@@ -70,6 +72,13 @@ describe("place fixtures: frames of the example table at quarter size", () => {
     const washed = shadowTint(tint.pic, tint.width, tint.height, GROUND)!.tint;
     expect(okTint).toBeLessThan(WATCH_DEFAULTS.tintAbove);
     expect(washed).toBeGreaterThan(WATCH_DEFAULTS.tintAbove);
+  });
+
+  it("a cast over the range, read on one frame: the clean build is under castAbove, the sepia build over", () => {
+    const ok = frame("ok.png");
+    const tint = frame("tint.png");
+    expect(frameCast(ok.pic, ok.width, ok.height)).toBeLessThan(WATCH_DEFAULTS.castAbove);
+    expect(frameCast(tint.pic, tint.width, tint.height)).toBeGreaterThan(WATCH_DEFAULTS.castAbove);
   });
 
   it("type under a caption: the caption's box is under busyAbove on the clean build and over with the page's lines under it", () => {

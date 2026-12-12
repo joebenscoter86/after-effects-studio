@@ -5617,12 +5617,49 @@ function busyness(pic, width, height, box) {
 	}
 	return pairs === 0 ? 0 : r2(sum / pairs * 255);
 }
-var SHADOW_SHARE, BINS, r2;
+function frameCast(pic, width, height) {
+	const n = width * height;
+	if (n <= 0 || pic.length < n * 3) return null;
+	const luma = new Float32Array(n);
+	const lumaBins = new Uint32Array(BINS);
+	for (let p = 0, i = 0; p < n; p++, i += 3) {
+		const l = .2126 * pic[i] + .7152 * pic[i + 1] + .0722 * pic[i + 2];
+		luma[p] = l;
+		lumaBins[l <= 0 ? 0 : l >= 1 ? 4095 : Math.floor(l * BINS)]++;
+	}
+	const want = Math.max(1, Math.ceil(n * SHADOW_SHARE));
+	let cut = 0;
+	let below = 0;
+	while (below + lumaBins[cut] < want) below += lumaBins[cut++];
+	const counts = new Uint32Array(CAST_BINS);
+	let m = 0;
+	for (let p = 0, i = 0; p < n; p++, i += 3) {
+		const l = luma[p];
+		if (l <= CAST_LUMA_FLOOR) continue;
+		if ((l >= 1 ? 4095 : Math.floor(l * BINS)) <= cut) continue;
+		const r = pic[i];
+		const g = pic[i + 1];
+		const bl = pic[i + 2];
+		const v = ((r > g ? r > bl ? r : bl : g > bl ? g : bl) - (r < g ? r < bl ? r : bl : g < bl ? g : bl)) / l * 100;
+		counts[Math.min(7999, Math.floor(v / CAST_BIN))]++;
+		m++;
+	}
+	if (m === 0) return 0;
+	const half = Math.floor(m / 2);
+	let seen = 0;
+	let k = 0;
+	while (seen + counts[k] <= half) seen += counts[k++];
+	return r2((k + .5) * CAST_BIN);
+}
+var SHADOW_SHARE, BINS, r2, CAST_BIN, CAST_BINS, CAST_LUMA_FLOOR;
 function init_place_measures() {
 	return (init_place_measures = __esmMin((() => {
 		SHADOW_SHARE = .2;
 		BINS = 4096;
 		r2 = (v) => Math.round(v * 100) / 100;
+		CAST_BIN = .05;
+		CAST_BINS = 8e3;
+		CAST_LUMA_FLOOR = 2 / 255;
 	})))();
 }
 
@@ -5757,7 +5794,9 @@ function init_watch() {
 			clipHighShare: .005,
 			clipLowShare: null,
 			tintAbove: 12,
+			castAbove: 22,
 			busyAbove: 7,
+			overlapAbove: .1,
 			lineHeightBelow: 26
 		};
 		LIMITS = {
@@ -5842,9 +5881,17 @@ function init_watch() {
 				min: 0,
 				max: 255
 			},
+			castAbove: {
+				min: 0,
+				max: 1e4
+			},
 			busyAbove: {
 				min: 0,
 				max: 255
+			},
+			overlapAbove: {
+				min: 0,
+				max: 1
 			},
 			lineHeightBelow: {
 				min: 0,
@@ -5873,7 +5920,10 @@ function init_watch() {
 			add(f) {
 				const t0 = performance.now();
 				const m = measureFrame(f.pic, f.width, f.height, this.t);
-				if (this.o.ground) m.shadow = shadowTint(f.pic, f.width, f.height, this.o.ground);
+				if (this.o.ground) {
+					m.shadow = shadowTint(f.pic, f.width, f.height, this.o.ground);
+					m.cast = frameCast(f.pic, f.width, f.height);
+				}
 				this.frames.push({
 					frame: f.frame,
 					m
@@ -6019,7 +6069,10 @@ function init_watch() {
 							median: changes.length > 0 ? changes[Math.floor((changes.length - 1) / 2)] : 0,
 							max: changes.length > 0 ? changes[changes.length - 1] : 0
 						},
-						...this.o.ground ? { shadowTint: tinted } : {}
+						...this.o.ground ? {
+							shadowTint: tinted,
+							cast: this.castOf(owned)
+						} : {}
 					};
 				}
 				return {
@@ -6030,6 +6083,21 @@ function init_watch() {
 					stretches,
 					extremes,
 					notes
+				};
+			}
+			/** The median of the frames' frameCast, near-black frames (a fade) left out so they do not drag it. */
+			castOf(owned) {
+				const t = this.t;
+				const values = [];
+				let black = 0;
+				for (const f of owned) if (f.m.darkShare >= t.blackShare || f.m.meanLuma <= t.blackMean) black++;
+				else if (typeof f.m.cast === "number") values.push(f.m.cast);
+				values.sort((a, b) => a - b);
+				const k = values.length;
+				return {
+					median: k === 0 ? null : k % 2 ? values[(k - 1) / 2] : r6((values[k / 2 - 1] + values[k / 2]) / 2),
+					frames: k,
+					nearBlackLeftOut: black
 				};
 			}
 			spansOwned(s) {

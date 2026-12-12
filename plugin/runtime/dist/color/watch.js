@@ -11,7 +11,7 @@
 //
 // Pictures are display values 0..1, RGB per pixel (motion.ts pictureOf): the
 // picture as the viewer sees it (stage 'output' of ae_render_frame).
-import { shadowTint } from "./place-measures.js";
+import { frameCast, shadowTint } from "./place-measures.js";
 import { DIFF_DEFAULTS, pictureChange, summarizeSeries, } from "./motion.js";
 /**
  * Why these values (the diff ones are motion.ts DIFF_DEFAULTS, reasons there):
@@ -41,6 +41,12 @@ import { DIFF_DEFAULTS, pictureChange, summarizeSeries, } from "./motion.js";
  *   build washed by a sepia tint 28.4 to 32.0; at 8 the clean build sat
  *   within a third of the line. A cast that sits in the mid-tones over
  *   near-black shadows is not seen by this measure (LESSONS 88).
+ * - castAbove 22: the median over the checked range of each frame's median
+ *   chroma over luma x 100 above its shadows (frameCast). Measured live
+ *   (LESSONS 88): the example table's builds 14.4 to 14.5, a fixed earlier
+ *   build 12.0 and 12.4, the sepia build 48.8, the earlier build before its
+ *   fix 29.4. A place whose own materials are strongly coloured reads higher:
+ *   raise castAbove for it.
  * - busyAbove 7: seven 8-bit steps of luma, on average, between neighbouring
  *   pixels inside a caption's box with the captions off. Measured live on the
  *   place kit's example table (LESSONS 88): the clean build 4.3 in the
@@ -74,7 +80,9 @@ export const WATCH_DEFAULTS = {
     clipHighShare: 0.005,
     clipLowShare: null,
     tintAbove: 12,
+    castAbove: 22,
     busyAbove: 7,
+    overlapAbove: 0.1,
     lineHeightBelow: 26,
 };
 const LIMITS = {
@@ -96,7 +104,9 @@ const LIMITS = {
     clipHighShare: { min: 0, max: 1, above: true },
     clipLowShare: { min: 0, max: 1, above: true, nullable: true },
     tintAbove: { min: 0, max: 255 },
+    castAbove: { min: 0, max: 10000 },
     busyAbove: { min: 0, max: 255 },
+    overlapAbove: { min: 0, max: 1 },
     lineHeightBelow: { min: 0, max: 10000 },
 };
 export function resolveWatchThresholds(args = {}) {
@@ -252,8 +262,10 @@ export class PieceWatcher {
     add(f) {
         const t0 = performance.now();
         const m = measureFrame(f.pic, f.width, f.height, this.t);
-        if (this.o.ground)
+        if (this.o.ground) {
             m.shadow = shadowTint(f.pic, f.width, f.height, this.o.ground);
+            m.cast = frameCast(f.pic, f.width, f.height);
+        }
         this.frames.push({ frame: f.frame, m });
         const p = this.prev;
         if (p !== null) {
@@ -383,7 +395,7 @@ export class PieceWatcher {
                     median: changes.length > 0 ? changes[Math.floor((changes.length - 1) / 2)] : 0,
                     max: changes.length > 0 ? changes[changes.length - 1] : 0,
                 },
-                ...(this.o.ground ? { shadowTint: tinted } : {}),
+                ...(this.o.ground ? { shadowTint: tinted, cast: this.castOf(owned) } : {}),
             };
         }
         return {
@@ -395,6 +407,22 @@ export class PieceWatcher {
             extremes,
             notes,
         };
+    }
+    /** The median of the frames' frameCast, near-black frames (a fade) left out so they do not drag it. */
+    castOf(owned) {
+        const t = this.t;
+        const values = [];
+        let black = 0;
+        for (const f of owned) {
+            if (f.m.darkShare >= t.blackShare || f.m.meanLuma <= t.blackMean)
+                black++;
+            else if (typeof f.m.cast === "number")
+                values.push(f.m.cast);
+        }
+        values.sort((a, b) => a - b);
+        const k = values.length;
+        const median = k === 0 ? null : k % 2 ? values[(k - 1) / 2] : r6((values[k / 2 - 1] + values[k / 2]) / 2);
+        return { median, frames: k, nearBlackLeftOut: black };
     }
     spansOwned(s) {
         const own = this.o.owned;

@@ -24,8 +24,12 @@ export interface WatchThresholds extends Omit<DiffThresholds, "amplify"> {
     clipLowShare: number | null;
     /** A frame is tinted when its darkest fifth leans from the ground colour by more than this, 0..255 (needs a ground colour). */
     tintAbove: number;
+    /** The checked range has a colour cast when the median of its frames' frameCast (chroma over luma x 100 above the shadows) is over this (needs a ground colour). */
+    castAbove: number;
     /** A caption sample is a finding when the picture in its box (captions off) is busier than this, 0..255 (needs `captions`). */
     busyAbove: number;
+    /** A caption sample counts a readable thing under it when the thing's on-screen box covers more than this share of the caption's box, 0..1. */
+    overlapAbove: number;
     /** A page read at a rest is a finding when one of its lines is shorter on screen than this, comp pixels (26 at 1080 wide; the default scales with the comp's width). */
     lineHeightBelow: number;
 }
@@ -58,6 +62,12 @@ export type WatchThresholdArgs = Partial<WatchThresholds>;
  *   build washed by a sepia tint 28.4 to 32.0; at 8 the clean build sat
  *   within a third of the line. A cast that sits in the mid-tones over
  *   near-black shadows is not seen by this measure (LESSONS 88).
+ * - castAbove 22: the median over the checked range of each frame's median
+ *   chroma over luma x 100 above its shadows (frameCast). Measured live
+ *   (LESSONS 88): the example table's builds 14.4 to 14.5, a fixed earlier
+ *   build 12.0 and 12.4, the sepia build 48.8, the earlier build before its
+ *   fix 29.4. A place whose own materials are strongly coloured reads higher:
+ *   raise castAbove for it.
  * - busyAbove 7: seven 8-bit steps of luma, on average, between neighbouring
  *   pixels inside a caption's box with the captions off. Measured live on the
  *   place kit's example table (LESSONS 88): the clean build 4.3 in the
@@ -101,6 +111,8 @@ export interface FrameMeasure {
     clipLow: ClipStats;
     /** The darkest fifth's colour against the ground (place-measures.ts); only when a ground colour is given. */
     shadow?: ShadowTint | null;
+    /** How coloured the frame is above its shadows (frameCast); only when a ground colour is given. */
+    cast?: number | null;
 }
 /** One pass over a picture: brightness, near-black / near-white shares, clipping. */
 export declare function measureFrame(pic: Float32Array, width: number, height: number, t: Pick<WatchThresholds, "darkBelow" | "lightAbove">): FrameMeasure;
@@ -205,6 +217,12 @@ export interface PieceFindings {
             frame: number;
             time: number;
         } | null;
+        /** With a ground colour: the median of the owned frames' frameCast, near-black frames left out (null when none is left). */
+        cast?: {
+            median: number | null;
+            frames: number;
+            nearBlackLeftOut: number;
+        };
     } | null;
     notes: string[];
 }
@@ -242,6 +260,8 @@ export declare class PieceWatcher {
     private ownedFrame;
     private scaleBox;
     finish(): PieceFindings;
+    /** The median of the frames' frameCast, near-black frames (a fade) left out so they do not drag it. */
+    private castOf;
     private spansOwned;
     private momentOf;
     private edges;

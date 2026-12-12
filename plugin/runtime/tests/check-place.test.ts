@@ -16,7 +16,7 @@ import * as path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { encodePngSrgb8 } from "../src/color/png16.js";
-import { busyness, shadowTint } from "../src/color/place-measures.js";
+import { busyness, frameCast, shadowTint } from "../src/color/place-measures.js";
 import { checkCompTool } from "../src/tools/check-comp.js";
 import { captureJsx, IDLE_TIME_DRIVEN, structureJsx } from "../src/tools/check-comp-jsx.js";
 import type { AeTransport, EvalRequest, EvalResult } from "../src/transport/AeTransport.js";
@@ -320,6 +320,127 @@ describe("ae_check_comp: a wash over the frame", () => {
 });
 
 // ---------------------------------------------------------------------------
+// A cast over the whole range
+// ---------------------------------------------------------------------------
+
+/** A frame in bands of grey from dark to light, each multiplied by `tint` (1, 1, 1 for none), with a moving card. */
+function washed(tint: Rgb, greyShadows = false): Paint {
+  return (k, w, h) => {
+    const rgb = new Float64Array(w * h * 3);
+    for (let y = 0; y < h; y++) {
+      const v = 0.05 + (0.85 * y) / h;
+      const c = greyShadows && y < h * 0.25 ? [1, 1, 1] : tint;
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 3;
+        rgb[i] = Math.min(1, v * c[0]);
+        rgb[i + 1] = Math.min(1, v * c[1]);
+        rgb[i + 2] = Math.min(1, v * c[2]);
+      }
+    }
+    for (let y = 10; y < 30; y++)
+      for (let x = 10 + k; x < 30 + k && x < w; x++) {
+        const i = (y * w + x) * 3;
+        rgb[i] = rgb[i + 1] = rgb[i + 2] = 0.9;
+      }
+    return rgb;
+  };
+}
+
+describe("frameCast: how coloured the frame is above its shadows", () => {
+  it("a grey frame reads near 0", () => {
+    const p = Float32Array.from(washed([1, 1, 1])(0, 270, 480));
+    expect(frameCast(p, 270, 480)).toBeLessThan(1);
+  });
+
+  it("a warm wash reads its chroma over luma, x 100", () => {
+    // r 1.2, g 1, b 0.7 times a grey v: chroma 0.5 v, luma (0.2126*1.2 + 0.7152 + 0.0722*0.7) v = 1.02 v.
+    const p = Float32Array.from(washed([1.2, 1, 0.7])(0, 270, 480));
+    expect(frameCast(p, 270, 480)).toBeCloseTo(49, 0);
+  });
+
+  it("sees a cool cast as well as a warm one", () => {
+    const p = Float32Array.from(washed([0.7, 1, 1.2])(0, 270, 480));
+    expect(frameCast(p, 270, 480)).toBeGreaterThan(40);
+  });
+
+  it("leaves the darkest fifth out: coloured shadows alone do not raise it", () => {
+    const w = 10;
+    const h = 10;
+    const p = new Float32Array(w * h * 3);
+    for (let i = 0; i < w * h; i++) {
+      const c = i < 20 ? [0.1, 0.05, 0.02] : [0.5, 0.5, 0.5];
+      p.set(c, i * 3);
+    }
+    expect(frameCast(p, w, h)).toBeLessThan(0.5);
+  });
+
+  it("a frame with no pixels reports nothing", () => {
+    expect(frameCast(new Float32Array(0), 0, 0)).toBeNull();
+  });
+});
+
+describe("ae_check_comp: a cast over the whole checked range", () => {
+  it("a grey range is under castAbove: no note", async () => {
+    const { res } = await check({ ground: GROUND }, fakeAe(20, washed([1, 1, 1])));
+    expect(res.tint.cast).toMatchObject({ castAbove: 22, over: false, frames: 20 });
+    expect(res.tint.cast.median).toBeLessThan(1);
+    expect(res.thresholds.castAbove).toBe(22);
+    expect(res.notes.some((n: string) => /colour cast over the whole checked range/.test(n))).toBe(
+      false,
+    );
+  });
+
+  it("a warm range over grey shadows is over castAbove: one note, and no tinted stretch", async () => {
+    const { res } = await check({ ground: GROUND }, fakeAe(20, washed([1.2, 1, 0.7], true)));
+    expect(res.tint.cast.over).toBe(true);
+    expect(res.tint.cast.median).toBeCloseTo(49, 0);
+    const notes = res.notes.filter((n: string) =>
+      /colour cast over the whole checked range/.test(n),
+    );
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatch(/is 4[89](\.[0-9]+)?, over castAbove 22/);
+    expect(res.stretches.filter((s: any) => s.kind === "tinted")).toEqual([]);
+  });
+
+  it("near-black frames are left out of the median", async () => {
+    const black: Paint = (k, w, h) => new Float64Array(w * h * 3);
+    const paint: Paint = (k, w, h) => (k < 12 ? black(k, w, h) : washed([1.2, 1, 0.7])(k, w, h));
+    const { res } = await check({ ground: GROUND }, fakeAe(20, paint));
+    expect(res.tint.cast).toMatchObject({ frames: 8, nearBlackLeftOut: 12, over: true });
+  });
+
+  it("thresholds.castAbove moves the line", async () => {
+    const { res } = await check(
+      { ground: GROUND, thresholds: { castAbove: 60 } },
+      fakeAe(10, washed([1.2, 1, 0.7])),
+    );
+    expect(res.tint.cast.over).toBe(false);
+    expect(res.tint.cast.castAbove).toBe(60);
+  });
+
+  it("a call that does not reach the end of the range does not judge the cast, and says so", async () => {
+    const { res } = await check(
+      { ground: GROUND, maxFrames: 10 },
+      fakeAe(20, washed([1.2, 1, 0.7])),
+    );
+    expect(res.next).not.toBeNull();
+    expect(res.tint.cast.median).toBeUndefined();
+    expect(res.tint.cast.reason).toMatch(/end of the range/);
+  });
+
+  it("the call that ends a split range judges its own frames and says so", async () => {
+    const { res } = await check(
+      { ground: GROUND, maxFrames: 10, startFrame: 10 },
+      fakeAe(20, washed([1.2, 1, 0.7])),
+    );
+    expect(res.next).toBeNull();
+    expect(res.tint.cast.over).toBe(true);
+    expect(res.tint.cast.frames).toBe(10);
+    expect(res.tint.cast.scope).toMatch(/frames 10 to 19 only/);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Type under a caption
 // ---------------------------------------------------------------------------
 
@@ -352,6 +473,8 @@ function captionLayer(
     text: string;
     at: number[];
     box?: typeof CAPTION_BOX | null;
+    under?: unknown[];
+    notChecked?: unknown[];
   }>,
 ) {
   return {
@@ -364,7 +487,12 @@ function captionLayer(
       samples: s.at.map((frame) =>
         s.box === null
           ? { frame, error: "no readable bounds (an empty text or a zero-size box)" }
-          : { frame, box: s.box ?? CAPTION_BOX },
+          : {
+              frame,
+              box: s.box ?? CAPTION_BOX,
+              under: s.under ?? [],
+              notChecked: s.notChecked ?? [],
+            },
       ),
     })),
   };
@@ -374,6 +502,23 @@ const withCaptions = (layers: unknown[]) => ({ ...NO_STRUCTURE, captions: { laye
 
 const ONE_CAPTION = withCaptions([
   captionLayer("Captions", 3, [{ from: 0, to: 29, text: "the line", at: [2, 14, 27] }]),
+]);
+
+/** A page a place stands up, under most of the caption's box, its lines 40 px on screen. */
+const PAGE_UNDER = {
+  layer: "page",
+  via: null,
+  kind: "page",
+  overlap: 0.6,
+  box: { x0: 100, y0: 1400, x1: 700, y1: 1700 },
+  lineHeightPx: 40,
+};
+
+/** The caption over the page at every sample. */
+const ON_PAGE = withCaptions([
+  captionLayer("Captions", 3, [
+    { from: 0, to: 29, text: "the line", at: [2, 14, 27], under: [PAGE_UNDER] },
+  ]),
 ]);
 
 const hideOf = (calls: EvalRequest[]) =>
@@ -455,10 +600,10 @@ describe("ae_check_comp: type under a caption", () => {
     expect(structure.code).toMatch(/"captions":\["Captions"\]/);
   });
 
-  it("a caption over rows of type reports one finding per sample, each busy over 20", async () => {
+  it("a caption over rows of type on a page reports one finding per sample, each busy over 20, naming the page", async () => {
     const { res } = await check(
       { captions: { layers: ["Captions"] } },
-      fakeAe(30, flatPlace, { structure: ONE_CAPTION, hidden: underType(CAPTION_BOX) }),
+      fakeAe(30, flatPlace, { structure: ON_PAGE, hidden: underType(CAPTION_BOX) }),
     );
     expect(res.captions.checked).toBe(true);
     expect(res.captions.samples).toBe(3);
@@ -470,13 +615,103 @@ describe("ae_check_comp: type under a caption", () => {
       expect(f.busy).toBeGreaterThan(20);
       expect(f.box).toEqual({ x: 140, y: 1500, width: 800, height: 120 });
       expect(f.at.time).toBeCloseTo(f.at.frame / FPS, 6);
+      expect(f.over).toBe("page");
+      expect(f.overlap).toBe(0.6);
     }
+    expect(res.captions.texture).toEqual([]);
+    expect(res.captions.overlapAbove).toBe(0.1);
+    expect(res.captions.readings.map((r: any) => [r.frame, r.over])).toEqual([
+      [2, "page"],
+      [14, "page"],
+      [27, "page"],
+    ]);
+  });
+
+  it("busy with no readable thing under it is texture, not a finding", async () => {
+    const { res } = await check(
+      { captions: { layers: ["Captions"] } },
+      fakeAe(30, flatPlace, { structure: ONE_CAPTION, hidden: underType(CAPTION_BOX) }),
+    );
+    expect(res.captions.findings).toEqual([]);
+    expect(res.captions.texture).toHaveLength(3);
+    for (const t of res.captions.texture) {
+      expect(t.texture).toBe(true);
+      expect(t.busy).toBeGreaterThan(20);
+    }
+    expect(res.captions.readings).toHaveLength(3);
+    expect(res.captions.readings.every((r: any) => r.over === undefined && r.busy > 20)).toBe(true);
+  });
+
+  it("a thing under the caption counts only past overlapAbove, and only when its lines are big enough to read", async () => {
+    const sliver = { ...PAGE_UNDER, layer: "edge", overlap: 0.05 };
+    const tiny = { ...PAGE_UNDER, layer: "far page", lineHeightPx: 12 };
+    const structure = withCaptions([
+      captionLayer("Captions", 3, [
+        { from: 0, to: 29, text: "the line", at: [2, 14, 27], under: [sliver, tiny] },
+      ]),
+    ]);
+    const { res } = await check(
+      { captions: { layers: ["Captions"] } },
+      fakeAe(30, flatPlace, { structure, hidden: underType(CAPTION_BOX) }),
+    );
+    expect(res.captions.findings).toEqual([]);
+    expect(res.captions.texture).toHaveLength(3);
+    expect(res.captions.tooSmall).toEqual([
+      { layer: "far page", via: null, lineHeightPx: 12, samples: 3 },
+    ]);
+    const lower = await check(
+      { captions: { layers: ["Captions"] }, thresholds: { overlapAbove: 0.01 } },
+      fakeAe(30, flatPlace, { structure, hidden: underType(CAPTION_BOX) }),
+    );
+    expect(lower.res.captions.findings.map((f: any) => f.over)).toEqual(["edge", "edge", "edge"]);
+  });
+
+  it("a thing one level down is named with the layer it is nested in; things not checked are listed with the reason", async () => {
+    const nested = {
+      ...PAGE_UNDER,
+      layer: "notes",
+      via: "Place",
+      kind: "text",
+      lineHeightPx: undefined,
+    };
+    const structure = withCaptions([
+      captionLayer("Captions", 3, [
+        {
+          from: 0,
+          to: 29,
+          text: "the line",
+          at: [2, 14, 27],
+          under: [nested],
+          notChecked: [{ layer: "sign", via: "Room", reason: 'its layer "Room" is 3D' }],
+        },
+      ]),
+    ]);
+    const { res } = await check(
+      { captions: { layers: ["Captions"] } },
+      fakeAe(30, flatPlace, { structure, hidden: underType(CAPTION_BOX) }),
+    );
+    expect(res.captions.findings[0]).toMatchObject({ over: "notes", via: "Place", overlap: 0.6 });
+    expect(res.captions.notChecked).toEqual([
+      { layer: "sign", via: "Room", reason: 'its layer "Room" is 3D', samples: 3 },
+    ]);
+  });
+
+  it("a projection null left behind is reported in a note", async () => {
+    const structure = {
+      ...ON_PAGE,
+      captions: { ...ON_PAGE.captions, removeErrors: ["Main: layer locked"] },
+    };
+    const { res } = await check(
+      { captions: { layers: ["Captions"] } },
+      fakeAe(30, flatPlace, { structure, hidden: underType(CAPTION_BOX) }),
+    );
+    expect(res.notes.some((n: string) => /__mcp_under__.*Main: layer locked/.test(n))).toBe(true);
   });
 
   it("thresholds.busyAbove moves the line", async () => {
     const { res } = await check(
       { captions: { layers: ["Captions"] }, thresholds: { busyAbove: 100 } },
-      fakeAe(10, flatPlace, { structure: ONE_CAPTION, hidden: underType(CAPTION_BOX) }),
+      fakeAe(10, flatPlace, { structure: ON_PAGE, hidden: underType(CAPTION_BOX) }),
     );
     expect(res.captions.busyAbove).toBe(100);
     expect(res.captions.findings).toEqual([]);
@@ -489,7 +724,9 @@ describe("ae_check_comp: type under a caption", () => {
   it("a caption layer with no readable bounds lands in skipped and the other caption is still measured", async () => {
     const structure = withCaptions([
       captionLayer("Words", 2, [{ from: 0, to: 9, text: "", at: [2, 4, 7], box: null }]),
-      captionLayer("Captions", 3, [{ from: 0, to: 29, text: "the line", at: [2, 14, 27] }]),
+      captionLayer("Captions", 3, [
+        { from: 0, to: 29, text: "the line", at: [2, 14, 27], under: [PAGE_UNDER] },
+      ]),
       { name: "Gone", error: 'no layer named "Gone" in comp Main' },
     ]);
     const calls: EvalRequest[] = [];
@@ -576,10 +813,15 @@ describe("ae_check_comp: type under a caption", () => {
     expect(isError).toBe(false);
     expect(res.captions).toEqual({
       checked: false,
-      reason: "read-only: captions cannot be hidden",
+      reason:
+        "read-only: captions cannot be hidden, and what lies under them cannot be projected (it adds a temporary null)",
     });
     expect(res.captions.findings).toBeUndefined();
     expect(hideOf(calls).every((h) => h === null)).toBe(true);
+    // The structure read is not asked for captions, so it adds no null to project what lies under them.
+    expect(calls.find((c) => c.label === "check_comp_structure")!.code).not.toMatch(
+      /"captions":\[/,
+    );
   }, 30_000);
 
   it("without `captions` the section says it was not asked for", async () => {
@@ -1150,6 +1392,21 @@ describe("structure script: the page read at each rest", () => {
           expressionError: "",
           valueAtTime(t: number) {
             if (o.throwOnRead) throw new Error("the expression engine stopped");
+            const u =
+              /^var L = thisComp\.layer\((\d+)\); var r = L\.sourceRectAtTime\(time, false\); var q = \[r\.left \+ ([-\d.e]+) \* r\.width, r\.top \+ ([-\d.e]+) \* r\.height \+ ([-\d.e]+), 0\];/.exec(
+                pos.expression,
+              );
+            if (u) {
+              const L = comp.layer(Number(u[1]));
+              const r = L.sourceRectAtTime(t);
+              const pt = [
+                r.left + Number(u[2]) * r.width,
+                r.top + Number(u[3]) * r.height + Number(u[4]),
+              ];
+              const d = /activeCamera/.test(pos.expression) && L.depthAt ? L.depthAt(pt, t) : 1;
+              reads.push({ t, pt, expression: pos.expression });
+              return [...L.toCompAt(pt, t), d];
+            }
             const m = /^thisComp\.layer\((\d+)\)\.toComp\(\[([^\]]*)\]\)$/.exec(pos.expression)!;
             const pt = m[2].split(",").map(Number);
             reads.push({ t, pt, expression: pos.expression });
@@ -1470,6 +1727,207 @@ describe("structure script: the page read at each rest", () => {
     expect(out.reading.items[1]).toMatchObject({ rest: "b", at: 5.5 });
     expect(out.reading.items[1].error).toMatch(/outside the checked range \(0 s to 4 s\)/);
     expect(comp.reads.map((r: any) => r.t)).toEqual([1.5, 1.5]);
+  });
+
+  // --- what lies under a caption -------------------------------------------------
+
+  /** The caption: a text layer whose box is comp x 340 to 740, y 1170 to 1230, all the time. */
+  function captionText() {
+    const opacity = { valueAtTime: () => 100 };
+    const tr = { property: (n: string) => (n === "ADBE Opacity" ? opacity : undefined) };
+    const doc = { valueAtTime: () => ({ text: "the line", fontSize: 50 }) };
+    const tp = { property: (n: string) => (n === "ADBE Text Document" ? doc : undefined) };
+    return Object.assign(new TextLayer(), {
+      name: "Captions",
+      enabled: true,
+      inPoint: 0,
+      outPoint: 10,
+      numProperties: 0,
+      property: (n: string) =>
+        n === "ADBE Transform Group" ? tr : n === "ADBE Text Properties" ? tp : undefined,
+      sourceRectAtTime: () => ({ left: 0, top: -30, width: 400, height: 60 }),
+      sourcePointToComp: (pt: number[]) => [pt[0] + 340, pt[1] + 1200],
+      toCompAt: (pt: number[]) => [pt[0] + 340, pt[1] + 1200],
+    });
+  }
+
+  /** A readable thing whose source rect (w x h) maps to the comp at `seen` times its size, its top left at (x, y). */
+  function thing(
+    kind: "text" | "page",
+    name: string,
+    o: {
+      x: number;
+      y: number;
+      w?: number;
+      h?: number;
+      seen?: number;
+      comment?: string;
+      fontSize?: number;
+      threeD?: boolean;
+      depth?: number;
+    },
+  ) {
+    const w = o.w ?? 400;
+    const h = o.h ?? 200;
+    const seen = o.seen ?? 1;
+    const opacity = { valueAtTime: () => 100 };
+    const tr = { property: (n: string) => (n === "ADBE Opacity" ? opacity : undefined) };
+    const doc = { valueAtTime: () => ({ text: "a line of notes", fontSize: o.fontSize ?? 40 }) };
+    const tp = { property: (n: string) => (n === "ADBE Text Document" ? doc : undefined) };
+    const L: Record<string, any> = Object.assign(
+      kind === "text" ? new TextLayer() : new AVLayer(),
+      {
+        name,
+        comment: o.comment ?? "",
+        enabled: true,
+        threeDLayer: o.threeD === true,
+        inPoint: 0,
+        outPoint: 10,
+        numProperties: 0,
+        source: kind === "page" ? { width: w, height: h } : undefined,
+        property: (n: string) =>
+          n === "ADBE Transform Group" ? tr : n === "ADBE Text Properties" ? tp : undefined,
+        sourceRectAtTime: () => ({ left: 0, top: 0, width: w, height: h }),
+        sourcePointToComp: (pt: number[]) => [o.x + pt[0] * seen, o.y + pt[1] * seen],
+        toCompAt: (pt: number[]) => [o.x + pt[0] * seen, o.y + pt[1] * seen],
+      },
+    );
+    if (o.depth !== undefined)
+      L.depthAt = (pt: number[]) => (pt[0] === 0 && pt[1] === 0 ? o.depth : 100);
+    return L;
+  }
+
+  const UNDER_OPTS = { ...OPTS, reading: undefined, captions: ["Captions"] };
+  const samplesOf = (out: Record<string, any>) => out.captions.layers[0].stretches[0].samples;
+
+  it("under a caption: a 2D text layer and a 3D lineh= page under it are listed with their overlap and line height; one beside it is not", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj);
+    comp.add(captionText());
+    comp.add(thing("text", "note", { x: 340, y: 1100, fontSize: 40 }));
+    comp.add(
+      thing("page", "page", {
+        x: 240,
+        y: 1150,
+        w: 600,
+        h: 800,
+        threeD: true,
+        comment: "place=stand lineh=44",
+      }),
+    );
+    comp.add(thing("page", "far page", { x: 40, y: 200, comment: "lineh=44" }));
+    const out = run(structureJsx("Main", UNDER_OPTS), comp, proj);
+    expect(out.ok).toBe(true);
+    const samples = samplesOf(out);
+    expect(samples.map((x: any) => x.frame)).toEqual([2, 149, 297]);
+    for (const x of samples) {
+      expect(x.notChecked).toEqual([]);
+      expect(x.under).toHaveLength(2);
+      expect(x.under[0]).toMatchObject({
+        layer: "note",
+        via: null,
+        kind: "text",
+        overlap: 1,
+        lineHeightPx: 40,
+      });
+      expect(x.under[1]).toMatchObject({
+        layer: "page",
+        via: null,
+        kind: "page",
+        overlap: 1,
+        lineHeightPx: 44,
+      });
+    }
+    // The 3D page's points were read with the camera depth; the 2D note's without.
+    expect(comp.reads.some((r: any) => /activeCamera/.test(r.expression))).toBe(true);
+    // The null went, and its solid, and the Solids folder made for it.
+    expect(comp.numLayers).toBe(4);
+    expect(proj.root.numItems).toBe(4);
+    expect(proj.solids.numItems).toBe(0);
+    expect(out.captions.removeErrors).toEqual([]);
+  });
+
+  it("under a caption: a page too small to read is listed with its line height, for the tool to drop", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj);
+    comp.add(captionText());
+    comp.add(
+      thing("page", "tiny", { x: 380, y: 1160, w: 600, h: 800, seen: 0.2, comment: "lineh=44" }),
+    );
+    const out = run(structureJsx("Main", UNDER_OPTS), comp, proj);
+    const u = samplesOf(out)[0].under;
+    expect(u).toHaveLength(1);
+    expect(u[0].layer).toBe("tiny");
+    expect(u[0].lineHeightPx).toBeCloseTo(8.8, 1);
+  });
+
+  it("under a caption: a corner behind the camera leaves the thing not checked at that sample", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj);
+    comp.add(captionText());
+    comp.add(
+      thing("page", "page", {
+        x: 240,
+        y: 1150,
+        w: 600,
+        h: 800,
+        threeD: true,
+        comment: "lineh=44",
+        depth: -5,
+      }),
+    );
+    const out = run(structureJsx("Main", UNDER_OPTS), comp, proj);
+    const x = samplesOf(out)[0];
+    expect(x.under).toEqual([]);
+    expect(x.notChecked).toEqual([
+      { layer: "page", via: null, reason: "a corner is behind the camera" },
+    ]);
+  });
+
+  it("under a caption: a comp's text layers one level down are mapped through the nesting layer; a 3D nesting layer is not checked", () => {
+    const proj = mockProject();
+    const comp = mockComp("Reel", proj);
+    comp.add(captionText());
+    const inner = mockComp("Card", proj);
+    inner.add(thing("text", "card text", { x: 0, y: 0, fontSize: 30 }));
+    const flatNest = nest(comp, inner, 100, 0);
+    // The nesting layer's own 2D transform puts the card's (0, 0) at comp (340, 1150).
+    const pos = { valueAtTime: () => [340, 1150] };
+    const anchor = { valueAtTime: () => [0, 0] };
+    const scale = { valueAtTime: () => [100, 100, 100] };
+    const rot = { valueAtTime: () => 0 };
+    const op = { valueAtTime: () => 100 };
+    const tr = {
+      property: (n: string) =>
+        ({
+          "ADBE Position": pos,
+          "ADBE Anchor Point": anchor,
+          "ADBE Scale": scale,
+          "ADBE Rotate Z": rot,
+          "ADBE Opacity": op,
+        })[n],
+    };
+    flatNest.property = (n: string) => (n === "ADBE Transform Group" ? tr : undefined);
+    const inner3 = mockComp("Room", proj);
+    inner3.add(thing("text", "sign", { x: 0, y: 0 }));
+    const deepNest = nest(comp, inner3, 100, 0);
+    deepNest.threeDLayer = true;
+    deepNest.property = flatNest.property;
+    const out = run(structureJsx("Reel", UNDER_OPTS), comp, proj);
+    const x = samplesOf(out)[0];
+    expect(x.under).toHaveLength(1);
+    expect(x.under[0]).toMatchObject({
+      layer: "card text",
+      via: "Card",
+      kind: "text",
+      overlap: 1,
+      lineHeightPx: 30,
+    });
+    expect(x.notChecked).toEqual([
+      { layer: "sign", via: "Room", reason: 'its layer "Room" is 3D' },
+    ]);
+    expect(inner.numLayers).toBe(1);
+    expect(proj.solids.numItems).toBe(0);
   });
 
   it("reads nothing when the measure is not asked for", () => {

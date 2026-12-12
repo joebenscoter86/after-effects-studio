@@ -1,11 +1,17 @@
 // Type under a caption (ae_check_comp, place kit): capture the structure
 // read's sample frames with the caption layers switched off and measure how
-// busy the picture is inside each caption's box.
+// busy the picture is inside each caption's box. Busy alone cannot tell type
+// from fine texture (contour lines, columns: LESSONS 91), so a sample is a
+// finding only when the structure read also found a readable thing under the
+// caption (a text layer, a page with lineh=, a comp's text layers), big
+// enough on screen to read, covering more than overlapAbove of its box.
 import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import * as path from "node:path";
 import { busyness } from "../color/place-measures.js";
 import { aeFrameSource, LIST_CAP, r1, r6, readPicture, } from "./check-comp-shared.js";
+/** Every sample's busy is listed up to this many. */
+const READINGS_CAP = 300;
 /** A caption box narrower or shorter than this in the captured frame is not measured. */
 export const CAPTION_MIN_BOX_PX = 8;
 /**
@@ -16,7 +22,10 @@ export function captionsNotMeasured(args, readOnly, reason) {
     if (!args.captions)
         return { checked: false, reason: "not asked for: no `captions` given" };
     if (readOnly)
-        return { checked: false, reason: "read-only: captions cannot be hidden" };
+        return {
+            checked: false,
+            reason: "read-only: captions cannot be hidden, and what lies under them cannot be projected (it adds a temporary null)",
+        };
     return { checked: false, reason };
 }
 /**
@@ -58,7 +67,14 @@ export async function measureCaptions(transport, args, plan, layers, ctx) {
                 if (sm.error || !sm.box)
                     skip(L.name, sm.error ?? "no box", sm.frame);
                 else
-                    samples.push({ layer: L.name, text: st.text, frame: sm.frame, box: sm.box });
+                    samples.push({
+                        layer: L.name,
+                        text: st.text,
+                        frame: sm.frame,
+                        box: sm.box,
+                        under: sm.under ?? [],
+                        notChecked: sm.notChecked ?? [],
+                    });
             }
         }
     }
@@ -70,6 +86,41 @@ export async function measureCaptions(transport, args, plan, layers, ctx) {
     }));
     const frames = [...new Set(samples.map((x) => x.frame))].sort((a, b) => a - b);
     const findings = [];
+    const texture = [];
+    const readings = [];
+    const tooSmall = new Map();
+    const notChecked = new Map();
+    for (const x of samples)
+        for (const n of x.notChecked) {
+            const key = `${n.via ?? ""}\u0000${n.layer}\u0000${n.reason}`;
+            const e = notChecked.get(key) ?? { layer: n.layer, via: n.via, reason: n.reason, samples: 0 };
+            e.samples++;
+            notChecked.set(key, e);
+        }
+    /** The readable thing a sample's caption covers most, among those over overlapAbove and big enough to read. */
+    const readableUnder = (x) => {
+        let best = null;
+        for (const u of x.under) {
+            if (!(u.overlap > ctx.overlapAbove))
+                continue;
+            if (typeof u.lineHeightPx === "number" && u.lineHeightPx < ctx.lineHeightBelow) {
+                const key = `${u.via ?? ""}\u0000${u.layer}`;
+                const e = tooSmall.get(key) ?? {
+                    layer: u.layer,
+                    via: u.via,
+                    lineHeightPx: u.lineHeightPx,
+                    samples: 0,
+                };
+                e.samples++;
+                e.lineHeightPx = Math.min(e.lineHeightPx, u.lineHeightPx);
+                tooSmall.set(key, e);
+                continue;
+            }
+            if (best === null || u.overlap > best.overlap)
+                best = u;
+        }
+        return best;
+    };
     let measured = 0;
     let captureError = null;
     if (frames.length > 0) {
@@ -122,8 +173,15 @@ export async function measureCaptions(transport, args, plan, layers, ctx) {
                         }
                         const busy = busyness(pic.pic, pic.width, pic.height, [x0, y0, x1, y1]);
                         measured++;
+                        const under = readableUnder(x);
+                        readings.push({
+                            layer: x.layer,
+                            frame: x.frame,
+                            busy,
+                            ...(under ? { over: under.layer } : {}),
+                        });
                         if (busy > ctx.busyAbove) {
-                            findings.push({
+                            const listed = {
                                 layer: x.layer,
                                 text: x.text,
                                 at: { frame: x.frame, time: r6(x.frame * fd) },
@@ -134,7 +192,16 @@ export async function measureCaptions(transport, args, plan, layers, ctx) {
                                     height: r1(x.box.y1 - x.box.y0),
                                 },
                                 busy,
-                            });
+                            };
+                            if (under)
+                                findings.push({
+                                    ...listed,
+                                    over: under.layer,
+                                    ...(under.via !== null ? { via: under.via } : {}),
+                                    overlap: under.overlap,
+                                });
+                            else
+                                texture.push({ ...listed, texture: true });
                         }
                     }
                 }
@@ -163,15 +230,24 @@ export async function measureCaptions(transport, args, plan, layers, ctx) {
             notes,
         };
     }
-    findings.sort((a, b) => a.at.frame - b.at.frame || a.layer.localeCompare(b.layer));
+    const byTime = (a, b) => a.at.frame - b.at.frame || a.layer.localeCompare(b.layer);
+    findings.sort(byTime);
+    texture.sort(byTime);
+    readings.sort((a, b) => a.frame - b.frame || a.layer.localeCompare(b.layer));
     const skipped = skippedList();
     return {
         section: {
             checked: true,
             busyAbove: ctx.busyAbove,
+            overlapAbove: ctx.overlapAbove,
             samples: measured,
             findings: findings.slice(0, LIST_CAP),
             ...(findings.length > LIST_CAP ? { omitted: findings.length - LIST_CAP } : {}),
+            texture: texture.slice(0, LIST_CAP),
+            ...(texture.length > LIST_CAP ? { textureOmitted: texture.length - LIST_CAP } : {}),
+            readings: readings.slice(0, READINGS_CAP),
+            ...(tooSmall.size > 0 ? { tooSmall: [...tooSmall.values()].slice(0, LIST_CAP) } : {}),
+            ...(notChecked.size > 0 ? { notChecked: [...notChecked.values()].slice(0, LIST_CAP) } : {}),
             skipped: skipped.slice(0, LIST_CAP),
             ...(captureError !== null ? { captureError } : {}),
         },

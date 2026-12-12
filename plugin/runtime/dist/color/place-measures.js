@@ -9,6 +9,13 @@
 // the frame by luma should carry the style's ground colour; how far its mean
 // leans from the ground's own channel balance is the tint.
 //
+// A cast over the whole piece (frameCast): a wash that leaves near-black
+// shadows alone (a warm grade over a dark place) is not seen by shadowTint.
+// Above the darkest fifth, each pixel's chroma (largest minus smallest
+// channel) as a share of its luma; the frame's value is the median of those.
+// One frame swings with what fills it (a cream landmark close to the lens),
+// so the watcher judges the median of the frames' values over the range.
+//
 // Type under a caption (busyness): a burned-in caption laid over readable type
 // in the place (a document's text, a screen) fights it. With the captions
 // switched off, the picture inside a caption's box is busy where it holds
@@ -93,5 +100,61 @@ export function busyness(pic, width, height, box) {
         }
     }
     return pairs === 0 ? 0 : r2((sum / pairs) * 255);
+}
+/** Chroma-over-luma bins of frameCast: 0.05 apart up to 400 (x 100); the last bin holds everything above. */
+const CAST_BIN = 0.05;
+const CAST_BINS = 8000;
+/** Pixels at or below this luma are left out of frameCast: their chroma over luma is noise. */
+const CAST_LUMA_FLOOR = 2 / 255;
+/**
+ * How coloured a frame is above its shadows: over the pixels brighter than
+ * the darkest fifth by Rec. 709 luma (and above two 8-bit steps), the median
+ * of chroma over luma x 100, where chroma is the largest minus the smallest
+ * channel. Sign-free: a warm and a cool cast read alike; a grey picture
+ * reads 0. Median to the nearest 0.05. Null for a picture with no pixels.
+ */
+export function frameCast(pic, width, height) {
+    const n = width * height;
+    if (n <= 0 || pic.length < n * 3)
+        return null;
+    const luma = new Float32Array(n);
+    const lumaBins = new Uint32Array(BINS);
+    for (let p = 0, i = 0; p < n; p++, i += 3) {
+        const l = 0.2126 * pic[i] + 0.7152 * pic[i + 1] + 0.0722 * pic[i + 2];
+        luma[p] = l;
+        lumaBins[l <= 0 ? 0 : l >= 1 ? BINS - 1 : Math.floor(l * BINS)]++;
+    }
+    // The bin where the darkest fifth ends: pixels in bins above it are measured.
+    const want = Math.max(1, Math.ceil(n * SHADOW_SHARE));
+    let cut = 0;
+    let below = 0;
+    while (below + lumaBins[cut] < want)
+        below += lumaBins[cut++];
+    const counts = new Uint32Array(CAST_BINS);
+    let m = 0;
+    for (let p = 0, i = 0; p < n; p++, i += 3) {
+        const l = luma[p];
+        if (l <= CAST_LUMA_FLOOR)
+            continue;
+        const b = l >= 1 ? BINS - 1 : Math.floor(l * BINS);
+        if (b <= cut)
+            continue;
+        const r = pic[i];
+        const g = pic[i + 1];
+        const bl = pic[i + 2];
+        const max = r > g ? (r > bl ? r : bl) : g > bl ? g : bl;
+        const min = r < g ? (r < bl ? r : bl) : g < bl ? g : bl;
+        const v = ((max - min) / l) * 100;
+        counts[Math.min(CAST_BINS - 1, Math.floor(v / CAST_BIN))]++;
+        m++;
+    }
+    if (m === 0)
+        return 0;
+    const half = Math.floor(m / 2);
+    let seen = 0;
+    let k = 0;
+    while (seen + counts[k] <= half)
+        seen += counts[k++];
+    return r2((k + 0.5) * CAST_BIN);
 }
 //# sourceMappingURL=place-measures.js.map

@@ -32,8 +32,34 @@ export interface CaptionLayerPayload {
             frame: number;
             box?: CaptionBox;
             error?: string;
+            under?: UnderThing[];
+            notChecked?: UnderNotChecked[];
         }>;
     }>;
+}
+/** A readable thing whose on-screen box overlaps a caption sample's box (the structure read). */
+export interface UnderThing {
+    layer: string;
+    /** The layer of the checked comp it is nested in, or null. */
+    via: string | null;
+    kind: "text" | "page";
+    /** The share of the caption's box it covers, 0..1. */
+    overlap: number;
+    box: CaptionBox;
+    /** One of its lines on screen, comp pixels, when known (lineh=, or a text layer's font size). */
+    lineHeightPx?: number;
+}
+/** A readable thing visible at a sample whose box could not be worked out there. */
+export interface UnderNotChecked {
+    layer: string;
+    via: string | null;
+    reason: string;
+}
+/** The captions part of the structure read. */
+export interface CaptionsPayload {
+    layers: CaptionLayerPayload[];
+    /** A transient null of the under-caption projection that could not be removed, one line each. */
+    removeErrors?: string[];
 }
 /** A caption box narrower or shorter than this in the captured frame is not measured. */
 export declare const CAPTION_MIN_BOX_PX = 8;
@@ -56,6 +82,8 @@ export declare function measureCaptions(transport: AeTransport, args: CaptionArg
     };
     convert: Convert | null;
     busyAbove: number;
+    overlapAbove: number;
+    lineHeightBelow: number;
     chunkFrames: number;
     stallMs?: number;
 }): Promise<{

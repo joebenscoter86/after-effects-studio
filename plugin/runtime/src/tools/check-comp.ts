@@ -38,9 +38,9 @@ import { errorResult } from "../errors.js";
 import { readOnlyMode } from "../policy.js";
 import type { AeTransport } from "../transport/AeTransport.js";
 import { colorConversion, iccManagedReason, type ColorPayload, type Convert } from "./capture-shared.js";
-import { captionsNotMeasured, measureCaptions, type CaptionLayerPayload } from "./check-comp-captions.js";
+import { captionsNotMeasured, measureCaptions, type CaptionLayerPayload, type CaptionsPayload } from "./check-comp-captions.js";
 import { readingNotMeasured, readingSection, scaledLineHeightFloor, type ReadingPayload } from "./check-comp-reading.js";
-import { IDLE_TIME_DRIVEN, planJsx, structureJsx, type StructureOptions } from "./check-comp-jsx.js";
+import { IDLE_TIME_DRIVEN, planJsx, structureJsx, UNDER_NULL, type StructureOptions } from "./check-comp-jsx.js";
 import {
   aeFrameSource,
   CAPTURE_STALL_MS,
@@ -111,7 +111,7 @@ interface StructurePayload {
     errors: Array<{ comp: string; layer: string; index: number; property: string; error: string }>;
   };
   /** Present when caption layers were asked for. */
-  captions?: { layers: CaptionLayerPayload[] };
+  captions?: CaptionsPayload;
   /** Present when the reading measure was asked for. */
   reading?: ReadingPayload;
   /** Missing when the script predates the idle report. */
@@ -231,7 +231,9 @@ const thresholdsSchema = z
       "clipHighShare 0.005 (a frame is clipped when that share of pixels is at 255 in all three channels), " +
       "clipLowShare null (the same at 0; null measures but never flags: a black background is at 0 by design), " +
       "tintAbove 12 (with `ground`: a frame is tinted when its darkest fifth leans from the ground colour by more than this, 0 to 255), " +
-      "busyAbove 7 (with `captions`: a caption sample is a finding when the picture in the caption's box, captions off, is busier than this: the mean luma step between neighbouring pixels, 0 to 255), " +
+      "castAbove 22 (with `ground`: the checked range has a colour cast when the median over its frames of each frame's chroma over luma x 100 above its shadows is over this; a place whose own materials are strongly coloured should raise it), " +
+      "busyAbove 7 (with `captions`: a caption sample is a finding when the picture in the caption's box, captions off, is busier than this: the mean luma step between neighbouring pixels, 0 to 255, and a readable thing lies under it), " +
+      "overlapAbove 0.1 (with `captions`: a readable thing lies under a caption when its on-screen box covers more than this share of the caption's box), " +
       "lineHeightBelow 26 at a 1080-wide comp, scaled by the comp's width unless given (46 at 1920; a page read at a rest of a place's flight is a finding when one of its lines is shorter on screen than this, comp pixels; a given value is used as it is), " +
       "and the diff thresholds of ae_render_frame: changeAbove 0.04, spikeRatio 3, holdRatio 0.25, quietBelow 0.002, " +
       "movingShare 0.0005, window 3, repeatBelow 0.0001.",
@@ -304,7 +306,7 @@ const CHECK_COMP_SHAPE = {
       "The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each " +
         "frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel " +
         "of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past " +
-        "tintAbove are a tinted stretch: a colour cast over the shadows. Without it the measure is skipped: `tint.checked` is false and `tint.reason` says why. " +
+        "tintAbove are a tinted stretch: a colour cast over the shadows. Over the whole range, `tint.cast` gives the median of each frame's chroma over luma above its shadows (warm or cool alike; near-black frames left out), judged against castAbove on the call that reaches the end of the range: a cast that leaves the shadows alone, reported as one note, not a stretch. Without it the measure is skipped: `tint.checked` is false and `tint.reason` says why. " +
         "A ground whose three values are all at or below 1 is still measured, with `tint.note` saying it looks like the 0 to 1 form.",
     ),
   captions: z
@@ -320,8 +322,14 @@ const CHECK_COMP_SHAPE = {
         "opacity above 0), three samples (two frames after it appears, its middle, two frames before it goes; a stretch under five frames " +
         "once, at its middle) are captured with every caption layer switched off (one undo step, every switch put back, even when the " +
         "capture fails), and the picture inside the caption's box (from the structure read, scaled to the capture) is measured: `busy`, " +
-        "the mean luma step between neighbouring pixels, 0 to 255. A sample busier than busyAbove is a finding: the caption sits on " +
-        "readable type, or on fine texture, which reads as busy (contour lines, columns: look at the frame before moving the caption). Reported as `captions` { checked, busyAbove, samples, findings [{ layer, text, at, box, busy }], skipped [{ layer, reason }] }; " +
+        "the mean luma step between neighbouring pixels, 0 to 255. Busy alone cannot tell type from fine texture (contour lines, columns), so the structure " +
+        "read also finds the readable things under each sample: text layers, layers whose comment carries lineh= (a page a place stands up), and the text layers " +
+        "of a comp laid in the checked comp, other than the captions, visible then; their on-screen boxes are projected through the camera by a temporary null " +
+        "(one level down, through the nesting layer's 2D transform). A sample busier than busyAbove is a finding when such a thing covers more than overlapAbove " +
+        "of the caption's box and its lines (lineh=, or a text layer's font size, on screen) are not under lineHeightBelow; busier with nothing readable under it " +
+        "is listed in `texture`, not as a finding. Text baked into an image or footage is not seen as type. Reported as `captions` { checked, busyAbove, overlapAbove, samples, " +
+        "findings [{ layer, text, at, box, busy, over, via?, overlap }], texture [{ layer, text, at, box, busy, texture }], readings [{ layer, frame, busy, over? }] (every sample), " +
+        "tooSmall [{ layer, via, lineHeightPx, samples }], notChecked [{ layer, via, reason, samples }], skipped [{ layer, reason }] }; " +
         "a layer not found, with no readable bounds, or a box under 8 px in the capture lands in skipped. Measured on the call that reaches " +
         "the end of the range, with the structure checks; not in read-only mode (`captions.checked` false and `captions.reason` say why).",
     ),
@@ -414,9 +422,10 @@ export const checkCompTool = defineTool({
     "held title is legitimate, the report states the fact), near-black and near-white frames, and clipping " +
     "(pixels at 255 in all three channels, with the box where they sit; per-channel shares alongside), and, given " +
     "the style's `ground` colour, tinted frames (a colour cast over the shadows: the darkest fifth's mean colour " +
-    "leans from the ground's by more than tintAbove; `tint` gives the most tinted frame either way). " +
+    "leans from the ground's by more than tintAbove; `tint` gives the most tinted frame either way), and a cast over the whole range " +
+    "(the median of the frames' chroma over luma above their shadows past castAbove: one note). " +
     "Given the reel's `captions` layers, type under a caption: the picture in each caption's box, captured with the captions " +
-    "switched off, is measured for how busy it is (`captions`: a caption laid over readable type in the place). " +
+    "switched off, is measured for how busy it is, and a busy sample is a finding when a readable thing (a text layer, a page) lies under it (`captions`: a caption laid over readable type in the place). " +
     "Type too small: at each rest of a place's flight that reads a page (a camera \"P camera\" marker \"rest <id> reads=<layer>\"), in the comp or a comp laid in it, " +
     "the on-screen height of one of the page's lines (`structure.reading`, against lineHeightBelow). " +
     "Structure, read from the project on the call that reaches the end of the range: text layers whose bounds " +
@@ -795,8 +804,16 @@ async function checkComp(args: Args, transport: AeTransport) {
         ground: args.ground,
         tintAbove: t.tintAbove,
         max: findings?.extremes?.shadowTint ?? null,
+        cast: castSection(findings?.extremes?.cast, t.castAbove, next !== null, startIdx > 0 ? { from: ownedFrom, to: ownedTo } : null),
       }
     : { checked: false, reason: "no ground colour given" };
+  const cast = (report.tint as { cast?: { over?: boolean; median?: number } }).cast;
+  if (cast?.over === true) {
+    notes.push(
+      `a colour cast over the whole checked range: the median over its frames of each frame's chroma over luma above its shadows is ${cast.median}, over castAbove ${t.castAbove} ` +
+        "(a grade or wash that tints every frame, which the darkest fifth alone may not show; a place whose own materials are strongly coloured reads higher, and a style that asks for the grade is legitimate)",
+    );
+  }
   if (args.ground && (args.ground as number[]).every((v) => v <= 1)) {
     (report.tint as Record<string, unknown>).note =
       `the ground colour ${JSON.stringify(args.ground)} looks like the style block's 0 to 1 form (every value at or below 1), so the shadows were measured against near-black: \`ground\` is 0 to 255, multiply each value by 255 (the house's 0.063, 0.063, 0.071 is [16, 16, 18])`;
@@ -859,6 +876,8 @@ async function checkComp(args: Args, transport: AeTransport) {
       target,
       convert,
       busyAbove: t.busyAbove,
+      overlapAbove: t.overlapAbove,
+      lineHeightBelow: t.lineHeightBelow,
       chunkFrames,
       stallMs: args.stallTimeoutMs,
     });
@@ -961,6 +980,30 @@ async function checkComp(args: Args, transport: AeTransport) {
   }
   report.notes = notes;
   return jsonResult({ result: report });
+}
+
+/**
+ * `tint.cast`: the range's colour cast. Judged only on the call that reaches
+ * the end of the range; a call that starts part way judges its own frames and
+ * says so.
+ */
+function castSection(
+  cast: { median: number | null; frames: number; nearBlackLeftOut: number } | undefined,
+  castAbove: number,
+  more: boolean,
+  part: { from: number; to: number } | null,
+): Record<string, unknown> {
+  if (more) return { castAbove, reason: "judged on the call that reaches the end of the range (next is not null)" };
+  if (!cast || cast.median === null)
+    return { castAbove, median: null, over: false, frames: cast?.frames ?? 0, reason: "no frame to judge (every frame near-black, or none measured)" };
+  return {
+    median: cast.median,
+    castAbove,
+    over: cast.median > castAbove,
+    frames: cast.frames,
+    ...(cast.nearBlackLeftOut > 0 ? { nearBlackLeftOut: cast.nearBlackLeftOut } : {}),
+    ...(part ? { scope: `this call's frames ${part.from} to ${part.to} only: the range was split across calls (maxFrames), so the earlier frames are not in the median` } : {}),
+  };
 }
 
 async function runStructure(
@@ -1071,7 +1114,10 @@ async function runStructure(
     idleReport: idleReportOf(s, opts.idleSeconds, idle),
     idle: idle.slice(0, LIST_CAP),
   };
-  return { report, captions: s.captions?.layers ?? null, notes: reading.notes };
+  const underNotes = (s.captions?.removeErrors ?? []).map(
+    (why) => `the caption measure's null "${UNDER_NULL}" may be left behind: ${why}. Delete it (and its solid) in the project`,
+  );
+  return { report, captions: s.captions?.layers ?? null, notes: [...reading.notes, ...underNotes] };
 }
 
 
