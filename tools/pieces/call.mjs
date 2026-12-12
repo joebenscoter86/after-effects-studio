@@ -31,6 +31,7 @@
 // AE_NOT_FOUND or NO_INSTANCE, plugin/runtime/src/errors.ts).
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { aeRunning, connect, SERVER } from './mcp-client.mjs';
 
 /** The server's error codes for a call no After Effects could take: none found on this machine, or none running to reach. */
@@ -182,6 +183,8 @@ async function main(argv) {
   let timer;
   try {
     const ms = a.timeout * 1000;
+    // The SDK is given the same bound (timeout, maxTotalTimeout below); this local timer is the one that reports, in
+    // these words, because it also covers the tool list, which the SDK call does not.
     const timedOut = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${a.list ? 'the tool list' : a.tool} did not answer within ${a.timeout} s`)), ms); });
     const tools = await Promise.race([listTools(client), timedOut]);
     if (a.list) {
@@ -214,6 +217,8 @@ async function main(argv) {
     else if (images.length) console.error(leftOutLine(images.length));
     return code;
   } catch (e) {
+    // A thrown error, a protocol-level McpError included, is never a result with an error code, so it exits 1, not 3,
+    // even when After Effects is closed: only a tool's own result says no After Effects could take the call.
     console.error(e.message);
     return 1;
   } finally {
@@ -222,6 +227,9 @@ async function main(argv) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run as a script: compared as paths, not as a URL built by hand, so a checkout whose path holds a space (which the
+// URL encodes) still runs; both sides real paths, so a symlinked path runs too.
+const realOf = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+if (process.argv[1] && realOf(path.resolve(process.argv[1])) === realOf(fileURLToPath(import.meta.url))) {
   main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => { console.error(e.stack || e.message); process.exitCode = 1; });
 }

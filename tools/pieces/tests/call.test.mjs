@@ -48,6 +48,21 @@ test('call: bad arguments exit 2 with a usage line, without starting the server'
   }
 });
 
+test('call: run as a script from a path that holds a space (a symlinked checkout), it still runs', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pieces call '));
+  try {
+    fs.symlinkSync(path.join(ROOT, 'tools', 'pieces'), path.join(dir, 'pieces'), 'dir');
+    // --preserve-symlinks-main keeps the path as given, so import.meta.url holds the space, URL-encoded (%20)
+    for (const flags of [[], ['--preserve-symlinks-main']]) {
+      const r = spawnSync(process.execPath, [...flags, path.join(dir, 'pieces', 'call.mjs')], { cwd: ROOT, encoding: 'utf8', timeout: 30000 });
+      assert.equal(r.status, 2, `${flags.join(' ')}: ${r.stderr}`);
+      assert.match(r.stderr, /^usage: node tools\/pieces\/call\.mjs/m, flags.join(' '));
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('call: an unknown tool exits 1 with the server\'s message, promptly (the server is shut down)', built, () => {
   const t0 = Date.now();
   const r = call('ae_no_such_tool', '{}');
