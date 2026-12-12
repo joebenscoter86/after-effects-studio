@@ -104,7 +104,7 @@
       "title": "A place and a flight through it",
       "path": "language/place-and-flight.md",
       "kind": "technique",
-      "sha256": "713b6055d6960b4a068b86fe4691c84d0a603fd4ef0f1a6326d1f403d219bba4"
+      "sha256": "92bb90fff05459222aa41ca24576db5817a75bb9e578700ad381840013487cfe"
     },
     {
       "id": "assets-depth",
@@ -755,14 +755,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "dc6e10b325143435209f06169df02d71c8d89f5fe054c520dd2e2625267586dd"
+      "sha256": "c2092013d281c01fa9a035af9cb8dc75d32e97f9c18378c41ced7e8012d8bb10"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "13fec0351881ce10c616262996071ee1d657a21a80f8349f9388293eaf0ced36"
+      "sha256": "8e03c93fb571e038d70319c85debc58c849b71026a8cb6db05bc21bda16c0092"
     },
     {
       "id": "arsenal-jobs",
@@ -846,7 +846,7 @@
       "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
       "path": "pieces/calls.json",
       "kind": "catalog",
-      "sha256": "b1e3c92fe9bbc187d57c5277f6147212193cc159552ba0c60ffbba78ee3344a0"
+      "sha256": "f7b391952c27694ce34a6c34005a184f34a3413eac44c61d75878fbe5f2ef939"
     },
     {
       "id": "pieces-style-dark-keynote",
@@ -1007,7 +1007,7 @@
       "title": "Piece: In from a stage to a place",
       "path": "pieces/place-enter.jsx",
       "kind": "code",
-      "sha256": "93a31949c50532c454dace41e9e42b4bb6665f040280af70d031cf2e267ae0d0"
+      "sha256": "99d025b93dcdda658d1a33f20224c58977d791a70ad8c8ade36ea8823132d112"
     },
     {
       "id": "piece-place-enter-proof",
@@ -1021,28 +1021,28 @@
       "title": "Piece: A camera that flies from one thing to the next in a place",
       "path": "pieces/place-flight.jsx",
       "kind": "code",
-      "sha256": "31c836cbbfea7834ffe66b6d3e2d260ecb0508f80f2d7e4921a19abffe9329d7"
+      "sha256": "bb715d30210ae4e831237adad5691a101ebe07b9733188c183fed7d2d15bcd88"
     },
     {
       "id": "piece-place-flight-proof",
       "title": "Proof scene for the A camera that flies from one thing to the next in a place piece",
       "path": "pieces/proof/place-flight.jsx",
       "kind": "code",
-      "sha256": "db346e3781df5d591168045e7239a3a77f2339b178bc5cccc3a41cf3a8bc8b89"
+      "sha256": "4747e92af5f124a702a99a784c6610bdcec482121744cd2785f0d5b2745bf834"
     },
     {
       "id": "piece-place-states",
       "title": "Piece: What things in a place do over time",
       "path": "pieces/place-states.jsx",
       "kind": "code",
-      "sha256": "92162ea672c22906cdbc4fac00bfbf7ac58f8aa5beddef44d4355fce61965d71"
+      "sha256": "bdc751d20823c9e1d514e6f8b79fd81fc63878aafc01f8f9cd77eb4be0a6fa8a"
     },
     {
       "id": "piece-place-states-proof",
       "title": "Proof scene for the What things in a place do over time piece",
       "path": "pieces/proof/place-states.jsx",
       "kind": "code",
-      "sha256": "702463a1e9feefedddebd62b743ef785bb66d39bdc076077c2143e8d29ff0d18"
+      "sha256": "82187528ebfa048d075705f1a43b7a98a72c8eb80025de02250b91d388f103d4"
     },
     {
       "id": "piece-place-table",
@@ -1056,14 +1056,14 @@
       "title": "Proof scene for the A work table at night, seen low as a landscape piece",
       "path": "pieces/proof/place-table.jsx",
       "kind": "code",
-      "sha256": "40a156832f3dd5cf92e504f3ea99b08ccfba03756b66f87e691b12eef09f9567"
+      "sha256": "2f018d4a59e440eb794eae9e1fc5e055ec0a3f518006c5e75fada2b3cea37cd5"
     },
     {
       "id": "piece-place-things",
       "title": "Piece: Things that stand and lie in a place",
       "path": "pieces/place-things.jsx",
       "kind": "code",
-      "sha256": "8f656a753b45f394b7e7c4ceeb9b13b46ec640e8a373cb1060972e25546f4ae0"
+      "sha256": "061c73b3a597f8a9a63bafe375baf339210663d8672346ee9e79c8928db11ffb"
     },
     {
       "id": "piece-place-things-proof",
@@ -1077,7 +1077,7 @@
       "title": "Piece: A lit place a passage happens in",
       "path": "pieces/place.jsx",
       "kind": "code",
-      "sha256": "3d0705026ec9f3adc1cbedafd1b02187c8d0bad5df77f67d7f4503775afe557e"
+      "sha256": "f53a7c947f3745fac9cce85ce5e6b9dd03ee177dd57117fa7c2108f2fa2bf710"
     },
     {
       "id": "piece-place-proof",

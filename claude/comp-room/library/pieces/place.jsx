@@ -5,8 +5,8 @@
 // job: establish-place; support: add-depth, light-the-hero
 // provides: environment: place; floor: ground; light: key; depth: shadow
 // renderer: classic
-// call: PCS.place({ name, duration, width, height, fps, replace, ground, backdrop, lamp, ambient, vignette }); PCS.placeBuild(data, { name, duration, replace, art, slots, setting, things }); PCS.placeFraming(pl, stations, things, { row, t, zoom }); PCS.placeOn(pl, thing, px)
-// option name, duration: the new comp's name and length in seconds (default 10); a comp with an art slot missing is named '<name> (blockout)'
+// call: PCS.place({ name, duration, width, height, fps, replace, ground, backdrop, lamp, ambient, vignette }); PCS.readPlace(name or path); PCS.placeBuild(data, { name, duration, replace, art, slots, setting, things }); PCS.placeFraming(pl, stations, things, { row, t, zoom }); PCS.placeOn(pl, thing, px)
+// option name, duration: the new comp's name (default 'PLACE') and length in seconds (default 10); a comp with an art slot missing is named '<name> (blockout)'
 // option width, height, fps: the comp's size and rate (default 1080 x 1920 at 30); every default distance scales by width / 1080
 // option replace: true rebuilds the comp in its place: an earlier comp of this name (or its blockout) is removed first with what only it used, and the new one goes in the same folder. It refuses a comp used inside another
 // option ground: { art, tile, size, keep }: art, the path of a tileable image seen from above; tile [across, deep], how many times it repeats (default [2, 3], mirrored at the edges); size, the side of one tile on the ground (default 2048); keep, the share of the art's own colour kept (default 0.10, the rest goes toward the style's ground)
@@ -14,8 +14,9 @@
 // option lamp: { from, at, intensity, cone, feather, shadow, diffusion, color }: the one spot light, from [x, y, z] at [x, y, z] (default from [2600, -3800, 7600], up and right behind the place, at [-200, 0, 2200]); intensity 150, cone 78, feather 90, shadow (its darkness, default 80; 0 casts none), diffusion 30, color the style's key colour
 // option ambient: the ambient light's intensity (default 28)
 // option vignette: the corners' darkening as opacity (default 60; 0 for none)
+// option name or path: readPlace, a place's name ('table' reads places/table.json beside the pieces) or the absolute path of a place's JSON file anywhere (its relative files are then read from <the json's folder>/<its id>/, the folder carried on the data as data.dir)
 // option art: placeBuild, { <slot id>: path }: another image for a slot, the path-only form of slots (its foot, top and height stay the data's; a cut-out slot given one this way warns)
-// option slots: placeBuild, { <slot id>: { file, at, width, height, foot, top, surface, lit, keep } }: any of a slot's fields, laid over the data's for this build only (the data object is not changed); file is an image's path; an id the data has no slot for throws before anything is made. Give a cut-out a new file with its foot, top and height measured on that image (and surface, for a thing something else stands on)
+// option slots: placeBuild, { <slot id>: { file, at, width, height, foot, top, surface, lit, keep } }: any of a slot's fields, laid over the data's for this build only (the data object is not changed); file is an image's path (in the data too: an absolute file, a leading / or a drive letter and colon, is read as it is; a relative one from the place's folder); an id the data has no slot for throws before anything is made. Give a cut-out a new file with its foot, top and height measured on that image (and surface, for a thing something else stands on)
 // option at: placeBuild, a slot's at: [x, z] on the ground, or, for a cut-out, { on, px, dx, dz }: a pixel px [x, y] of a lying slot's own image (on, its id; the map, say), plus dx across and dz away from the lens; lying slots are built first, so the point is that thing's own (as PCS.placeOn gives it). A station's eye or look, in the data or the stations returned, may be { on, px, y, dx, dz } the same way, y its height as in [x, y, z] (up is negative; default 0, on the ground), dx and dz moving it from the point. On a slot that does not lie, or with no px, it throws before anything is made
 // option setting: placeBuild, { ground, backdrop, lamp, ambient, vignette }: laid over the data's setting for this build only, key by key (an object's fields over the data's: setting: { backdrop: { z: 7200 } } keeps its x, y and scale)
 // option stations: placeFraming, what placeBuild returned as stations, or { <id>: { eye, look } } (other fields are not read)
@@ -36,9 +37,9 @@
 // note: in Classic 3D a light reaches only the layers below it in the stack. A layer added to the place lands on top, unlit and casting no shadow, until pl.seat(layer) puts it under the lights.
 // note: the place has no camera; add one (two-node, its point of interest down the ground) or fly one through it.
 // note: colour stays where the lamp falls: keep desaturates each art layer on its own (pl.keep(layer, share) does the same to a thing put in the place), and the vignette is a black solid with an inverted soft mask. Never put a tint or colour effect over the whole frame.
-// note: PCS.readPlace(name) reads places/<name>.json beside the pieces; PCS.placeBuild(data, o) builds its setting, its things (each slot of data.slots through piece-place-things, its art from places/<name>/, o.art[<slot id>] or o.slots[<slot id>].file) and a copy of its camera stations, with o.name, o.duration the comp's and o.things false for the setting alone; it returns { pl, things, stations }. piece-place-table is such a place.
+// note: PCS.readPlace(name) reads places/<name>.json beside the pieces, PCS.readPlace(path) any place's JSON file by its absolute path; PCS.placeBuild(data, o) builds its setting, its things (each slot of data.slots through piece-place-things, its art its file: an absolute file as it is, a relative one from data.dir/<id>/ when the data was read by path, else places/<id>/; or o.art[<slot id>] or o.slots[<slot id>].file) and a copy of its camera stations, with o.name, o.duration the comp's and o.things false for the setting alone; it returns { pl, things, stations }. piece-place-table is such a place.
 // note: placeFraming shows where things land on screen from each station, with no flight and no render: it frames them through a camera of its own at each station's eye and look (the camera placeFlight makes, resting there, sees the same within a pixel or two), and removes it again, also when it throws. Check a page is on screen and clear of the caption row with it before writing the flight. A box is what the layer shows at t (a cut-out's transparent margin too): a page part way through rising is framed to the ground line, a page with placeRows whole (its dimmed rows still show). A part hidden behind something else still counts: a thing whose foot stands behind and below another's top, seen from the station, is framed whole, so read its box and underRow with that in mind.
-// note: a slot in a place's data can carry lit, the share of its art's brightness it shows (default 1; below 1 a Tint named 'dim' holds it darker, which PCS.placeDim keys later if asked), and keep, the share of its art's own colour it keeps, the rest going toward the style's ground (a thing slot; the setting's ground and backdrop take keep in data.setting).
+// note: a slot in a place's data can carry lit, the share of its art's brightness it shows (default 1; below 1 a Tint named 'dim' holds it darker, which PCS.placeDim keys later if asked: placeDim takes over that Tint, so a slot held at lit 0.6 that placeDim later lights ends at full brightness, and while dim shows placeDim's dim, not its lit), and keep, the share of its art's own colour it keeps, the rest going toward the style's ground (a thing slot; the setting's ground and backdrop take keep in data.setting).
 // ---
 PCS.need('spot');
 PCS.place = function (o) {
@@ -47,9 +48,9 @@ PCS.place = function (o) {
   var gr = o.ground || {}; var bd = o.backdrop || {}; var lp = o.lamp || {};
   var dflt = function (v, d) { return (v === undefined || v === null) ? d : v; };
   var sc = function (v) { return [v[0] * k, v[1] * k, v[2] * k]; };
-  var blank = o.name + ' (blockout)'; var folder = null; var same = [];
+  var nm = o.name || 'PLACE'; var blank = nm + ' (blockout)'; var folder = null; var same = [];
   for (var i = 1; i <= app.project.numItems; i++) {
-    var it = app.project.item(i); if (it instanceof CompItem && (it.name === o.name || it.name === blank)) { same.push(it); }
+    var it = app.project.item(i); if (it instanceof CompItem && (it.name === nm || it.name === blank)) { same.push(it); }
   }
   if (same.length && !o.replace) { PCS.warnings.push('place: a comp named "' + same[0].name + '" already exists; pass replace: true to rebuild it in its place'); }
   if (same.length && o.replace) {
@@ -65,7 +66,7 @@ PCS.place = function (o) {
   };
   var gArt = art('ground', gr.art); var bArt = art('backdrop', bd.art);
   var blockout = !gArt || !bArt;
-  var comp = app.project.items.addComp(blockout ? blank : o.name, W, H, 1, dflt(o.duration, 10), dflt(o.fps, 30));
+  var comp = app.project.items.addComp(blockout ? blank : nm, W, H, 1, dflt(o.duration, 10), dflt(o.fps, 30));
   if (folder && folder !== app.project.rootFolder) { comp.parentFolder = folder; }
   comp.bgColor = S.ground; comp.motionBlur = true; comp.shutterAngle = 180;
   comp.renderer = 'ADBE Advanced 3d';
@@ -140,16 +141,21 @@ PCS.place = function (o) {
     warnings: PCS.warnings
   };
 };
-// A place's data file: places/<name>.json beside the pieces.
+// A place's data file: places/<name>.json beside the pieces, or a place's JSON file anywhere by its absolute path; read
+// by path, the data carries its folder as data.dir, so its relative files are read from <that folder>/<its id>/.
 PCS.readPlace = function (name) {
-  var path = PCS.dir + '/places/' + name + '.json'; var f = new File(path); f.encoding = 'UTF-8';
+  var byPath = PCS.placeView.abs(name);
+  var path = byPath ? name : PCS.dir + '/places/' + name + '.json'; var f = new File(path); f.encoding = 'UTF-8';
   if (!f.exists) { throw new Error('readPlace: no place file at ' + path); }
   if (!f.open('r')) { throw new Error('readPlace: could not open ' + path); }
   var text = f.read(); f.close();
-  return eval('(' + text + ')');   // ExtendScript has no JSON object; these are our own shipped data files
+  var data = eval('(' + text + ')');   // ExtendScript has no JSON object; a place's data file is read as a script would be
+  if (byPath) { data.dir = f.parent.fsName; }
+  return data;
 };
 // Builds a place from its data: the setting from data.setting (PCS.place's options), then each slot in data.slots, in order,
-// and a copy of data.stations. A slot's image is places/<id>/<file>, or o.art[<slot id>] when given; one that cannot be
+// and a copy of data.stations. A slot's image is its file when that is absolute, else <data.dir>/<id>/<file> when the data
+// carries its folder (read by path), else places/<id>/<file>; or o.art[<slot id>] when given; one that cannot be
 // read stands in as the kit's flat card, with a warning (and the comp is a blockout when it is the ground or the backdrop).
 // Slot kinds: ground and backdrop (the setting's art), lie (PCS.placeLie, width), prop (PCS.placeProp, height and foot),
 // near (a prop at the lens's edge) and base (a prop something else stands on). A slot's lit (default 1) is the share of
@@ -168,6 +174,9 @@ PCS.placeBuild = function (data, o) {
     if (v && typeof v === 'object') { var c = {}; for (var q in v) { if (v.hasOwnProperty(q)) { c[q] = copy(v[q]); } } return c; }
     return v;
   };
+  // where a slot's file is read from: as it is when absolute, else the place's folder
+  var dir = (data.dir ? data.dir : PCS.dir + '/places') + '/' + data.id + '/';
+  var pathOf = function (s) { return s.path || (s.file ? (PCS.placeView.abs(s.file) ? s.file : dir + s.file) : null); };
   // the slots for this build: the data's, each with o.slots' fields laid over a copy
   var given = data.slots || []; var slots = []; var known = {}; var ids = [];
   for (var gi = 0; gi < given.length; gi++) { known[given[gi].id] = true; ids.push(given[gi].id); }
@@ -176,6 +185,7 @@ PCS.placeBuild = function (data, o) {
     var sl = copy(given[si]); var ov = over[sl.id] || {}; var newArt = false;
     for (var f in ov) { if (ov.hasOwnProperty(f)) { sl[f] = copy(ov[f]); } }
     if (ov.file) { sl.path = ov.file; newArt = true; } else if (art[sl.id]) { sl.path = art[sl.id]; newArt = true; }
+    if (newArt && given[si].file && sl.path === pathOf(given[si])) { newArt = false; }   // the data's own image: its foot, top and height fit it
     var cut = sl.kind === 'prop' || sl.kind === 'near' || sl.kind === 'base';
     if (cut && newArt && ov.foot === undefined && new File(sl.path).exists) {
       PCS.warnings.push('placeBuild: slot "' + sl.id + '" has another image but no foot in slots, so its foot (' + (given[si].foot === undefined ? 'the bottom edge' : 'row ' + given[si].foot) + '), top and height (' + given[si].height + ') are the shipped art\'s; give slots: { \'' + sl.id + '\': { foot, top, height } } measured on the new image');
@@ -195,7 +205,11 @@ PCS.placeBuild = function (data, o) {
     checkOn(slots[ci].at, 'slot "' + slots[ci].id + '"');
   }
   var dStations = data.stations || {};
-  for (var sid in dStations) { if (dStations.hasOwnProperty(sid)) { checkOn(dStations[sid].eye, 'station "' + sid + '"\'s eye'); checkOn(dStations[sid].look, 'station "' + sid + '"\'s look'); } }
+  for (var sid in dStations) {
+    if (!dStations.hasOwnProperty(sid)) { continue; }
+    checkOn(dStations[sid].eye, 'station "' + sid + '"\'s eye'); checkOn(dStations[sid].look, 'station "' + sid + '"\'s look');
+    if (o.things === false && (onOf(dStations[sid].eye) || onOf(dStations[sid].look))) { throw new Error('placeBuild: station "' + sid + '"\'s ' + (onOf(dStations[sid].eye) ? 'eye' : 'look') + ' is on "' + (onOf(dStations[sid].eye) || onOf(dStations[sid].look)).on + '", which is not built with things: false; give it as [x, y, z], or build the things'); }
+  }
   // the setting: the data's, with o.setting laid over it key by key (an object's fields over the data's), on copies
   var overSet = o.setting || {};
   for (key in set) {
@@ -211,8 +225,6 @@ PCS.placeBuild = function (data, o) {
       for (sub in ov2) { if (ov2.hasOwnProperty(sub)) { opt[key][sub] = copy(ov2[sub]); } }
     } else { opt[key] = copy(ov2); }
   }
-  var dir = PCS.dir + '/places/' + data.id + '/';
-  var pathOf = function (s) { return s.path || (s.file ? dir + s.file : null); };
   var setSlots = ['ground', 'backdrop'];
   for (var i = 0; i < setSlots.length; i++) {
     var path = (over[setSlots[i]] && over[setSlots[i]].file) || art[setSlots[i]] || null;
@@ -288,6 +300,8 @@ PCS.placeOn = function (pl, thing, px) {
 // What placeFraming and placeFlight share: the things as a list, what part of a thing shows at a time, and where a
 // point lands on screen from an eye looking at a look.
 PCS.placeView = {
+  // an absolute path: a leading / (or \\), or a drive letter and colon
+  abs: function (p) { return typeof p === 'string' && /^([\/\\]|[A-Za-z]:)/.test(p); },
   // the things, by name: an object's keys (as placeBuild returns them), or an array's layer names; placeLie's
   // { layer, point } is taken by its layer. Each must be a layer of comp.
   list: function (things, comp, who) {

@@ -211,15 +211,15 @@ function PCS_PROOF(styleName) {
   if (Math.abs(fEarly.shown - 100 / ch) > 0.01) { fail('at 0.2 s the bar shows ' + fEarly.shown + ' of itself, not ' + (100 / ch)); }
 
   // placeDim lit: false holds a thing dim for the whole comp; a later call lights it from there; one after keys throws
-  var E = PCS.placeStand(xp, { name: 'dim page', src: card('dim', 300, 200), at: [-200, 2600], width: 300, rim: 0, shadow: 0 });
-  PCS.placeDim(E, { lit: false });
-  var eAmt = E.property('ADBE Effect Parade').property('dim').property(3);
+  var DP = PCS.placeStand(xp, { name: 'dim page', src: card('dim', 300, 200), at: [-200, 2600], width: 300, rim: 0, shadow: 0 });
+  PCS.placeDim(DP, { lit: false });
+  var eAmt = DP.property('ADBE Effect Parade').property('dim').property(3);
   if (eAmt.numKeys !== 0 || Math.abs(eAmt.valueAtTime(0, false) - 65) > 0.01 || Math.abs(eAmt.valueAtTime(3.9, false) - 65) > 0.01) { fail('lit: false keyed ' + eAmt.numKeys + ' keys and dims ' + eAmt.valueAtTime(0, false) + ' at 0 s, not 65 for the whole comp'); }
-  var eDim = luma(E, 1.0);
-  PCS.placeDim(E, { lit: [[2.0, 2.6]] });
+  var dpDim = luma(DP, 1.0);
+  PCS.placeDim(DP, { lit: [[2.0, 2.6]] });
   if (Math.abs(eAmt.valueAtTime(1.9, false) - 65) > 0.01 || Math.abs(eAmt.valueAtTime(2.3, false)) > 0.01 || Math.abs(eAmt.valueAtTime(3.0, false) - 65) > 0.01) { fail('lit after lit: false reads ' + eAmt.valueAtTime(1.9, false) + ', ' + eAmt.valueAtTime(2.3, false) + ', ' + eAmt.valueAtTime(3.0, false) + ' at 1.9, 2.3 and 3.0 s'); }
-  if (!(luma(E, 2.3) > 1.8 * eDim)) { fail('held dim, then lit, the page reads ' + eDim + ' and ' + luma(E, 2.3)); }
-  var nE = eAmt.numKeys; var keyed = threw(function () { PCS.placeDim(E, { lit: false }); });
+  if (!(luma(DP, 2.3) > 1.8 * dpDim)) { fail('held dim, then lit, the page reads ' + dpDim + ' and ' + luma(DP, 2.3)); }
+  var nE = eAmt.numKeys; var keyed = threw(function () { PCS.placeDim(DP, { lit: false }); });
   if (!keyed || keyed.indexOf('dim page') < 0 || eAmt.numKeys !== nE || Math.abs(eAmt.valueAtTime(2.3, false)) > 0.01) { fail('lit: false on a thing with keys did not throw cleanly (' + keyed + ')'); }
 
   // land: the time given is when the change is complete, the fade leading up to it
@@ -235,6 +235,21 @@ function PCS_PROOF(styleName) {
   var lbm = LB.property('ADBE Mask Parade').property('grow').property('ADBE Mask Shape');
   var lbTop = function (tm) { var vs = lbm.valueAtTime(tm, false).vertices; var m = vs[0][1]; for (var i = 1; i < vs.length; i++) { m = Math.min(m, vs[i][1]); } return m; };
   if (Math.abs(lbTop(0.7) - lbh) > 0.5 || Math.abs(lbTop(1.0)) > 0.5) { fail('placeGrow land: the bar shows from row ' + lbTop(0.7) + ' at 0.7 s and ' + lbTop(1.0) + ' at 1.0 s, not ' + lbh + ' and 0'); }
+  // a page that rises with its contact shadow: the shadow comes up from nothing with it, to its own value
+  var RS = PCS.placeStand(xp, { name: 'rise shadow page', src: card('rise shadow', 300, 400), at: [900, 3400], width: 300 });
+  var rsc = PCS.placeStates.companions(RS).contact; var rsFull = PCS.TG(rsc).property('ADBE Opacity').value;
+  PCS.placeGrow(RS, { t: 0.5, dur: 0.6, as: 'rise' });
+  var rso = PCS.TG(rsc).property('ADBE Opacity');
+  if (!(rsFull > 0) || rso.valueAtTime(0.4, false) !== 0 || Math.abs(rso.valueAtTime(1.2, false) - rsFull) > 0.01 || !(rso.valueAtTime(0.8, false) > 0 && rso.valueAtTime(0.8, false) < rsFull)) { fail('rising, the page\'s contact shadow reads ' + rso.valueAtTime(0.4, false) + ', ' + rso.valueAtTime(0.8, false) + ', ' + rso.valueAtTime(1.2, false) + ' at 0.4, 0.8 and 1.2 s, not 0, between, ' + rsFull); }
+  // rise on a lying thing throws, changing nothing
+  var LY = PCS.placeLie(xp, { name: 'lying rise', src: card('lying rise', 300, 200), at: [-900, 3400], width: 300 });
+  var lyAp = PCS.TG(LY.layer).property('ADBE Anchor Point');
+  var lyRose = threw(function () { PCS.placeGrow(LY.layer, { t: 0.5, as: 'rise' }); });
+  if (!lyRose || lyRose.indexOf('lying rise') < 0 || lyAp.numKeys !== 0 || LY.layer.property('ADBE Mask Parade').property('rise')) { fail('rise on a lying thing did not throw before changing anything (' + lyRose + ')'); }
+  // placeShow with a to before it is fully in throws, changing nothing
+  var SE = PCS.placeStand(xp, { name: 'show early page', src: card('show early', 300, 200), at: [0, 3400], width: 300, rim: 0, shadow: 0 });
+  var early2 = threw(function () { PCS.placeShow(SE, { from: 1.0, to: 1.05, dur: 0.15 }); });
+  if (!early2 || early2.indexOf('show early page') < 0 || PCS.TG(SE).property('ADBE Opacity').numKeys !== 0) { fail('placeShow with to before from + dur did not throw before changing anything (' + early2 + ')'); }
   var pc0 = probe.layer(1).source; probe.remove(); try { if (pc0 && pc0.usedIn.length === 0) { pc0.remove(); } } catch (e0) {}
   PCS.removeComp(xc);
 

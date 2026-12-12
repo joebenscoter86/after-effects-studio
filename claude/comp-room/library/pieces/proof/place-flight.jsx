@@ -68,6 +68,23 @@ function PCS_PROOF(styleName) {
   } catch (e2) { said = String(e2); }
   if (said.indexOf('"a"') < 0 || said.indexOf('"b"') < 0) { fail('overlapping legs did not throw a message naming both stations: ' + said); }
   if (c.numLayers !== before) { fail('overlapping legs left ' + (c.numLayers - before) + ' layers behind'); }
+  // hops are checked first too: one with no dur, two that overlap, one over a leg's arrival each throw, making nothing
+  var hopLegs = [{ to: 'open', arrive: 0, travel: 0 }, { to: 'a', arrive: 1, travel: 0.8 }, { to: 'b', arrive: 2.2, travel: 0.8 }];
+  var badHops = [
+    { hops: [{ t: 1.5, dur: 0, by: [0, -100, 0] }], says: 'has dur 0' },
+    { hops: [{ t: 1.4, dur: 0.4, by: [0, -100, 0] }, { t: 1.6, dur: 0.3, by: [0, -100, 0] }], says: 'do not overlap' },
+    { hops: [{ t: 0.8, dur: 0.4, by: [0, -100, 0] }], says: 'over the leg to "a"' }
+  ];
+  for (var bh = 0; bh < badHops.length; bh++) {
+    said = ''; try { PCS.placeFlight(pl, { stations: stations, legs: hopLegs, hops: badHops[bh].hops }); } catch (eH) { said = String(eH); }
+    if (said.indexOf(badHops[bh].says) < 0 || c.numLayers !== before) { fail('a bad hop (' + badHops[bh].says + ') did not throw before making anything: ' + said + ', ' + (c.numLayers - before) + ' layers'); }
+  }
+  // a measure that throws after the rig is made leaves nothing behind: a retry finds no half-made flight
+  var realShown = PCS.placeView.shown; said = '';
+  PCS.placeView.shown = function () { throw new Error('a measure failed'); };
+  try { PCS.placeFlight(pl, { stations: stations, legs: hopLegs, things: { page: page } }); } catch (eM) { said = String(eM); } finally { PCS.placeView.shown = realShown; }
+  var leftRig = false; for (var lr = 1; lr <= c.numLayers; lr++) { if (c.layer(lr).name.indexOf('P_') === 0 || c.layer(lr).name === 'P camera') { leftRig = true; } }
+  if (said.indexOf('a measure failed') < 0 || c.numLayers !== before || leftRig) { fail('a flight whose measure threw left ' + (c.numLayers - before) + ' layers behind (' + said + ')'); }
 
   var legs = [
     { to: 'open', arrive: 0, travel: 0 },

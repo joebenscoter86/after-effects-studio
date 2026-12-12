@@ -25,11 +25,12 @@
 // example:
 //   var st = PCS.stage({ name: 'BEAT 4', duration: 3, replace: true });
 //   var door = PCS.placeOpening(st, { at: [540, 640, 0], size: [520, 760], round: 40, t: 1.6 });
-//   var pl = PCS.place({ name: 'PLACE 1', duration: 6, replace: true });
-//   PCS.placeFlight(pl, { stations: stations, legs: [{ to: 'far', arrive: 0, travel: 0 }, { to: 'near', arrive: 1.2, travel: 1.2 }] });
+//   var t = PCS.placeTable({ name: 'PLACE 1', duration: 6, replace: true }); var pl = t.pl;
+//   PCS.placeFlight(pl, { stations: t.stations, things: t.things, legs: [{ to: 'open', arrive: 0, travel: 0 }, { to: 'landmark-1', arrive: 1.3, travel: 1.3 }] });
 //   var en = PCS.placeEnter(st, pl, { name: 'BEAT 4 INTO PLACE 1', t: 2.0, toward: door, into: 0.25 });
 //   // or into a comp that already holds the stage as a layer, 12.4 s in: no comp made, the place laid just above the stage
-//   var en2 = PCS.placeEnter({ comp: beatComp, cam: beatCam }, pl, { parent: mainComp, stageLayer: mainComp.layer('BEAT 4'), t: 14.0, toward: door2, into: 0.25 });
+//   var mainComp = PCS.findItem('MAIN');   // a reel's main comp, with BEAT 4 laid in it as a layer
+//   var en2 = PCS.placeEnter({ comp: st.comp, cam: st.cam }, pl, { parent: mainComp, stageLayer: mainComp.layer('BEAT 4'), t: 14.0, toward: door, into: 0.25 });
 // note: the stage side is Advanced 3D and stays so; the place and the parent are Classic. Neither nested comp's renderer is changed.
 // note: what the camera pushes into must be dark and big enough to fill the frame square on. PCS.placeOpening makes it: in the ground's colour, taking no light (its Accepts Lights off) and no shadow, it renders as the dark exactly, so the cut into the dark does not step; a lit dark plate renders lighter than the dark.
 // note: the push eases out of where the drift has the camera at t, so there is no jump, and arrives at speed on the last frame the stage shows: the cut to the dark stops it, not the camera. A face card on the stage slides down off the frame in the push's first half.

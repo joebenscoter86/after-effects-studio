@@ -44,6 +44,8 @@ function PCS_PROOF(styleName, fault) {
   if (!badSlot || badSlot.indexOf('"tower"') < 0 || PCS.findItem(name + ' probe')) { fail('slots naming no slot of the place did not throw before building: ' + badSlot); }
   var badOn = null; try { PCS.placeBuild(data, { name: name + ' probe', duration: 1, replace: true, slots: { 'landmark-3': { at: { on: 'base', px: [10, 10] } } } }); } catch (eOn) { badOn = String(eOn.message || eOn); }
   if (!badOn || badOn.indexOf('"base"') < 0 || PCS.findItem(name + ' probe')) { fail('a slot given on a thing that does not lie did not throw before building: ' + badOn); }
+  var badBare = null; try { PCS.placeBuild(data, { name: name + ' probe', duration: 1, replace: true, things: false }); } catch (eBare) { badBare = String(eBare.message || eBare); }
+  if (!badBare || badBare.indexOf('"probe"') < 0 || PCS.findItem(name + ' probe') || PCS.findItem(name + ' probe (blockout)')) { fail('things: false with a station given on the map did not throw before making the comp: ' + badBare); }
   var dressed = PCS.placeBuild(data, { name: name + ' probe', duration: 1, replace: true,
     art: { 'landmark-2': lib + 'landmark-3.png' },
     slots: { 'landmark-1': { file: lib + 'landmark-4.png', foot: 639, top: 40, height: 300, at: [0, 2650] }, 'near-left': { lit: 0.3 },
@@ -75,7 +77,28 @@ function PCS_PROOF(styleName, fault) {
   var s1 = data.slots[3];
   if (s1.id !== 'landmark-1' || s1.file !== 'landmark-1.png' || s1.height !== 430 || s1.at[0] !== -230 || s1.top !== undefined || data.slots[8].id !== 'near-left' || data.slots[8].lit !== 0.6) { fail('placeBuild changed the data object it was given'); }
   if (data.slots[5].at[0] !== -416 || data.setting.backdrop.z !== 7000 || data.setting.backdrop.scale !== 1050 || data.stations.probe.eye.on !== 'map') { fail('placeBuild changed the data\'s positions, setting or stations'); }
+  // the example's own call: the plinth held dim for the whole comp while captions run over it, with no keys
+  PCS.placeDim(dressed.things.base, { lit: false, dim: 0.45 });
+  var baseDim = dressed.things.base.property('ADBE Effect Parade').property('dim');
+  if (dimOf(dressed.things.base) !== 55 || baseDim.property(3).numKeys !== 0) { fail('placeDim(base, { lit: false, dim: 0.45 }) dims the plinth by ' + dimOf(dressed.things.base) + ' with ' + (baseDim ? baseDim.property(3).numKeys : '?') + ' keys, not 55 with none'); }
   PCS.removeComp(dressed.pl.comp); PCS.warnings = [];
+  // a place's data anywhere: written to the temp folder with its art as absolute files and another id, read back by its
+  // path, it builds whole with no warning (the art is read from where its files say, not from places/<id>/)
+  var srcJson = new File(PCS.dir + '/places/table.json'); srcJson.encoding = 'UTF-8';
+  if (!srcJson.open('r')) { fail('could not read the table\'s data file'); }
+  var json = srcJson.read(); srcJson.close();
+  var artAt = lib.replace(/\\/g, '/');
+  json = json.replace('"id": "table"', '"id": "elsewhere"').replace(/"file": "/g, '"file": "' + artAt);
+  var away = new File(Folder.temp.fsName + '/cr-piece-proof-place-elsewhere.json'); away.encoding = 'UTF-8';
+  if (!away.open('w')) { fail('could not write ' + away.fsName); }
+  away.write(json); away.close();
+  var awayDir = away.parent.fsName; var there = null;
+  try { there = PCS.readPlace(away.fsName); } finally { away.remove(); }
+  if (there.id !== 'elsewhere' || there.dir !== awayDir || there.slots[3].file !== artAt + 'landmark-1.png') { fail('a place read by its path reads id ' + there.id + ', dir ' + there.dir + ', landmark-1 at ' + there.slots[3].file); }
+  var elsewhere = PCS.placeBuild(there, { name: name + ' probe', duration: 1, replace: true });
+  if (elsewhere.pl.blockout !== false || PCS.warnings.length) { fail('a place read by its path with absolute art built as ' + (elsewhere.pl.blockout ? 'a blockout' : 'whole') + ' with ' + PCS.warnings.length + ' warnings: ' + PCS.warnings.join(' | ')); }
+  if (elsewhere.things['landmark-1'].source.name !== 'landmark-1.png' || !elsewhere.things.map.layer) { fail('a place read by its path did not build its things from its own art'); }
+  PCS.removeComp(elsewhere.pl.comp); PCS.warnings = [];
 
   var t = PCS.placeTable({ name: name, duration: 8, replace: true });
   var pl = t.pl; var c = pl.comp;
@@ -155,10 +178,13 @@ function PCS_PROOF(styleName, fault) {
   var fb = framed.far.page.box; var fm = Math.round((fb[1] + fb[3]) / 2);
   var lineRow = fault === 'caption' ? capRow : [fm - 50, fm + 50];
   var under = PCS.placeFraming(pl, { far: stations.far }, { page: page }, { row: lineRow }).far.page.underRow;
-  if (!(under > 0)) { fail('the page lies under the row [' + lineRow.join(', ') + '] from far, but framing says underRow ' + under); }
+  // the share it covers: the box's width on screen over the frame's, times the share of the row's height it spans
+  var ux = Math.max(0, Math.min(fb[2], c.width) - Math.max(fb[0], 0)) / c.width; var uy = Math.max(0, Math.min(fb[3], lineRow[1]) - Math.max(fb[1], lineRow[0])) / (lineRow[1] - lineRow[0]);
+  if (!(under > 0) || Math.abs(under - ux * uy) > 0.02) { fail('the page lies under the row [' + lineRow.join(', ') + '] from far, covering ' + (Math.round(ux * uy * 100) / 100) + ' of it, but framing says underRow ' + under); }
   if (fault === 'caption' && !(framed.far.page.underRow > 0)) { fail('under the caption fault the page\'s lines are in the caption row, but framing says underRow ' + framed.far.page.underRow); }
+  // given a layer of another comp it throws before it makes anything
   var midway = null; try { PCS.placeFraming(pl, { far: stations.far }, [page, PCS.findItem(name + ' notes.md').layer(1)]); } catch (eF) { midway = String(eF.message || eF); }
-  if (!midway || c.numLayers !== layersBefore || app.project.numItems !== itemsBefore) { fail('placeFraming throwing midway left the comp changed (' + midway + ')'); }
+  if (!midway || c.numLayers !== layersBefore || app.project.numItems !== itemsBefore) { fail('placeFraming given a layer of another comp left the comp changed (' + midway + ')'); }
   // throwing after its camera is made (a zoom After Effects refuses) leaves the comp as found too
   var late = null; try { PCS.placeFraming(pl, { far: stations.far }, { page: page }, { zoom: -5 }); } catch (eZ) { late = String(eZ.message || eZ); }
   if (!late || c.numLayers !== layersBefore || app.project.numItems !== itemsBefore) { fail('placeFraming throwing after its camera was made left the comp changed (' + late + ', ' + (c.numLayers - layersBefore) + ' layers)'); }

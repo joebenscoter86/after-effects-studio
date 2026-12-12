@@ -13,7 +13,7 @@
 // option fade: placeDim, seconds each lighting and each dimming takes (default 0.2); placeRows, seconds the rest of the page takes to dim, the lit rows to move and until to bring it back (default 0.3)
 // option dim: placeDim and placeRows, the share of its brightness it (placeRows: the page outside the rows) keeps while dim (default 0.35); its colours stay, only darker
 // option pool: placeDim, true adds a warm pool of light on the ground under it, in the style's key colour, that comes up as it lights and goes down as it dims; once made, the pool follows every later placeDim on the thing
-// option from, to: placeShow, when it starts to come in and when it starts to go, in seconds (from default 0; no to: it stays); with land, when it is fully in and fully gone. Calling again: a second call on the same layer adds to what is there: its times must come after the keys already set (it throws, changing nothing, when they do not), it starts from what the thing shows then, and nothing earlier is removed, so in, out and in again is two calls
+// option from, to: placeShow, when it starts to come in and when it starts to go, in seconds (from default 0; no to: it stays; to comes after from + dur, or it throws, changing nothing); with land, when it is fully in and fully gone. Calling again: a second call on the same layer adds to what is there: its times must come after the keys already set (it throws, changing nothing, when they do not), it starts from what the thing shows then, and nothing earlier is removed, so in, out and in again is two calls
 // option pl: placeLine, what PCS.place returned
 // option name: placeLine, the line's layer name (default 'line'); its glow is '<name> glow'
 // option points: placeLine, the ground positions [[x, z], ...] it runs through, in order, two or more; straight between them
@@ -42,7 +42,7 @@
 // note: the line and its glow take no light and cast no shadow, so they render as the accent itself; the glow is a wider, blurred, half-opaque stroke of the same colour in normal blend, so it never clips toward white. The line lies at y = -2, its glow at y = -1.5.
 // note: placeDim keys a Tint named 'dim' (black and white both mapped to black) from 100 x (1 - dim) at lit to 0 at lit + fade, on the thing and its rim (with windows, back to 100 x (1 - dim) at each t1 + fade). The pool is '<name> pool', additive, and follows the thing's opacity by expression, so placeShow fades it too.
 // note: companions are found as place-things makes them: the rim is the child layer with comment word 'place=rim', the contact shadow the layer named '<name> contact' with 'place=contact'. placeShow keys opacity on all of them, each to its own full value.
-// note: placeGrow 'grow' masks the source with a mask named 'grow' from its foot up (the bottom edge, which is the near edge of a lying thing), and keys the rim to the shown part. 'rise' keys the anchor point's y (the source row at the ground) and a mask named 'rise' follows it by expression, as the rim does; the comment word 'rise=<foot row>' keeps the row it stands on whole. 'rise' is for a thing that stands (placeStand, placeProp), not one that lies.
+// note: placeGrow 'grow' masks the source with a mask named 'grow' from its foot up (the bottom edge, which is the near edge of a lying thing), and keys the rim to the shown part. 'rise' keys the anchor point's y (the source row at the ground) and a mask named 'rise' follows it by expression, as the rim does; the comment word 'rise=<foot row>' keeps the row it stands on whole; its contact shadow's opacity is keyed from 0 to its own value over the rise (so, like placeShow, a later call adds after its keys). 'rise' is for a thing that stands (placeStand, placeProp): on a lying thing it throws, changing nothing.
 // note: placeRows lays a black solid '<page name> rows' (comment 'place=rows margin=<px>') on the page as its child, 2 px in front of its face, overhanging it by its rim's width (not below its foot) so the rim dims too; a mask named 'rows' cuts the lit rows out of it, and a mask named 'page' follows the page's grow or rise mask. Its opacity is 100 x (1 - dim), so the rows keep exactly what they showed, and it follows the page's opacity by expression. It takes no light, casts and accepts no shadow, and sits under the lights. It covers the page's whole rectangle, so it is for a rectangular page: where a page's art is transparent it darkens whatever is behind. It keeps what the page shows and multiplies with placeDim: on a page placeDim holds at 0.35, the rows stay at 0.35 and the rest falls to about 0.12.
 // note: comment words: the line 'place=line', its glow 'place=glow', a pool 'place=pool', a veil 'place=rows'.
 // ---
@@ -150,6 +150,9 @@ PCS.placeDim = function (L, o) {
 PCS.placeShow = function (L, o) {
   var P = PCS.placeStates; var dur = P.dflt(o.dur, 0.15); var lead = o.land ? dur : 0;   // land: in by from, gone by to
   var from = P.dflt(o.from, lead) - lead;
+  if (o.to !== undefined && o.to !== null && !(o.to - lead > from + dur - 0.0005)) {
+    throw new Error('placeShow: "' + L.name + '" goes at ' + o.to + ' s, before it is fully in at ' + (Math.round((from + dur) * 1000) / 1000) + ' s; to comes after from + dur (nothing was changed)');
+  }
   var co = P.companions(L); var all = [L]; if (co.rim) { all.push(co.rim); } if (co.contact) { all.push(co.contact); }
   for (var c = 0; c < all.length; c++) { P.after('placeShow', L, PCS.TG(all[c]).property('ADBE Opacity'), from); }
   for (var i = 0; i < all.length; i++) {
@@ -224,11 +227,12 @@ PCS.placeGrow = function (L, o) {
   var P = PCS.placeStates; var dur = P.dflt(o.dur, 0.5); var t = P.dflt(o.t, o.land ? dur : 0) - (o.land ? dur : 0); var as = P.dflt(o.as, 'grow');
   if (as !== 'grow' && as !== 'rise') { throw new Error('placeGrow: as is \'grow\' or \'rise\', not "' + as + '"'); }
   var sw = L.source.width; var sh = L.source.height;
-  var masks = L.property('ADBE Mask Parade'); var rim = P.companions(L).rim;
+  var masks = L.property('ADBE Mask Parade'); var co = P.companions(L); var rim = co.rim;
   var other = masks.property(as === 'grow' ? 'rise' : 'grow');
   if (other) { throw new Error('placeGrow: "' + L.name + '" already ' + (as === 'grow' ? 'rises' : 'grows') + '; one layer either grows or rises (nothing was changed)'); }
   var rimSize = function () { return rim.property('ADBE Root Vectors Group').property('rim').property('ADBE Vectors Group').property('ADBE Vector Shape - Rect').property('ADBE Vector Rect Size'); };
   if (as === 'rise') {
+    if ((' ' + (L.comment || '') + ' ').indexOf(' place=lie ') >= 0) { throw new Error('placeGrow: "' + L.name + '" lies on the ground; as: \'rise\' is for a thing that stands (placeStand, placeProp); grow it instead (nothing was changed)'); }
     // it comes up out of the ground: the source row at the ground (its anchor's y) goes from rows[0] to rows[1], measured
     // down from the art's top edge, and a mask shows only the rows above that, so nothing shows under the ground line
     var AP = PCS.TG(L).property('ADBE Anchor Point');
@@ -236,12 +240,19 @@ PCS.placeGrow = function (L, o) {
     var rr = o.rows || [0, foot];
     if (rr.length !== 2) { throw new Error('placeGrow: rows is [fromPx, toPx]'); }
     P.after('placeGrow', L, AP, t);
+    var CO = co.contact ? PCS.TG(co.contact).property('ADBE Opacity') : null;
+    if (CO) { P.after('placeGrow', L, CO, t); }
     if (AP.numKeys) {
       var at0 = AP.valueAtTime(t, false)[1];
       if (o.rows && Math.abs(at0 - rr[0]) > 0.5) { PCS.warnings.push('placeGrow: "' + L.name + '" shows ' + Math.round(at0) + ' rows at ' + t + ' s, not rows[0] ' + rr[0] + '; it rises on from what shows'); }
     }
     var a0 = AP.valueAtTime(t, false);
     P.add(AP, [[t, [a0[0], rr[0], a0[2]]], [t + dur, [a0[0], rr[1], a0[2]]]]);
+    // its contact shadow comes up with it, from nothing to its own value, so no shadow lies on an empty spot
+    if (CO) {
+      var cFull = CO.value; if (CO.numKeys) { cFull = 0; for (var ck = 1; ck <= CO.numKeys; ck++) { cFull = Math.max(cFull, CO.keyValue(ck)); } }
+      P.add(CO, [[t, 0], [t + dur, cFull]]);
+    }
     var mr = masks.property('rise');
     if (!mr) {
       mr = masks.addProperty('ADBE Mask Atom'); mr.name = 'rise';
