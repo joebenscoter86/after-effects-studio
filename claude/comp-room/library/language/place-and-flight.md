@@ -36,7 +36,7 @@ A place is one lit 3D setting a passage happens in: a ground, a backdrop far beh
 
 ## The art
 
-Use one prompt form per kind of image. Each form repeats the same two clauses word for word, so that every image of the place reads as one set. A project fills in the words in square brackets.
+Use one prompt form per kind of image. Every form ends with the same look clause, word for word, and the forms for things the lamp lights add the same light clause, so that every image of the place reads as one set (the ground is lit flat so it tiles, and the backdrop carries its own beam). A project fills in the words in square brackets.
 
 - The look: "Palette strictly [ground colour], neutral greys and [material colour]; no other colour anywhere. Matte surfaces, [fine paper grain]. Photographic, quiet, no text, no labels, no people."
 - The light: "One [warm-white] lamp from the [upper right, behind the subject]: lit edges on the [right], shade falling toward the [lower left]."
@@ -71,7 +71,7 @@ Before building, open every image at full size. Make again any image with a colo
 
 Run `ae_check_comp` on the delivered comp with these arguments:
 
-- `ground`: the style's ground colour in 0 to 255. A style stores it as 0 to 1, so multiply by 255 (0.063 is 16).
+- `ground`: the style's ground colour as `[r, g, b]`, each 0 to 255. A style stores it as 0 to 1, so multiply by 255 (0.063, 0.063, 0.071 is `[16, 16, 18]`).
 - `captions: { layers: [...] }`: the names of the caption layers.
 - `maxFrames`: enough frames to cover the range when the cast matters, because each call judges the cast on its own frames.
 
@@ -79,5 +79,5 @@ It reports measures against thresholds, never a pass or a fail:
 
 - A shadow band. A frame whose darkest fifth leans from the ground by more than `tintAbove` 12 is part of a tinted stretch.
 - A colour cast. Each frame's chroma over luma above its shadows is measured, and when the median over the checked range is over `castAbove` 22 the check gives one note. This catches a wash that leaves the shadows alone. A place whose own materials are strongly coloured reads higher and should raise `castAbove`.
-- Type under a caption. A finding needs two things: a readable thing under the caption's box (a text layer, a `lineh=` page, or a comp's text layers, covering more than `overlapAbove` 0.1 of the box), and a picture there, with the captions off, busier than `busyAbove` 7. A busy box with nothing readable under it is listed as texture. Text baked into an image is not seen as type, so give the card layer a `lineh=` comment to have it checked. A readable thing behind a nearer opaque layer still counts.
+- Type under a caption. A finding needs three things: a readable thing under the caption's box (a text layer, a `lineh=` page, or a comp's text layers, covering more than `overlapAbove` 0.1 of the box), its lines not under `lineHeightBelow` (a thing with smaller lines is listed in `tooSmall`, not as a finding), and a picture there, with the captions off, busier than `busyAbove` 7. A busy box with nothing readable under it is listed as texture. Text baked into an image is not seen as type, so give the card layer a `lineh=` comment to have it checked. A readable thing behind a nearer opaque layer still counts.
 - Type too small. At each rest that reads a page, a line shorter on screen than `lineHeightBelow` is reported. That is 26 px at 1080 wide, scaled by the comp's width (46 at 1920). The table's page at `far` measures 43.3.
