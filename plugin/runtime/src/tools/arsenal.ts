@@ -5,12 +5,12 @@
 //   browse  a level as labelled tiles, a page at a time: id, name and provides under each still
 //   find    by job, a ranked shortlist for one beat, main-job entries first, pieces first among them (product/arsenal-catalog-design.md, "The query"); by
 //           level and/or provides, entries across levels; or by plain words (query), pieces first
-//   get     any entry by id: a piece's call, a recipe's full text, or a style's document; a warning when a pinned
-//           revision is not the shipped one
+//   get     any entry by id: a piece's call (and its data file, a place's setting, slots and stations, after the call),
+//           a recipe's full text, or a style's document; a warning when a pinned revision is not the shipped one
 //   jobs    the job vocabulary with one-line definitions, and the provides vocabulary
 // The job ranking and refusals for written recipes are the same as tools/channel-learner/catalog.mjs findTechniques
 // (their tests mirror it); pieces exist only in the shipped catalog and rank ahead of recipes on the same job.
-// Offline: reads only hashed library documents and the stills the catalog names; never contacts After Effects.
+// Offline: reads only hashed library documents, the stills the catalog names and the pieces' data files; never contacts After Effects.
 import { readFileSync, realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -71,6 +71,8 @@ export type ArsenalEntry = {
   use_for?: string;
   requires?: string[];
   call?: PieceCall;
+  /** Pieces only: a data file the piece reads (a place's setting, slots and stations), relative to library/pieces/. */
+  data?: string;
 };
 /** A recipe entry: the name the job query and its tests use. */
 export type ArsenalRecipe = ArsenalEntry;
@@ -405,11 +407,77 @@ export function listJobs(root = LIBRARY) {
   };
 }
 
+/** The most bytes of a piece's data file printed whole; a larger one is answered with its top-level keys and their sizes. */
+export const DATA_BYTES = 16_000;
+
+/** A JSON value laid out a line per top-level key, and a line per item of a long list or object under one (still JSON). */
+function dataLayout(value: unknown): string {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return JSON.stringify(value, null, 2);
+  const entries = Object.entries(value as Record<string, unknown>);
+  const lines = entries.map(([k, v], i) => {
+    const comma = i < entries.length - 1 ? "," : "";
+    const one = JSON.stringify(v);
+    if (one.length <= 100 || !v || typeof v !== "object") return `  ${JSON.stringify(k)}: ${one}${comma}`;
+    const items = Array.isArray(v) ? v.map((x) => JSON.stringify(x)) : Object.entries(v as Record<string, unknown>).map(([kk, x]) => `${JSON.stringify(kk)}: ${JSON.stringify(x)}`);
+    const [open, close] = Array.isArray(v) ? ["[", "]"] : ["{", "}"];
+    return [`  ${JSON.stringify(k)}: ${open}`, ...items.map((x, j) => `    ${x}${j < items.length - 1 ? "," : ""}`), `  ${close}${comma}`].join("\n");
+  });
+  return ["{", ...lines, "}"].join("\n");
+}
+
+const listWords = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** What one top-level value of a data file is, and its size in bytes as JSON. */
+function sizeOf(v: unknown): string {
+  const bytes = Buffer.byteLength(JSON.stringify(v) ?? "null");
+  const what = Array.isArray(v) ? `a list of ${plural(v.length, "item")}` : v && typeof v === "object" ? `an object of ${plural(Object.keys(v).length, "key")}` : v === null ? "null" : `a ${typeof v}`;
+  return `${what}, ${bytes} bytes`;
+}
+
+/**
+ * A piece's data file (r.data, relative to the library's pieces folder) for its get reply: one line for the head and
+ * the block that goes after the call lines. A path that leaves the pieces folder (symbolic links followed) is
+ * refused; a file that is missing or is not JSON gives a data_note line and no block; a file over DATA_BYTES gives a
+ * data_note and its top-level keys with their sizes instead of its content.
+ */
+export function pieceData(data: string, root = LIBRARY): { head: string; block: string[] } {
+  const shown = `pieces/${data}`;
+  const base = realpathSync(path.join(realpathSync(root), "pieces"));
+  const inside = (file: string) => { const rel = path.relative(base, file); return !!rel && !rel.startsWith("..") && !path.isAbsolute(rel); };
+  const refused = { head: `data_note: refused: the data path ${data} leaves the library's pieces folder`, block: [] };
+  const candidate = path.resolve(base, data);
+  if (!inside(candidate)) return refused;
+  let text: string;
+  try {
+    const file = realpathSync(candidate);
+    if (!inside(file)) return refused;
+    text = readFileSync(file, "utf8");
+  } catch (e) {
+    return { head: `data_note: cannot read ${shown}: ${(e as NodeJS.ErrnoException).code ?? (e instanceof Error ? e.message : String(e))}`, block: [] };
+  }
+  let value: unknown;
+  try { value = JSON.parse(text); } catch (e) { return { head: `data_note: ${shown} is not JSON: ${e instanceof Error ? e.message : String(e)}`, block: [] }; }
+  const keys = value && typeof value === "object" && !Array.isArray(value) ? Object.keys(value) : [];
+  const bytes = Buffer.byteLength(text);
+  if (bytes > DATA_BYTES) {
+    return {
+      head: `data_note: ${shown} is ${bytes} bytes, over ${DATA_BYTES}: its top-level keys and their sizes are below the notes, not its content; read the file for it`,
+      block: ["", `data (${shown}), its top-level keys and their sizes:`, ...(keys.length ? keys.map((k) => `  ${k}: ${sizeOf((value as Record<string, unknown>)[k])}`) : [`  (no keys: ${sizeOf(value)})`])],
+    };
+  }
+  return {
+    head: `data: ${shown}, the place's own data${keys.length ? ` (its ${listWords(keys)})` : ""}, below the notes`,
+    block: ["", `data (${shown}):`, dataLayout(value)],
+  };
+}
+
 /**
  * How to call a piece, not prose: the line that loads it (with this install's absolute library path), the call, its
  * options (and a world's art and stations), what it returns, a short example, the pieces it works with and its notes. The
  * options, art, stations, returns, example and notes are read from pieces/calls.json (LESSONS 83). The piece's file and calls.json are read through the manifest,
- * so a file that changed since the catalog was built is refused, never run.
+ * so a file that changed since the catalog was built is refused, never run. A piece with a data file (a place's setting,
+ * slots and stations) says so in one head line and carries the file after its notes, so it does not push the call out of sight.
  */
 export function pieceReply(r: ArsenalEntry, warning: string | null, catalog: ArsenalCatalog, root = LIBRARY): string {
   const signature = r.call;
@@ -425,12 +493,14 @@ export function pieceReply(r: ArsenalEntry, warning: string | null, catalog: Ars
   const others = catalog.entries.filter((e) => e.kind === "piece" && e.call && e.id !== r.id && calls(e).some((f) => call.example.includes(`PCS.${f}(`))).map((e) => e.call!.load);
   const load = `$.evalFile(File(${JSON.stringify(path.join(dir, "pcs-core.jsx"))})); ${[...others, call.load].map((n) => `PCS.need('${n}');`).join(" ")}`;
   const version = catalog.version;
+  const data = r.data ? pieceData(r.data, root) : null;
   return [
     `ae_arsenal piece ${r.id}@${r.revision} (${r.status}; ${r.level === "world" ? "world" : "recipe"} level, runnable code; renderer ${r.cost.renderer}${r.cost.seconds_per_frame !== undefined ? `, ${r.cost.seconds_per_frame} s/frame${r.cost.measured ? ` (${r.cost.measured})` : ""}` : ""}; catalog ${version}; file library/pieces/${call.load}.jsx, readable with ae_library ${r.section.document})`,
     warning,
     `${r.name}: ${r.line}`,
     r.use_for ? `use it for: ${r.use_for}` : null,
     `jobs: ${[r.job, ...r.support].filter(Boolean).join(", ")}; provides: ${r.provides.join("; ") || "nothing listed"}; needs: ${r.needs.length ? r.needs.join(", ") : "nothing"}`,
+    data?.head ?? null,
     "",
     "load (in eval.run with rollback: false; the house style is on until PCS.use picks another, by style block name or a style object):",
     `  ${load}`,
@@ -444,6 +514,7 @@ export function pieceReply(r: ArsenalEntry, warning: string | null, catalog: Ars
     `works with: ${r.composes.length ? r.composes.join(", ") : "nothing recorded yet"}`,
     ...(r.requires?.length ? [`loads itself: ${r.requires.join(", ")}`] : []),
     ...call.notes.map((n) => `note: ${n}`),
+    ...(data?.block ?? []),
   ].filter((l) => l !== null).join("\n");
 }
 
@@ -540,7 +611,7 @@ export const arsenalTool = defineTool({
     "action find with job returns a ranked shortlist for one beat: entries whose main job is the asked one first, then those that only support it, pieces before written recipes within each, then proven and most taught (a recipe composed from others counts as taught as often as its most-taught part) (job, and optionally support, duration, mood, assets, constraints.status, exclude, limit; proven only unless constraints.status is any; relaxed names any filter loosened when nothing passed; never another job; a candidate taught in other ways lists their ids as variants, and a variant learned for a job its parent does not serve comes up on its own with variant_of). " +
     "action find with query (plain words, e.g. \"something that turns over\"), level and/or provides (e.g. \"material: glass\", \"floor: gloss-dark\") returns entries across levels, pieces first when the words fit one. " +
     "An unknown job, level or provides word is refused with the valid ones: pick one, never invent one. action jobs lists the job and provides vocabularies. " +
-    "action get takes any id (and the pinned revision) with its still: a piece answers with its call (the load line, signature, options, returns and a short example) to run in eval.run; a recipe with its text; a style or world with its document. Offline; no After Effects needed.",
+    "action get takes any id (and the pinned revision) with its still: a piece answers with its call (the load line, signature, options, returns and a short example) to run in eval.run, and a piece with a data file (a place's setting, slots and stations) also with that data, after the call; a recipe with its text; a style or world with its document. Offline; no After Effects needed.",
   inputShape: askShape,
   handler: async (args): Promise<ToolResult> => {
     try {

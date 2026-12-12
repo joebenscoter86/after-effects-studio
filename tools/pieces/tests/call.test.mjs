@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { errorCode, exitCodeFor, parseArgs } from '../call.mjs';
+import { errorCode, exitCodeFor, firstSentence, imageExtension, leftOutLine, parseArgs, refusal, saveImages, unknownKeys } from '../call.mjs';
 import { SERVER } from '../mcp-client.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -86,7 +86,108 @@ test('call: a real offline-tool error (ae_arsenal get of an unknown id) exits 1 
 });
 
 test('call: parseArgs reads the tool, the arguments and the flags', () => {
-  assert.deepEqual(parseArgs(['ae_arsenal']), { tool: 'ae_arsenal', args: {}, out: null, timeout: 600 });
-  assert.deepEqual(parseArgs(['--timeout', '30', 'ae_x', '{"a":[1]}', '--out', 'r.txt']), { tool: 'ae_x', args: { a: [1] }, out: 'r.txt', timeout: 30 });
+  assert.deepEqual(parseArgs(['ae_arsenal']), { tool: 'ae_arsenal', args: {}, out: null, timeout: 600, images: null, list: false, describe: false });
+  assert.deepEqual(parseArgs(['--timeout', '30', 'ae_x', '{"a":[1]}', '--out', 'r.txt']), { tool: 'ae_x', args: { a: [1] }, out: 'r.txt', timeout: 30, images: null, list: false, describe: false });
   assert.throws(() => parseArgs(['a', '{}', 'extra']), /one tool/);
+});
+
+// ---------- what a tool takes, and keeping what it returns (Task 17b A) ----------
+
+test('call: parseArgs reads --list, --describe and --images', () => {
+  assert.deepEqual(parseArgs(['--list']), { tool: null, args: {}, out: null, timeout: 600, images: null, list: true, describe: false });
+  assert.deepEqual(parseArgs(['ae_library', '--describe']), { tool: 'ae_library', args: {}, out: null, timeout: 600, images: null, list: false, describe: true });
+  assert.equal(parseArgs(['--images', 'stills', 'ae_arsenal', GET_TABLE]).images, 'stills');
+  assert.throws(() => parseArgs(['--list', 'ae_library']), /--list takes no tool/);
+  assert.throws(() => parseArgs(['--describe']), /no tool name/);
+  assert.throws(() => parseArgs(['ae_library', '--describe', '{}']), /--describe takes no argument object/);
+  assert.throws(() => parseArgs(['ae_library', '--images']), /--images needs a directory/);
+});
+
+test('call: unknownKeys names the top-level keys a schema does not have; a schema that allows more refuses none', () => {
+  const schema = { type: 'object', properties: { compNameOrId: {}, from: {}, to: {} } };
+  assert.deepEqual(unknownKeys(schema, { compNameOrId: 'A', start: 1, end: 2 }), ['start', 'end']);
+  assert.deepEqual(unknownKeys(schema, { compNameOrId: 'A', from: 1 }), []);
+  assert.deepEqual(unknownKeys(schema, {}), []);
+  assert.deepEqual(unknownKeys({ ...schema, additionalProperties: true }, { start: 1 }), []);
+  assert.deepEqual(unknownKeys({ ...schema, additionalProperties: { type: 'number' } }, { start: 1 }), []);
+  assert.deepEqual(unknownKeys({ ...schema, additionalProperties: false }, { start: 1 }), ['start']);
+  assert.deepEqual(unknownKeys({ type: 'object' }, { x: 1 }), ['x']);
+  const message = refusal('ae_check_comp', schema, ['start', 'end']);
+  assert.match(message, /ae_check_comp has no argument start, end/);
+  assert.match(message, /it takes: compNameOrId, from, to/);
+});
+
+test('call: firstSentence stops at the first full stop that ends a sentence', () => {
+  assert.equal(firstSentence('Render one or more frames to PNG. Use to visually verify edits.'), 'Render one or more frames to PNG.');
+  assert.equal(firstSentence('Full layer info: keyframes (incl. interpolation names). layerIndex is 1-based.'), 'Full layer info: keyframes (incl. interpolation names).');
+  assert.equal(firstSentence('No full stop at all'), 'No full stop at all');
+});
+
+test('call: saveImages writes <tool>-<n>.<ext> from 1, makes the directory, and numbers on from what is there', () => {
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pieces-images-')), 'made', 'here');
+  const png = { type: 'image', mimeType: 'image/png', data: Buffer.from('png1').toString('base64') };
+  const jpg = { type: 'image', mimeType: 'image/jpeg', data: Buffer.from('jpg2').toString('base64') };
+  const first = saveImages(dir, 'ae_arsenal', [png, jpg]);
+  assert.deepEqual(first.map((f) => path.basename(f)), ['ae_arsenal-1.png', 'ae_arsenal-2.jpg']);
+  assert.equal(fs.readFileSync(first[1], 'utf8'), 'jpg2');
+  // a second call into the same directory does not overwrite the first's pictures
+  const second = saveImages(dir, 'ae_arsenal', [jpg]);
+  assert.deepEqual(second.map((f) => path.basename(f)), ['ae_arsenal-3.jpg']);
+  assert.equal(fs.readFileSync(first[0], 'utf8'), 'png1');
+  // another tool counts its own pictures
+  assert.deepEqual(saveImages(dir, 'ae_render_frame', [png]).map((f) => path.basename(f)), ['ae_render_frame-1.png']);
+  // a tool name cannot lead a file out of the directory
+  for (const f of saveImages(dir, '../../escape', [png])) assert.equal(path.dirname(f), path.resolve(dir));
+  assert.equal(imageExtension('image/webp'), 'webp');
+  assert.equal(imageExtension('image/svg+xml'), 'svg');
+  assert.equal(imageExtension(undefined), 'bin');
+});
+
+test('call: leftOutLine counts the pictures and says --images keeps them', () => {
+  assert.equal(leftOutLine(1), 'left out 1 image part; --images <dir> keeps them');
+  assert.equal(leftOutLine(3), 'left out 3 image parts; --images <dir> keeps them');
+});
+
+test('call: --list prints every tool with the first sentence of its description, exit 0', built, () => {
+  const r = call('--list');
+  assert.equal(r.status, 0, r.stderr);
+  const lines = r.stdout.trim().split('\n');
+  assert.ok(lines.length >= 14, `${lines.length} tools`);
+  assert.ok(lines.some((l) => /^ae_render_frame: Render one or more frames to PNG\.$/.test(l)), r.stdout);
+  assert.ok(lines.some((l) => l.startsWith('ae_library: ')), r.stdout);
+});
+
+test('call: <tool> --describe prints the description, then the input schema as JSON, without calling the tool', built, () => {
+  const r = call('ae_library', '--describe');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^ae_library: Read the bundled/);
+  const schema = JSON.parse(r.stdout.slice(r.stdout.indexOf('\n{') + 1));
+  assert.ok(schema.properties.document && schema.properties.section, r.stdout);
+  const none = call('ae_no_such_tool', '--describe');
+  assert.equal(none.status, 1, none.stderr);
+  assert.match(none.stderr, /Tool ae_no_such_tool not found/);
+});
+
+test('call: an argument the tool does not take exits 2 before the call, naming it and the keys the tool takes', built, () => {
+  // ae_check_comp would start a whole-comp check (and need After Effects) if it were called
+  const r = call('ae_check_comp', '{"compNameOrId":"x","start":1}');
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.stderr, /ae_check_comp has no argument start/);
+  assert.match(r.stderr, /it takes: compNameOrId, from, to,/);
+  assert.equal(r.stdout, '');
+});
+
+test('call: --images keeps the arsenal\'s still as a file and prints its path on stderr', built, () => {
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pieces-call-images-')), 'stills');
+  const r = call('--images', dir, 'ae_arsenal', GET_TABLE);
+  assert.equal(r.status, 0, r.stderr);
+  const file = path.join(dir, 'ae_arsenal-1.jpg');
+  assert.match(r.stderr, new RegExp(`wrote ${file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+  assert.equal(fs.readFileSync(file).subarray(0, 2).toString('hex'), 'ffd8');
+  assert.doesNotMatch(r.stderr, /left out/);
+});
+
+test('call: without --images, the left-out line says how to keep the pictures', built, () => {
+  const r = call('ae_arsenal', GET_TABLE);
+  assert.match(r.stderr, /left out 1 image part; --images <dir> keeps them/);
 });

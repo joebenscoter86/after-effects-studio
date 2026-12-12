@@ -22043,8 +22043,8 @@ var error43 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue2.divisor}`;
       case "unrecognized_keys": {
-        const plural3 = issue2.keys.length > 1 ? "s" : "";
-        return `Chave${plural3} inv\xE1lida${plural3}: ${joinValues(issue2.keys, ", ")}`;
+        const plural4 = issue2.keys.length > 1 ? "s" : "";
+        return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues(issue2.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue2.origin, "definite")}`;
@@ -22188,8 +22188,8 @@ var error44 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue2.divisor}`;
       case "unrecognized_keys": {
-        const plural3 = issue2.keys.length > 1 ? "s" : "";
-        return `Chave${plural3} inv\xE1lida${plural3}: ${joinValues(issue2.keys, ", ")}`;
+        const plural4 = issue2.keys.length > 1 ? "s" : "";
+        return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues(issue2.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue2.origin, "definite")}`;
@@ -68613,13 +68613,17 @@ function libraryDocumentReply(document, section, root) {
   if (section === void 0) return wholeOrOutline(entry, content);
   return sectionsReply(entry, content, Array.isArray(section) ? section : [section]);
 }
+function listingHead(count, query) {
+  const what = query?.trim() ? `${count} document${count === 1 ? "" : "s"} for ${JSON.stringify(query.trim())}, best match first` : `${count} documents, startHere first`;
+  return `ae_library: ${what}. Read one with document: "<id>"; a long one answers with its outline, then pass section: "<name>" (or a list) for the sections you need.`;
+}
 var libraryTool = defineTool({
   name: "ae_library",
   title: "Motion design library",
   group: "document",
   effect: "read",
   blockedInReadOnly: false,
-  description: `Read the bundled production-derived motion language, detailed choreography/camera/material modules, worked scenes and native JSX. Begin every After Effects motion task with motion-language, production-workflow and brief-template. Craft applies to all styles; JoeB appearance is optional. Offline; no AE, original repo or account required. Omit document to list IDs and startHere; query filters the index. Pass an ID to read a document: whole when it fits in one reply (${REPLY_CHARS} characters), otherwise its outline and opening only, which say so on their first line; then pass section (a heading's exact text or the name the outline shows, or a list of them) to read those sections, several in one call while they fit. Read the sections a job needs before relying on a long document.`,
+  description: `Read the bundled production-derived motion language, detailed choreography/camera/material modules, worked scenes and native JSX. Begin every After Effects motion task with motion-language, production-workflow and brief-template. Craft applies to all styles; JoeB appearance is optional. Offline; no AE, original repo or account required. Omit document to list IDs and startHere (its first line says how to read one); query filters the index. Pass an ID to read a document: whole when it fits in one reply (${REPLY_CHARS} characters), otherwise its outline and opening only, which say so on their first line; then pass section (a heading's exact text or the name the outline shows, or a list of them) to read those sections, several in one call while they fit. Read the sections a job needs before relying on a long document.`,
   inputShape: {
     document: external_exports.string().optional(),
     query: external_exports.string().optional(),
@@ -68629,7 +68633,9 @@ var libraryTool = defineTool({
     try {
       if (!document) {
         if (section !== void 0) return errorResult("INVALID_ARGS", "section needs a document: pass document and section together");
-        return jsonResult(readLibrary(void 0, query));
+        const listing = readLibrary(void 0, query);
+        return { content: [{ type: "text", text: `${listingHead(listing.documents?.length ?? 0, query)}
+${JSON.stringify({ ok: true, ...listing }, null, 2)}` }], isError: false };
       }
       return { content: [{ type: "text", text: libraryDocumentReply(document, section) }], isError: false };
     } catch (e) {
@@ -68917,6 +68923,64 @@ function listJobs(root = LIBRARY) {
     provides: catalog.provides ?? {}
   };
 }
+var DATA_BYTES = 16e3;
+function dataLayout(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return JSON.stringify(value, null, 2);
+  const entries = Object.entries(value);
+  const lines = entries.map(([k, v], i) => {
+    const comma = i < entries.length - 1 ? "," : "";
+    const one = JSON.stringify(v);
+    if (one.length <= 100 || !v || typeof v !== "object") return `  ${JSON.stringify(k)}: ${one}${comma}`;
+    const items = Array.isArray(v) ? v.map((x) => JSON.stringify(x)) : Object.entries(v).map(([kk, x]) => `${JSON.stringify(kk)}: ${JSON.stringify(x)}`);
+    const [open3, close] = Array.isArray(v) ? ["[", "]"] : ["{", "}"];
+    return [`  ${JSON.stringify(k)}: ${open3}`, ...items.map((x, j) => `    ${x}${j < items.length - 1 ? "," : ""}`), `  ${close}${comma}`].join("\n");
+  });
+  return ["{", ...lines, "}"].join("\n");
+}
+var listWords = (words) => words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
+var plural3 = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+function sizeOf(v) {
+  const bytes = Buffer.byteLength(JSON.stringify(v) ?? "null");
+  const what = Array.isArray(v) ? `a list of ${plural3(v.length, "item")}` : v && typeof v === "object" ? `an object of ${plural3(Object.keys(v).length, "key")}` : v === null ? "null" : `a ${typeof v}`;
+  return `${what}, ${bytes} bytes`;
+}
+function pieceData(data, root = LIBRARY) {
+  const shown = `pieces/${data}`;
+  const base = realpathSync3(path32.join(realpathSync3(root), "pieces"));
+  const inside = (file2) => {
+    const rel = path32.relative(base, file2);
+    return !!rel && !rel.startsWith("..") && !path32.isAbsolute(rel);
+  };
+  const refused = { head: `data_note: refused: the data path ${data} leaves the library's pieces folder`, block: [] };
+  const candidate = path32.resolve(base, data);
+  if (!inside(candidate)) return refused;
+  let text;
+  try {
+    const file2 = realpathSync3(candidate);
+    if (!inside(file2)) return refused;
+    text = readFileSync3(file2, "utf8");
+  } catch (e) {
+    return { head: `data_note: cannot read ${shown}: ${e.code ?? (e instanceof Error ? e.message : String(e))}`, block: [] };
+  }
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch (e) {
+    return { head: `data_note: ${shown} is not JSON: ${e instanceof Error ? e.message : String(e)}`, block: [] };
+  }
+  const keys = value && typeof value === "object" && !Array.isArray(value) ? Object.keys(value) : [];
+  const bytes = Buffer.byteLength(text);
+  if (bytes > DATA_BYTES) {
+    return {
+      head: `data_note: ${shown} is ${bytes} bytes, over ${DATA_BYTES}: its top-level keys and their sizes are below the notes, not its content; read the file for it`,
+      block: ["", `data (${shown}), its top-level keys and their sizes:`, ...keys.length ? keys.map((k) => `  ${k}: ${sizeOf(value[k])}`) : [`  (no keys: ${sizeOf(value)})`]]
+    };
+  }
+  return {
+    head: `data: ${shown}, the place's own data${keys.length ? ` (its ${listWords(keys)})` : ""}, below the notes`,
+    block: ["", `data (${shown}):`, dataLayout(value)]
+  };
+}
 function pieceReply(r, warning, catalog, root = LIBRARY) {
   const signature = r.call;
   if (!signature) throw new Error(`the arsenal is inconsistent: piece ${r.id} has no call`);
@@ -68929,12 +68993,14 @@ function pieceReply(r, warning, catalog, root = LIBRARY) {
   const others = catalog.entries.filter((e) => e.kind === "piece" && e.call && e.id !== r.id && calls(e).some((f) => call.example.includes(`PCS.${f}(`))).map((e) => e.call.load);
   const load = `$.evalFile(File(${JSON.stringify(path32.join(dir, "pcs-core.jsx"))})); ${[...others, call.load].map((n) => `PCS.need('${n}');`).join(" ")}`;
   const version3 = catalog.version;
+  const data = r.data ? pieceData(r.data, root) : null;
   return [
     `ae_arsenal piece ${r.id}@${r.revision} (${r.status}; ${r.level === "world" ? "world" : "recipe"} level, runnable code; renderer ${r.cost.renderer}${r.cost.seconds_per_frame !== void 0 ? `, ${r.cost.seconds_per_frame} s/frame${r.cost.measured ? ` (${r.cost.measured})` : ""}` : ""}; catalog ${version3}; file library/pieces/${call.load}.jsx, readable with ae_library ${r.section.document})`,
     warning,
     `${r.name}: ${r.line}`,
     r.use_for ? `use it for: ${r.use_for}` : null,
     `jobs: ${[r.job, ...r.support].filter(Boolean).join(", ")}; provides: ${r.provides.join("; ") || "nothing listed"}; needs: ${r.needs.length ? r.needs.join(", ") : "nothing"}`,
+    data?.head ?? null,
     "",
     "load (in eval.run with rollback: false; the house style is on until PCS.use picks another, by style block name or a style object):",
     `  ${load}`,
@@ -68947,7 +69013,8 @@ function pieceReply(r, warning, catalog, root = LIBRARY) {
     ...call.example.split("\n").map((l) => `  ${l}`),
     `works with: ${r.composes.length ? r.composes.join(", ") : "nothing recorded yet"}`,
     ...r.requires?.length ? [`loads itself: ${r.requires.join(", ")}`] : [],
-    ...call.notes.map((n) => `note: ${n}`)
+    ...call.notes.map((n) => `note: ${n}`),
+    ...data?.block ?? []
   ].filter((l) => l !== null).join("\n");
 }
 function recipeReply(id, revision, root = LIBRARY) {
@@ -69033,7 +69100,7 @@ var arsenalTool = defineTool({
   group: "document",
   effect: "read",
   blockedInReadOnly: false,
-  description: 'The library at three levels, each entry with a still from our own proof build and what it provides: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in: floor, light, environment, materials) and recipes (one technique for one beat). Pieces are runnable code: one file each, called by name. Most are recipes, built and lit (thickness, light, shadow, overshoot) but carrying no look of their own; a piece can also be a world, a whole lit place built from its own art, with camera stations to fly through. action browse shows a level as labelled stills, a page at a time (level, provides, shelf, page, page_size); start a brief there. action find with job returns a ranked shortlist for one beat: entries whose main job is the asked one first, then those that only support it, pieces before written recipes within each, then proven and most taught (a recipe composed from others counts as taught as often as its most-taught part) (job, and optionally support, duration, mood, assets, constraints.status, exclude, limit; proven only unless constraints.status is any; relaxed names any filter loosened when nothing passed; never another job; a candidate taught in other ways lists their ids as variants, and a variant learned for a job its parent does not serve comes up on its own with variant_of). action find with query (plain words, e.g. "something that turns over"), level and/or provides (e.g. "material: glass", "floor: gloss-dark") returns entries across levels, pieces first when the words fit one. An unknown job, level or provides word is refused with the valid ones: pick one, never invent one. action jobs lists the job and provides vocabularies. action get takes any id (and the pinned revision) with its still: a piece answers with its call (the load line, signature, options, returns and a short example) to run in eval.run; a recipe with its text; a style or world with its document. Offline; no After Effects needed.',
+  description: `The library at three levels, each entry with a still from our own proof build and what it provides: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in: floor, light, environment, materials) and recipes (one technique for one beat). Pieces are runnable code: one file each, called by name. Most are recipes, built and lit (thickness, light, shadow, overshoot) but carrying no look of their own; a piece can also be a world, a whole lit place built from its own art, with camera stations to fly through. action browse shows a level as labelled stills, a page at a time (level, provides, shelf, page, page_size); start a brief there. action find with job returns a ranked shortlist for one beat: entries whose main job is the asked one first, then those that only support it, pieces before written recipes within each, then proven and most taught (a recipe composed from others counts as taught as often as its most-taught part) (job, and optionally support, duration, mood, assets, constraints.status, exclude, limit; proven only unless constraints.status is any; relaxed names any filter loosened when nothing passed; never another job; a candidate taught in other ways lists their ids as variants, and a variant learned for a job its parent does not serve comes up on its own with variant_of). action find with query (plain words, e.g. "something that turns over"), level and/or provides (e.g. "material: glass", "floor: gloss-dark") returns entries across levels, pieces first when the words fit one. An unknown job, level or provides word is refused with the valid ones: pick one, never invent one. action jobs lists the job and provides vocabularies. action get takes any id (and the pinned revision) with its still: a piece answers with its call (the load line, signature, options, returns and a short example) to run in eval.run, and a piece with a data file (a place's setting, slots and stations) also with that data, after the call; a recipe with its text; a style or world with its document. Offline; no After Effects needed.`,
   inputShape: askShape,
   handler: async (args) => {
     try {

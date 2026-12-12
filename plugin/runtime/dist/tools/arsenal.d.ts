@@ -86,6 +86,8 @@ export type ArsenalEntry = {
     use_for?: string;
     requires?: string[];
     call?: PieceCall;
+    /** Pieces only: a data file the piece reads (a place's setting, slots and stations), relative to library/pieces/. */
+    data?: string;
 };
 /** A recipe entry: the name the job query and its tests use. */
 export type ArsenalRecipe = ArsenalEntry;
@@ -229,11 +231,24 @@ export declare function listJobs(root?: string): {
     levels: readonly ("world" | "style" | "recipe")[];
     provides: Record<string, string[]>;
 };
+/** The most bytes of a piece's data file printed whole; a larger one is answered with its top-level keys and their sizes. */
+export declare const DATA_BYTES = 16000;
+/**
+ * A piece's data file (r.data, relative to the library's pieces folder) for its get reply: one line for the head and
+ * the block that goes after the call lines. A path that leaves the pieces folder (symbolic links followed) is
+ * refused; a file that is missing or is not JSON gives a data_note line and no block; a file over DATA_BYTES gives a
+ * data_note and its top-level keys with their sizes instead of its content.
+ */
+export declare function pieceData(data: string, root?: string): {
+    head: string;
+    block: string[];
+};
 /**
  * How to call a piece, not prose: the line that loads it (with this install's absolute library path), the call, its
  * options (and a world's art and stations), what it returns, a short example, the pieces it works with and its notes. The
  * options, art, stations, returns, example and notes are read from pieces/calls.json (LESSONS 83). The piece's file and calls.json are read through the manifest,
- * so a file that changed since the catalog was built is refused, never run.
+ * so a file that changed since the catalog was built is refused, never run. A piece with a data file (a place's setting,
+ * slots and stations) says so in one head line and carries the file after its notes, so it does not push the call out of sight.
  */
 export declare function pieceReply(r: ArsenalEntry, warning: string | null, catalog: ArsenalCatalog, root?: string): string;
 /** One recipe's full text as a reply: a header line with id@revision, a warning when a pinned revision differs. */

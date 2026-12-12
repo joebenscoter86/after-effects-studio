@@ -3,7 +3,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { PACKAGE_ROOT } from "../config.js";
-import { defineTool, jsonResult } from "./define-tool.js";
+import { defineTool } from "./define-tool.js";
 import { errorResult } from "../errors.js";
 import { validateCatalog, findModules, moduleWords, queryWords } from "./library-modules.js";
 import { REPLY_CHARS, sectionsReply, wholeOrOutline } from "./library-parts.js";
@@ -97,9 +97,14 @@ export function libraryDocumentReply(document, section, root) {
         return wholeOrOutline(entry, content);
     return sectionsReply(entry, content, Array.isArray(section) ? section : [section]);
 }
+/** The first line of the listing: how many documents, and how to read one (document, then section for a long one). */
+export function listingHead(count, query) {
+    const what = query?.trim() ? `${count} document${count === 1 ? "" : "s"} for ${JSON.stringify(query.trim())}, best match first` : `${count} documents, startHere first`;
+    return `ae_library: ${what}. Read one with document: "<id>"; a long one answers with its outline, then pass section: "<name>" (or a list) for the sections you need.`;
+}
 export const libraryTool = defineTool({
     name: "ae_library", title: "Motion design library", group: "document", effect: "read", blockedInReadOnly: false,
-    description: "Read the bundled production-derived motion language, detailed choreography/camera/material modules, worked scenes and native JSX. Begin every After Effects motion task with motion-language, production-workflow and brief-template. Craft applies to all styles; JoeB appearance is optional. Offline; no AE, original repo or account required. Omit document to list IDs and startHere; query filters the index. " +
+    description: "Read the bundled production-derived motion language, detailed choreography/camera/material modules, worked scenes and native JSX. Begin every After Effects motion task with motion-language, production-workflow and brief-template. Craft applies to all styles; JoeB appearance is optional. Offline; no AE, original repo or account required. Omit document to list IDs and startHere (its first line says how to read one); query filters the index. " +
         `Pass an ID to read a document: whole when it fits in one reply (${REPLY_CHARS} characters), otherwise its outline and opening only, which say so on their first line; then pass section (a heading's exact text or the name the outline shows, or a list of them) to read those sections, several in one call while they fit. Read the sections a job needs before relying on a long document.`,
     inputShape: {
         document: z.string().optional(),
@@ -111,7 +116,10 @@ export const libraryTool = defineTool({
             if (!document) {
                 if (section !== undefined)
                     return errorResult("INVALID_ARGS", "section needs a document: pass document and section together");
-                return jsonResult(readLibrary(undefined, query));
+                // Text only, like a document (library-parts.ts: a host shown a structured part hides the text), so the
+                // first line, how to read one, reaches the session.
+                const listing = readLibrary(undefined, query);
+                return { content: [{ type: "text", text: `${listingHead(listing.documents?.length ?? 0, query)}\n${JSON.stringify({ ok: true, ...listing }, null, 2)}` }], isError: false };
             }
             return { content: [{ type: "text", text: libraryDocumentReply(document, section) }], isError: false };
         }

@@ -124,12 +124,20 @@ describe("ae_library in parts", () => {
     expect(r.length).toBeLessThanOrEqual(REPLY_CHARS);
   });
 
-  it("is text only for a document, and the index is unchanged", async () => {
+  it("is text only for a document and for the index, whose listing is unchanged", async () => {
     const doc = await libraryTool.handler({ document: "keying" } as never, {} as never);
     expect(doc.structuredContent).toBeUndefined();
     expect((doc.content[0] as { text: string }).text).toMatch(/^ae_library document keying: /);
     const index = await libraryTool.handler({} as never, {} as never);
-    expect((index.structuredContent as { startHere: string[] }).startHere).toEqual(["motion-language", "production-workflow", "brief-template"]);
+    // the listing is text too, its first line how to read one, then the listing as JSON (Task 17b)
+    expect(index.structuredContent).toBeUndefined();
+    const [first, ...rest] = (index.content[0] as { text: string }).text.split("\n");
+    expect(first).toMatch(/^ae_library: \d+ documents, startHere first\. Read one with document: "<id>"; a long one answers with its outline, then pass section: "<name>" \(or a list\) for the sections you need\.$/);
+    const listing = JSON.parse(rest.join("\n"));
+    expect(listing.ok).toBe(true);
+    expect(listing.startHere).toEqual(["motion-language", "production-workflow", "brief-template"]);
+    const found = await libraryTool.handler({ query: "keying" } as never, {} as never);
+    expect((found.content[0] as { text: string }).text.split("\n")[0]).toMatch(/^ae_library: \d+ documents? for "keying", best match first\. Read one with document: "<id>"/);
     const bad = await libraryTool.handler({ section: "x" } as never, {} as never);
     expect(bad.isError).toBe(true);
   });

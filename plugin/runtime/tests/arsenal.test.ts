@@ -1,14 +1,14 @@
 // The technique arsenal: the per-beat query (the same rules as tools/channel-learner/catalog.mjs findTechniques, whose
 // tests these mirror), reading a recipe by id and pinned revision, the job list, and the ae_arsenal tool's replies.
 // Offline: nothing here contacts After Effects.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { arsenalTool, browseCatalog, findByProvides, findTechniques, listJobs, loadCatalog, parseProvides, queryWords, recipeReply, stem, type ArsenalCatalog, type ArsenalRecipe, type BeatAsk } from "../src/tools/arsenal.js";
+import { arsenalTool, browseCatalog, findByProvides, findTechniques, listJobs, loadCatalog, parseProvides, pieceReply, queryWords, recipeReply, stem, type ArsenalCatalog, type ArsenalRecipe, type BeatAsk } from "../src/tools/arsenal.js";
 import { existsSync, realpathSync } from "node:fs";
 
 const LIB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "library");
@@ -882,6 +882,83 @@ describe("ae_arsenal with pieces", () => {
         expect(t.split("\n")[0]).toMatch(/^ae_arsenal piece piece-yard@abcd1234 \(proven; world level, runnable code; renderer classic, 0\.15 s\/frame \(408 frames at full size\); catalog abcdef12;/);
         expect(t).toContain("\noptions:\n  t: start time in seconds\nart:\n  back-wall: the far wall, 1024 x 1024, opaque\n  lamp: a cut-out lamp, transparent\nstations:\n  wide: the whole yard from the gate\nreturns: the place\n");
       } finally { rmSync(root, { recursive: true, force: true }); }
+    });
+  });
+
+  // Task 17b: a piece whose catalog entry carries data (a place's setting, slots and stations) answers with it.
+  describe("a piece's data", () => {
+    const dataBlock = (t: string) => {
+      const at = t.indexOf("\ndata (");
+      expect(at, t).toBeGreaterThan(0);
+      // the still's label is the next text part of a tool reply
+      return JSON.parse(t.slice(t.indexOf("\n", at + 1) + 1).split("\nStill of ")[0]);
+    };
+
+    it("get on the example place carries its data after the call lines, and one head line says so", async () => {
+      const t = text(await call({ action: "get", id: "piece-place-table" }));
+      const lines = t.split("\n");
+      const head = lines.findIndex((l) => /^data: pieces\/places\/table\.json, the place's own data \(its id, title, setting, slots and stations\), below the notes$/.test(l));
+      expect(head, t).toBeGreaterThan(0);
+      expect(head).toBeLessThan(lines.findIndex((l) => l.startsWith("load (")));
+      // the call lines first: the data comes after the last note
+      expect(t.indexOf("\ndata (pieces/places/table.json):\n")).toBeGreaterThan(t.lastIndexOf("\nnote: "));
+      expect(dataBlock(t)).toEqual(JSON.parse(readFileSync(path.join(LIB, "pieces", "places", "table.json"), "utf8")));
+      expect(t).not.toMatch(/^data_note:/m);
+    });
+
+    function yard(files: Record<string, string>): string {
+      const root = mkdtempSync(path.join(tmpdir(), "arsenal-data-"));
+      mkdirSync(path.join(root, "arsenal")); mkdirSync(path.join(root, "pieces", "places"), { recursive: true });
+      const catalog = JSON.stringify({ vocab: "jobs-v1", version: "abcdef12", jobs: JOBS, entries: [] });
+      const calls = JSON.stringify({ "piece-yard": { options: [], returns: "the place", example: "PCS.yard(comp, { t: 0 });", notes: ["an example place."] } });
+      const docs = [["arsenal-catalog", "arsenal/catalog.json", catalog], ["pieces-calls", "pieces/calls.json", calls], ["piece-yard", "pieces/yard.jsx", "PCS.yard = function (comp, o) {};\n"]] as const;
+      for (const [, p, t] of docs) writeFileSync(path.join(root, p), t);
+      writeFileSync(path.join(root, "manifest.json"), JSON.stringify({ documents: docs.map(([id, p, t]) => ({ id, path: p, kind: "catalog", sha256: createHash("sha256").update(t).digest("hex") })) }));
+      for (const [p, t] of Object.entries(files)) writeFileSync(path.join(root, "pieces", p), t);
+      return root;
+    }
+    const piece = (data?: string): ArsenalRecipe => rec(1, "yard", {
+      id: "piece-yard", revision: "abcd1234", kind: "piece", level: "world", status: "proven", name: "A yard", line: "A lit yard.", duration: null, motion: null,
+      section: { document: "piece-yard", heading: null }, call: { load: "yard", functions: ["yard"], signature: "PCS.yard(comp, { t })" }, ...(data ? { data } : {}),
+    });
+    const reply = (root: string, data?: string) => pieceReply(piece(data), null, loadCatalog(root), root);
+    const withRoot = (files: Record<string, string>, f: (root: string) => void) => { const root = yard(files); try { f(root); } finally { rmSync(root, { recursive: true, force: true }); } };
+
+    it("a small file is printed whole as JSON, after the notes", () => withRoot({ "places/yard.json": '{"id":"yard","stations":{"wide":{"eye":[0,-400,200]}}}' }, (root) => {
+      const t = reply(root, "places/yard.json");
+      expect(t).toMatch(/^data: pieces\/places\/yard\.json, the place's own data \(its id and stations\), below the notes$/m);
+      expect(t.trimEnd().endsWith("}")).toBe(true);
+      expect(dataBlock(t)).toEqual({ id: "yard", stations: { wide: { eye: [0, -400, 200] } } });
+    }));
+
+    it("a path that leaves the pieces folder is refused with a data_note, and the rest of the reply is as it is without data", () => withRoot({}, (root) => {
+      writeFileSync(path.join(root, "outside.json"), "{}");
+      symlinkSync(path.join(root, "outside.json"), path.join(root, "pieces", "link.json"));
+      const plain = reply(root);
+      for (const bad of ["../outside.json", "../manifest.json", "/etc/hosts", "link.json"]) {
+        const t = reply(root, bad);
+        expect(t, bad).toMatch(/^data_note: refused: the data path .* leaves the library's pieces folder$/m);
+        expect(t.split("\n").filter((l) => !l.startsWith("data_note: ")), bad).toEqual(plain.split("\n"));
+      }
+    }));
+
+    it("a missing or unparseable file gives a data_note with the reason", () => withRoot({ "places/bad.json": "{ not json" }, (root) => {
+      expect(reply(root, "places/none.json")).toMatch(/^data_note: cannot read pieces\/places\/none\.json: ENOENT$/m);
+      const bad = reply(root, "places/bad.json");
+      expect(bad).toMatch(/^data_note: pieces\/places\/bad\.json is not JSON: /m);
+      expect(bad).not.toMatch(/^data \(/m);
+    }));
+
+    it("a file over 16,000 bytes gives its top-level keys and their sizes, not its content", () => {
+      const big = JSON.stringify({ id: "big", slots: Array.from({ length: 1000 }, (_, i) => ({ id: `s${i}`, at: [i, i] })), stations: { wide: {} } });
+      expect(big.length).toBeGreaterThan(16_000);
+      withRoot({ "places/big.json": big }, (root) => {
+        const t = reply(root, "places/big.json");
+        expect(t).toMatch(new RegExp(`^data_note: pieces/places/big\\.json is ${big.length} bytes, over 16000: its top-level keys and their sizes are below the notes, not its content; read the file for it$`, "m"));
+        expect(t).toContain("\ndata (pieces/places/big.json), its top-level keys and their sizes:\n  id: a string, 5 bytes\n  slots: a list of 1000 items, ");
+        expect(t).toMatch(/\n  stations: an object of 1 key, 11 bytes$/);
+        expect(t).not.toContain('"s999"');
+      });
     });
   });
 

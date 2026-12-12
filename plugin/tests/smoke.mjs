@@ -46,7 +46,8 @@ child.stdout.on('data',d=>{
 });
 child.on('exit',code=>{for(const p of pending.values()){clearTimeout(p.timer);p.reject(new Error(`Server exited ${code}: ${stderr}`));}pending.clear();});
 function rpc(method,params={}){const id=next++;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{pending.delete(id);reject(new Error(`Uncertain completion: ${method} timed out. Inspect AE before retrying.`));},90000);pending.set(id,{resolve,reject,timer});child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n');});}
-function unpack(r){if(r.isError)throw new Error(JSON.stringify(r));return r.structuredContent||JSON.parse(r.content.find(c=>c.type==='text').text);}
+// A text reply is JSON, or a head line and then JSON (the ae_library listing says on its first line how to read one).
+function unpack(r){if(r.isError)throw new Error(JSON.stringify(r));if(r.structuredContent)return r.structuredContent;const t=r.content.find(c=>c.type==='text').text;try{return JSON.parse(t);}catch{return JSON.parse(t.slice(t.indexOf('\n')+1));}}
 async function tool(name,args={}){return unpack(await rpc('tools/call',{name,arguments:args}));}
 // A library document reply is text only: its first line carries the document's id, kind, size and sha256.
 async function libText(args){const r=await rpc('tools/call',{name:'ae_library',arguments:args});if(r.isError)throw new Error(JSON.stringify(r));assert.equal(r.structuredContent,undefined);return r.content.find(c=>c.type==='text').text;}

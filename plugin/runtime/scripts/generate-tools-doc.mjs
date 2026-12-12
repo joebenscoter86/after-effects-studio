@@ -17,8 +17,17 @@ const distDir = distArg > 0 ? resolve(process.argv[distArg + 1]) : join(repoRoot
 const distIndex = join(distDir, "tools", "index.js");
 
 let ALL_TOOLS;
+let LIBRARY_TOOLS;
 try {
   ({ ALL_TOOLS } = await import(new URL(`file://${distIndex}`).href));
+  // The library tools are registered beside ALL_TOOLS (src/index.ts); they are listed in a group of their own.
+  const { libraryTool } = await import(
+    new URL(`file://${join(distDir, "tools", "library.js")}`).href
+  );
+  const { arsenalTool } = await import(
+    new URL(`file://${join(distDir, "tools", "arsenal.js")}`).href
+  );
+  LIBRARY_TOOLS = [libraryTool, arsenalTool].map((t) => ({ ...t, group: "library" }));
 } catch (err) {
   console.error(`Failed to import ${distIndex}. Run \`npm run build\` first.\n\n${err.message}`);
   process.exit(1);
@@ -36,6 +45,12 @@ const GROUP_META = [
     id: "operations",
     title: "Operations",
     blurb: "Atomic operation dispatch — discover with `ae_catalog`, execute with `ae_do`.",
+  },
+  {
+    id: "library",
+    title: "Library",
+    blurb:
+      "The bundled documents and the catalog of styles, worlds, recipes and pieces; offline, no After Effects.",
   },
 ];
 
@@ -114,7 +129,7 @@ function renderToolDetail(tool) {
   return `### \`${tool.name}\`\n\n${description}\n\n${table}`;
 }
 
-const content = render(ALL_TOOLS);
+const content = render([...ALL_TOOLS, ...LIBRARY_TOOLS]);
 
 // oxfmt pads markdown tables, so route every write through it — otherwise the
 // committed file (which has been formatted) never matches raw generator output.
@@ -144,4 +159,4 @@ if (process.argv.includes("--check")) {
 mkdirSync(join(repoRoot, "docs"), { recursive: true });
 writeFileSync(outPath, content, "utf8");
 format(outPath);
-console.log(`Wrote ${outPath} (${ALL_TOOLS.length} tools)`);
+console.log(`Wrote ${outPath} (${ALL_TOOLS.length + LIBRARY_TOOLS.length} tools)`);

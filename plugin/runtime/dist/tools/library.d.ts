@@ -47,6 +47,8 @@ export declare function readLibraryEntry(document: string, root?: string): {
  * `section`, the sections asked for.
  */
 export declare function libraryDocumentReply(document: string, section?: string | string[], root?: string): string;
+/** The first line of the listing: how many documents, and how to read one (document, then section for a long one). */
+export declare function listingHead(count: number, query?: string): string;
 export declare const libraryTool: import("./define-tool.js").ToolSpec<{
     document: z.ZodOptional<z.ZodString>;
     query: z.ZodOptional<z.ZodString>;
