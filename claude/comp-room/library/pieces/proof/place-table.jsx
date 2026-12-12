@@ -99,7 +99,7 @@ function PCS_PROOF(styleName, fault) {
   }
   if (dimOf(t.things['near-left']) !== 40 || dimOf(t.things['landmark-1']) !== 0) { fail('lit: the near cards are dimmed ' + dimOf(t.things['near-left']) + ', the observatory ' + dimOf(t.things['landmark-1'])); }
 
-  // the page: a small comp of native text, standing on the plinth's top, a little behind its face
+  // the page: a small comp of native text, stood on the plinth's top as the example says (placeStand on the base)
   var pc = app.project.items.addComp(c.name + ' notes.md', 760, 520, 1, c.duration, 30); pc.bgColor = S.surface;
   var bg = pc.layers.addSolid(S.surface, 'notes paper', 760, 520, 1); bg.name = 'paper';
   var head = pc.layers.addText('notes.md'); PCS.setText(head, { size: 58, color: S.type, anchor: 'left' });
@@ -111,8 +111,7 @@ function PCS_PROOF(styleName, fault) {
   var fo = PCS.font(S.weight); if (fo) { bv.fontObject = fo; } bd.setValue(bv);
   var br = body.sourceRectAtTime(0, false); PCS.TG(body).property('ADBE Anchor Point').setValue([br.left, br.top, 0]); PCS.TG(body).property('ADBE Position').setValue([56, 170]);
   var base = t.things.base; var top = PCS.toWorld(base, [base.source.width / 2, 11, 0], 0);   // row 11: the plinth's top edge in its art
-  var page = PCS.placeStand(pl, { name: 'page', src: pc, at: [top[0], top[2] + 20], width: 640, shadow: 0, lineHeight: 44 });
-  var pp = PCS.TG(page).property('ADBE Position'); var pv0 = pp.value; pp.setValue([pv0[0], top[1] + 6, pv0[2]]);
+  var page = PCS.placeStand(pl, { name: 'page', src: pc, on: base, width: 640, lineHeight: 44 });
 
   // the line: from the observatory along the map's path, over each plateau, to the plinth's front
   var path = [[360, 1640], [300, 1440], [310, 1340], [470, 1285], [650, 1255], [720, 1200], [736, 1112], [770, 1000], [700, 920], [520, 875], [360, 830],
@@ -201,6 +200,14 @@ function PCS_PROOF(styleName, fault) {
   var lineHeightOnScreen = (lb[1] - lt[1]) / 6;
   if (!fault && lineHeightOnScreen < 40) { fail('at far one line of the page is ' + lineHeightOnScreen + ' px high, too small to read'); }
   if (fault === 'small' && lineHeightOnScreen > 24) { fail('the small fault left the lines ' + lineHeightOnScreen + ' px high'); }
+  // the line the check's reading measure reads: two points lineh apart round the middle of what shows, in the frame
+  // that holds the rest's middle, a quarter of a frame in (ae_check_comp on this comp gives 43.9 px, frame 147)
+  var restMk = null; for (var rm = 1; rm <= mk.numKeys; rm++) { if (mk.keyValue(rm).comment === 'rest far reads=page') { restMk = rm; } }
+  var rmid = mk.keyTime(restMk) + mk.keyValue(restMk).duration / 2; var fd = c.frameDuration; var tRead = (Math.floor(rmid / fd + 1e-6) + 0.25) * fd;
+  var psr = page.sourceRectAtTime(tRead, false); var pmx = psr.left + psr.width / 2; var pmy = psr.top + psr.height / 2;
+  var ra = PCS.onScreen(page, [pmx, pmy - 22, 0], tRead); var rb2 = PCS.onScreen(page, [pmx, pmy + 22, 0], tRead);
+  var readLine = Math.round(Math.sqrt((rb2[0] - ra[0]) * (rb2[0] - ra[0]) + (rb2[1] - ra[1]) * (rb2[1] - ra[1])) * 10) / 10;
+  if (!fault && Math.abs(readLine - 43.9) > 0.5) { fail('from far the reading measure\'s line is ' + readLine + ' px, not 43.9'); }
   if (fault === 'caption') {
     if (!(lt[1] - 40 < row && lb[1] + 40 > row)) { fail('the caption row at ' + row + ' does not lie over the page\'s lines (' + lt[1] + ' to ' + lb[1] + ')'); }
     var cap = c.layers.addText('what it learns'); cap.name = 'caption'; PCS.setText(cap, { size: 64, color: S.type });
@@ -217,7 +224,7 @@ function PCS_PROOF(styleName, fault) {
   // a page stood on the plinth: its foot on screen at the plinth's surface row (its slot's surface) as seen from far,
   // with no contact shadow; read, then removed (the still is the place as built above)
   var surf = PCS.num(base, 'surface', -1); var tf = legs[2].arrive; var nBefore = c.numLayers;
-  if (surf !== 80) { fail('the plinth\'s comment says surface ' + surf + ' (' + base.comment + '), not its slot\'s 80'); }
+  if (surf !== 50) { fail('the plinth\'s comment says surface ' + surf + ' (' + base.comment + '), not its slot\'s 50'); }
   var onBase = PCS.placeStand(pl, { name: 'page on base', src: pc, on: base, width: 300, lineHeight: 44 });
   var pfoot = PCS.onScreen(onBase, [pc.width / 2, pc.height, 0], tf); var bsurf = PCS.onScreen(base, [base.source.width / 2, surf, 0], tf);
   var wfoot = PCS.toWorld(onBase, [pc.width / 2, pc.height, 0], 0); var wsurf = PCS.toWorld(base, [base.source.width / 2, surf, 0], 0);

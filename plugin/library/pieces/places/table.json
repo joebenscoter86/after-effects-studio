@@ -15,7 +15,7 @@
     { "id": "landmark-2", "kind": "prop", "file": "landmark-2.png", "at": [245, 3332], "height": 380, "foot": 714 },
     { "id": "landmark-3", "kind": "prop", "file": "landmark-3.png", "at": [-416, 3951], "height": 620, "foot": 813 },
     { "id": "landmark-4", "kind": "prop", "file": "landmark-4.png", "at": [259, 4510], "height": 330, "foot": 639 },
-    { "id": "base", "kind": "base", "file": "base.png", "at": [0, 5050], "height": 470, "foot": 603, "surface": 80 },
+    { "id": "base", "kind": "base", "file": "base.png", "at": [0, 5050], "height": 470, "foot": 603, "surface": 50 },
     { "id": "near-left", "kind": "near", "file": "near-left.png", "at": [-360, 900], "height": 250, "foot": 460, "lit": 0.6 },
     { "id": "near-right", "kind": "near", "file": "near-right.png", "at": [360, 1020], "height": 220, "foot": 307, "lit": 0.6 }
   ],

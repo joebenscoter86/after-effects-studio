@@ -8,7 +8,7 @@
 // works with: piece-place, piece-place-things, piece-place-states, piece-place-flight, piece-place-enter
 // renderer: classic
 // data: places/table.json
-// cost: 0.097 s/frame, its proof comp's 180 frames as it was on 2026-12-12 (before its legs to far and to wide were slowed) at 1080 x 1920, full resolution, motion blur and depth of field on, Classic 3D, through the render queue to an H.264 movie, 2026-12-12, an Apple silicon Mac (M5 Max); the first of two runs, the second 0.020 from the cache
+// cost: 0.099 s/frame, its proof comp's 240 frames at 1080 x 1920, Classic 3D, including encoding to an H.264 movie, 2026-12-12, an Apple silicon laptop; the second run 0.019 s/frame from the cache
 // call: PCS.placeTable({ name, duration, replace, art, slots, setting, things })
 // option name, duration, replace: the comp's name (default 'PLACE table'), its length in seconds and whether to rebuild an earlier one of that name, as PCS.place takes them
 // option art: { <slot id>: path } swaps any slot's image for another of the same kind, keeping the slot's other fields (a missing file is a flat card and a warning). A cut-out (a landmark, the base, a near thing) keeps the shipped art's foot row and height, which fit only the shipped image, and warns: dress it with slots instead
@@ -23,7 +23,7 @@
 // art landmark-2: a cream paper model of a glass greenhouse with a gabled roof; PNG 820 x 724, transparent; on the second plateau at [245, 3332], 380 high from row 714; prompt form: object cut-out
 // art landmark-3: a cream paper model of a tall clock tower with a pointed roof; PNG 279 x 820, transparent; on the third plateau at [-416, 3951], 620 high from row 813; prompt form: object cut-out
 // art landmark-4: a cream paper model of a columned theatre with steps; PNG 820 x 649, transparent; on the farthest plateau at [259, 4510], 330 high from row 639; prompt form: object cut-out
-// art base: a three-tier cream paper plinth, its top flat for something to stand on; PNG 820 x 614, transparent; past the map's far end at [0, 5050], 470 high from row 603, its surface row 80 (the middle of its top, rows 11 to 150); prompt form: object cut-out
+// art base: a three-tier cream paper plinth, its top flat for something to stand on; PNG 820 x 614, transparent; past the map's far end at [0, 5050], 470 high from row 603, its surface row 50 (in the back half of its top, rows 11 to 150); prompt form: object cut-out
 // art near-left: a short stack of cream index cards seen close and low; PNG 820 x 470, transparent; at the opening view's lower left at [-360, 900], 250 high from row 460, shown at 0.6 of its brightness, no shadow; prompt form: near prop
 // art near-right: a dark graphite pencil lying at an angle, a cream band near its end; PNG 820 x 315, transparent; at the opening view's lower right at [360, 1020], 220 high from row 307, at 0.6, no shadow; prompt form: near prop
 // station open: eye [0, -400, 200], look [0, -250, 2600]: low over the near table, the near things soft at the frame's edges, the map and its landmarks rising ahead like a landscape, the lamp's beam crossing the wall behind from the upper right
@@ -43,7 +43,7 @@
 // note: this is an example place, built from places/table.json and the art in places/table/; read the data file (PCS.readPlace('table')) to see each slot's fields, and to make another place the same way (PCS.placeBuild(PCS.readPlace('<name>'), o)).
 // note: for one cutaway beat with extruded objects use piece-room; a place is for a passage the camera travels through.
 // note: the map's plateau middles, in its pixels, are (414, 1575), (736, 1112), (288, 692) and (746, 313), nearest first; t.things.map.point(u, v) gives the ground position of any pixel, to lay a route along its path.
-// note: the plinth's top runs from row 11 of its art (461 up) to its front edge at row 150; stand a page on it with PCS.placeStand(t.pl, { on: t.things.base, ... }): its foot at the slot's surface, row 80, 4 in front of the plinth's face, with no contact shadow; behind: true stands it 4 behind, where the plinth hides it below its top edge. The legs from landmark-1 to far and from far to wide take 2.6 and 2.0 s: at 1.4 and 1.2 s they streak the clock tower as they pass it.
+// note: the plinth's top runs from row 11 of its art (461 up) to its front edge at row 150; stand a page on it with PCS.placeStand(t.pl, { on: t.things.base, ... }): its foot at the slot's surface, row 50, 4 in front of the plinth's face, with no contact shadow; behind: true stands it 4 behind, where the plinth hides it below its top edge. Row 50 stands a page in the back half of the top from far and from wide, and keeps a page 640 wide clear of the caption row from far (its foot at y 1112; at row 80 it reached 1139, into the row [1130, 1250]). The proof's page is stood this way. The legs from landmark-1 to far and from far to wide take 2.6 and 2.0 s: at 1.4 and 1.2 s they streak the clock tower as they pass it.
 // note: the near things stand between the opening view and the map; from landmark-1 on they are behind the camera, and the wide view looks down past them.
 // ---
 PCS.need('place');
