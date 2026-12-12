@@ -748,14 +748,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "3849a4c7f3bc524f26ca7bcb5ccc310f6c3c4708038a0e9c3f719d54d915ca3e"
+      "sha256": "bd574c44a31421baabfe11c66dd09b907e56ac048464d3d67592ac32f850e718"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "70af74a1cb04f85a314f1ca1904e0666200e787e4610c4c13094e3122caba6c5"
+      "sha256": "87bc7398d128b123ee96f25c043ab68ad44e186212d0878b00b4f77584dd205c"
     },
     {
       "id": "arsenal-jobs",
@@ -839,7 +839,7 @@
       "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
       "path": "pieces/calls.json",
       "kind": "catalog",
-      "sha256": "77bc8a46c0fa871a00550959f6d626ae8062cc701398cf083627e977b0271f3c"
+      "sha256": "623c31cd64f2a41181f369ff6450c8a2c1d6cb46913e23f5edd9874a2aee24c3"
     },
     {
       "id": "pieces-style-dark-keynote",
@@ -994,6 +994,20 @@
       "path": "pieces/proof/picture-face.jsx",
       "kind": "code",
       "sha256": "5b9559f20d6a87171094451d1041677365d04c3910a792b19a3bee93ee6e68c7"
+    },
+    {
+      "id": "piece-place-enter",
+      "title": "Piece: In from a stage to a place",
+      "path": "pieces/place-enter.jsx",
+      "kind": "code",
+      "sha256": "fdec033095221be5bee0bc000d5bc5541259e7d647c9250e84cc941ad2db7a52"
+    },
+    {
+      "id": "piece-place-enter-proof",
+      "title": "Proof scene for the In from a stage to a place piece",
+      "path": "pieces/proof/place-enter.jsx",
+      "kind": "code",
+      "sha256": "0214a6f5e2e6dc2c4b5685613b549e3d953d26bc7b7c0f6bfc3c6d7eaeec4b60"
     },
     {
       "id": "piece-place-flight",

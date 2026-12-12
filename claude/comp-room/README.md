@@ -129,6 +129,7 @@ Proven techniques in the arsenal, each a still of our own proof build. The ae_ar
 ![Move or grow an object to a new place](library/arsenal/stills/piece-move.jpg)
 ![Seat a layer on a face of an object](library/arsenal/stills/piece-on-face.jpg)
 ![A picture or screenshot as the face of an object](library/arsenal/stills/piece-picture-face.jpg)
+![In from a stage to a place](library/arsenal/stills/piece-place-enter.jpg)
 ![A camera that flies from one thing to the next in a place](library/arsenal/stills/piece-place-flight.jpg)
 ![What things in a place do over time](library/arsenal/stills/piece-place-states.jpg)
 ![Things that stand and lie in a place](library/arsenal/stills/piece-place-things.jpg)
