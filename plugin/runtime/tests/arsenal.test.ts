@@ -870,7 +870,7 @@ describe("ae_arsenal with pieces", () => {
       const root = library();
       try {
         const t = recipeReply("piece-yard", undefined, root);
-        expect(t.split("\n")[0]).toMatch(/^ae_arsenal piece piece-yard@abcd1234 \(proven; world level, runnable code; renderer classic;/);
+        expect(t.split("\n")[0]).toMatch(/^ae_arsenal piece piece-yard@abcd1234 \(proven; world level, runnable code; renderer classic, 0\.15 s\/frame \(408 frames at full size\); catalog abcdef12;/);
         expect(t).toContain("\noptions:\n  t: start time in seconds\nart:\n  back-wall: the far wall, 1024 x 1024, opaque\n  lamp: a cut-out lamp, transparent\nstations:\n  wide: the whole yard from the gate\nreturns: the place\n");
       } finally { rmSync(root, { recursive: true, force: true }); }
     });
