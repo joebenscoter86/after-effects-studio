@@ -5,26 +5,30 @@
 // job: establish-place; support: add-depth, light-the-hero
 // provides: environment: place; floor: ground; light: key; depth: shadow
 // renderer: classic
-// call: PCS.place({ name, duration, width, height, fps, replace, ground, backdrop, lamp, ambient, vignette }); PCS.placeBuild(data, { name, duration, replace, art, slots, things }); PCS.placeFraming(pl, stations, things, { row, t, zoom })
+// call: PCS.place({ name, duration, width, height, fps, replace, ground, backdrop, lamp, ambient, vignette }); PCS.placeBuild(data, { name, duration, replace, art, slots, setting, things }); PCS.placeFraming(pl, stations, things, { row, t, zoom }); PCS.placeOn(pl, thing, px)
 // option name, duration: the new comp's name and length in seconds (default 10); a comp with an art slot missing is named '<name> (blockout)'
 // option width, height, fps: the comp's size and rate (default 1080 x 1920 at 30); every default distance scales by width / 1080
 // option replace: true rebuilds the comp in its place: an earlier comp of this name (or its blockout) is removed first with what only it used, and the new one goes in the same folder. It refuses a comp used inside another
 // option ground: { art, tile, size, keep }: art, the path of a tileable image seen from above; tile [across, deep], how many times it repeats (default [2, 3], mirrored at the edges); size, the side of one tile on the ground (default 2048); keep, the share of the art's own colour kept (default 0.10, the rest goes toward the style's ground)
-// option backdrop: { art, z, x, y, scale, keep }: art, the far picture; z, its distance (default 9500); x, y, where its middle hangs (default 0, -1500; move it to bring a part of the art, a lamp's beam say, into view); scale, percent of the art's size (default 720); keep (default 0.45). It takes no light
+// option backdrop: { art, z, x, y, scale, keep }: art, the far picture; z, its distance (default 9500); x, y, where its middle hangs (default 0, -1500; move it to bring a part of the art, a lamp's beam say, into view); scale, the width it covers at its distance as a percent of 1080 px, whatever the art's own pixel size (default 720: 7776 wide; 1080-wide art is scaled by exactly that percent, art 1520 wide by 0.71 of it, so both cover the same; the card that stands in for missing art is scaled by it as its own size); keep (default 0.45). It takes no light
 // option lamp: { from, at, intensity, cone, feather, shadow, diffusion, color }: the one spot light, from [x, y, z] at [x, y, z] (default from [2600, -3800, 7600], up and right behind the place, at [-200, 0, 2200]); intensity 150, cone 78, feather 90, shadow (its darkness, default 80; 0 casts none), diffusion 30, color the style's key colour
 // option ambient: the ambient light's intensity (default 28)
 // option vignette: the corners' darkening as opacity (default 60; 0 for none)
 // option art: placeBuild, { <slot id>: path }: another image for a slot, the path-only form of slots (its foot, top and height stay the data's; a cut-out slot given one this way warns)
-// option slots: placeBuild, { <slot id>: { file, at, width, height, foot, top, lit, keep } }: any of a slot's fields, laid over the data's for this build only (the data object is not changed); file is an image's path; an id the data has no slot for throws before anything is made. Give a cut-out a new file with its foot, top and height measured on that image
+// option slots: placeBuild, { <slot id>: { file, at, width, height, foot, top, surface, lit, keep } }: any of a slot's fields, laid over the data's for this build only (the data object is not changed); file is an image's path; an id the data has no slot for throws before anything is made. Give a cut-out a new file with its foot, top and height measured on that image (and surface, for a thing something else stands on)
+// option at: placeBuild, a slot's at: [x, z] on the ground, or, for a cut-out, { on, px, dx, dz }: a pixel px [x, y] of a lying slot's own image (on, its id; the map, say), plus dx across and dz away from the lens; lying slots are built first, so the point is that thing's own (as PCS.placeOn gives it). A station's eye or look, in the data or the stations returned, may be { on, px, y } the same way, y its height as in [x, y, z] (up is negative; default 0, on the ground). On a slot that does not lie, or with no px, it throws before anything is made
+// option setting: placeBuild, { ground, backdrop, lamp, ambient, vignette }: laid over the data's setting for this build only, key by key (an object's fields over the data's: setting: { backdrop: { z: 7200 } } keeps its x, y and scale)
 // option stations: placeFraming, what placeBuild returned as stations, or { <id>: { eye, look } } (other fields are not read)
 // option things: placeFraming, the layers to frame: an array of layers or an object of them, as placeBuild returns things (placeLie's { layer, point } is taken by its layer); each is named by its key, or by its layer name in an array
 // option row: placeFraming, [y0, y1], a band of the frame in comp px (a caption row, say); each entry then also says underRow
-// option t, zoom: placeFraming, the time the things are read at (default 0) and the camera's zoom (default placeFlight's, 1400 at 1080 wide)
-// returns: { comp, ground, backdrop, lamp, ambient, vignette, lay, blockout, at(x, z), seat(layer), keep(layer, share), warnings }; placeBuild { pl, things, stations }; placeFraming { <station id>: { <thing name>: { box: [x0, y0, x1, y1], onScreen, behind, underRow } } }: box, the thing's corners on screen in comp px, rounded; onScreen, the share of the box inside the frame (0 to 1, two places); behind, true when a corner is behind the lens (then the box is not to be trusted); underRow, with row only, the share of the row's band the box covers (0 is clear of it)
+// option t, zoom: placeFraming, the time the things are read at, in seconds (default 0): each box is of what the thing shows then, a placeGrow 'grow' or 'rise' part way included; and the camera's zoom (default placeFlight's, 1400 at 1080 wide)
+// option px: placeOn, [x, y], a pixel of the lying thing's own image (thing: what placeLie made, or its layer)
+// returns: { comp, ground, backdrop, lamp, ambient, vignette, lay, blockout, at(x, z), seat(layer), keep(layer, share), warnings }; placeBuild { pl, things, stations }; placeFraming { <station id>: { <thing name>: { box: [x0, y0, x1, y1], onScreen, behind, shown, underRow } } }: box, the corners on screen of what the thing shows at t, in comp px, rounded; onScreen, the share of the box inside the frame (0 to 1, two places; 0 when nothing shows); shown, the share of the thing's own area that shows at t (1 unless it grows or rises); behind, true when a corner is behind the lens (then the box is not to be trusted); underRow, with row only, the share of the row's band the box covers (0 is clear of it); placeOn [x, z], the ground position under that pixel
 // example:
 //   var pl = PCS.place({ name: 'PLACE 1', duration: 8, replace: true, ground: { art: '/path/to/ground.jpg' }, backdrop: { art: '/path/to/backdrop.jpg' } });
 //   var spotOnGround = pl.at(-300, 1400);
-//   var built = PCS.placeBuild(PCS.readPlace('table'), { name: 'PLACE 2', duration: 8, slots: { 'landmark-1': { file: '/path/to/tower.png', height: 520, foot: 2010, top: 64 } } });
+//   var built = PCS.placeBuild(PCS.readPlace('table'), { name: 'PLACE 2', duration: 8, slots: { 'landmark-1': { file: '/path/to/tower.png', height: 520, foot: 2010, top: 64, at: { on: 'map', px: [414, 1575] } } }, setting: { backdrop: { z: 7200 } } });
+//   var spotOnMap = PCS.placeOn(built.pl, built.things.map, [736, 1112]);   // [x, z] under that pixel of the map
 //   var seen = PCS.placeFraming(built.pl, built.stations, built.things, { row: [1130, 1250] });
 //   return seen.far;   // { base: { box: [..], onScreen: 1, behind: false, underRow: 0 }, map: {..}, ... }: every thing seen from far, before any flight
 // note: the place's coordinates: the ground is the plane y = 0, up is negative y, z grows away from the lens and x = 0 is the middle; pl.at(x, z) is the point [x, 0, z] on the ground. The ground's middle is at z 1800 and it reaches 1.5 tiles toward the lens and away from it.
@@ -33,7 +37,7 @@
 // note: the place has no camera; add one (two-node, its point of interest down the ground) or fly one through it.
 // note: colour stays where the lamp falls: keep desaturates each art layer on its own (pl.keep(layer, share) does the same to a thing put in the place), and the vignette is a black solid with an inverted soft mask. Never put a tint or colour effect over the whole frame.
 // note: PCS.readPlace(name) reads places/<name>.json beside the pieces; PCS.placeBuild(data, o) builds its setting, its things (each slot of data.slots through piece-place-things, its art from places/<name>/, o.art[<slot id>] or o.slots[<slot id>].file) and a copy of its camera stations, with o.name, o.duration the comp's and o.things false for the setting alone; it returns { pl, things, stations }. piece-place-table is such a place.
-// note: placeFraming shows where things land on screen from each station, with no flight and no render: it frames them through a camera of its own at each station's eye and look (the camera placeFlight makes, resting there, sees the same within a pixel or two), and removes it again, also when it throws. Check a page is on screen and clear of the caption row with it before writing the flight. A box is the thing's whole layer (a cut-out's transparent margin too); a part of it hidden behind something else still counts.
+// note: placeFraming shows where things land on screen from each station, with no flight and no render: it frames them through a camera of its own at each station's eye and look (the camera placeFlight makes, resting there, sees the same within a pixel or two), and removes it again, also when it throws. Check a page is on screen and clear of the caption row with it before writing the flight. A box is what the layer shows at t (a cut-out's transparent margin too): a page part way through rising is framed to the ground line, a page with placeRows whole (its dimmed rows still show). A part hidden behind something else still counts: a thing whose foot stands behind and below another's top, seen from the station, is framed whole, so read its box and underRow with that in mind.
 // note: a slot in a place's data can carry lit, the share of its art's brightness it shows (default 1; below 1 a Tint named 'dim' holds it darker, which PCS.placeDim keys later if asked), and keep, the share of its art's own colour it keeps, the rest going toward the style's ground (a thing slot; the setting's ground and backdrop take keep in data.setting).
 // ---
 PCS.need('spot');
@@ -99,7 +103,9 @@ PCS.place = function (o) {
   if (bArt) { backdrop = comp.layers.add(bArt); keep(backdrop, dflt(bd.keep, 0.45)); }
   else { backdrop = comp.layers.addSolid(PCS.mix(S.ground, S.quiet, 0.5), 'place backdrop', 1520, 2688, 1); }
   backdrop.name = 'place backdrop'; backdrop.comment = 'place=backdrop'; backdrop.threeDLayer = true; backdrop.motionBlur = true;
-  var bs = dflt(bd.scale, 720 * k);
+  // its size: scale is the width it covers at its distance, as a percent of 1080 px, so art of any pixel size lands
+  // the same (1080-wide art at scale s is scaled s %); the stand-in card is scaled by it as its own size
+  var bs = dflt(bd.scale, 720 * k); if (bArt) { bs = 1080 * bs / bArt.width; }
   PCS.TG(backdrop).property('ADBE Anchor Point').setValue([backdrop.source.width / 2, backdrop.source.height / 2, 0]);
   PCS.TG(backdrop).property('ADBE Position').setValue([dflt(bd.x, 0), dflt(bd.y, -1500 * k), dflt(bd.z, 9500 * k)]);
   PCS.TG(backdrop).property('ADBE Scale').setValue([bs, bs, 100]);
@@ -176,11 +182,34 @@ PCS.placeBuild = function (data, o) {
     }
     slots.push(sl);
   }
+  // a position given on a lying thing, { on, px, dx, dz }, or a station's eye or look, { on, px, y }: on names a lie slot
+  var onOf = function (v) { return (v && typeof v === 'object' && !(v instanceof Array) && v.on !== undefined) ? v : null; };
+  var kinds = {}; for (var ki = 0; ki < slots.length; ki++) { kinds[slots[ki].id] = slots[ki].kind; }
+  var checkOn = function (v, where) {
+    var w = onOf(v); if (!w) { return; }
+    if (kinds[w.on] !== 'lie') { throw new Error('placeBuild: ' + where + ' is given on "' + w.on + '", which is ' + (kinds[w.on] ? 'a ' + kinds[w.on] + ' slot' : 'no slot of the place') + '; on names a lying slot (kind lie)'); }
+    if (!(w.px instanceof Array) || w.px.length !== 2) { throw new Error('placeBuild: ' + where + ' is on "' + w.on + '" with no px [x, y], a pixel of its image'); }
+  };
+  for (var ci = 0; ci < slots.length; ci++) {
+    if (slots[ci].kind === 'lie' && onOf(slots[ci].at)) { throw new Error('placeBuild: slot "' + slots[ci].id + '" lies on the ground: its at is [x, z], not on another thing'); }
+    checkOn(slots[ci].at, 'slot "' + slots[ci].id + '"');
+  }
+  var dStations = data.stations || {};
+  for (var sid in dStations) { if (dStations.hasOwnProperty(sid)) { checkOn(dStations[sid].eye, 'station "' + sid + '"\'s eye'); checkOn(dStations[sid].look, 'station "' + sid + '"\'s look'); } }
+  // the setting: the data's, with o.setting laid over it key by key (an object's fields over the data's), on copies
+  var overSet = o.setting || {};
   for (key in set) {
     if (!set.hasOwnProperty(key)) { continue; }
     if (set[key] && typeof set[key] === 'object' && !(set[key] instanceof Array)) {
-      part = {}; for (sub in set[key]) { if (set[key].hasOwnProperty(sub)) { part[sub] = set[key][sub]; } } opt[key] = part;
-    } else { opt[key] = set[key]; }
+      part = {}; for (sub in set[key]) { if (set[key].hasOwnProperty(sub)) { part[sub] = copy(set[key][sub]); } } opt[key] = part;
+    } else { opt[key] = copy(set[key]); }
+  }
+  for (key in overSet) {
+    if (!overSet.hasOwnProperty(key)) { continue; }
+    var ov2 = overSet[key];
+    if (ov2 && typeof ov2 === 'object' && !(ov2 instanceof Array) && opt[key] && typeof opt[key] === 'object' && !(opt[key] instanceof Array)) {
+      for (sub in ov2) { if (ov2.hasOwnProperty(sub)) { opt[key][sub] = copy(ov2[sub]); } }
+    } else { opt[key] = copy(ov2); }
   }
   var dir = PCS.dir + '/places/' + data.id + '/';
   var pathOf = function (s) { return s.path || (s.file ? dir + s.file : null); };
@@ -201,13 +230,23 @@ PCS.placeBuild = function (data, o) {
   for (var g = 0; g < slots.length; g++) {
     if (slots[g].kind === 'ground') { dim(pl.ground, slots[g].lit); } else if (slots[g].kind === 'backdrop') { dim(pl.backdrop, slots[g].lit); }
   }
+  // where a position given on a lying thing lands: that thing's own point(px), and dx, dz added
+  var ground = function (v) {
+    var w = onOf(v); if (!w) { return v; }
+    var g = things[w.on].point(w.px[0], w.px[1]);
+    return [g[0] + (w.dx || 0), g[1] + (w.dz || 0)];
+  };
   if (o.things !== false) {
     PCS.need('place-things');
-    for (var t = 0; t < slots.length; t++) {
-      var s = slots[t]; var made; var L;
+    // lying things first, so a thing given on one finds it; then the rest, each in the data's order
+    var order = [];
+    for (var lo = 0; lo < slots.length; lo++) { if (slots[lo].kind === 'lie') { order.push(slots[lo]); } }
+    for (var ro = 0; ro < slots.length; ro++) { if (slots[ro].kind !== 'lie') { order.push(slots[ro]); } }
+    for (var t = 0; t < order.length; t++) {
+      var s = order[t]; var made; var L;
       if (s.kind === 'ground' || s.kind === 'backdrop') { continue; }
       if (s.kind === 'lie') { made = PCS.placeLie(pl, { name: s.id, src: pathOf(s), at: s.at, width: s.width }); L = made.layer; }
-      else if (s.kind === 'prop' || s.kind === 'near' || s.kind === 'base') { made = L = PCS.placeProp(pl, { name: s.id, src: pathOf(s), at: s.at, height: s.height, foot: s.foot, top: s.top, near: s.kind === 'near' }); }
+      else if (s.kind === 'prop' || s.kind === 'near' || s.kind === 'base') { made = L = PCS.placeProp(pl, { name: s.id, src: pathOf(s), at: ground(s.at), height: s.height, foot: s.foot, top: s.top, surface: s.surface, near: s.kind === 'near' }); }
       else { throw new Error('placeBuild: slot "' + s.id + '" is of kind "' + s.kind + '", not ground, backdrop, lie, prop, near or base'); }
       L.comment += ' slot=' + s.kind;
       // a slot's art is an image; a solid in its place is the kit's stand-in card, so the place is a blockout
@@ -221,12 +260,81 @@ PCS.placeBuild = function (data, o) {
     pl.blockout = true;
     var bn = opt.name + ' (blockout)'; if (pl.comp.name !== bn) { pl.comp.name = bn; }
   }
-  return { pl: pl, things: things, stations: copy(data.stations || {}) };
+  // the stations, copied; an eye or a look given on a lying thing is that thing's point, at height y (default 0)
+  var stations = copy(dStations);
+  for (var sk in stations) {
+    if (!stations.hasOwnProperty(sk)) { continue; }
+    var parts = ['eye', 'look'];
+    for (var pp = 0; pp < 2; pp++) {
+      var w2 = onOf(stations[sk][parts[pp]]); if (!w2) { continue; }
+      if (!things[w2.on]) { throw new Error('placeBuild: station "' + sk + '"\'s ' + parts[pp] + ' is on "' + w2.on + '", which was not built (things: false)'); }
+      var g2 = things[w2.on].point(w2.px[0], w2.px[1]);
+      stations[sk][parts[pp]] = [g2[0] + (w2.dx || 0), w2.y || 0, g2[1] + (w2.dz || 0)];
+    }
+  }
+  return { pl: pl, things: things, stations: stations };
+};
+// The ground position [x, z] a pixel of a lying thing lies on: px [x, y] in its own image's pixels. The same mapping as
+// placeLie's point, for code that runs after the build (placeLine's points and placeStand's at take its result).
+PCS.placeOn = function (pl, thing, px) {
+  var L = (thing && thing.layer && thing.point) ? thing.layer : thing;
+  if (!(L instanceof AVLayer) || (' ' + (L.comment || '') + ' ').indexOf(' place=lie ') < 0) { throw new Error('placeOn: give it a lying thing (what placeLie made, or its layer)'); }
+  if (!(px instanceof Array) || px.length !== 2) { throw new Error('placeOn: px is [x, y], a pixel of "' + L.name + '"\'s image'); }
+  var sw = L.source.width; var sh = L.source.height;
+  var p0 = PCS.toWorld(L, [0, 0, 0], 0); var pu = PCS.toWorld(L, [sw, 0, 0], 0); var pv = PCS.toWorld(L, [0, sh, 0], 0);
+  var a = px[0] / sw; var b = px[1] / sh;
+  return [p0[0] + (pu[0] - p0[0]) * a + (pv[0] - p0[0]) * b, p0[2] + (pu[2] - p0[2]) * a + (pv[2] - p0[2]) * b];
+};
+// What placeFraming and placeFlight share: the things as a list, what part of a thing shows at a time, and where a
+// point lands on screen from an eye looking at a look.
+PCS.placeView = {
+  // the things, by name: an object's keys (as placeBuild returns them), or an array's layer names; placeLie's
+  // { layer, point } is taken by its layer. Each must be a layer of comp.
+  list: function (things, comp, who) {
+    var list = [];
+    var layerOf = function (v) { return (v && v.point && v.layer) ? v.layer : v; };
+    if (things instanceof Array) { for (var a = 0; a < things.length; a++) { var al = layerOf(things[a]); list.push({ name: (al && al.name) ? al.name : 'thing ' + (a + 1), layer: al }); } }
+    else if (things) { for (var tn in things) { if (things.hasOwnProperty(tn)) { list.push({ name: tn, layer: layerOf(things[tn]) }); } } }
+    for (var n = 0; n < list.length; n++) {
+      var L = list[n].layer;
+      if (!(L instanceof AVLayer) || L.containingComp.id !== comp.id) { throw new Error(who + ': "' + list[n].name + '" is not a layer of ' + comp.name); }
+    }
+    return list;
+  },
+  // the part of a layer's source it shows at t: its source rect, cut to the bounds of its 'grow' or 'rise' mask
+  // (placeGrow's) when it has one; { rect: [x0, y0, x1, y1], share } (share: of the whole source rect, 0 to 1)
+  shown: function (L, t) {
+    var r = L.sourceRectAtTime(t, false); var x0 = r.left; var y0 = r.top; var x1 = r.left + r.width; var y1 = r.top + r.height;
+    var all = Math.max(1e-6, (x1 - x0) * (y1 - y0));
+    var masks = L.property('ADBE Mask Parade'); var m = null;
+    try { m = masks.property('grow') || masks.property('rise'); } catch (e) { m = null; }
+    if (m) {
+      var vs = m.property('ADBE Mask Shape').valueAtTime(t, false).vertices;
+      var mx0 = Infinity; var my0 = Infinity; var mx1 = -Infinity; var my1 = -Infinity;
+      for (var i = 0; i < vs.length; i++) { mx0 = Math.min(mx0, vs[i][0]); my0 = Math.min(my0, vs[i][1]); mx1 = Math.max(mx1, vs[i][0]); my1 = Math.max(my1, vs[i][1]); }
+      x0 = Math.max(x0, mx0); y0 = Math.max(y0, my0); x1 = Math.min(x1, mx1); y1 = Math.min(y1, my1);
+      if (!(x1 > x0)) { x1 = x0; }
+      if (!(y1 > y0)) { y1 = y0; }   // nothing shows yet: an empty box at the row it comes from
+    }
+    return { rect: [x0, y0, x1, y1], share: Math.max(0, (x1 - x0) * (y1 - y0)) / all };
+  },
+  // where the point p [x, y, z] lands through a two-node camera at eye looking at look (no roll), zoom and a W x H
+  // frame: [x, y, depth along the view]; depth 0 or less is at or behind the lens
+  project: function (eye, look, zoom, W, H, p) {
+    var f = [look[0] - eye[0], look[1] - eye[1], look[2] - eye[2]]; var fl = Math.sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]) || 1;
+    f = [f[0] / fl, f[1] / fl, f[2] / fl];
+    var r = [f[2], 0, -f[0]]; var rl = Math.sqrt(r[0] * r[0] + r[2] * r[2]) || 1; r = [r[0] / rl, 0, r[2] / rl];   // down x view: level, to the right
+    var d = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]];                  // view x right: down the frame
+    var v = [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]];
+    var z = v[0] * f[0] + v[1] * f[1] + v[2] * f[2];
+    if (!(z > 1e-6)) { return [NaN, NaN, z]; }
+    return [W / 2 + zoom * (v[0] * r[0] + v[1] * r[1] + v[2] * r[2]) / z, H / 2 + zoom * (v[0] * d[0] + v[1] * d[1] + v[2] * d[2]) / z, z];
+  }
 };
 // Where things land on screen from each station, with no flight and no render. A camera of its own (two-node, at the
 // station's eye, its point of interest the look, the zoom placeFlight gives) goes on top of the stack for the reading, so
-// it is the one the comp looks through; one null per thing, parented to it, reads its four corners on screen (toComp)
-// and in the comp's space (toWorld). Everything it adds is removed in the end, also when it throws.
+// it is the one the comp looks through; one null per thing, parented to it, reads the four corners of what it shows at
+// t on screen (toComp) and in the comp's space (toWorld). Everything it adds is removed in the end, also when it throws.
 PCS.placeFraming = function (pl, stations, things, o) {
   o = o || {}; var comp = pl.comp; var W = comp.width; var H = comp.height; var k = W / 1080;
   var t = (o.t === undefined || o.t === null) ? 0 : o.t; var zoom = (o.zoom === undefined || o.zoom === null) ? 1400 * k : o.zoom;
@@ -239,18 +347,14 @@ PCS.placeFraming = function (pl, stations, things, o) {
     if (!st || !(st.eye instanceof Array) || !(st.look instanceof Array) || st.eye.length !== 3 || st.look.length !== 3) { throw new Error('placeFraming: station "' + id + '" has no eye and look [x, y, z]'); }
     ids.push(id);
   }
-  // the things, by name: an object's keys, or an array's layer names
-  var list = [];
-  var layerOf = function (v) { return (v && v.point && v.layer) ? v.layer : v; };   // placeLie's { layer, point }
-  if (things instanceof Array) { for (var a = 0; a < things.length; a++) { var al = layerOf(things[a]); list.push({ name: (al && al.name) ? al.name : 'thing ' + (a + 1), layer: al }); } }
-  else { for (var tn in things) { if (things.hasOwnProperty(tn)) { list.push({ name: tn, layer: layerOf(things[tn]) }); } } }
+  var list = PCS.placeView.list(things, comp, 'placeFraming');
   var made = []; var out = {};
   try {
     var readers = [];
     for (var n = 0; n < list.length; n++) {
       var L = list[n].layer;
-      if (!(L instanceof AVLayer) || L.containingComp.id !== comp.id) { throw new Error('placeFraming: "' + list[n].name + '" is not a layer of ' + comp.name); }
-      var r = L.sourceRectAtTime(t, false);
+      // what it shows at t: a grow or rise in progress shows only its shown rows
+      var sh = PCS.placeView.shown(L, t); var r = { left: sh.rect[0], top: sh.rect[1], width: sh.rect[2] - sh.rect[0], height: sh.rect[3] - sh.rect[1] };
       var corners = [[r.left, r.top], [r.left + r.width, r.top], [r.left + r.width, r.top + r.height], [r.left, r.top + r.height]];
       var N = comp.layers.addNull(); made.push(N); N.threeDLayer = true; N.parent = L; PCS.zero(N);
       // parenting by script keeps the null where it was by scaling it against its parent's scale: undo that, so the
@@ -261,7 +365,7 @@ PCS.placeFraming = function (pl, stations, things, o) {
         var P2 = fx.addProperty('ADBE Point Control'); P2.property(1).expression = 'var p = toComp([' + corners[q][0] + ', ' + corners[q][1] + ', 0]); [p[0], p[1]];';
         var P3 = fx.addProperty('ADBE Point3D Control'); P3.property(1).expression = 'toWorld([' + corners[q][0] + ', ' + corners[q][1] + ', 0])';
       }
-      readers.push({ name: list[n].name, fx: N.property('ADBE Effect Parade') });
+      readers.push({ name: list[n].name, fx: N.property('ADBE Effect Parade'), shown: sh.share });
     }
     var cam = comp.layers.addCamera('P framing camera', [W / 2, H / 2]); made.push(cam);
     cam.autoOrient = AutoOrientType.CAMERA_OR_POINT_OF_INTEREST; cam.inPoint = 0; cam.outPoint = comp.duration;
@@ -283,7 +387,7 @@ PCS.placeFraming = function (pl, stations, things, o) {
         }
         var area = Math.max(1e-6, (x1 - x0) * (y1 - y0));
         var ix = Math.max(0, Math.min(x1, W) - Math.max(x0, 0)); var iy = Math.max(0, Math.min(y1, H) - Math.max(y0, 0));
-        var entry = { box: [Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1)], onScreen: behind ? 0 : r2(Math.min(1, ix * iy / area)), behind: behind };
+        var entry = { box: [Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1)], onScreen: behind || !(readers[m].shown > 0) ? 0 : r2(Math.min(1, ix * iy / area)), behind: behind, shown: r2(readers[m].shown) };
         if (row) {
           var bx = Math.max(0, Math.min(x1, W) - Math.max(x0, 0)) / W; var by = Math.max(0, Math.min(y1, row[1]) - Math.max(y0, row[0])) / (row[1] - row[0]);
           entry.underRow = behind ? 0 : r2(bx * by);

@@ -13,7 +13,9 @@
 // Then, in three blockout places it reads and removes (named '<comp> fast', '<comp> eased' and '<comp> whip'): two legs
 // of 0.63 s in the example place's scale that warn as too fast, a one-frame hop between close stations that does not;
 // the same legs flown at the times the warnings suggest, under the limit; and the same legs marked fast: true, which do
-// not warn and key the eye, the look and the hops the same.
+// not warn and key the eye, the look and the hops the same. And in three more ('<comp> pass', 'calm' and 'whipped'):
+// a leg of 40 frames low past two cut-outs that warns as passing close to one, the same leg at the time the warning
+// suggests, which does not, and the same leg marked fast: true, which does not warn and keys the eye the same.
 // Its still is the frames at PCS_PROOF(...).frames, side by side. It throws when an assertion fails.
 function PCS_PROOF(styleName) {
   var id = styleName || PCS.STYLE_DEFAULT;
@@ -43,10 +45,10 @@ function PCS_PROOF(styleName) {
   var pageSrc = sheet('notes.md', notes, 760, 520, S.surface);
   var page = PCS.placeStand(pl, { name: 'page', src: pageSrc, at: [-60, 1500], width: 760, lean: 6, lineHeight: 44 });
   var cardSrc = sheet('card', null, 600, 380, S.quiet);
-  PCS.placeLie(pl, { name: 'card', src: cardSrc, at: [300, 820], width: 520 });
+  var card = PCS.placeLie(pl, { name: 'card', src: cardSrc, at: [300, 820], width: 520 });
   var shown = PCS.warnings.length;
-  PCS.placeProp(pl, { name: 'prop', src: '/no/such/file.png', at: [-600, 1350], height: 420 });
-  PCS.placeProp(pl, { name: 'far prop', src: '/no/such/file.png', at: [700, 4000], height: 1500 });
+  var prop = PCS.placeProp(pl, { name: 'prop', src: '/no/such/file.png', at: [-600, 1350], height: 420 });
+  var farProp = PCS.placeProp(pl, { name: 'far prop', src: '/no/such/file.png', at: [700, 4000], height: 1500 });
   PCS.warnings = PCS.warnings.slice(0, shown);   // the props' missing art is the place-things proof's business
 
   var stations = {
@@ -74,7 +76,7 @@ function PCS_PROOF(styleName) {
     { to: 'c', arrive: 3.4, travel: 0.6 }
   ];
   var hop = { t: 1.6, dur: 0.5, by: [0, -200, 0] };
-  var fl = PCS.placeFlight(pl, { stations: stations, legs: legs, hops: [hop] });
+  var fl = PCS.placeFlight(pl, { stations: stations, legs: legs, hops: [hop], things: { page: page, card: card, prop: prop, 'far prop': farProp } });
   var cam = fl.camera;
   if (cam.name !== 'P camera' || !(cam instanceof CameraLayer)) { fail('no camera named "P camera"'); }
   var want = {
@@ -160,8 +162,12 @@ function PCS_PROOF(styleName) {
   var rig = [cam, fl.rigA, fl.rigB, fl.look, fl.focus];
   for (var g = 0; g < rig.length; g++) { if (rig[g].index > pl.vignette.index) { fail('"' + rig[g].name + '" sits under the vignette, between the lights and the things'); } }
   if (!c.motionBlur) { fail('the comp\'s motion blur is off'); }
-  // no leg of this flight is too fast to read: each picture is under 0.3 and nothing warned
-  for (var pg = 0; pg < fl.legs.length; pg++) { if (!(fl.legs[pg].picture <= 0.3)) { fail('the leg ' + fl.legs[pg].from + ' to ' + fl.legs[pg].to + ' moves ' + fl.legs[pg].picture + ' of the frame in one frame'); } }
+  // no leg of this flight is too fast to read, nor streaks a thing it passes: each picture is under 0.3, each crossing
+  // (the thing it passes fastest, named) at most 0.07, and nothing warned
+  for (var pg = 0; pg < fl.legs.length; pg++) {
+    if (!(fl.legs[pg].picture <= 0.3)) { fail('the leg ' + fl.legs[pg].from + ' to ' + fl.legs[pg].to + ' moves ' + fl.legs[pg].picture + ' of the frame in one frame'); }
+    if (!(fl.legs[pg].crossing <= 0.07) || typeof fl.legs[pg].thing !== 'string') { fail('the leg ' + fl.legs[pg].from + ' to ' + fl.legs[pg].to + ' passes "' + fl.legs[pg].thing + '" at ' + fl.legs[pg].crossing); }
+  }
   for (var wn = 0; wn < PCS.warnings.length; wn++) { if (PCS.warnings[wn].indexOf('placeFlight:') === 0) { fail('the proof\'s own flight warned: ' + PCS.warnings[wn]); } }
 
   // ---- a leg too fast to read: two legs of 0.63 s in the example place's scale warn, a short hop does not, and fast:
@@ -203,5 +209,31 @@ function PCS_PROOF(styleName) {
   var whip = flown('whip', true, f19, f19);
   if (whip.said.length) { fail('fast: true still warned: ' + whip.said.join(' | ')); }
   if (whip.keys !== slow.keys) { fail('the warning changed the keys: ' + slow.keys + ' against ' + whip.keys); }
+
+  // ---- a leg that passes close to a thing: a leg of 40 frames in the example place's scale flies low past two cut-outs
+  // 400 and 380 high (a cold build's theatre and grandstand) and warns, naming one; flown at the time the warning names it
+  // does not; fast: true silences it without changing a key (in blockout places of their own, read and removed) ----
+  var passing = function (label, travel, fast) {
+    var xp = PCS.place({ name: name + ' ' + label, duration: travel + 1, replace: true });
+    var th = PCS.placeProp(xp, { name: 'theatre', src: '/no/such/theatre.png', at: [133, 4076], height: 400 });
+    var gs = PCS.placeProp(xp, { name: 'grandstand', src: '/no/such/grandstand.png', at: [-276, 4706], height: 380 });
+    PCS.warnings = PCS.warnings.slice(0, shownW);
+    var before = xp.comp.numLayers;
+    var xf = PCS.placeFlight(xp, { stations: { high: { eye: [-60, -1350, 1250], look: [-60, 380, 3550] }, plinth: { eye: [-60, -760, 3950], look: [100, -560, 5150] } },
+      legs: [{ to: 'high', arrive: 0, travel: 0 }, { to: 'plinth', arrive: travel, travel: travel, fast: fast, via: { eye: [0, -1500, 3100], look: [50, -300, 4900] } }], things: { theatre: th, grandstand: gs } });
+    var keys = []; var pa = PCS.TG(xf.rigA).property('ADBE Position');
+    for (var kk = 1; kk <= pa.numKeys; kk++) { keys.push(pa.keyTime(kk).toFixed(4) + ':' + pa.keyValue(kk).join(',')); }
+    var out = { leg: xf.legs[0], said: PCS.warnings.slice(shownW), keys: keys.join(' '), layers: xp.comp.numLayers - before };
+    PCS.warnings = PCS.warnings.slice(0, shownW); PCS.removeComp(xp.comp);
+    return out;
+  };
+  var close = passing('pass', 40 / 30, false);
+  if (close.said.length !== 1 || close.said[0].indexOf('the leg high to plinth passes close to "theatre"') < 0 || !(close.leg.crossing > 0.07) || close.leg.thing !== 'theatre') { fail('a leg of 40 frames low past the theatre gave ' + close.said.length + ' warnings (crossing ' + close.leg.crossing + ' of ' + close.leg.thing + '): ' + close.said.join(' | ')); }
+  if (close.layers !== 5) { fail('the crossing measure left ' + (close.layers - 5) + ' layers behind'); }
+  var tc = parseFloat(/about ([\d.]+) s/.exec(close.said[0])[1]);
+  var calm = passing('calm', tc, false);
+  if (calm.said.length || !(calm.leg.crossing <= 0.07)) { fail('flown at the suggested ' + tc + ' s the leg passes the theatre at ' + calm.leg.crossing + ' (' + calm.said.join(' | ') + ')'); }
+  var whipped = passing('whipped', 40 / 30, true);
+  if (whipped.said.length || whipped.keys !== close.keys) { fail('fast: true on the close leg still warned or changed a key: ' + whipped.said.join(' | ')); }
   return { comp: c.name, id: c.id, frames: [0.2, 1.3, 2.6], across: true, warnings: PCS.warnings };
 }

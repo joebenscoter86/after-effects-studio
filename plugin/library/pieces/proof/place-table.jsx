@@ -2,7 +2,7 @@
 // standing on the plinth's top at the far end, an accent line laid along the map's path from the first landmark to the
 // plinth, and a camera flown through four of its stations: the low opening view (the near things soft at the lens's
 // edge), the first landmark, the page on the plinth (read there) and the wide view from high on the right.
-// Four frames side by side: open, landmark-1, far, wide.
+// Four frames side by side: open, landmark-1, far, wide (at the times PCS_PROOF(...).frames gives).
 // Run in one eval.run (rollback: false):
 //   $.evalFile(File('<library>/pieces/pcs-core.jsx')); $.evalFile(File('<library>/pieces/proof/place-table.jsx'));
 //   return PCS_PROOF('house');
@@ -38,11 +38,17 @@ function PCS_PROOF(styleName, fault) {
   PCS.removeComp(thin.pl.comp); PCS.warnings = [];
   // dressed with other art: slots lays fields over a copy of the data; art alone on a cut-out warns that its foot is the shipped art's
   var data = PCS.readPlace('table'); var lib = PCS.dir + '/places/table/';
+  // a station given on the map: its eye and look at a pixel of the map's image, at a height (read back resolved)
+  data.stations.probe = { eye: { on: 'map', px: [414, 1575], y: -600, dz: -1300 }, look: { on: 'map', px: [414, 1575], y: -150 } };
   var badSlot = null; try { PCS.placeBuild(data, { name: name + ' probe', duration: 1, replace: true, slots: { tower: { height: 10 } } }); } catch (eSlot) { badSlot = String(eSlot.message || eSlot); }
   if (!badSlot || badSlot.indexOf('"tower"') < 0 || PCS.findItem(name + ' probe')) { fail('slots naming no slot of the place did not throw before building: ' + badSlot); }
+  var badOn = null; try { PCS.placeBuild(data, { name: name + ' probe', duration: 1, replace: true, slots: { 'landmark-3': { at: { on: 'base', px: [10, 10] } } } }); } catch (eOn) { badOn = String(eOn.message || eOn); }
+  if (!badOn || badOn.indexOf('"base"') < 0 || PCS.findItem(name + ' probe')) { fail('a slot given on a thing that does not lie did not throw before building: ' + badOn); }
   var dressed = PCS.placeBuild(data, { name: name + ' probe', duration: 1, replace: true,
     art: { 'landmark-2': lib + 'landmark-3.png' },
-    slots: { 'landmark-1': { file: lib + 'landmark-4.png', foot: 639, top: 40, height: 300, at: [0, 2650] }, 'near-left': { lit: 0.3 } } });
+    slots: { 'landmark-1': { file: lib + 'landmark-4.png', foot: 639, top: 40, height: 300, at: [0, 2650] }, 'near-left': { lit: 0.3 },
+      'landmark-3': { at: { on: 'map', px: [288, 692] } }, 'landmark-4': { at: { on: 'map', px: [746, 313], dx: -30, dz: 40 } }, backdrop: { file: lib + 'map.jpg' } },
+    setting: { backdrop: { z: 7200 } } });
   var footWarn = []; for (var fw = 0; fw < PCS.warnings.length; fw++) { if (PCS.warnings[fw].indexOf('no foot in slots') >= 0) { footWarn.push(PCS.warnings[fw]); } }
   if (footWarn.length !== 1 || footWarn[0].indexOf('"landmark-2"') < 0) { fail('art on a cut-out with no foot gave ' + footWarn.length + ' foot warnings: ' + footWarn.join(' | ')); }
   var d1 = dressed.things['landmark-1'];
@@ -51,11 +57,27 @@ function PCS_PROOF(styleName, fault) {
   if (Math.abs(d1f[0]) > 1 || Math.abs(d1f[2] - 2650) > 1 || Math.abs(d1f[1]) > 0.5) { fail('slots at did not move landmark-1: its foot is at ' + d1f.join(', ')); }
   if (Math.abs(d1t[1] + 300) > 2) { fail('slots top and height: landmark-1\'s top row is ' + (-d1t[1]) + ' above the ground, not 300'); }
   if (dimOf(dressed.things['near-left']) !== 70) { fail('slots lit 0.3 dims near-left by ' + dimOf(dressed.things['near-left']) + ', not 70'); }
+  // positions on the map: a pixel's ground point known from the data (the map lies width wide, its bottom edge at its at)
+  var ms = data.slots[2]; var mapL = dressed.things.map.layer; var iw = mapL.source.width; var ih = mapL.source.height;
+  var known = function (u, v) { return [ms.at[0] + (u - iw / 2) * ms.width / iw, ms.at[1] + (ih - v) * ms.width / iw]; };
+  var k3 = known(288, 692); var f3 = PCS.toWorld(dressed.things['landmark-3'], null, 0);
+  if (Math.abs(f3[0] - k3[0]) > 1 || Math.abs(f3[2] - k3[1]) > 1 || Math.abs(f3[1]) > 0.5) { fail('landmark-3 given on the map at (288, 692) stands at [' + f3[0] + ', ' + f3[2] + '], not at [' + k3.join(', ') + ']'); }
+  var k4 = known(746, 313); var f4 = PCS.toWorld(dressed.things['landmark-4'], null, 0);
+  if (Math.abs(f4[0] - (k4[0] - 30)) > 1 || Math.abs(f4[2] - (k4[1] + 40)) > 1) { fail('landmark-4 given on the map with dx -30, dz 40 stands at [' + f4[0] + ', ' + f4[2] + '], not at [' + (k4[0] - 30) + ', ' + (k4[1] + 40) + ']'); }
+  var po = PCS.placeOn(dressed.pl, dressed.things.map, [288, 692]);
+  if (Math.abs(po[0] - k3[0]) > 1 || Math.abs(po[1] - k3[1]) > 1) { fail('placeOn gives [' + po.join(', ') + '] for the map\'s (288, 692), not [' + k3.join(', ') + ']'); }
+  var kp = known(414, 1575); var sp = dressed.stations.probe;
+  if (Math.abs(sp.eye[0] - kp[0]) > 1 || sp.eye[1] !== -600 || Math.abs(sp.eye[2] - (kp[1] - 1300)) > 1 || Math.abs(sp.look[0] - kp[0]) > 1 || sp.look[1] !== -150 || Math.abs(sp.look[2] - kp[1]) > 1) { fail('a station given on the map resolved to eye ' + sp.eye.join(', ') + ', look ' + sp.look.join(', ')); }
+  // the backdrop: art 1140 wide covers what the data's 1080-wide art covers (1050 % of 1080), at the z o.setting gives
+  var bdL = dressed.pl.backdrop; var bmid = bdL.source.height / 2;
+  var bl = PCS.toWorld(bdL, [0, bmid, 0], 0); var br = PCS.toWorld(bdL, [bdL.source.width, bmid, 0], 0);
+  if (bdL.source.width !== 1140 || Math.abs(br[0] - bl[0] - 11340) > 1 || Math.abs(bl[2] - 7200) > 0.5 || Math.abs((bl[0] + br[0]) / 2 + 1730) > 1) { fail('a backdrop ' + bdL.source.width + ' wide covers ' + (br[0] - bl[0]) + ' at z ' + bl[2] + ', its middle at x ' + (bl[0] + br[0]) / 2 + ', not 11340 at z 7200, x -1730'); }
   var s1 = data.slots[3];
   if (s1.id !== 'landmark-1' || s1.file !== 'landmark-1.png' || s1.height !== 430 || s1.at[0] !== -230 || s1.top !== undefined || data.slots[8].id !== 'near-left' || data.slots[8].lit !== 0.6) { fail('placeBuild changed the data object it was given'); }
+  if (data.slots[5].at[0] !== -416 || data.setting.backdrop.z !== 7000 || data.setting.backdrop.scale !== 1050 || data.stations.probe.eye.on !== 'map') { fail('placeBuild changed the data\'s positions, setting or stations'); }
   PCS.removeComp(dressed.pl.comp); PCS.warnings = [];
 
-  var t = PCS.placeTable({ name: name, duration: 6, replace: true });
+  var t = PCS.placeTable({ name: name, duration: 8, replace: true });
   var pl = t.pl; var c = pl.comp;
   if (pl.blockout !== false) { fail('the shipped art is there, but the place is a blockout'); }
   if (PCS.warnings.length) { fail('the shipped art gave warnings: ' + PCS.warnings.join(' | ')); }
@@ -78,7 +100,7 @@ function PCS_PROOF(styleName, fault) {
   if (dimOf(t.things['near-left']) !== 40 || dimOf(t.things['landmark-1']) !== 0) { fail('lit: the near cards are dimmed ' + dimOf(t.things['near-left']) + ', the observatory ' + dimOf(t.things['landmark-1'])); }
 
   // the page: a small comp of native text, standing on the plinth's top, a little behind its face
-  var pc = app.project.items.addComp(c.name + ' notes.md', 760, 520, 1, 6, 30); pc.bgColor = S.surface;
+  var pc = app.project.items.addComp(c.name + ' notes.md', 760, 520, 1, c.duration, 30); pc.bgColor = S.surface;
   var bg = pc.layers.addSolid(S.surface, 'notes paper', 760, 520, 1); bg.name = 'paper';
   var head = pc.layers.addText('notes.md'); PCS.setText(head, { size: 58, color: S.type, anchor: 'left' });
   var hd = head.property('ADBE Text Properties').property('ADBE Text Document'); var hv = hd.value; hv.justification = ParagraphJustification.LEFT_JUSTIFY; hd.setValue(hv);
@@ -142,13 +164,19 @@ function PCS_PROOF(styleName, fault) {
   var legs = [
     { to: 'open', arrive: 0, travel: 0 },
     { to: 'landmark-1', arrive: 1.7, travel: 1.3 },
-    { to: 'far', arrive: 3.4, travel: 1.4 },
-    { to: 'wide', arrive: 5.2, travel: 1.2 }
+    { to: 'far', arrive: 4.6, travel: 2.6 },
+    { to: 'wide', arrive: 7.2, travel: 2.0 }
   ];
-  var fl = PCS.placeFlight(pl, { stations: stations, legs: legs, hops: [{ t: 2.1, dur: 1.2, by: [0, -260, 0] }] });
-  // no leg of the example's flight is too fast to read (the small fault pulls far back, so its legs may warn)
+  var flown = {}; for (var tk in t.things) { if (t.things.hasOwnProperty(tk)) { flown[tk] = t.things[tk]; } } flown.page = page;
+  var fl = PCS.placeFlight(pl, { stations: stations, legs: legs, hops: [{ t: 2.1, dur: 2.4, by: [0, -260, 0] }], things: flown });
+  // no leg of the example's flight is too fast to read, nor streaks a thing it passes (the small fault pulls far back, so
+  // its legs may warn). The legs to far and to wide were 1.4 and 1.2 s until the crossing measure: they streaked the clock
+  // tower (0.085 and 0.071) and render so; at 2.6 and 2.0 s they do not, and the rests (and the still) are the same
   if (!fault) {
-    for (var pg = 0; pg < fl.legs.length; pg++) { if (!(fl.legs[pg].picture <= 0.3)) { fail('the leg ' + fl.legs[pg].from + ' to ' + fl.legs[pg].to + ' moves ' + fl.legs[pg].picture + ' of the frame in one frame'); } }
+    for (var pg = 0; pg < fl.legs.length; pg++) {
+      if (!(fl.legs[pg].picture <= 0.3)) { fail('the leg ' + fl.legs[pg].from + ' to ' + fl.legs[pg].to + ' moves ' + fl.legs[pg].picture + ' of the frame in one frame'); }
+      if (!(fl.legs[pg].crossing <= 0.07) || !fl.legs[pg].thing) { fail('the leg ' + fl.legs[pg].from + ' to ' + fl.legs[pg].to + ' passes "' + fl.legs[pg].thing + '" at ' + fl.legs[pg].crossing); }
+    }
     for (var wn = 0; wn < PCS.warnings.length; wn++) { if (PCS.warnings[wn].indexOf('placeFlight:') === 0) { fail('the flight warned: ' + PCS.warnings[wn]); } }
   }
   var mk = fl.camera.property('ADBE Marker'); var said = false;
@@ -166,7 +194,7 @@ function PCS_PROOF(styleName, fault) {
     if (!(fdv > 200 * c.width / 1080)) { fail('at ' + (ff * c.frameDuration).toFixed(3) + ' s the focus distance is ' + fdv + ': the focus is behind or at the lens'); }
   }
   // at far, the page's lines are on screen and (unless asked otherwise) clear of the caption row
-  var restFar = 3.7; var lt = PCS.onScreen(page, [380, 170, 0], restFar); var lb = PCS.onScreen(page, [380, 170 + 6 * 44, 0], restFar);
+  var restFar = legs[2].arrive + 0.3; var lt = PCS.onScreen(page, [380, 170, 0], restFar); var lb = PCS.onScreen(page, [380, 170 + 6 * 44, 0], restFar);
   if (lt[1] < 0 || lb[1] > c.height || lt[0] < 0 || lt[0] > c.width) { fail('at far the page\'s lines are off screen (' + lt.join(', ') + ' to ' + lb.join(', ') + ')'); }
   var row = Math.round(c.height * 0.62);
   if (!fault && lb[1] > row - 60) { fail('at far the page\'s last line is at y ' + lb[1] + ', into the caption row at ' + row); }
@@ -186,6 +214,22 @@ function PCS_PROOF(styleName, fault) {
     var tn = adj.property('ADBE Effect Parade').addProperty('ADBE Tint');
     tn.property(1).setValue([0.16, 0.10, 0.04]); tn.property(2).setValue([1, 0.86, 0.62]); tn.property(3).setValue(70);
   }
+  // a page stood on the plinth: its foot on screen at the plinth's surface row (its slot's surface) as seen from far,
+  // with no contact shadow; read, then removed (the still is the place as built above)
+  var surf = PCS.num(base, 'surface', -1); var tf = legs[2].arrive; var nBefore = c.numLayers;
+  if (surf !== 80) { fail('the plinth\'s comment says surface ' + surf + ' (' + base.comment + '), not its slot\'s 80'); }
+  var onBase = PCS.placeStand(pl, { name: 'page on base', src: pc, on: base, width: 300, lineHeight: 44 });
+  var pfoot = PCS.onScreen(onBase, [pc.width / 2, pc.height, 0], tf); var bsurf = PCS.onScreen(base, [base.source.width / 2, surf, 0], tf);
+  var wfoot = PCS.toWorld(onBase, [pc.width / 2, pc.height, 0], 0); var wsurf = PCS.toWorld(base, [base.source.width / 2, surf, 0], 0);
+  if (Math.abs(pfoot[0] - bsurf[0]) > 2 || Math.abs(pfoot[1] - bsurf[1]) > 2) { fail('a page stood on the plinth has its foot on screen at ' + pfoot.join(', ') + ' from far, not at its surface row ' + bsurf.join(', ')); }
+  if (Math.abs(wsurf[2] - wfoot[2] - 4) > 0.01) { fail('a page stood on the plinth is ' + (wsurf[2] - wfoot[2]) + ' in front of its face, not 4'); }
+  if (c.numLayers !== nBefore + 2 || c.layer('page on base rim').parent.index !== onBase.index) { fail('standing a page on the plinth made ' + (c.numLayers - nBefore) + ' layers, not the page and its rim (no contact shadow)'); }
+  var behindBase = PCS.placeStand(pl, { name: 'page behind base', src: pc, on: base, width: 300, behind: true, rim: 0 });
+  var wb = PCS.toWorld(behindBase, [pc.width / 2, pc.height, 0], 0);
+  if (Math.abs(wb[2] - wsurf[2] - 4) > 0.01 || Math.abs(wb[1] - wsurf[1]) > 0.01) { fail('behind: true stands it at ' + wb.join(', ') + ', not 4 behind the plinth\'s surface ' + wsurf.join(', ')); }
+  var noSurf = null; try { PCS.placeStand(pl, { name: 'page on map', src: pc, on: t.things['landmark-1'] }); } catch (eS) { noSurf = String(eS.message || eS); }
+  if (!noSurf || noSurf.indexOf('landmark-1') < 0 || c.numLayers !== nBefore + 3) { fail('standing a page on a thing with no surface did not throw before making anything: ' + noSurf); }
+  for (var rb = c.numLayers; rb >= 1; rb--) { var RB = c.layer(rb); if (RB.name.indexOf('page on base') === 0 || RB.name === 'page behind base') { RB.remove(); } }
   // the line lies on the table and stays the accent colour
   var lc = line.layer.property('ADBE Root Vectors Group').property('line').property('ADBE Vectors Group').property('ADBE Vector Graphic - Stroke').property('ADBE Vector Stroke Color').value;
   if (Math.abs(lc[0] - S.accent[0]) > 0.002 || Math.abs(lc[1] - S.accent[1]) > 0.002 || Math.abs(lc[2] - S.accent[2]) > 0.002) { fail('the line is not the accent colour'); }
@@ -194,5 +238,5 @@ function PCS_PROOF(styleName, fault) {
     var RL = c.layer(r); if (RL.index === pl.vignette.index || !(RL instanceof AVLayer) || RL.nullLayer || RL.adjustmentLayer || RL.name === 'caption') { continue; }
     if (RL.index < pl.ambient.index) { fail('"' + RL.name + '" sits above the lights'); }
   }
-  return { comp: c.name, id: c.id, frames: [0.3, 2.0, 3.6, 5.4], across: true, warnings: PCS.warnings };
+  return { comp: c.name, id: c.id, frames: [0.3, 2.0, 4.8, 7.4], across: true, warnings: PCS.warnings };
 }

@@ -755,14 +755,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "8ee698cd11d70eeaccc797109865d90781ff16cfe9b67718f291f62f177997cf"
+      "sha256": "c4e93804f0a73e94092952d32131c63fdfd87252670ec58495dcd1af13cb84da"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "617c4522aaf000877940a4d7e086dc760c30c6e7d036d85ea923f97a5c477a31"
+      "sha256": "b8d90cfa217de6cea82e66f35b8067658a1952bdf36bcd5926c77bc9be251970"
     },
     {
       "id": "arsenal-jobs",
@@ -846,7 +846,7 @@
       "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
       "path": "pieces/calls.json",
       "kind": "catalog",
-      "sha256": "3177d393fc3dee3bb8812c9e90b849566df3c960a5a2606ef2fceebdd9c7867b"
+      "sha256": "8f57052141dc8541a306dc0ead6dc78aaaf74c8e1489c7242a7e81ee7e0c422f"
     },
     {
       "id": "pieces-style-dark-keynote",
@@ -1021,49 +1021,49 @@
       "title": "Piece: A camera that flies from one thing to the next in a place",
       "path": "pieces/place-flight.jsx",
       "kind": "code",
-      "sha256": "4d278b2f5a8c7d07ac2a21e98041860915a276f5e3f3829e562a6f7c8f2ba325"
+      "sha256": "024ecb6885bdf640c13568cb0acc4bf6c4406f859279a52e08c17355fa35654b"
     },
     {
       "id": "piece-place-flight-proof",
       "title": "Proof scene for the A camera that flies from one thing to the next in a place piece",
       "path": "pieces/proof/place-flight.jsx",
       "kind": "code",
-      "sha256": "56a0d4f5b487aead3bee2b9be4ac9e1b222b80bd3aab0437bbf028c378380e2f"
+      "sha256": "db346e3781df5d591168045e7239a3a77f2339b178bc5cccc3a41cf3a8bc8b89"
     },
     {
       "id": "piece-place-states",
       "title": "Piece: What things in a place do over time",
       "path": "pieces/place-states.jsx",
       "kind": "code",
-      "sha256": "4a1b13df47d3d110b7a98a706aad98cf887d75388682e9f409024c614a9ed3ea"
+      "sha256": "92162ea672c22906cdbc4fac00bfbf7ac58f8aa5beddef44d4355fce61965d71"
     },
     {
       "id": "piece-place-states-proof",
       "title": "Proof scene for the What things in a place do over time piece",
       "path": "pieces/proof/place-states.jsx",
       "kind": "code",
-      "sha256": "7f47593671d45531427efba95bcadc5a3748abf94f881c9c77457b3795f6a01c"
+      "sha256": "702463a1e9feefedddebd62b743ef785bb66d39bdc076077c2143e8d29ff0d18"
     },
     {
       "id": "piece-place-table",
       "title": "Piece: A work table at night, seen low as a landscape",
       "path": "pieces/place-table.jsx",
       "kind": "code",
-      "sha256": "5186c3650d5c2efc79b8a7e27d230eb9e93006f0d02880340d7df5abc0f6e32c"
+      "sha256": "18ecaddde24517cb363d028fcfaee7f2852c3eb55270c1ee7581aacdf1303130"
     },
     {
       "id": "piece-place-table-proof",
       "title": "Proof scene for the A work table at night, seen low as a landscape piece",
       "path": "pieces/proof/place-table.jsx",
       "kind": "code",
-      "sha256": "09007d819e529b651b3649f5a5cb701bba1df5539fd57da2d5c5b9fdbceb55e4"
+      "sha256": "79a4cd21c53ee6d15c7efae1e9b547fac32535d08816a5ba07f833ec883fe2ee"
     },
     {
       "id": "piece-place-things",
       "title": "Piece: Things that stand and lie in a place",
       "path": "pieces/place-things.jsx",
       "kind": "code",
-      "sha256": "9e3dacba697916e089498791f5febd90ef46cb78fbc58e63cc5d690e12506314"
+      "sha256": "c644b14f13b6251fa4fd42cb0e320eaa67fa06d3eac29d7850fe12b10ce6c158"
     },
     {
       "id": "piece-place-things-proof",
@@ -1077,7 +1077,7 @@
       "title": "Piece: A lit place a passage happens in",
       "path": "pieces/place.jsx",
       "kind": "code",
-      "sha256": "1acb8f4a0f568ef16363e2ba89217d91f8c3bf99135bc397ad12f818cfeb8d21"
+      "sha256": "a4e2f6a300ab04e80d2122bf33ac3f5a9f0b61e0927680ee0c4e58eb0fd304ff"
     },
     {
       "id": "piece-place-proof",

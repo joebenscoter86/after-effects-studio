@@ -9,7 +9,8 @@
 // so a rerun replaces the set); touches nothing else.
 // Then, in a second blockout place it reads from the render and removes (named '<comp> again'): a page lit for two
 // windows (dim, lit, dim, lit, dim), a page shown, gone and shown again, a bar grown in two stretches and a page rising
-// out of the ground, each a later call adding to what is there. And in a third (named '<comp> rows'), one band of rows
+// out of the ground, each a later call adding to what is there; that page and a bar framed mid-way (placeFraming at t), a
+// page held dim for the whole comp and lit later, and a page, a show and a bar whose times say when the change lands. And in a third (named '<comp> rows'), one band of rows
 // lit on a standing page, moved by a later call and brought back; on a page that moves and grows; and on a lying page, either way round.
 // Its still is the frames at PCS_PROOF(...).frames, side by side. It throws when an assertion fails.
 function PCS_PROOF(styleName) {
@@ -198,6 +199,42 @@ function PCS_PROOF(styleName) {
   var rimR = P_rim(R);
   if (!rimR || Math.abs(rimR.property('ADBE Root Vectors Group').property('rim').property('ADBE Vectors Group').property('ADBE Vector Shape - Rect').property('ADBE Vector Rect Size').valueAtTime(half, false)[1] - rh / 2) > 1) { fail('halfway through rising the rim is not the shown part'); }
   if (!threw(function () { PCS.placeGrow(R, { t: 2, rows: [0, 100] }); })) { fail('growing a layer that rises did not throw'); }
+
+  // placeFraming reads what shows at t: halfway through rising, the page's box ends at the ground line (not below it) and
+  // shows about half of it; risen, the whole box. A bar part grown shows that share (100 rows at 0.2 s, 300 at 0.8 s)
+  var view = { cam: { eye: [0, -1050, -900], look: [0, -80, 1400] } };
+  var fHalf = PCS.placeFraming(xp, view, { rise: R, bar: C }, { t: half }).cam; var fEnd = PCS.placeFraming(xp, view, { rise: R }, { t: rt + rd + 0.1 }).cam.rise;
+  if (Math.abs(fHalf.rise.box[3] - fEnd.box[3]) > 2 || !(fHalf.rise.box[1] > fEnd.box[1] + 20)) { fail('halfway through rising the page frames as ' + fHalf.rise.box.join(', ') + ', risen as ' + fEnd.box.join(', ') + ': not ending at the ground line'); }
+  if (Math.abs(fHalf.rise.shown - 0.5) > 0.02 || fEnd.shown !== 1) { fail('rising, the page shows ' + fHalf.rise.shown + ' halfway and ' + fEnd.shown + ' risen, not 0.5 and 1'); }
+  if (Math.abs(fHalf.bar.shown - 300 / ch) > 0.01) { fail('grown to 300 rows by ' + half + ' s the bar shows ' + fHalf.bar.shown + ' of itself, not ' + (300 / ch)); }
+  var fEarly = PCS.placeFraming(xp, view, { bar: C }, { t: 0.2 }).cam.bar;
+  if (Math.abs(fEarly.shown - 100 / ch) > 0.01) { fail('at 0.2 s the bar shows ' + fEarly.shown + ' of itself, not ' + (100 / ch)); }
+
+  // placeDim lit: false holds a thing dim for the whole comp; a later call lights it from there; one after keys throws
+  var E = PCS.placeStand(xp, { name: 'dim page', src: card('dim', 300, 200), at: [-200, 2600], width: 300, rim: 0, shadow: 0 });
+  PCS.placeDim(E, { lit: false });
+  var eAmt = E.property('ADBE Effect Parade').property('dim').property(3);
+  if (eAmt.numKeys !== 0 || Math.abs(eAmt.valueAtTime(0, false) - 65) > 0.01 || Math.abs(eAmt.valueAtTime(3.9, false) - 65) > 0.01) { fail('lit: false keyed ' + eAmt.numKeys + ' keys and dims ' + eAmt.valueAtTime(0, false) + ' at 0 s, not 65 for the whole comp'); }
+  var eDim = luma(E, 1.0);
+  PCS.placeDim(E, { lit: [[2.0, 2.6]] });
+  if (Math.abs(eAmt.valueAtTime(1.9, false) - 65) > 0.01 || Math.abs(eAmt.valueAtTime(2.3, false)) > 0.01 || Math.abs(eAmt.valueAtTime(3.0, false) - 65) > 0.01) { fail('lit after lit: false reads ' + eAmt.valueAtTime(1.9, false) + ', ' + eAmt.valueAtTime(2.3, false) + ', ' + eAmt.valueAtTime(3.0, false) + ' at 1.9, 2.3 and 3.0 s'); }
+  if (!(luma(E, 2.3) > 1.8 * eDim)) { fail('held dim, then lit, the page reads ' + eDim + ' and ' + luma(E, 2.3)); }
+  var nE = eAmt.numKeys; var keyed = threw(function () { PCS.placeDim(E, { lit: false }); });
+  if (!keyed || keyed.indexOf('dim page') < 0 || eAmt.numKeys !== nE || Math.abs(eAmt.valueAtTime(2.3, false)) > 0.01) { fail('lit: false on a thing with keys did not throw cleanly (' + keyed + ')'); }
+
+  // land: the time given is when the change is complete, the fade leading up to it
+  var F = PCS.placeStand(xp, { name: 'land page', src: card('land', 300, 200), at: [200, 2600], width: 300, rim: 0, shadow: 0 });
+  PCS.placeDim(F, { lit: 1.0, fade: 0.2, land: true });
+  var fAmt = F.property('ADBE Effect Parade').property('dim').property(3);
+  if (Math.abs(fAmt.valueAtTime(1.0, false)) > 0.01 || Math.abs(fAmt.valueAtTime(0.8, false) - 65) > 0.01 || !(fAmt.valueAtTime(0.9, false) > 1 && fAmt.valueAtTime(0.9, false) < 64)) { fail('placeDim land: the dim reads ' + fAmt.valueAtTime(0.8, false) + ', ' + fAmt.valueAtTime(0.9, false) + ', ' + fAmt.valueAtTime(1.0, false) + ' at 0.8, 0.9 and 1.0 s'); }
+  PCS.placeShow(F, { from: 0.5, to: 1.5, dur: 0.15, land: true });
+  if (opa(F, 0.35) !== 0 || Math.abs(opa(F, 0.5) - 100) > 0.01 || Math.abs(opa(F, 1.35) - 100) > 0.01 || opa(F, 1.5) !== 0) { fail('placeShow land: the opacity reads ' + opa(F, 0.35) + ', ' + opa(F, 0.5) + ', ' + opa(F, 1.35) + ', ' + opa(F, 1.5) + ' at 0.35, 0.5, 1.35 and 1.5 s'); }
+  var LB = PCS.placeProp(xp, { name: 'land bar', src: '/no/such/land.png', at: [-700, 2200], height: 300 });
+  PCS.warnings = PCS.warnings.slice(0, shownWarnings);
+  var lbh = LB.source.height; PCS.placeGrow(LB, { t: 1.0, dur: 0.3, rows: [0, lbh], land: true });
+  var lbm = LB.property('ADBE Mask Parade').property('grow').property('ADBE Mask Shape');
+  var lbTop = function (tm) { var vs = lbm.valueAtTime(tm, false).vertices; var m = vs[0][1]; for (var i = 1; i < vs.length; i++) { m = Math.min(m, vs[i][1]); } return m; };
+  if (Math.abs(lbTop(0.7) - lbh) > 0.5 || Math.abs(lbTop(1.0)) > 0.5) { fail('placeGrow land: the bar shows from row ' + lbTop(0.7) + ' at 0.7 s and ' + lbTop(1.0) + ' at 1.0 s, not ' + lbh + ' and 0'); }
   var pc0 = probe.layer(1).source; probe.remove(); try { if (pc0 && pc0.usedIn.length === 0) { pc0.remove(); } } catch (e0) {}
   PCS.removeComp(xc);
 

@@ -6,14 +6,15 @@
 // provides: camera: travel; camera: depth-of-field; camera: focus-lock; depth: parallax
 // works with: piece-place, piece-place-things, piece-place-states, 02-camera-null-rig-and-depth-spacing, 04-eased-camera-move-with-overlapping-null-keys
 // renderer: classic
-// call: PCS.placeFlight(pl, { stations, legs, hops, zoom, aperture, blur })
+// call: PCS.placeFlight(pl, { stations, legs, hops, things, zoom, aperture, blur })
 // option pl: what PCS.place returned
 // option stations: { <id>: { eye, look, focus, reads } }: eye, where the camera is [x, y, z]; look, the point it looks at; focus, a point or a layer it focuses on (default its look; a layer is focused at its middle, and followed if it moves; held exactly for the whole rest, however near); reads, the layer read at this station (named in its rest's marker)
-// option legs: [{ to, arrive, travel, via, creep, fast }], in order: to, a station id; arrive, when it lands, in seconds; travel, seconds the move takes (the first leg's 0: the opening view); via { eye, look }, one roving key halfway, so the move swings wide through it; creep [dx, dy, dz], how far the eye drifts while it rests after landing (default [0, -4, 30]); fast, true for a whip meant to smear: its leg gives no too-fast warning
+// option legs: [{ to, arrive, travel, via, creep, fast }], in order: to, a station id; arrive, when it lands, in seconds; travel, seconds the move takes (the first leg's 0: the opening view); via { eye, look }, one roving key halfway, so the move swings wide through it; creep [dx, dy, dz], how far the eye drifts while it rests after landing (default [0, -4, 30]); fast, true for a whip meant to smear: its leg gives neither warning (too fast, passing close)
 // option hops: [{ t, dur, by }]: a rise and fall of the eye by [x, y, z] from t over dur seconds, on top of the path (default none)
+// option things: the place's things, as placeBuild returns them (an object of layers, placeLie's { layer, point } taken by its layer) or an array of layers; pass them, and the pages you added, so each leg is measured for passing close to a thing (see the note on a leg that passes close). Default none: nothing is measured that way
 // option zoom: the camera's zoom (default 1400)
 // option aperture: its aperture (default 55); blur: its blur level in percent (default 100)
-// returns: { camera, rigA, rigB, look, focus, rests: [{ id, from, to, reads }], legs: [{ from, to, travel, picture }] }: the camera 'P camera', the nulls P_RIG_A (the path), P_RIG_B (the hops), P_LOOK and P_FOCUS, the rests in order (reads is the layer, or null), and each leg after the first with picture, the most its picture moves in one frame (see the note on a leg too fast)
+// returns: { camera, rigA, rigB, look, focus, rests: [{ id, from, to, reads }], legs: [{ from, to, travel, picture, thing, crossing }] }: the camera 'P camera', the nulls P_RIG_A (the path), P_RIG_B (the hops), P_LOOK and P_FOCUS, the rests in order (reads is the layer, or null), and each leg after the first with picture, the most its picture moves in one frame (see the note on a leg too fast), and thing and crossing, the thing it passes fastest (its name, or null with no things) and how fast it crosses the frame (see the note on a leg that passes close)
 // example:
 //   var pl = PCS.place({ name: 'PLACE 1', duration: 6, replace: true });
 //   var page = PCS.placeStand(pl, { name: 'notes', src: notesComp, at: [0, 1500], width: 760 });
@@ -25,8 +26,9 @@
 // note: each leg keys the eye and the look at arrive - travel (where the last rest left them) and at arrive (the new station), easing 60 out and 85 in; between an arrival and the next departure the eye creeps, easing 50/50. The focus null moves over the leg's last 6 frames, by an expression on P_FOCUS.
 // note: the camera's position is P_RIG_A plus P_RIG_B and its point of interest P_LOOK, by expression; its focus distance is P_FOCUS's depth along the view, so whatever P_FOCUS sits on is sharp. While travelling only, it is kept from falling under half the distance to the look, eased in over a leg's first 6 frames and out over its last 6 (a leg under 12 frames: over half of it each), so it is the same at both ends of a leg as at the rests: P_FOCUS holds the last station's focus until the leg's last 6 frames, and a point the camera flies past would read 0 or less and blur the whole frame. During a rest the station's own focus holds exactly, a near one too.
 // note: rest markers: on 'P camera', one per leg after the first, from its arrive to the next leg's departure (the last to the comp's end), comment 'rest <id>' or 'rest <id> reads=<layer name>'.
-// note: a leg too fast to read warns (PCS.warnings), naming it '<from id> to <to id>', its travel and the time it suggests; it changes no key. The measure is picture: in each frame of the leg, how far the view turns plus how far the eye moves in distances to the look, as a share of the frame's height seen as an angle (from the zoom), over each leg's travel with its via and any hop in it (the rests are not measured). Over 0.3 in one frame the picture smears: a leg of 0.63 s flown from high over a table to its far end measured 0.38 and rendered as a smear; a second of 0.63 s, up from low beside the table, smeared too and measures 0.43 to 0.47 depending on where it looked. The example place's legs run at 0.07 to 0.23, and the time suggested brings a leg to 0.2 (the first leg: 1.3 s), read from the path without its hops, which keep their own times; when a hop alone sets the pace the warning says so. Give the leg that time by leaving earlier, or cut to the station; a via swings the path and does not slow it. A short hop between two stations close together (its whole move under 0.3) never warns, however brief.
-// note: it throws, before making any layer, when a leg names an unknown station, when a leg leaves before the one before it arrives (naming both), when a leg after the first has no travel, or when the comp already has a flight.
+// note: a leg too fast to read warns (PCS.warnings), naming it '<from id> to <to id>', its travel and the time it suggests; it changes no key. The measure is picture: in each frame of the leg, how far the view turns plus how far the eye moves in distances to the look, as a share of the frame's height seen as an angle (from the zoom), over each leg's travel with its via and any hop in it (the rests are not measured). Over 0.3 in one frame the picture smears: a leg of 0.63 s flown from high over a table to its far end measured 0.38 and rendered as a smear; a second of 0.63 s, up from low beside the table, smeared too and measures 0.43 to 0.47 depending on where it looked. The example place's proof legs run at 0.07 to 0.14, and the time suggested brings a leg to 0.2 (the first leg: 1.3 s), read from the path without its hops, which keep their own times; when a hop alone sets the pace the warning says so. Give the leg that time by leaving earlier, or cut to the station; a via swings the path and does not slow it. A short hop between two stations close together (its whole move under 0.3) never warns, however brief.
+// note: a leg that passes close to a thing warns too (PCS.warnings), naming the leg and each thing over the limit with its figure, worst first, and a time for the leg; it changes no key, and fast: true silences it. The measure is crossing: in each frame of the leg, how far the points of a 5 x 5 grid over what the thing shows move on screen (the fastest of those inside the frame in that frame and the one before), as a share of the frame's height, while half the grid or more is in the frame; the figure is the most it keeps up for three frames in a row, so a thing that flicks out past the frame's edge in a frame or two is not counted. Over 0.07 it streaks: rendered in the example place, a cut-out moving 0.061 of the height in a frame read and one moving 0.073 was a smear. A leg of 40 frames flown low over the table past a cut-out 400 high, from eye [-60, -1350, 1250] to [-60, -760, 3950] by a via at [0, -1500, 3100], measures 0.087 and streaks it through the bottom of the frame; at 3 s it measures 0.05 and reads. Only things that stand are measured (placeStand, placeProp): a lying thing is the floor the camera flies over, and a near prop is soft at the lens's edge by design. The time it suggests brings the leg to 0.05. Raise the path over the thing (a via or a hop), pass further from it, or give the leg that time. The example place's legs measure 0.018 to 0.064.
+// note: it throws, before making any layer, when a leg names an unknown station, when a leg leaves before the one before it arrives (naming both), when a leg after the first has no travel, when things names a layer that is not in the comp, or when the comp already has a flight.
 // note: the nulls and the camera go on top of the stack, over the vignette: they take no light, so they never sit between the lights and the things. The comp's motion blur (the place sets it) blurs the move.
 // note: default distances are for a comp 1080 wide, and scale by its width / 1080.
 // ---
@@ -51,6 +53,7 @@ PCS.placeFlight = function (pl, o) {
       throw new Error('placeFlight: the leg to "' + lg.to + '" leaves at ' + (lg.arrive - travel) + ' s, before the leg to "' + legs[v - 1].to + '" arrives at ' + legs[v - 1].arrive + ' s');
     }
   }
+  var list = PCS.placeView.list(o.things || [], comp, 'placeFlight');   // the things a leg may pass close to
   var add = function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; };
   var creepOf = function (lg) { return lg.creep || [0, -4 * k, 30 * k]; };
   var focusOf = function (s) { return dflt(s.focus, s.look); };
@@ -139,7 +142,7 @@ PCS.placeFlight = function (pl, o) {
     }
     return pk;
   };
-  var r2 = function (x) { return Math.round(x * 100) / 100; }; var pace = [];
+  var r2 = function (x) { return Math.round(x * 100) / 100; }; var r3 = function (x) { return Math.round(x * 1000) / 1000; }; var pace = [];
   for (var fv = 1; fv < legs.length; fv++) {
     var lt0 = legs[fv].arrive - legs[fv].travel; var peak = peakOf(lt0, legs[fv].arrive, true);
     pace.push({ from: legs[fv - 1].to, to: legs[fv].to, travel: legs[fv].travel, picture: r2(peak) });
@@ -154,6 +157,89 @@ PCS.placeFlight = function (pl, o) {
         said += 'its path alone moves ' + r2(path) + ', so a hop in it sets the pace: give the hop more time or move it out of the leg, or cut to the station';
       }
       PCS.warnings.push(said + '; fast: true on the leg keeps it as a whip');
+    }
+  }
+  // A leg that passes close to a thing (crossing): in each frame of the leg, how far the points of a 5 x 5 grid over what
+  // the thing shows move on screen (the fastest of those inside the frame in that frame and the one before), as a share
+  // of the frame's height, counted while half the grid or more is in the frame; the figure is the most it keeps up for
+  // HOLD frames in a row. Past CROSS it streaks. Measured in renders of the example place: a cut-out moving 0.061 of the
+  // height in a frame still read, one moving 0.073 was a smear; a thing that streaks for a frame or two as it leaves the
+  // frame's edge is not counted, one that streaks for three frames or more is. Things that stand only (placeStand,
+  // placeProp): a lying thing is the floor the camera flies over, and a near prop is soft at the lens's edge by design.
+  // Read from the keyed path, the hops included, through the camera's own projection; it warns and changes nothing.
+  var CROSS = 0.07; var CALM = 0.05; var HOLD = 3; var GRID = 5; var VIEW = PCS.placeView; var W = comp.width; var H = comp.height; var zm = dflt(o.zoom, 1400 * k);
+  var made2 = [];
+  var inside = function (q) { return q[2] > 20 * k && q[0] >= 0 && q[0] <= W && q[1] >= 0 && q[1] <= H; };
+  try {
+    var grids = [];
+    for (var gi = 0; gi < list.length; gi++) {
+      var GL = list[gi].layer; var words = ' ' + (GL.comment || '') + ' ';
+      if (words.indexOf(' place=stand ') < 0 && words.indexOf(' place=prop ') < 0) { continue; }
+      if (words.indexOf(' near=1 ') >= 0) { continue; }
+      var GN = comp.layers.addNull(); made2.push(GN); GN.threeDLayer = true; GN.parent = GL; PCS.zero(GN);
+      PCS.TG(GN).property('ADBE Anchor Point').setValue([0, 0, 0]); PCS.TG(GN).property('ADBE Position').setValue([0, 0, 0]); PCS.TG(GN).property('ADBE Scale').setValue([100, 100, 100]);
+      grids.push({ name: list[gi].name, layer: GL, fx: GN.property('ADBE Effect Parade') });
+    }
+    var NP = GRID * GRID;
+    for (var cl = 1; cl < legs.length; cl++) {
+      var c0 = legs[cl].arrive - legs[cl].travel; var c1 = legs[cl].arrive; var worst = { thing: null, crossing: 0 }; var over = [];
+      for (var gj = 0; gj < grids.length; gj++) {
+        var G = grids[gj];
+        // the grid over what it shows when the camera lands (a thing still rising is read whole as it will stand)
+        var sr = VIEW.shown(G.layer, c1);
+        if (!(sr.share > 0)) { continue; }
+        while (G.fx.numProperties) { G.fx.property(1).remove(); }
+        for (var py = 0; py < GRID; py++) {
+          for (var px = 0; px < GRID; px++) {
+            var gx = sr.rect[0] + (sr.rect[2] - sr.rect[0]) * px / (GRID - 1); var gy = sr.rect[1] + (sr.rect[3] - sr.rect[1]) * py / (GRID - 1);
+            G.fx.addProperty('ADBE Point3D Control').property(1).expression = 'toWorld([' + gx + ', ' + gy + ', 0])';
+          }
+        }
+        // its points in the place: read at both ends of the leg, and every frame only when it moves
+        var ends = [[], []];
+        for (var pi = 1; pi <= NP; pi++) { ends[0].push(G.fx.property(pi).property(1).valueAtTime(c0, false)); ends[1].push(G.fx.property(pi).property(1).valueAtTime(c1, false)); }
+        var still = true;
+        for (var ps = 0; ps < NP && still; ps++) { if (len(sub(ends[0][ps], ends[1][ps])) > 0.5) { still = false; } }
+        var speeds = []; var prev = null; var prevIn = 0;
+        for (var ct = c0; ct < c1 + fr / 2; ct += fr) {
+          var seen = viewAt(ct, true); var lk = PK.valueAtTime(ct, false); var now = []; var nowIn = 0;
+          for (var pj = 1; pj <= NP; pj++) {
+            var q2 = VIEW.project(seen.e, lk, zm, W, H, still ? ends[0][pj - 1] : G.fx.property(pj).property(1).valueAtTime(ct, false));
+            now.push(q2); if (inside(q2)) { nowIn++; }
+          }
+          if (prev) {
+            var sp = -1;   // -1: under half of it in the frame, not counted
+            if (2 * prevIn >= NP && 2 * nowIn >= NP) {
+              sp = 0;
+              for (var pk2 = 0; pk2 < NP; pk2++) {
+                if (!inside(prev[pk2]) || !inside(now[pk2])) { continue; }   // coming into the frame or going out of it
+                sp = Math.max(sp, Math.sqrt(Math.pow(now[pk2][0] - prev[pk2][0], 2) + Math.pow(now[pk2][1] - prev[pk2][1], 2)) / H);
+              }
+            }
+            speeds.push(sp);
+          }
+          prev = now; prevIn = nowIn;
+        }
+        // what it keeps up: the slowest of HOLD frames in a row, at its most
+        var held = 0;
+        for (var hs = 0; hs + HOLD <= speeds.length; hs++) {
+          var lo = Infinity; for (var hk = hs; hk < hs + HOLD; hk++) { lo = Math.min(lo, speeds[hk]); }
+          held = Math.max(held, lo);
+        }
+        if (held > worst.crossing) { worst = { thing: G.name, crossing: held }; }
+        if (held > CROSS) { over.push({ name: G.name, crossing: held }); }
+      }
+      pace[cl - 1].thing = worst.thing; pace[cl - 1].crossing = r3(worst.crossing);
+      if (over.length && !legs[cl].fast) {
+        over.sort(function (a, b) { return b.crossing - a.crossing; });
+        var named = []; for (var on = 0; on < over.length; on++) { named.push('"' + over[on].name + '" ' + over[on].crossing.toFixed(3)); }
+        var needC = Math.ceil(10 * legs[cl].travel * over[0].crossing / CALM - 0.0001) / 10;
+        PCS.warnings.push('placeFlight: the leg ' + legs[cl - 1].to + ' to ' + legs[cl].to + ' passes close to ' + named.join(', ') + ' (the share of the frame\'s height it crosses in a frame, kept up for ' + HOLD + ' frames; over ' + CROSS + ' it streaks): raise the path over it, pass further from it, or give the leg more time (about ' + needC + ' s, leaving earlier); fast: true on the leg keeps it as a whip');
+      }
+    }
+  } finally {
+    for (var dm = made2.length - 1; dm >= 0; dm--) {
+      try { var dsrc = made2[dm].source; made2[dm].remove(); if (dsrc && dsrc.usedIn.length === 0) { dsrc.remove(); } } catch (eD) {}
     }
   }
   // the focus: each station's point, or its layer's middle followed live; it moves over the leg's last 6 frames

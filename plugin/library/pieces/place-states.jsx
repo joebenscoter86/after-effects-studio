@@ -6,18 +6,19 @@
 // provides: light: glow; motion: draw-on
 // works with: piece-place, piece-place-things
 // renderer: classic
-// call: PCS.placeDim(layer, { lit, fade, dim, pool }); PCS.placeShow(layer, { from, to, dur }); PCS.placeLine(pl, { name, points, t, dur, width }); PCS.placeGrow(layer, { t, dur, rows, as }); PCS.placeRows(layer, { rows, t, fade, dim, until })
+// call: PCS.placeDim(layer, { lit, fade, dim, pool, land }); PCS.placeShow(layer, { from, to, dur, land }); PCS.placeLine(pl, { name, points, t, dur, width }); PCS.placeGrow(layer, { t, dur, rows, as, land }); PCS.placeRows(layer, { rows, t, fade, dim, until })
 // option layer: a thing PCS.placeStand, PCS.placeLie or PCS.placeProp made (placeLie's .layer); its rim and contact shadow go with it. placeRows takes a standing or lying page (placeLie's { layer, point } too)
-// option lit: placeDim (required): a time in seconds, when it starts to light (dim before, as built from lit + fade); or windows [[t0, t1], ...], in order, each at least fade long and fade apart: it starts to light at each t0 and to dim at each t1, lit inside each window and dim outside. Calling again: a second call on the same layer adds to what is there: its times must come after the keys already set (it throws, changing nothing, when they do not), it starts from what the thing shows then, and nothing earlier is removed
+// option lit: placeDim (required): a time in seconds, when it starts to light (dim before, as built from lit + fade); or windows [[t0, t1], ...], in order, each at least fade long and fade apart: it starts to light at each t0 and to dim at each t1, lit inside each window and dim outside; or false: dim for the whole comp (one thing held dim while another lights), with no keys, so a later call with a time or windows lights it from there; false on a thing that already has dim keys throws, changing nothing. Calling again: a second call on the same layer adds to what is there: its times must come after the keys already set (it throws, changing nothing, when they do not), it starts from what the thing shows then, and nothing earlier is removed
 // option dur: seconds the change takes (placeShow 0.15, placeLine 1, placeGrow 0.5; placeDim takes it as fade)
 // option fade: placeDim, seconds each lighting and each dimming takes (default 0.2); placeRows, seconds the rest of the page takes to dim, the lit rows to move and until to bring it back (default 0.3)
 // option dim: placeDim and placeRows, the share of its brightness it (placeRows: the page outside the rows) keeps while dim (default 0.35); its colours stay, only darker
 // option pool: placeDim, true adds a warm pool of light on the ground under it, in the style's key colour, that comes up as it lights and goes down as it dims; once made, the pool follows every later placeDim on the thing
-// option from, to: placeShow, when it comes in and when it goes, in seconds (from default 0; no to: it stays). Calling again: a second call on the same layer adds to what is there: its times must come after the keys already set (it throws, changing nothing, when they do not), it starts from what the thing shows then, and nothing earlier is removed, so in, out and in again is two calls
+// option from, to: placeShow, when it starts to come in and when it starts to go, in seconds (from default 0; no to: it stays); with land, when it is fully in and fully gone. Calling again: a second call on the same layer adds to what is there: its times must come after the keys already set (it throws, changing nothing, when they do not), it starts from what the thing shows then, and nothing earlier is removed, so in, out and in again is two calls
 // option pl: placeLine, what PCS.place returned
 // option name: placeLine, the line's layer name (default 'line'); its glow is '<name> glow'
 // option points: placeLine, the ground positions [[x, z], ...] it runs through, in order, two or more; straight between them
-// option t: placeLine, placeGrow and placeRows, when it starts (default 0)
+// option t: placeLine, placeGrow and placeRows, when it starts (default 0); placeGrow with land, when it is complete
+// option land: placeDim, placeShow and placeGrow, true makes each time given the moment the change is complete, its fade leading up to it (lit 2.4 with fade 0.2 lights from 2.2 and is lit at 2.4, on the word); default false, the time is where the change starts
 // option width: placeLine, the line's width on the ground in comp px (default 7, scaled by width / 1080). On screen it narrows with distance, and a stretch running away from the lens narrows again with how flat it lies. Measured on the example table at z 2650 to 4300: from the wide view (high on the right) the default reads 2.1 to 2.7 px wide where it runs away from the lens and 1.4 to 2.4 where it runs across; from the low opening view 2.4 to 3.9 running away but under 1 px running across; from landmark-1 3.4 to 6.9 running away. The glow (four times as wide) carries it, but give 12 to 14 for a line to be followed from a high view
 // option rows: placeRows (required), [y0, y1], the top and bottom of the lines kept lit, in the art's own pixels (the rows of the page's source, from its top edge, before any scaling); placeGrow, [fromPx, toPx]: how much of the source shows before t and from t + dur; for 'grow' measured up from its bottom edge (required), for 'rise' how much stands above the ground, measured down from its top edge (default [0, its foot row]: from nothing to standing whole). Calling again: a second call on the same layer adds to what is there: its times must come after the keys already set (it throws, changing nothing, when they do not), it starts from what the thing shows then, and nothing earlier is removed; rows[0] is then what shows (a different one warns)
 // option until: placeRows, when the whole page comes back, in seconds, at least t + fade (default never). Calling again: a second call on the same page adds to what is there: its times must come after the keys already set (it throws, changing nothing, when they do not), it starts from what the page shows then, and nothing earlier is removed, so the lit rows move from where they were to its rows over its fade
@@ -78,43 +79,54 @@ PCS.placeStates = {
 };
 PCS.placeDim = function (L, o) {
   var S = PCS.S; var P = PCS.placeStates; var comp = L.containingComp;
-  if (o.lit === undefined || o.lit === null) { throw new Error('placeDim: lit is required (a time, or windows [[t0, t1], ...])'); }
+  if (o.lit === undefined || o.lit === null) { throw new Error('placeDim: lit is required (a time, windows [[t0, t1], ...], or false)'); }
   var fade = P.dflt(o.fade, P.dflt(o.dur, 0.2)); var keep = Math.max(0, Math.min(1, P.dflt(o.dim, 0.35)));
-  var D = 100 * (1 - keep);
-  // the changes: a time lights it from then on; windows light it inside each and dim it outside, in order
+  var D = 100 * (1 - keep); var lead = o.land ? fade : 0;   // land: each time given is when the change is complete
+  // the changes: a time lights it from then on; windows light it inside each and dim it outside, in order; false keeps it dim
   var tint = []; var glow = []; var first;
-  if (o.lit instanceof Array) {
+  if (o.lit === false) {
+    first = null;
+  } else if (o.lit instanceof Array) {
     var ws = o.lit;
     if (!ws.length) { throw new Error('placeDim: lit is an empty list of windows'); }
     for (var w = 0; w < ws.length; w++) {
       if (!(ws[w] instanceof Array) || ws[w].length !== 2) { throw new Error('placeDim: lit window ' + (w + 1) + ' is not [t0, t1]'); }
       if (ws[w][1] - ws[w][0] < fade - 0.0005) { throw new Error('placeDim: lit window ' + (w + 1) + ' [' + ws[w].join(', ') + '] is shorter than its fade (' + fade + ' s)'); }
       if (w && ws[w][0] - ws[w - 1][1] < fade - 0.0005) { throw new Error('placeDim: lit window ' + (w + 1) + ' starts ' + (ws[w][0] - ws[w - 1][1]) + ' s after window ' + w + ' ends: they are in order and at least the fade (' + fade + ' s) apart'); }
-      tint.push([ws[w][0], D], [ws[w][0] + fade, 0], [ws[w][1], 0], [ws[w][1] + fade, D]);
-      glow.push([ws[w][0], 0], [ws[w][0] + fade, 40], [ws[w][1], 40], [ws[w][1] + fade, 0]);
+      var a0 = ws[w][0] - lead; var a1 = ws[w][1] - lead;
+      tint.push([a0, D], [a0 + fade, 0], [a1, 0], [a1 + fade, D]);
+      glow.push([a0, 0], [a0 + fade, 40], [a1, 40], [a1 + fade, 0]);
     }
-    first = ws[0][0];
+    first = ws[0][0] - lead;
   } else {
-    tint = [[o.lit, D], [o.lit + fade, 0]]; glow = [[o.lit, 0], [o.lit + fade, 40]]; first = o.lit;
+    var l0 = o.lit - lead;
+    tint = [[l0, D], [l0 + fade, 0]]; glow = [[l0, 0], [l0 + fade, 40]]; first = l0;
   }
   var copy = function (rows) { var c = []; for (var i = 0; i < rows.length; i++) { c.push([rows[i][0], rows[i][1]]); } return c; };
   var co = P.companions(L); var dims = [L]; if (co.rim) { dims.push(co.rim); }
   var pool = null;
   for (var pi = 1; pi <= comp.numLayers; pi++) { var PL = comp.layer(pi); if (PL.name === L.name + ' pool' && (' ' + PL.comment + ' ').indexOf(' place=pool ') >= 0) { pool = PL; } }
-  // checked before anything changes: a later call adds after the keys there, or throws
-  for (var c0 = 0; c0 < dims.length; c0++) { var T0 = dims[c0].property('ADBE Effect Parade').property('dim'); if (T0) { P.after('placeDim', L, T0.property(3), first); } }
-  if (pool) { P.after('placeDim', L, PCS.TG(pool).property('ADBE Opacity'), first); }
+  // checked before anything changes: a later call adds after the keys there, or throws; lit: false holds the thing dim
+  // for the whole comp, so it comes before any keys (a later call with a time or windows lights it from there)
+  if (first === null) {
+    for (var cf = 0; cf < dims.length; cf++) {
+      var TF = dims[cf].property('ADBE Effect Parade').property('dim');
+      if (TF && TF.property(3).numKeys) { throw new Error('placeDim: "' + L.name + '" already has keys on its dim up to ' + (Math.round(TF.property(3).keyTime(TF.property(3).numKeys) * 1000) / 1000) + ' s; lit: false holds it dim for the whole comp, so it comes before any lighting (nothing was changed)'); }
+    }
+  }
+  for (var c0 = 0; c0 < dims.length && first !== null; c0++) { var T0 = dims[c0].property('ADBE Effect Parade').property('dim'); if (T0) { P.after('placeDim', L, T0.property(3), first); } }
+  if (pool && first !== null) { P.after('placeDim', L, PCS.TG(pool).property('ADBE Opacity'), first); }
   for (var i = 0; i < dims.length; i++) {
     var fx = dims[i].property('ADBE Effect Parade'); var T = fx.property('dim');
     if (!T) { T = fx.addProperty('ADBE Tint'); T.name = 'dim'; }
     T.property(1).setValue([0, 0, 0]); T.property(2).setValue([0, 0, 0]);
-    P.add(T.property(3), copy(tint));
+    if (first === null) { T.property(3).setValue(D); } else { P.add(T.property(3), copy(tint)); }
   }
   // an existing pool follows every later call; a new one is made when asked for
-  if (pool) { P.add(PCS.TG(pool).property('ADBE Opacity'), copy(glow)); }
+  if (pool) { if (first !== null) { P.add(PCS.TG(pool).property('ADBE Opacity'), copy(glow)); } }
   else if (o.pool) {
     var sw = L.source.width; var sh = L.source.height; var sx = PCS.TG(L).property('ADBE Scale').value[0];
-    var mid = PCS.toWorld(L, [sw / 2, sh / 2, 0], first);
+    var mid = PCS.toWorld(L, [sw / 2, sh / 2, 0], first === null ? 0 : first);
     var wd = sw * sx / 100 * 1.5;
     pool = comp.layers.addSolid(S.keyColor, L.name + ' pool', 640, 360, 1); pool.name = L.name + ' pool'; pool.comment = 'place=pool';
     pool.threeDLayer = true; pool.motionBlur = true; pool.blendingMode = BlendingMode.ADD;
@@ -125,7 +137,7 @@ PCS.placeDim = function (L, o) {
     PT.property('ADBE Anchor Point').setValue([320, 180, 0]); PT.property('ADBE Position').setValue([mid[0], -0.5, mid[2]]);
     var ground = P.named(comp, 'place ground'); var amb = P.named(comp, 'place ambient');
     PT.property('ADBE Scale').setValue([s, s, 100]); PT.property('ADBE Rotate X').setValue(ground ? PCS.TG(ground).property('ADBE Rotate X').value : 90);
-    PCS.kf(PT.property('ADBE Opacity'), glow);
+    if (first === null) { PT.property('ADBE Opacity').setValue(0); } else { PCS.kf(PT.property('ADBE Opacity'), glow); }
     PT.property('ADBE Opacity').expression = 'value * ' + PCS.ref(L) + '.transform.opacity / 100;';
     PCS.placeKit.mat(pool, false, false, false);
     if (L.inPoint > pool.inPoint) { pool.inPoint = L.inPoint; }
@@ -136,14 +148,15 @@ PCS.placeDim = function (L, o) {
   return { layer: L, pool: pool };
 };
 PCS.placeShow = function (L, o) {
-  var P = PCS.placeStates; var from = P.dflt(o.from, 0); var dur = P.dflt(o.dur, 0.15);
+  var P = PCS.placeStates; var dur = P.dflt(o.dur, 0.15); var lead = o.land ? dur : 0;   // land: in by from, gone by to
+  var from = P.dflt(o.from, lead) - lead;
   var co = P.companions(L); var all = [L]; if (co.rim) { all.push(co.rim); } if (co.contact) { all.push(co.contact); }
   for (var c = 0; c < all.length; c++) { P.after('placeShow', L, PCS.TG(all[c]).property('ADBE Opacity'), from); }
   for (var i = 0; i < all.length; i++) {
     var p = PCS.TG(all[i]).property('ADBE Opacity'); var full = p.value;
     if (p.numKeys) { full = 0; for (var j = 1; j <= p.numKeys; j++) { full = Math.max(full, p.keyValue(j)); } }
     var keys = [[from, 0], [from + dur, full]];
-    if (o.to !== undefined && o.to !== null) { keys.push([o.to, full]); keys.push([o.to + dur, 0]); }
+    if (o.to !== undefined && o.to !== null) { keys.push([o.to - lead, full]); keys.push([o.to - lead + dur, 0]); }
     P.add(p, keys);
   }
   return L;
@@ -208,7 +221,7 @@ PCS.placeLine = function (pl, o) {
   };
 };
 PCS.placeGrow = function (L, o) {
-  var P = PCS.placeStates; var t = P.dflt(o.t, 0); var dur = P.dflt(o.dur, 0.5); var as = P.dflt(o.as, 'grow');
+  var P = PCS.placeStates; var dur = P.dflt(o.dur, 0.5); var t = P.dflt(o.t, o.land ? dur : 0) - (o.land ? dur : 0); var as = P.dflt(o.as, 'grow');
   if (as !== 'grow' && as !== 'rise') { throw new Error('placeGrow: as is \'grow\' or \'rise\', not "' + as + '"'); }
   var sw = L.source.width; var sh = L.source.height;
   var masks = L.property('ADBE Mask Parade'); var rim = P.companions(L).rim;

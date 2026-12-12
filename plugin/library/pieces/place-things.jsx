@@ -6,11 +6,14 @@
 // provides: depth: z-stack; depth: shadow; depth: parallax
 // works with: piece-place
 // renderer: classic
-// call: PCS.placeStand(pl, { name, src, at, width, lean, rim, shadow, lineHeight, from, to }); PCS.placeLie(pl, { name, src, at, width }); PCS.placeProp(pl, { name, src, at, height, shadow, near, foot, top })
+// call: PCS.placeStand(pl, { name, src, at, on, behind, width, lean, rim, shadow, lineHeight, from, to }); PCS.placeLie(pl, { name, src, at, width }); PCS.placeProp(pl, { name, src, at, height, shadow, near, foot, top, surface })
 // option pl: what PCS.place returned; every layer made here is seated under its lights
 // option name: the layer's name; the rim and contact shadow are named '<name> rim' and '<name> contact'
 // option src: a comp, a footage item or the path of an image; one that cannot be read is a flat card and a warning
 // option at: [x, z], a ground position: a standing thing's or a prop's foot middle, a lying thing's near edge middle
+// option on: placeStand, a thing it stands on (a layer placeProp made with surface, the example's base, say): its foot at that thing's surface row, at the thing's position, 4 in front of its face (scaled by width / 1080: near enough to sit on it, far enough not to fight it in depth); at is then not read. With on there is no contact shadow (it would lie on the ground, not on the thing). A thing with no surface throws before anything is made
+// option behind: placeStand with on, true stands it 4 behind the thing's face instead, so the thing hides its foot (for a surface at the thing's top edge)
+// option surface: placeProp, the source row a thing stood on it stands at, measured on the art like foot and top: on a top seen from above, the middle of the top's rows (the example's plinth: its top runs from row 11 to its front edge at row 150, so 80); written as the comment word surface=
 // option width: placeStand and placeLie, the thing's width on the ground (default 600)
 // option lean: placeStand, degrees its top leans back from upright, away from the lens, about its foot (default 0)
 // option rim: placeStand, the width of its edge line in px, in the style's type colour (default 3; 0 for none)
@@ -30,7 +33,7 @@
 //   PCS.placeProp(pl, { name: 'lamp post', src: '/path/to/post.png', at: [-420, 1200], height: 700 });
 //   PCS.placeProp(pl, { name: 'leaf', src: '/path/to/leaf.png', at: [380, -600], height: 520, near: true });
 // note: a standing thing and a prop cast the lamp's shadow but take no light themselves, so the art reads at its own colours; a lying thing takes the lamp's light and the shadows that fall on it; a near prop takes and casts nothing.
-// note: comment words: a standing thing 'place=stand srcw=<source width>' and 'lineh=<lineHeight>' when given; a lying thing 'place=lie srcw=', a prop 'place=prop'. Read them with PCS.num.
+// note: comment words: a standing thing 'place=stand srcw=<source width>' and 'lineh=<lineHeight>' when given; a lying thing 'place=lie srcw=', a prop 'place=prop' (and 'surface=<row>' when given). Read them with PCS.num.
 // note: a lying thing lies at y = -1, just over the ground; its top edge is the far one, so it reads the right way up from the lens.
 // note: a standing thing's rim is a child layer named '<name> rim' (comment word 'place=rim'): it follows the page's position, but not its opacity or its effects. To bring a thing in or out whole, with its rim and contact shadow, use PCS.placeShow (piece-place-states).
 // note: default sizes are for a comp 1080 wide, and scale by its width / 1080.
@@ -81,10 +84,21 @@ PCS.placeKit = {
 PCS.placeStand = function (pl, o) {
   var S = PCS.S; var K = PCS.placeKit; var k = pl.comp.width / 1080;
   var dflt = function (v, d) { return (v === undefined || v === null) ? d : v; };
+  // on another thing: its foot at that thing's surface (the image row its comment word surface= names), at its
+  // position, GAP in front of its face (or behind it), checked before anything is made
+  var on = o.on || null; var stand = null; var GAP = 4 * k;
+  if (on) {
+    if (!(on instanceof AVLayer) || on.containingComp.id !== pl.comp.id) { throw new Error('placeStand: on is a thing of this place (a layer placeProp made)'); }
+    var row = (on.source && on.source.mainSource instanceof SolidSource) ? 0 : PCS.num(on, 'surface', -1);   // a stand-in card: its top edge
+    if (row < 0) { throw new Error('placeStand: "' + on.name + '" has no surface: give its slot (or placeProp) surface, the image row a thing stands at on it'); }
+    var top = PCS.toWorld(on, [on.source.width / 2, row, 0], 0);
+    stand = [top[0], top[1], top[2] + (o.behind ? GAP : -GAP)];
+  }
   var L = K.layer(pl, 'placeStand', o, [600, 800]);
   var sw = L.source.width; var sh = L.source.height; var width = dflt(o.width, 600 * k); var s = 100 * width / sw;
-  var at = o.at || [0, 1500 * k];
+  var at = stand ? [stand[0], stand[2]] : (o.at || [0, 1500 * k]);
   K.foot(L, at, s);
+  if (stand) { PCS.TG(L).property('ADBE Position').setValue(stand); }
   // lean: the top goes back, away from the lens; which sign of X rotation does that is measured
   var lean = dflt(o.lean, 0); var rx = PCS.TG(L).property('ADBE Rotate X');
   if (lean) { rx.setValue(-lean); if (PCS.toWorld(L, [sw / 2, 0, 0], 0)[2] < at[1]) { rx.setValue(lean); } }
@@ -107,7 +121,7 @@ PCS.placeStand = function (pl, o) {
     PCS.TG(R).property('ADBE Scale').setValue([100, 100, 100]);
     K.mat(R, true, false, false); pl.seat(R); made.push(R);
   }
-  var shadow = dflt(o.shadow, 55);
+  var shadow = stand ? 0 : dflt(o.shadow, 55);   // on another thing: no contact shadow (it would lie on the ground)
   if (shadow > 0) { made.push(K.contact(pl, o.name + ' contact', at, width * 1.05, shadow)); }
   for (var i = 0; i < made.length; i++) {
     if (o.from !== undefined) { made[i].inPoint = o.from; }
@@ -151,7 +165,7 @@ PCS.placeProp = function (pl, o) {
   var at = o.at || [0, 1200 * k];
   K.foot(L, at, s, row);
   K.mat(L, !o.near, false, false);
-  L.comment = 'place=prop' + (o.near ? ' near=1' : '');
+  L.comment = 'place=prop' + (o.near ? ' near=1' : '') + ((o.surface === undefined || o.surface === null) ? '' : ' surface=' + o.surface);
   var shadow = (o.shadow === undefined || o.shadow === null) ? 45 : o.shadow;
   if (!o.near && shadow > 0) { K.contact(pl, o.name + ' contact', at, L.source.width * s / 100, shadow); }
   return L;
