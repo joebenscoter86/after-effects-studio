@@ -407,7 +407,11 @@ function countBy<T>(items: T[], kindOf: (x: T) => string): Record<string, number
 }
 
 const stretchSeverity = (s: Stretch) =>
-  s.kind === "clipped-high" || s.kind === "clipped-low" ? (s.worst?.share ?? 0) * 1000 + s.frames : s.frames;
+  s.kind === "clipped-high" || s.kind === "clipped-low"
+    ? (s.worst?.share ?? 0) * 1000 + s.frames
+    : s.kind === "tinted"
+      ? (s.worst?.tint ?? 0) * 1000 + s.frames
+      : s.frames;
 const flagSeverity = (f: MomentFlag) =>
   f.kind === "pop" || f.kind === "cut" ? f.ratio : 1 / (f.ratio + 1e-6);
 
@@ -423,6 +427,7 @@ const thresholdsSchema = z
       "whiteShare 0.99 / whiteMean 0.99 (the same for near-white), " +
       "clipHighShare 0.005 (a frame is clipped when that share of pixels is at 255 in all three channels), " +
       "clipLowShare null (the same at 0; null measures but never flags: a black background is at 0 by design), " +
+      "tintAbove 8 (with `ground`: a frame is tinted when its darkest fifth leans from the ground colour by more than this, 0 to 255), " +
       "and the diff thresholds of ae_render_frame: changeAbove 0.04, spikeRatio 3, holdRatio 0.25, quietBelow 0.002, " +
       "movingShare 0.0005, window 3, repeatBelow 0.0001.",
   );
@@ -487,6 +492,15 @@ const CHECK_COMP_SHAPE = {
         "this one has finished, so After Effects never holds more than one chunk in its queue.",
     ),
   thresholds: thresholdsSchema,
+  ground: z
+    .array(z.number())
+    .optional()
+    .describe(
+      "The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each " +
+        "frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel " +
+        "of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past " +
+        "tintAbove are a tinted stretch: a colour cast over the shadows. Without it the measure is skipped and `tint` says so.",
+    ),
   safeArea: z
     .object({
       percent: z
@@ -574,7 +588,9 @@ export const checkCompTool = defineTool({
     "repeated while the frames around move) and a repeat at the edge of the range — the `diff` flags of " +
     "ae_render_frame over the whole piece. Stretches: frozen (no visible change for at least frozenSeconds; a " +
     "held title is legitimate, the report states the fact), near-black and near-white frames, and clipping " +
-    "(pixels at 255 in all three channels, with the box where they sit; per-channel shares alongside). " +
+    "(pixels at 255 in all three channels, with the box where they sit; per-channel shares alongside), and, given " +
+    "the style's `ground` colour, tinted frames (a colour cast over the shadows: the darkest fifth's mean colour " +
+    "leans from the ground's by more than tintAbove; `tint` gives the most tinted frame either way). " +
     "Structure, read from the project on the call that reaches the end of the range: text layers whose bounds " +
     "leave the frame (or `safeArea`) while visible — layer, time range, edge, by how many pixels, partly or " +
     "wholly outside — missing fonts and footage, expressions in error (in nested comps too), and a report (not " +
@@ -606,6 +622,16 @@ export const checkCompTool = defineTool({
     if (args.thresholds !== undefined) {
       const err = watchArgsError(args.thresholds as Record<string, unknown>);
       if (err) return invalid(err);
+    }
+    if (args.ground !== undefined) {
+      const g = args.ground as unknown;
+      if (
+        !Array.isArray(g) ||
+        g.length !== 3 ||
+        !g.every((v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 255)
+      ) {
+        return invalid(`\`ground\` must be an RGB triple [r, g, b], each 0 to 255, not ${JSON.stringify(g)}`);
+      }
     }
     if (args.from !== undefined && args.to !== undefined && args.to <= args.from) {
       return invalid("`to` must be after `from`");
@@ -819,6 +845,7 @@ async function checkComp(args: Args, transport: AeTransport) {
           owned: { from: ownedFrom, to: ownedTo },
           openStart: startIdx > 0,
           openEnd: remaining > 0,
+          ...(args.ground ? { ground: args.ground as [number, number, number] } : {}),
         });
         watcher.add({ frame: f.frame, pic: pic.pic, width: pic.width, height: pic.height });
         measuredFrames++;
@@ -919,6 +946,14 @@ async function checkComp(args: Args, transport: AeTransport) {
   report.stretches = shownStretches;
   if (shownStretches.length < stretches.length) report.stretchesOmitted = stretches.length - shownStretches.length;
   if (findings?.extremes) report.extremes = findings.extremes;
+  report.tint = args.ground
+    ? {
+        measured: true,
+        ground: args.ground,
+        tintAbove: t.tintAbove,
+        max: findings?.extremes?.shadowTint ?? null,
+      }
+    : { measured: false, why: "no ground colour given" };
   notes.push(...(findings?.notes ?? []));
 
   // Structure: on the call that reaches the end of the range. Read after the

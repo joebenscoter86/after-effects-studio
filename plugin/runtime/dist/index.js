@@ -45886,12 +45886,12 @@ function labOf(rgb) {
   const A = 500 * (fx - fy);
   const B = 200 * (fy - fz);
   const hue = (Math.atan2(B, A) * 180 / Math.PI + 360) % 360;
-  const r25 = (v) => Math.round(v * 100) / 100;
+  const r26 = (v) => Math.round(v * 100) / 100;
   return {
-    L: r25(L),
-    a: r25(A),
-    b: r25(B),
-    chroma: r25(Math.hypot(A, B)),
+    L: r26(L),
+    a: r26(A),
+    b: r26(B),
+    chroma: r26(Math.hypot(A, B)),
     hue: Math.round(hue * 10) / 10
   };
 }
@@ -46423,8 +46423,8 @@ function gridRegions(width, height) {
   return out;
 }
 function frameLevels(img) {
-  const BINS2 = 1024;
-  const hist = [new Uint32Array(BINS2), new Uint32Array(BINS2), new Uint32Array(BINS2), new Uint32Array(BINS2)];
+  const BINS3 = 1024;
+  const hist = [new Uint32Array(BINS3), new Uint32Array(BINS3), new Uint32Array(BINS3), new Uint32Array(BINS3)];
   const sum = [0, 0, 0];
   let n = 0;
   for (let y = 0; y < img.height; y += 2)
@@ -46432,18 +46432,18 @@ function frameLevels(img) {
       const p = (y * img.width + x) * 3;
       const px2 = [img.rgb[p], img.rgb[p + 1], img.rgb[p + 2]];
       for (let c = 0; c < 3; c++) {
-        hist[c][Math.min(BINS2 - 1, Math.max(0, Math.floor(px2[c] * BINS2)))]++;
+        hist[c][Math.min(BINS3 - 1, Math.max(0, Math.floor(px2[c] * BINS3)))]++;
         sum[c] += px2[c];
       }
-      hist[3][Math.min(BINS2 - 1, Math.max(0, Math.floor(luma(px2) * BINS2)))]++;
+      hist[3][Math.min(BINS3 - 1, Math.max(0, Math.floor(luma(px2) * BINS3)))]++;
       n++;
     }
   const pct = (h, q) => {
     const want = q * n;
     let acc = 0;
-    for (let b = 0; b < BINS2; b++) {
+    for (let b = 0; b < BINS3; b++) {
       acc += h[b];
-      if (acc >= want) return (b + 0.5) / BINS2;
+      if (acc >= want) return (b + 0.5) / BINS3;
     }
     return 1;
   };
@@ -46597,7 +46597,7 @@ function referenceReader(opts) {
     const [width, height] = size2;
     const avg = (v) => v.reduce((s, x) => s + x, 0) / (v.length || 1);
     const r33 = (v) => Math.round(v * 1e3) / 1e3;
-    const r25 = (v) => Math.round(v * 100) / 100;
+    const r26 = (v) => Math.round(v * 100) / 100;
     const regionReports = [];
     for (const r of regions) {
       const e = perRegion.get(r.name);
@@ -46610,8 +46610,8 @@ function referenceReader(opts) {
         role: e.role,
         colour: labOf(mean),
         mean,
-        sharpness: { edgeWidth: ew === null ? null : r25(ew), p90: p90 === null ? null : r25(p90) },
-        grain: r25(avg(e.grain))
+        sharpness: { edgeWidth: ew === null ? null : r26(ew), p90: p90 === null ? null : r26(p90) },
+        grain: r26(avg(e.grain))
       });
     }
     const gridEw = regionReports.slice(0, 9).flatMap((r) => r.sharpness.edgeWidth === null ? [] : [r.sharpness.edgeWidth]);
@@ -46685,8 +46685,8 @@ function referenceReader(opts) {
         },
         detail: { x: r33(avg(weights.map((w) => w.detail.x))), y: r33(avg(weights.map((w) => w.detail.y))) }
       },
-      sharpness: { edgeWidth: gridEw.length ? r25(median2(gridEw)) : null },
-      grain: r25(avg(regionReports.slice(0, 9).map((r) => r.grain))),
+      sharpness: { edgeWidth: gridEw.length ? r26(median2(gridEw)) : null },
+      grain: r26(avg(regionReports.slice(0, 9).map((r) => r.grain))),
       motion: {
         consecutive,
         spacing,
@@ -64167,6 +64167,41 @@ import { promises as fs24 } from "node:fs";
 import * as os6 from "node:os";
 import * as path26 from "node:path";
 
+// src/color/place-measures.ts
+var SHADOW_SHARE = 0.2;
+var BINS2 = 4096;
+var r25 = (v) => Math.round(v * 100) / 100;
+function shadowTint(pic, width, height, ground) {
+  const n = width * height;
+  if (n <= 0 || pic.length < n * 3) return null;
+  const want = Math.max(1, Math.ceil(n * SHADOW_SHARE));
+  const binOf = new Uint16Array(n);
+  const counts = new Uint32Array(BINS2);
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const l = 0.2126 * pic[i] + 0.7152 * pic[i + 1] + 0.0722 * pic[i + 2];
+    const b = l <= 0 ? 0 : l >= 1 ? BINS2 - 1 : Math.floor(l * BINS2);
+    binOf[p] = b;
+    counts[b]++;
+  }
+  let cut = 0;
+  let below = 0;
+  while (below + counts[cut] < want) below += counts[cut++];
+  const sum = [0, 0, 0];
+  const edge = [0, 0, 0];
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const b = binOf[p];
+    if (b > cut) continue;
+    const into = b < cut ? sum : edge;
+    into[0] += pic[i];
+    into[1] += pic[i + 1];
+    into[2] += pic[i + 2];
+  }
+  const share = (want - below) / counts[cut];
+  const meanRgb = [0, 1, 2].map((c) => r25((sum[c] + edge[c] * share) / want * 255));
+  const d = meanRgb.map((v, c) => v - ground[c]);
+  return { meanRgb, tint: r25(Math.max(...d) - Math.min(...d)) };
+}
+
 // src/color/watch.ts
 var WATCH_DEFAULTS = {
   changeAbove: DIFF_DEFAULTS.changeAbove,
@@ -64185,7 +64220,8 @@ var WATCH_DEFAULTS = {
   whiteShare: 0.99,
   whiteMean: 0.99,
   clipHighShare: 5e-3,
-  clipLowShare: null
+  clipLowShare: null,
+  tintAbove: 8
 };
 var LIMITS2 = {
   changeAbove: { min: 0, max: 1 },
@@ -64204,7 +64240,8 @@ var LIMITS2 = {
   whiteShare: { min: 0, max: 1, above: true },
   whiteMean: { min: 0, max: 1 },
   clipHighShare: { min: 0, max: 1, above: true },
-  clipLowShare: { min: 0, max: 1, above: true, nullable: true }
+  clipLowShare: { min: 0, max: 1, above: true, nullable: true },
+  tintAbove: { min: 0, max: 255 }
 };
 function resolveWatchThresholds(args = {}) {
   const out = { ...WATCH_DEFAULTS };
@@ -64335,7 +64372,9 @@ var PieceWatcher = class {
   /** Measure one frame (frames must arrive in increasing order) and keep only what the report needs. */
   add(f) {
     const t0 = performance.now();
-    this.frames.push({ frame: f.frame, m: measureFrame(f.pic, f.width, f.height, this.t) });
+    const m = measureFrame(f.pic, f.width, f.height, this.t);
+    if (this.o.ground) m.shadow = shadowTint(f.pic, f.width, f.height, this.o.ground);
+    this.frames.push({ frame: f.frame, m });
     const p = this.prev;
     if (p !== null) {
       const contiguous = f.frame === p.frame + this.o.every && f.width === p.width && f.height === p.height;
@@ -64426,9 +64465,10 @@ var PieceWatcher = class {
       ...t.clipLowShare === null ? [] : this.frameStretches(
         "clipped-low",
         (m) => m.clipLow.all >= t.clipLowShare ? m.clipLow.all : null
-      )
+      ),
+      ...this.o.ground === void 0 ? [] : this.frameStretches("tinted", (m) => m.shadow && m.shadow.tint > t.tintAbove ? m.shadow.tint : null)
     ].filter((s) => this.ownedFrame(s.from.frame) || this.ownedFrame(s.to.frame) || this.spansOwned(s));
-    const order = ["frozen", "near-black", "near-white", "clipped-high", "clipped-low"];
+    const order = ["frozen", "near-black", "near-white", "clipped-high", "clipped-low", "tinted"];
     stretches.sort((a, b) => a.from.frame - b.from.frame || order.indexOf(a.kind) - order.indexOf(b.kind));
     let extremes = null;
     if (owned.length > 0) {
@@ -64445,6 +64485,13 @@ var PieceWatcher = class {
       const changes = this.segments.flat().filter((p) => this.ownedFrame(p.to)).map((p) => p.change).sort((a, b) => a - b);
       if (hi.max <= 0) hi.frame = null;
       if (lo.max <= 0) lo.frame = null;
+      let tinted = null;
+      for (const f of owned) {
+        const sh = f.m.shadow;
+        if (sh && (tinted === null || sh.tint > tinted.tint)) {
+          tinted = { tint: sh.tint, meanRgb: sh.meanRgb, frame: f.frame, time: r63(f.frame * this.o.frameDuration) };
+        }
+      }
       extremes = {
         meanLuma: { min: lmin, max: lmax },
         clipHighAll: hi,
@@ -64452,7 +64499,8 @@ var PieceWatcher = class {
         pairChange: {
           median: changes.length > 0 ? changes[Math.floor((changes.length - 1) / 2)] : 0,
           max: changes.length > 0 ? changes[changes.length - 1] : 0
-        }
+        },
+        ...this.o.ground ? { shadowTint: tinted } : {}
       };
     }
     return {
@@ -64574,7 +64622,12 @@ var PieceWatcher = class {
       };
       const when = `${secs2(from * fd)} to ${secs2(to * fd)} (frames ${from} to ${to})`;
       const m = worst.m;
-      if (kind === "near-black" || kind === "near-white") {
+      if (kind === "tinted") {
+        const sh = m.shadow;
+        const g = this.o.ground;
+        s.worst = { frame: worst.frame, time: r63(worst.frame * fd), tint: sh.tint, meanRgb: sh.meanRgb };
+        s.reading = `tinted from ${when}: the darkest fifth of the frame leans from the ground colour ${g.join(",")} by more than ${this.t.tintAbove}; at worst (frame ${worst.frame}) its mean colour is ${sh.meanRgb.join(",")}, tint ${sh.tint} (largest minus smallest channel of that colour less the ground). A colour cast over the shadows, from a backdrop, a coloured light or a wash; a grade the style asks for is legitimate`;
+      } else if (kind === "near-black" || kind === "near-white") {
         const share = kind === "near-black" ? m.darkShare : m.lightShare;
         s.worst = { frame: worst.frame, time: r63(worst.frame * fd), share, meanLuma: m.meanLuma };
         s.reading = `${kind} from ${when}: at worst (frame ${worst.frame}) mean luma ${fmt4(m.meanLuma)}, ${fmt4(share * 100)}% of pixels ${kind === "near-black" ? `at or below ${this.t.darkBelow}` : `at or above ${this.t.lightAbove}`} in every channel`;
@@ -65391,10 +65444,10 @@ function countBy(items, kindOf) {
   for (const it of items) out[kindOf(it)] = (out[kindOf(it)] ?? 0) + 1;
   return out;
 }
-var stretchSeverity = (s) => s.kind === "clipped-high" || s.kind === "clipped-low" ? (s.worst?.share ?? 0) * 1e3 + s.frames : s.frames;
+var stretchSeverity = (s) => s.kind === "clipped-high" || s.kind === "clipped-low" ? (s.worst?.share ?? 0) * 1e3 + s.frames : s.kind === "tinted" ? (s.worst?.tint ?? 0) * 1e3 + s.frames : s.frames;
 var flagSeverity = (f) => f.kind === "pop" || f.kind === "cut" ? f.ratio : 1 / (f.ratio + 1e-6);
 var thresholdsSchema = external_exports.record(external_exports.string(), external_exports.union([external_exports.number(), external_exports.null()])).optional().describe(
-  "Override any threshold (the rest keep their defaults, all reported back as `thresholds`): frozenSeconds 0.5 (a run with no visible change at least this long is a frozen stretch), frozenShare 0.00002 (a pair shows no visible change when at most this share of pixels changed by more than changeAbove), darkBelow 0.04 / lightAbove 0.96 (a pixel is near-black when its brightest channel is at or below, near-white when its darkest is at or above), blackShare 0.99 / blackMean 0.01 (a frame is near-black when that share of pixels is near-black, or its mean luma is at or below), whiteShare 0.99 / whiteMean 0.99 (the same for near-white), clipHighShare 0.005 (a frame is clipped when that share of pixels is at 255 in all three channels), clipLowShare null (the same at 0; null measures but never flags: a black background is at 0 by design), and the diff thresholds of ae_render_frame: changeAbove 0.04, spikeRatio 3, holdRatio 0.25, quietBelow 0.002, movingShare 0.0005, window 3, repeatBelow 0.0001."
+  "Override any threshold (the rest keep their defaults, all reported back as `thresholds`): frozenSeconds 0.5 (a run with no visible change at least this long is a frozen stretch), frozenShare 0.00002 (a pair shows no visible change when at most this share of pixels changed by more than changeAbove), darkBelow 0.04 / lightAbove 0.96 (a pixel is near-black when its brightest channel is at or below, near-white when its darkest is at or above), blackShare 0.99 / blackMean 0.01 (a frame is near-black when that share of pixels is near-black, or its mean luma is at or below), whiteShare 0.99 / whiteMean 0.99 (the same for near-white), clipHighShare 0.005 (a frame is clipped when that share of pixels is at 255 in all three channels), clipLowShare null (the same at 0; null measures but never flags: a black background is at 0 by design), tintAbove 8 (with `ground`: a frame is tinted when its darkest fifth leans from the ground colour by more than this, 0 to 255), and the diff thresholds of ae_render_frame: changeAbove 0.04, spikeRatio 3, holdRatio 0.25, quietBelow 0.002, movingShare 0.0005, window 3, repeatBelow 0.0001."
 );
 var CHECK_COMP_SHAPE = {
   compNameOrId: external_exports.union([external_exports.string(), external_exports.number()]).describe("Composition name or numeric item id."),
@@ -65412,6 +65465,9 @@ var CHECK_COMP_SHAPE = {
     "Frames per After Effects script (default 100). A script returns as soon as it has asked for the frames; the files arrive over the following seconds. The next chunk is asked for only once every capture of this one has finished, so After Effects never holds more than one chunk in its queue."
   ),
   thresholds: thresholdsSchema,
+  ground: external_exports.array(external_exports.number()).optional().describe(
+    "The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past tintAbove are a tinted stretch: a colour cast over the shadows. Without it the measure is skipped and `tint` says so."
+  ),
   safeArea: external_exports.object({
     percent: external_exports.number().min(0).max(45).optional().describe("Inset on each side, as a percent of the frame's width (left/right) and height (top/bottom)."),
     px: external_exports.number().min(0).optional().describe("Inset on each side, comp pixels.")
@@ -65443,7 +65499,7 @@ var CHECK_COMP_SHAPE = {
 var checkCompTool = defineTool({
   name: "ae_check_comp",
   title: "Check comp",
-  description: "Check a whole comp the way a viewer would watch it, in one call: walks the work area (or `from`..`to`), renders every frame (or every `every`th) at a reduced size, measures each in Node and lists what stands out. Flagged moments (`flags`, sorted by time): a one-frame pop or flash, a cut or jump, a stutter (a frame repeated while the frames around move) and a repeat at the edge of the range \u2014 the `diff` flags of ae_render_frame over the whole piece. Stretches: frozen (no visible change for at least frozenSeconds; a held title is legitimate, the report states the fact), near-black and near-white frames, and clipping (pixels at 255 in all three channels, with the box where they sit; per-channel shares alongside). Structure, read from the project on the call that reaches the end of the range: text layers whose bounds leave the frame (or `safeArea`) while visible \u2014 layer, time range, edge, by how many pixels, partly or wholly outside \u2014 missing fonts and footage, expressions in error (in nested comps too), and a report (not faults) of layers on screen and visible with nothing changing on them for longer than `idleSeconds`. One contact sheet tiles the flagged moments, labelled with time and kind; the frames on it are kept beside it, every other capture is deleted as soon as it is measured. A clean comp returns empty lists and no sheet. Bounded: at most `maxFrames` frames a call (default 300); when the range is not finished the result says where to continue (`next.startFrame`): call again with the same arguments plus that startFrame. Captures are asked of After Effects a chunk at a time, the next chunk only once every capture of the last has finished writing, and the wait follows After Effects' pace (it goes on while captures keep arriving), so a long comp is not cut off part way. The check never returns with its captures still queued unless After Effects stopped writing (none finished for `stallTimeoutMs`): it then asks for nothing more, keeps the capture folder instead of deleting it, and says so in `captureQueue`; `coverage` says how many of the call's frames were measured. Numbers are display values of the picture the viewer sees (stage 'output', after colour conversion, as ae_render_frame writes the file), with the thresholds used; it never says pass or fail. Times are seconds from the comp's start (frame \xD7 frame duration), ignoring the display start time.",
+  description: "Check a whole comp the way a viewer would watch it, in one call: walks the work area (or `from`..`to`), renders every frame (or every `every`th) at a reduced size, measures each in Node and lists what stands out. Flagged moments (`flags`, sorted by time): a one-frame pop or flash, a cut or jump, a stutter (a frame repeated while the frames around move) and a repeat at the edge of the range \u2014 the `diff` flags of ae_render_frame over the whole piece. Stretches: frozen (no visible change for at least frozenSeconds; a held title is legitimate, the report states the fact), near-black and near-white frames, and clipping (pixels at 255 in all three channels, with the box where they sit; per-channel shares alongside), and, given the style's `ground` colour, tinted frames (a colour cast over the shadows: the darkest fifth's mean colour leans from the ground's by more than tintAbove; `tint` gives the most tinted frame either way). Structure, read from the project on the call that reaches the end of the range: text layers whose bounds leave the frame (or `safeArea`) while visible \u2014 layer, time range, edge, by how many pixels, partly or wholly outside \u2014 missing fonts and footage, expressions in error (in nested comps too), and a report (not faults) of layers on screen and visible with nothing changing on them for longer than `idleSeconds`. One contact sheet tiles the flagged moments, labelled with time and kind; the frames on it are kept beside it, every other capture is deleted as soon as it is measured. A clean comp returns empty lists and no sheet. Bounded: at most `maxFrames` frames a call (default 300); when the range is not finished the result says where to continue (`next.startFrame`): call again with the same arguments plus that startFrame. Captures are asked of After Effects a chunk at a time, the next chunk only once every capture of the last has finished writing, and the wait follows After Effects' pace (it goes on while captures keep arriving), so a long comp is not cut off part way. The check never returns with its captures still queued unless After Effects stopped writing (none finished for `stallTimeoutMs`): it then asks for nothing more, keeps the capture folder instead of deleting it, and says so in `captureQueue`; `coverage` says how many of the call's frames were measured. Numbers are display values of the picture the viewer sees (stage 'output', after colour conversion, as ae_render_frame writes the file), with the thresholds used; it never says pass or fail. Times are seconds from the comp's start (frame \xD7 frame duration), ignoring the display start time.",
   group: "render",
   // Like ae_render_frame: survives read-only mode (it renders and reads, and
   // the check is the point of a review session). Not a never-touches-the-
@@ -65459,6 +65515,12 @@ var checkCompTool = defineTool({
     if (args.thresholds !== void 0) {
       const err = watchArgsError(args.thresholds);
       if (err) return invalid2(err);
+    }
+    if (args.ground !== void 0) {
+      const g = args.ground;
+      if (!Array.isArray(g) || g.length !== 3 || !g.every((v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 255)) {
+        return invalid2(`\`ground\` must be an RGB triple [r, g, b], each 0 to 255, not ${JSON.stringify(g)}`);
+      }
     }
     if (args.from !== void 0 && args.to !== void 0 && args.to <= args.from) {
       return invalid2("`to` must be after `from`");
@@ -65634,7 +65696,8 @@ async function checkComp(args, transport2) {
           scale: plan.width / pic.width,
           owned: { from: ownedFrom, to: ownedTo },
           openStart: startIdx > 0,
-          openEnd: remaining > 0
+          openEnd: remaining > 0,
+          ...args.ground ? { ground: args.ground } : {}
         });
         watcher.add({ frame: f.frame, pic: pic.pic, width: pic.width, height: pic.height });
         measuredFrames++;
@@ -65715,6 +65778,12 @@ async function checkComp(args, transport2) {
   report.stretches = shownStretches;
   if (shownStretches.length < stretches.length) report.stretchesOmitted = stretches.length - shownStretches.length;
   if (findings?.extremes) report.extremes = findings.extremes;
+  report.tint = args.ground ? {
+    measured: true,
+    ground: args.ground,
+    tintAbove: t.tintAbove,
+    max: findings?.extremes?.shadowTint ?? null
+  } : { measured: false, why: "no ground colour given" };
   notes.push(...findings?.notes ?? []);
   let structureSeconds = 0;
   let structure = null;

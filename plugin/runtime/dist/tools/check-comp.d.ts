@@ -107,6 +107,7 @@ export declare const checkCompTool: import("./define-tool.js").ToolSpec<{
     maxFrames: z.ZodOptional<z.ZodNumber>;
     chunkFrames: z.ZodOptional<z.ZodNumber>;
     thresholds: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodNumber, z.ZodNull]>>>;
+    ground: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
     safeArea: z.ZodOptional<z.ZodObject<{
         percent: z.ZodOptional<z.ZodNumber>;
         px: z.ZodOptional<z.ZodNumber>;

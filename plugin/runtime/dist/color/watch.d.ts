@@ -1,4 +1,5 @@
 import type { Box } from "./matte.js";
+import { type Rgb, type ShadowTint } from "./place-measures.js";
 import { type DiffThresholds } from "./motion.js";
 export interface WatchThresholds extends Omit<DiffThresholds, "amplify"> {
     /** A run of pairs with no visible change is reported as frozen when it lasts at least this long, seconds. */
@@ -21,6 +22,8 @@ export interface WatchThresholds extends Omit<DiffThresholds, "amplify"> {
     clipHighShare: number;
     /** The same at the bottom code; null (the default) measures it but never flags it. */
     clipLowShare: number | null;
+    /** A frame is tinted when its darkest fifth leans from the ground colour by more than this, 0..255 (needs a ground colour). */
+    tintAbove: number;
 }
 export type WatchThresholdArgs = Partial<WatchThresholds>;
 /**
@@ -43,6 +46,11 @@ export type WatchThresholdArgs = Partial<WatchThresholds>;
  *   the top code by design; the box says where, the reader judges.
  * - clipLowShare null: a pure black background is at the bottom code
  *   everywhere by design; set it (for footage) to flag crushed blacks.
+ * - tintAbove 8: eight 8-bit steps between the shadows' most and least
+ *   leaning channels, after the ground's own balance. Measured on the place
+ *   kit's example table: the clean build's darkest fifth about 24,23,21
+ *   against ground 16,16,18 (tint about 5), the build with a warm backdrop
+ *   washing the frame about 55,43,27 (tint about 30).
  */
 export declare const WATCH_DEFAULTS: WatchThresholds;
 export declare function resolveWatchThresholds(args?: WatchThresholdArgs): WatchThresholds;
@@ -71,6 +79,8 @@ export interface FrameMeasure {
     lightShare: number;
     clipHigh: ClipStats;
     clipLow: ClipStats;
+    /** The darkest fifth's colour against the ground (place-measures.ts); only when a ground colour is given. */
+    shadow?: ShadowTint | null;
 }
 /** One pass over a picture: brightness, near-black / near-white shares, clipping. */
 export declare function measureFrame(pic: Float32Array, width: number, height: number, t: Pick<WatchThresholds, "darkBelow" | "lightAbove">): FrameMeasure;
@@ -104,7 +114,7 @@ export interface MomentFlag {
     besideRepeat?: boolean;
     reading: string;
 }
-export type StretchKind = "frozen" | "near-black" | "near-white" | "clipped-high" | "clipped-low";
+export type StretchKind = "frozen" | "near-black" | "near-white" | "clipped-high" | "clipped-low" | "tinted";
 export interface Stretch {
     kind: StretchKind;
     /** The first and last checked frame of the stretch. */
@@ -126,6 +136,9 @@ export interface Stretch {
         share?: number;
         meanLuma?: number;
         channels?: Rgb3;
+        /** tinted: the frame's tint and the mean colour of its darkest fifth, 0..255. */
+        tint?: number;
+        meanRgb?: Rgb;
     };
     /** frozen: the largest change of any pair in the stretch. */
     largestChange?: number;
@@ -165,6 +178,13 @@ export interface PieceFindings {
             median: number;
             max: number;
         };
+        /** With a ground colour: the most tinted frame's darkest fifth; null when no frame could be measured. */
+        shadowTint?: {
+            tint: number;
+            meanRgb: Rgb;
+            frame: number;
+            time: number;
+        } | null;
     } | null;
     notes: string[];
 }
@@ -183,6 +203,8 @@ export interface PieceOptions {
     /** The range starts before / goes on after the frames this watcher sees. */
     openStart?: boolean;
     openEnd?: boolean;
+    /** The style's ground colour, 0..255: given, each frame's darkest fifth is measured against it (tinted stretches). */
+    ground?: Rgb;
 }
 export declare class PieceWatcher {
     private readonly t;

@@ -4,7 +4,8 @@
 // into the next one), one small record per frame and one per pair. At the end
 // the records become one report: flagged moments (the `diff` flag kinds of
 // motion.ts over the whole range) and stretches (frozen, near-black,
-// near-white, clipped). Numbers and places only; it never passes or fails a
+// near-white, clipped and, given the style's ground colour, tinted: the place
+// measures of place-measures.ts). Numbers and places only; it never passes or fails a
 // piece. A held title is a frozen stretch: the report states it, the reader
 // judges.
 //
@@ -12,6 +13,7 @@
 // picture as the viewer sees it (stage 'output' of ae_render_frame).
 
 import type { Box } from "./matte.js";
+import { shadowTint, type Rgb, type ShadowTint } from "./place-measures.js";
 import {
   DIFF_DEFAULTS,
   pictureChange,
@@ -42,6 +44,8 @@ export interface WatchThresholds extends Omit<DiffThresholds, "amplify"> {
   clipHighShare: number;
   /** The same at the bottom code; null (the default) measures it but never flags it. */
   clipLowShare: number | null;
+  /** A frame is tinted when its darkest fifth leans from the ground colour by more than this, 0..255 (needs a ground colour). */
+  tintAbove: number;
 }
 
 export type WatchThresholdArgs = Partial<WatchThresholds>;
@@ -66,6 +70,11 @@ export type WatchThresholdArgs = Partial<WatchThresholds>;
  *   the top code by design; the box says where, the reader judges.
  * - clipLowShare null: a pure black background is at the bottom code
  *   everywhere by design; set it (for footage) to flag crushed blacks.
+ * - tintAbove 8: eight 8-bit steps between the shadows' most and least
+ *   leaning channels, after the ground's own balance. Measured on the place
+ *   kit's example table: the clean build's darkest fifth about 24,23,21
+ *   against ground 16,16,18 (tint about 5), the build with a warm backdrop
+ *   washing the frame about 55,43,27 (tint about 30).
  */
 export const WATCH_DEFAULTS: WatchThresholds = {
   changeAbove: DIFF_DEFAULTS.changeAbove,
@@ -85,6 +94,7 @@ export const WATCH_DEFAULTS: WatchThresholds = {
   whiteMean: 0.99,
   clipHighShare: 0.005,
   clipLowShare: null,
+  tintAbove: 8,
 };
 
 const LIMITS: Record<
@@ -108,6 +118,7 @@ const LIMITS: Record<
   whiteMean: { min: 0, max: 1 },
   clipHighShare: { min: 0, max: 1, above: true },
   clipLowShare: { min: 0, max: 1, above: true, nullable: true },
+  tintAbove: { min: 0, max: 255 },
 };
 
 export function resolveWatchThresholds(args: WatchThresholdArgs = {}): WatchThresholds {
@@ -168,6 +179,8 @@ export interface FrameMeasure {
   lightShare: number;
   clipHigh: ClipStats;
   clipLow: ClipStats;
+  /** The darkest fifth's colour against the ground (place-measures.ts); only when a ground colour is given. */
+  shadow?: ShadowTint | null;
 }
 
 const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
@@ -298,7 +311,7 @@ export interface MomentFlag {
   reading: string;
 }
 
-export type StretchKind = "frozen" | "near-black" | "near-white" | "clipped-high" | "clipped-low";
+export type StretchKind = "frozen" | "near-black" | "near-white" | "clipped-high" | "clipped-low" | "tinted";
 
 export interface Stretch {
   kind: StretchKind;
@@ -315,7 +328,16 @@ export interface Stretch {
   openStart?: boolean;
   openEnd?: boolean;
   /** The frame that reads furthest past the threshold, and its numbers. */
-  worst?: { frame: number; time: number; share?: number; meanLuma?: number; channels?: Rgb3 };
+  worst?: {
+    frame: number;
+    time: number;
+    share?: number;
+    meanLuma?: number;
+    channels?: Rgb3;
+    /** tinted: the frame's tint and the mean colour of its darkest fifth, 0..255. */
+    tint?: number;
+    meanRgb?: Rgb;
+  };
   /** frozen: the largest change of any pair in the stretch. */
   largestChange?: number;
   /** clipped: the box around the clipped pixels over the whole stretch, comp pixels. */
@@ -340,6 +362,8 @@ export interface PieceFindings {
     clipHighAll: { max: number; frame: number | null };
     clipLowAll: { max: number; frame: number | null };
     pairChange: { median: number; max: number };
+    /** With a ground colour: the most tinted frame's darkest fifth; null when no frame could be measured. */
+    shadowTint?: { tint: number; meanRgb: Rgb; frame: number; time: number } | null;
   } | null;
   notes: string[];
 }
@@ -356,6 +380,8 @@ export interface PieceOptions {
   /** The range starts before / goes on after the frames this watcher sees. */
   openStart?: boolean;
   openEnd?: boolean;
+  /** The style's ground colour, 0..255: given, each frame's darkest fifth is measured against it (tinted stretches). */
+  ground?: Rgb;
 }
 
 interface FrameRecord {
@@ -392,7 +418,9 @@ export class PieceWatcher {
   /** Measure one frame (frames must arrive in increasing order) and keep only what the report needs. */
   add(f: WatchFrame): void {
     const t0 = performance.now();
-    this.frames.push({ frame: f.frame, m: measureFrame(f.pic, f.width, f.height, this.t) });
+    const m = measureFrame(f.pic, f.width, f.height, this.t);
+    if (this.o.ground) m.shadow = shadowTint(f.pic, f.width, f.height, this.o.ground);
+    this.frames.push({ frame: f.frame, m });
     const p = this.prev;
     if (p !== null) {
       const contiguous =
@@ -490,8 +518,11 @@ export class PieceWatcher {
         : this.frameStretches("clipped-low", (m) =>
             m.clipLow.all >= (t.clipLowShare as number) ? m.clipLow.all : null,
           )),
+      ...(this.o.ground === undefined
+        ? []
+        : this.frameStretches("tinted", (m) => (m.shadow && m.shadow.tint > t.tintAbove ? m.shadow.tint : null))),
     ].filter((s) => this.ownedFrame(s.from.frame) || this.ownedFrame(s.to.frame) || this.spansOwned(s));
-    const order: StretchKind[] = ["frozen", "near-black", "near-white", "clipped-high", "clipped-low"];
+    const order: StretchKind[] = ["frozen", "near-black", "near-white", "clipped-high", "clipped-low", "tinted"];
     stretches.sort((a, b) => a.from.frame - b.from.frame || order.indexOf(a.kind) - order.indexOf(b.kind));
 
     let extremes: PieceFindings["extremes"] = null;
@@ -513,6 +544,13 @@ export class PieceWatcher {
         .sort((a, b) => a - b);
       if (hi.max <= 0) hi.frame = null;
       if (lo.max <= 0) lo.frame = null;
+      let tinted: { tint: number; meanRgb: Rgb; frame: number; time: number } | null = null;
+      for (const f of owned) {
+        const sh = f.m.shadow;
+        if (sh && (tinted === null || sh.tint > tinted.tint)) {
+          tinted = { tint: sh.tint, meanRgb: sh.meanRgb, frame: f.frame, time: r6(f.frame * this.o.frameDuration) };
+        }
+      }
       extremes = {
         meanLuma: { min: lmin, max: lmax },
         clipHighAll: hi,
@@ -521,6 +559,7 @@ export class PieceWatcher {
           median: changes.length > 0 ? changes[Math.floor((changes.length - 1) / 2)] : 0,
           max: changes.length > 0 ? changes[changes.length - 1] : 0,
         },
+        ...(this.o.ground ? { shadowTint: tinted } : {}),
       };
     }
 
@@ -651,7 +690,15 @@ export class PieceWatcher {
       };
       const when = `${secs(from * fd)} to ${secs(to * fd)} (frames ${from} to ${to})`;
       const m = worst.m;
-      if (kind === "near-black" || kind === "near-white") {
+      if (kind === "tinted") {
+        const sh = m.shadow as ShadowTint;
+        const g = this.o.ground as Rgb;
+        s.worst = { frame: worst.frame, time: r6(worst.frame * fd), tint: sh.tint, meanRgb: sh.meanRgb };
+        s.reading =
+          `tinted from ${when}: the darkest fifth of the frame leans from the ground colour ${g.join(",")} by more than ${this.t.tintAbove}; ` +
+          `at worst (frame ${worst.frame}) its mean colour is ${sh.meanRgb.join(",")}, tint ${sh.tint} (largest minus smallest channel of that colour less the ground). ` +
+          "A colour cast over the shadows, from a backdrop, a coloured light or a wash; a grade the style asks for is legitimate";
+      } else if (kind === "near-black" || kind === "near-white") {
         const share = kind === "near-black" ? m.darkShare : m.lightShare;
         s.worst = { frame: worst.frame, time: r6(worst.frame * fd), share, meanLuma: m.meanLuma };
         s.reading =
