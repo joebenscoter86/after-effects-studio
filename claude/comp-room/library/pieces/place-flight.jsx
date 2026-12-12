@@ -23,7 +23,7 @@
 //     hops: [{ t: 1.2, dur: 0.5, by: [0, -200, 0] }]
 //   });
 // note: each leg keys the eye and the look at arrive - travel (where the last rest left them) and at arrive (the new station), easing 60 out and 85 in; between an arrival and the next departure the eye creeps, easing 50/50. The focus null moves over the leg's last 6 frames, by an expression on P_FOCUS.
-// note: the camera's position is P_RIG_A plus P_RIG_B and its point of interest P_LOOK, by expression; its focus distance is P_FOCUS's depth along the view, so whatever P_FOCUS sits on is sharp.
+// note: the camera's position is P_RIG_A plus P_RIG_B and its point of interest P_LOOK, by expression; its focus distance is P_FOCUS's depth along the view, so whatever P_FOCUS sits on is sharp, but never under half the distance to the look: a focus point the camera flies past (it is held on the last subject until the leg's last 6 frames) would read 0 and blur the whole frame.
 // note: rest markers: on 'P camera', one per leg after the first, from its arrive to the next leg's departure (the last to the comp's end), comment 'rest <id>' or 'rest <id> reads=<layer name>'.
 // note: it throws, before making any layer, when a leg names an unknown station, when a leg leaves before the one before it arrives (naming both), when a leg after the first has no travel, or when the comp already has a flight.
 // note: the nulls and the camera go on top of the stack, over the vignette: they take no light, so they never sit between the lights and the things. The comp's motion blur (the place sets it) blurs the move.
@@ -140,7 +140,7 @@ PCS.placeFlight = function (pl, o) {
   var CO = cam.property('ADBE Camera Options Group');
   CO.property('ADBE Camera Zoom').setValue(dflt(o.zoom, 1400 * k)); CO.property('ADBE Camera Depth of Field').setValue(1);
   CO.property('ADBE Camera Aperture').setValue(dflt(o.aperture, 55 * k)); CO.property('ADBE Camera Blur Level').setValue(dflt(o.blur, 100));
-  CO.property('ADBE Camera Focus Distance').expression = 'var c = transform.position, l = transform.pointOfInterest - c, f = thisComp.layer("P_FOCUS").transform.position - c; dot(f, normalize(l));';
+  CO.property('ADBE Camera Focus Distance').expression = 'var c = transform.position, l = transform.pointOfInterest - c, f = thisComp.layer("P_FOCUS").transform.position - c; Math.max(dot(f, normalize(l)), length(l) / 2);';
   // the rests, as markers on the camera that last the rest
   var mk = cam.property('ADBE Marker');
   for (var m = 0; m < rests.length; m++) {

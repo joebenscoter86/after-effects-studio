@@ -128,7 +128,7 @@ const thresholdsSchema = z
     "clipHighShare 0.005 (a frame is clipped when that share of pixels is at 255 in all three channels), " +
     "clipLowShare null (the same at 0; null measures but never flags: a black background is at 0 by design), " +
     "tintAbove 8 (with `ground`: a frame is tinted when its darkest fifth leans from the ground colour by more than this, 0 to 255), " +
-    "busyAbove 6 (with `captions`: a caption sample is a finding when the picture in the caption's box, captions off, is busier than this: the mean luma step between neighbouring pixels, 0 to 255), " +
+    "busyAbove 7 (with `captions`: a caption sample is a finding when the picture in the caption's box, captions off, is busier than this: the mean luma step between neighbouring pixels, 0 to 255), " +
     "lineHeightBelow 26 at a 1080-wide comp, scaled by the comp's width unless given (46 at 1920; a page read at a rest of a place's flight is a finding when one of its lines is shorter on screen than this, comp pixels; a given value is used as it is), " +
     "and the diff thresholds of ae_render_frame: changeAbove 0.04, spikeRatio 3, holdRatio 0.25, quietBelow 0.002, " +
     "movingShare 0.0005, window 3, repeatBelow 0.0001.");
@@ -454,10 +454,12 @@ async function checkComp(args, transport) {
             reason: `source media missing for comp ${plan.compName}; restore or relink it, then check again`,
         };
         report.missingFootage = plan.missingFootage;
-        report.structure = (await runStructure(args, transport, plan, first, end, fd, [], place)).report;
+        const ran = await runStructure(args, transport, plan, first, end, fd, [], place);
+        report.structure = ran.report;
         report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
         report.next = null;
         report.timings = { totalSeconds: r3((performance.now() - started) / 1000) };
+        report.notes = [...notes, ...ran.notes];
         return jsonResult({ result: report });
     }
     // Under Adobe's own colour management the picture would be measured on values
@@ -470,10 +472,12 @@ async function checkComp(args, transport) {
             checked: false,
             reason: `${iccManagedReason(plan.workingSpace, plan.bitsPerChannel)} The whole-piece check's picture checks (blank frames, black bars, pops, stutters, cuts, clipping, elements off frame) are tuned on display values, so they are not run.`,
         };
-        report.structure = (await runStructure(args, transport, plan, first, end, fd, [], place)).report;
+        const ran = await runStructure(args, transport, plan, first, end, fd, [], place);
+        report.structure = ran.report;
         report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
         report.next = null;
         report.timings = { totalSeconds: r3((performance.now() - started) / 1000) };
+        report.notes = [...notes, ...ran.notes];
         return jsonResult({ result: report });
     }
     // Capture and measure, a chunk at a time; each capture is deleted once

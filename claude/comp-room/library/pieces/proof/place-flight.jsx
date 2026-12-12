@@ -72,7 +72,7 @@ function PCS_PROOF(styleName) {
   var want = {
     position: 'thisComp.layer("P_RIG_A").transform.position + thisComp.layer("P_RIG_B").transform.position',
     poi: 'thisComp.layer("P_LOOK").transform.position',
-    focus: 'var c = transform.position, l = transform.pointOfInterest - c, f = thisComp.layer("P_FOCUS").transform.position - c; dot(f, normalize(l));'
+    focus: 'var c = transform.position, l = transform.pointOfInterest - c, f = thisComp.layer("P_FOCUS").transform.position - c; Math.max(dot(f, normalize(l)), length(l) / 2);'
   };
   var CO = cam.property('ADBE Camera Options Group');
   if (PCS.TG(cam).property('ADBE Position').expression !== want.position) { fail('the position expression is ' + PCS.TG(cam).property('ADBE Position').expression); }

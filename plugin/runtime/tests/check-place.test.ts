@@ -86,6 +86,7 @@ function fakeAe(
     calls?: EvalRequest[];
     width?: number;
     hiddenLost?: boolean;
+    plan?: Record<string, unknown>;
   } = {},
 ): AeTransport {
   const cw = opts.width ?? CW;
@@ -119,6 +120,7 @@ function fakeAe(
           colorManagementSystem: 0,
           bitsPerChannel: 8,
           missingFootage: [],
+          ...opts.plan,
         });
       }
       if (req.label === "check_comp_capture") {
@@ -435,12 +437,12 @@ describe("ae_check_comp: type under a caption", () => {
     expect(isError).toBe(false);
     expect(res.captions).toMatchObject({
       checked: true,
-      busyAbove: 6,
+      busyAbove: 7,
       samples: 3,
       findings: [],
       skipped: [],
     });
-    expect(res.thresholds.busyAbove).toBe(6);
+    expect(res.thresholds.busyAbove).toBe(7);
     const hides = hideOf(calls);
     // The main pass captures as it is; one more capture, with the caption layer off, holds the three samples.
     expect(hides[0]).toBeNull();
@@ -732,6 +734,35 @@ describe("ae_check_comp: type too small", () => {
     const { res } = await check({}, fakeAe(6, flatPlace, { structure }));
     expect(res.structure.reading.checked).toBe(true);
     expect(res.notes.some((n: string) => /__mcp_reading__.*Main: layer locked/.test(n))).toBe(true);
+  });
+
+  it("a measuring null left behind is noted on the missing-footage and ICC-managed paths too", async () => {
+    const structure = {
+      ...NO_STRUCTURE,
+      reading: { items: [readItem({ lineHeightPx: 40 })], removeErrors: ["Main: layer locked"] },
+    };
+    const missing = await check(
+      {},
+      fakeAe(6, flatPlace, {
+        structure,
+        plan: { missingFootage: [{ id: 9, name: "gone.png", path: "/no/gone.png" }] },
+      }),
+    );
+    expect(missing.res.picture.checked).toBe(false);
+    expect(
+      missing.res.notes.some((n: string) => /__mcp_reading__.*Main: layer locked/.test(n)),
+    ).toBe(true);
+    const icc = await check(
+      {},
+      fakeAe(6, flatPlace, {
+        structure,
+        plan: { workingSpace: "sRGB IEC61966-2.1", colorManagementSystem: 0 },
+      }),
+    );
+    expect(icc.res.picture.checked).toBe(false);
+    expect(icc.res.notes.some((n: string) => /__mcp_reading__.*Main: layer locked/.test(n))).toBe(
+      true,
+    );
   });
 
   it("in read-only mode the measure is not run: it would add a temporary null", async () => {
@@ -1065,7 +1096,7 @@ describe("structure script: the page read at each rest", () => {
 
   const OPTS = {
     from: 0,
-    to: 2,
+    to: 10,
     step: 0.1,
     margins: [0, 0, 0, 0] as [number, number, number, number],
     boundsOf: "text" as const,
@@ -1177,15 +1208,21 @@ describe("structure script: the page read at each rest", () => {
   }
 
   /** A layer in `outer` that shows `inner`, at `scale` percent, starting at `start` s. */
-  function nest(outer: Record<string, any>, inner: Record<string, any>, scale: number, start = 0) {
+  function nest(
+    outer: Record<string, any>,
+    inner: Record<string, any>,
+    scale: number,
+    start = 0,
+    o: { enabled?: boolean; inPoint?: number; outPoint?: number } = {},
+  ) {
     const sc = { valueAtTime: () => [scale, scale, 100] };
     const tr = { property: (n: string) => (n === "ADBE Scale" ? sc : undefined) };
     return outer.add(
       Object.assign(new AVLayer(), {
         name: inner.name,
-        enabled: true,
-        inPoint: 0,
-        outPoint: 10,
+        enabled: o.enabled ?? true,
+        inPoint: o.inPoint ?? 0,
+        outPoint: o.outPoint ?? 10,
         startTime: start,
         stretch: 100,
         numProperties: 0,
@@ -1319,6 +1356,120 @@ describe("structure script: the page read at each rest", () => {
     comp.add(camera([["rest wide", 0, 1]]));
     const out = run(structureJsx("Main", OPTS), comp, proj);
     expect(out.reading).toEqual({ items: [], removeErrors: [] });
+  });
+
+  it("a marker whose time cannot be read is listed with the reason, the other rests are measured and the rest of the report survives", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj);
+    const cam = comp.add(
+      camera([
+        ["rest a reads=page", 1, 1],
+        ["rest b reads=page", 3, 1],
+      ]),
+    );
+    const markers = cam.property("ADBE Marker");
+    const keyTime = markers.keyTime;
+    markers.keyTime = (k: number) => {
+      if (k === 1) throw new Error("the marker is gone");
+      return keyTime(k);
+    };
+    comp.add(page("page", "place=stand srcw=600 lineh=44", 1));
+    const out = run(structureJsx("Main", OPTS), comp, proj);
+    expect(out.ok).toBe(true);
+    expect(out.expressions).toBeDefined();
+    expect(out.reading.items).toHaveLength(2);
+    expect(out.reading.items[0]).toMatchObject({
+      layer: "page",
+      rest: "a",
+      place: "Main",
+      at: null,
+    });
+    expect(out.reading.items[0].error).toMatch(/could not be read.*the marker is gone/);
+    expect(out.reading.items[1]).toMatchObject({ rest: "b", at: 3.5, lineHeightPx: 44 });
+  });
+
+  it("a throw while measuring one rest becomes that rest's reason; the next rest and the rest of the report survive", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj);
+    comp.add(
+      camera([
+        ["rest a reads=page", 1, 1],
+        ["rest b reads=page", 3, 1],
+      ]),
+    );
+    comp.add(page("page", "place=stand srcw=600 lineh=44", 1));
+    // The first look for the page's layer (in the measure, after the rests are read) throws once.
+    const layer = comp.layer;
+    let armed = false;
+    let thrown = false;
+    const markers = comp.layer(1).property("ADBE Marker");
+    const keyValue = markers.keyValue;
+    markers.keyValue = (k: number) => {
+      if (!thrown) armed = true;
+      return keyValue(k);
+    };
+    comp.layer = (i: number) => {
+      if (armed && i === 2) {
+        armed = false;
+        thrown = true;
+        throw new Error("the layer went away");
+      }
+      return layer(i);
+    };
+    const out = run(structureJsx("Main", OPTS), comp, proj);
+    expect(out.ok).toBe(true);
+    expect(out.expressions.compsWalked).toBe(1);
+    expect(out.reading.items[0]).toMatchObject({
+      layer: "page",
+      rest: "a",
+      place: "Main",
+      via: null,
+      at: 1.5,
+    });
+    expect(out.reading.items[0].error).toMatch(/could not be measured.*the layer went away/);
+    expect(out.reading.items[1]).toMatchObject({ rest: "b", lineHeightPx: 44 });
+    expect(comp.numLayers).toBe(2);
+  });
+
+  it("a nested place whose layer is switched off, or not on at the rest, is listed with the reason and not measured", () => {
+    const proj = mockProject();
+    const comp = mockComp("Reel", proj);
+    const off = mockComp("Off", proj);
+    off.add(camera([["rest notes reads=page", 2, 1]]));
+    off.add(page("page", "place=stand srcw=600 lineh=44", 1));
+    nest(comp, off, 100, 0, { enabled: false });
+    const late = mockComp("Late", proj);
+    late.add(camera([["rest notes reads=page", 2, 1]]));
+    late.add(page("page", "place=stand srcw=600 lineh=44", 1));
+    nest(comp, late, 100, 1, { inPoint: 4, outPoint: 8 });
+    const out = run(structureJsx("Reel", OPTS), comp, proj);
+    expect(out.reading.items).toHaveLength(2);
+    expect(out.reading.items[0]).toMatchObject({ place: "Off", via: "Off", at: 2.5 });
+    expect(out.reading.items[0].error).toMatch(/"Off" in Reel is switched off/);
+    expect(out.reading.items[0].lineHeightPx).toBeUndefined();
+    expect(out.reading.items[1]).toMatchObject({ place: "Late", via: "Late", at: 3.5 });
+    expect(out.reading.items[1].error).toMatch(
+      /"Late" in Reel is not on at 3.5 s \(it is on from 4 s to 8 s\)/,
+    );
+    expect(off.reads).toEqual([]);
+    expect(late.reads).toEqual([]);
+  });
+
+  it("a rest outside the checked range is listed with the reason and not measured", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj);
+    comp.add(
+      camera([
+        ["rest a reads=page", 1, 1],
+        ["rest b reads=page", 5, 1],
+      ]),
+    );
+    comp.add(page("page", "place=stand srcw=600 lineh=44", 1));
+    const out = run(structureJsx("Main", { ...OPTS, from: 0, to: 4 }), comp, proj);
+    expect(out.reading.items[0]).toMatchObject({ rest: "a", lineHeightPx: 44 });
+    expect(out.reading.items[1]).toMatchObject({ rest: "b", at: 5.5 });
+    expect(out.reading.items[1].error).toMatch(/outside the checked range \(0 s to 4 s\)/);
+    expect(comp.reads.map((r: any) => r.t)).toEqual([1.5, 1.5]);
   });
 
   it("reads nothing when the measure is not asked for", () => {

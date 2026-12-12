@@ -8,8 +8,8 @@
 //   return PCS_PROOF('house');
 // PCS_PROOF(style, fault) takes a second argument for the picture checks' fixtures, absent for the proof itself:
 //   'tint'     a sepia Tint adjustment layer over the whole frame;
-//   'caption'  a caption (a 2D text layer named 'caption', centred, its middle at 62% of the frame's height) with the
-//              far station moved so the page's lines lie under it while the camera rests there;
+//   'caption'  a caption (a 2D text layer named 'caption', centred, its middle at 62% of the frame's height, on screen
+//              only during the rest at far) with the far station moved so the page's lines lie under it there;
 //   'small'    the far station's eye pulled back along its view, so the page's lines are small.
 // Makes one new comp named 'CR PIECE PROOF place-table <style>' and its page comp (named after it, so a rerun replaces
 // the set), and for a moment a second, art-less comp that it removes; touches nothing else. It throws when an assertion fails.
@@ -104,6 +104,12 @@ function PCS_PROOF(styleName, fault) {
   var mk = fl.camera.property('ADBE Marker'); var said = false;
   for (var m = 1; m <= mk.numKeys; m++) { if (mk.keyValue(m).comment === 'rest far reads=page') { said = true; } }
   if (!said) { fail('no rest marker says the page is read at far'); }
+  // the focus stays in front of the lens all the way: a focus point the camera has flown past reads 0, a full blur
+  var fdp = fl.camera.property('ADBE Camera Options Group').property('ADBE Camera Focus Distance');
+  for (var ff = 0; ff < Math.round(c.duration / c.frameDuration); ff++) {
+    var fdv = fdp.valueAtTime(ff * c.frameDuration, false);
+    if (!(fdv > 200 * c.width / 1080)) { fail('at ' + (ff * c.frameDuration).toFixed(3) + ' s the focus distance is ' + fdv + ': the focus is behind or at the lens'); }
+  }
   // at far, the page's lines are on screen and (unless asked otherwise) clear of the caption row
   var restFar = 3.7; var lt = PCS.onScreen(page, [380, 170, 0], restFar); var lb = PCS.onScreen(page, [380, 170 + 6 * 44, 0], restFar);
   if (lt[1] < 0 || lb[1] > c.height || lt[0] < 0 || lt[0] > c.width) { fail('at far the page\'s lines are off screen (' + lt.join(', ') + ' to ' + lb.join(', ') + ')'); }
@@ -116,6 +122,9 @@ function PCS_PROOF(styleName, fault) {
     if (!(lt[1] - 40 < row && lb[1] + 40 > row)) { fail('the caption row at ' + row + ' does not lie over the page\'s lines (' + lt[1] + ' to ' + lb[1] + ')'); }
     var cap = c.layers.addText('what it learns'); cap.name = 'caption'; PCS.setText(cap, { size: 64, color: S.type });
     PCS.TG(cap).property('ADBE Position').setValue([c.width / 2, row]);
+    // on screen only while the camera rests at far, as a reel's caption lasts its phrase: the caption check samples a
+    // caption's stretch two frames in, at its middle and two frames before it goes, so all three fall on the page
+    cap.inPoint = legs[2].arrive; cap.outPoint = legs[3].arrive - legs[3].travel;
   }
   if (fault === 'tint') {
     var adj = c.layers.addSolid([0, 0, 0], 'sepia', c.width, c.height, 1); adj.adjustmentLayer = true;

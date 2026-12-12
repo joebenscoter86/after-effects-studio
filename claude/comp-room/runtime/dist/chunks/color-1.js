@@ -5757,7 +5757,7 @@ function init_watch() {
 			clipHighShare: .005,
 			clipLowShare: null,
 			tintAbove: 8,
-			busyAbove: 6,
+			busyAbove: 7,
 			lineHeightBelow: 26
 		};
 		LIMITS = {

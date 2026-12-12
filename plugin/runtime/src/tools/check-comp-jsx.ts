@@ -799,7 +799,10 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
         // transport's). The place is the checked comp or a comp laid in it
         // (one level down: times are mapped to the checked comp and the
         // height multiplied by that layer's y scale); a place deeper down is
-        // listed, not measured.
+        // listed, not measured. So is a rest the viewer never sees: its
+        // middle outside the checked range, or a nested place whose layer is
+        // switched off or not on at that time. A throw while reading one rest
+        // becomes that rest's reason; the rest of the report still comes back.
         var _reading = null;
         var _readNull = ${jsxVal(READING_NULL)};
         function _linehOf(L) {
@@ -811,8 +814,8 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
             var out = [];
             var n = AE.safeGet(function () { return C.numLayers; }, 0);
             for (var i = 1; i <= n; i++) {
-                var CL = C.layer(i);
-                if (CL.name !== "P camera") continue;
+                var CL = AE.safeGet(function () { return C.layer(i); }, null);
+                if (!CL || AE.safeGet(function () { return CL.name; }, null) !== "P camera") continue;
                 var mk = AE.safeGet(function () { return CL.property("ADBE Marker"); }, null);
                 var nk = AE.safeGet(function () { return mk.numKeys; }, 0);
                 for (var k = 1; k <= nk; k++) {
@@ -822,7 +825,11 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
                     if (!m) continue;
                     var dur = Number(mv.duration) || 0;
                     if (dur < 2 * C.frameDuration - 1e-9) continue;
-                    out.push({ id: m[1], reads: m[2], t: mk.keyTime(k) + dur / 2 });
+                    try {
+                        out.push({ id: m[1], reads: m[2], t: mk.keyTime(k) + dur / 2 });
+                    } catch (eK) {
+                        out.push({ id: m[1], reads: m[2], t: null, error: "its rest marker's time could not be read: " + AE.errText(eK) });
+                    }
                 }
                 break;
             }
@@ -877,7 +884,10 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
             var stretch = Number(AE.safeGet(function () { return NL.stretch; }, 100));
             if (!(stretch === stretch)) stretch = 100;
             return {
-                name: NL.name,
+                name: String(AE.safeGet(function () { return NL.name; }, "?")),
+                enabled: AE.safeGet(function () { return NL.enabled; }, true) !== false,
+                inPoint: Number(AE.safeGet(function () { return NL.inPoint; }, NaN)),
+                outPoint: Number(AE.safeGet(function () { return NL.outPoint; }, NaN)),
                 remapped: AE.safeGet(function () { return NL.timeRemapEnabled; }, false) === true,
                 map: _mapper(start, stretch),
                 scale: function (t) {
@@ -886,9 +896,36 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
                 }
             };
         }
+        // One rest's item: measured, or listed with the reason it was not
+        // (a throw anywhere in the measure becomes the reason, so one bad
+        // rest never ends the structure read).
+        function _measureRestSafe(P, r, via) {
+            var base = function () {
+                return { layer: r.reads, rest: r.id, place: AE.safeGet(function () { return P.name; }, "?"), via: via ? via.name : null, at: null };
+            };
+            if (r.t === null) { var it0 = base(); it0.error = r.error; return it0; }
+            try {
+                return _measureRest(P, r, via);
+            } catch (eM) {
+                var it1 = base();
+                it1.at = AE.safeGet(function () { return _r6(via ? via.map(r.t) : r.t); }, null);
+                it1.error = "it could not be measured: " + AE.errText(eM);
+                return it1;
+            }
+        }
         function _measureRest(P, r, via) {
             var item = { layer: r.reads, rest: r.id, place: P.name, via: via ? via.name : null, at: _r6(via ? via.map(r.t) : r.t) };
             if (via && via.remapped) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " has time remapping: when the rest is seen there is not worked out"; return item; }
+            // A rest the viewer never sees in the checked range is listed, not measured.
+            if (via && !via.enabled) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " is switched off: the rest is not seen"; return item; }
+            if (via && !(item.at >= via.inPoint && item.at < via.outPoint)) {
+                item.error = 'its layer "' + via.name + '" in ' + comp.name + " is not on at " + item.at + " s (it is on from " + _r6(via.inPoint) + " s to " + _r6(via.outPoint) + " s): the rest is not seen";
+                return item;
+            }
+            if (!(item.at >= _o.from - 1e-9 && item.at < _o.to - 1e-9)) {
+                item.error = "the rest's middle (" + item.at + " s) is outside the checked range (" + _r6(_o.from) + " s to " + _r6(_o.to) + " s)";
+                return item;
+            }
             var TL = null;
             for (var ti = 1; ti <= P.numLayers; ti++) {
                 if (P.layer(ti).name === r.reads) { TL = P.layer(ti); break; }
@@ -917,16 +954,18 @@ export function structureJsx(compNameOrId: string | number, o: StructureOptions)
         if (_o.reading) {
             _reading = { items: [], removeErrors: [] };
             var _rs0 = _restsOf(comp);
-            for (var r0 = 0; r0 < _rs0.length; r0++) _reading.items.push(_measureRest(comp, _rs0[r0], null));
+            for (var r0 = 0; r0 < _rs0.length; r0++) _reading.items.push(_measureRestSafe(comp, _rs0[r0], null));
             for (var rl = 1; rl <= comp.numLayers; rl++) {
-                var RL = comp.layer(rl);
+                var RL = AE.safeGet(function () { return comp.layer(rl); }, null);
+                if (!RL) continue;
                 var RS = AE.safeGet(function () { return RL.source; }, null);
                 if (!RS || !(RS instanceof CompItem)) continue;
                 var _rs1 = _restsOf(RS);
                 var _via = _viaOf(RL);
-                for (var r1 = 0; r1 < _rs1.length; r1++) _reading.items.push(_measureRest(RS, _rs1[r1], _via));
+                for (var r1 = 0; r1 < _rs1.length; r1++) _reading.items.push(_measureRestSafe(RS, _rs1[r1], _via));
                 for (var dl = 1; dl <= RS.numLayers; dl++) {
-                    var DL = RS.layer(dl);
+                    var DL = AE.safeGet(function () { return RS.layer(dl); }, null);
+                    if (!DL) continue;
                     var DS = AE.safeGet(function () { return DL.source; }, null);
                     if (!DS || !(DS instanceof CompItem)) continue;
                     var _rs2 = _restsOf(DS);

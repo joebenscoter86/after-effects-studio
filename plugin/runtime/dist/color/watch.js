@@ -34,19 +34,24 @@ import { DIFF_DEFAULTS, pictureChange, summarizeSeries, } from "./motion.js";
  * - clipLowShare null: a pure black background is at the bottom code
  *   everywhere by design; set it (for footage) to flag crushed blacks.
  * - tintAbove 8: eight 8-bit steps between the shadows' most and least
- *   leaning channels, after the ground's own balance. Measured on the place
- *   kit's example table: the clean build's darkest fifth about 24,23,21
- *   against ground 16,16,18 (tint about 5), the build with a warm backdrop
- *   washing the frame about 55,43,27 (tint about 30).
- * - busyAbove 6: six 8-bit steps of luma, on average, between neighbouring
- *   pixels inside a caption's box with the captions off. Flat or softly lit
- *   ground reads near 0; rows of type read well over 20. A first value: the
- *   place kit's fixtures tune it (Task 13).
+ *   leaning channels, after the ground's own balance. Measured live on the
+ *   place kit's example table (quality/fixtures/place, LESSONS 88): the clean
+ *   build reads 5.8 at its page rest and 7.04 at worst over all 180 frames
+ *   (a near landmark filling the frame as the camera flies past it), the
+ *   build washed by a sepia tint 30 to 32. A cast that sits in the mid-tones
+ *   over near-black shadows is not seen by this measure.
+ * - busyAbove 7: seven 8-bit steps of luma, on average, between neighbouring
+ *   pixels inside a caption's box with the captions off. Measured live on the
+ *   place kit's example table (LESSONS 88): the clean build 4.3 in the
+ *   caption's box at the page rest, the build with the page's lines under the
+ *   caption 10.8 to 13.2 (6 left the clean build within a third of the line).
+ *   Any fine texture reads busy too, not only type: a contour map 10 to 14.
  * - lineHeightBelow 26: comp pixels of one line of a page the camera rests
  *   on to be read, at a 1080-wide comp; unless given, ae_check_comp scales it
  *   by the checked comp's width (46 at 1920). About the height of a small
  *   caption line on a phone; a page whose lines are a few pixels high cannot
- *   be read. A first value: the place kit's fixtures tune it (Task 13).
+ *   be read. Measured live on the place kit's example table (LESSONS 88): the
+ *   page at its rest 43.3 px (40.7 lifted for the caption), pulled back 13.3.
  */
 export const WATCH_DEFAULTS = {
     changeAbove: DIFF_DEFAULTS.changeAbove,
@@ -67,7 +72,7 @@ export const WATCH_DEFAULTS = {
     clipHighShare: 0.005,
     clipLowShare: null,
     tintAbove: 8,
-    busyAbove: 6,
+    busyAbove: 7,
     lineHeightBelow: 26,
 };
 const LIMITS = {
