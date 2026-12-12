@@ -104,7 +104,7 @@
       "title": "A place and a flight through it",
       "path": "language/place-and-flight.md",
       "kind": "technique",
-      "sha256": "702a81e5f6410d2cb442d474d8c65f8f8ebbf56e514064a2a3950beafd2453a0"
+      "sha256": "713b6055d6960b4a068b86fe4691c84d0a603fd4ef0f1a6326d1f403d219bba4"
     },
     {
       "id": "assets-depth",
@@ -755,14 +755,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "7b0004e8c4e65719e8d97fbb76065f90932e1a0490d739f1dece0e9441c41f6d"
+      "sha256": "dc6e10b325143435209f06169df02d71c8d89f5fe054c520dd2e2625267586dd"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "64bba690d4702be1fa1cd8f20959486a1e9b951ecf531c30d915d3c6612a317d"
+      "sha256": "13fec0351881ce10c616262996071ee1d657a21a80f8349f9388293eaf0ced36"
     },
     {
       "id": "arsenal-jobs",
@@ -846,7 +846,7 @@
       "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
       "path": "pieces/calls.json",
       "kind": "catalog",
-      "sha256": "b08acac03e8c647cbc12bc40c258121d62c25dac3009104561be07b10f84d177"
+      "sha256": "b1e3c92fe9bbc187d57c5277f6147212193cc159552ba0c60ffbba78ee3344a0"
     },
     {
       "id": "pieces-style-dark-keynote",
@@ -1049,7 +1049,7 @@
       "title": "Piece: A work table at night, seen low as a landscape",
       "path": "pieces/place-table.jsx",
       "kind": "code",
-      "sha256": "fb7e4953c59639455e483b1c476dfdff620897c19da87c918cdfacb2ef6c39bf"
+      "sha256": "d9a5d0a58bfc8a08c566417ba2d55ef57a8a316c90b2732d80b8a67b2aed8647"
     },
     {
       "id": "piece-place-table-proof",
@@ -1077,7 +1077,7 @@
       "title": "Piece: A lit place a passage happens in",
       "path": "pieces/place.jsx",
       "kind": "code",
-      "sha256": "121e89395aed9028cf0ad897087ef968f9a979f4d860f46a21d95891acf30dbf"
+      "sha256": "3d0705026ec9f3adc1cbedafd1b02187c8d0bad5df77f67d7f4503775afe557e"
     },
     {
       "id": "piece-place-proof",

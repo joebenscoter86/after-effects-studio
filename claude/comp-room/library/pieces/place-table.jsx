@@ -38,6 +38,7 @@
 //   var page = PCS.placeStand(t.pl, { name: 'page', src: pageComp, on: t.things.base, width: 640, lineHeight: 44 });   // standing on the plinth's top
 //   t.stations.far.focus = page; t.stations.far.reads = page; t.things.page = page;
 //   var seen = PCS.placeFraming(t.pl, t.stations, { page: page, base: t.things.base }, { row: [1130, 1250] });   // check seen.far.page: onScreen 1, underRow 0
+//   PCS.placeDim(t.things.base, { lit: false, dim: 0.45 });   // captions run during far: the cream plinth fills their row (seen.far.base.underRow 0.67), so it is held dim; at 0.45 white captions over it read
 //   PCS.placeFlight(t.pl, { stations: t.stations, things: t.things, legs: [{ to: 'open', arrive: 0, travel: 0 }, { to: 'landmark-1', arrive: 1.7, travel: 1.3 }, { to: 'far', arrive: 4.6, travel: 2.6 }] });
 //   PCS.placeLine(t.pl, { name: 'route', points: [t.things.map.point(360, 1640), t.things.map.point(746, 313), [0, 4960]], t: 1.0, dur: 2.2 });
 // note: this is an example place, built from places/table.json and the art in places/table/; read the data file (PCS.readPlace('table')) to see each slot's fields, and to make another place the same way (PCS.placeBuild(PCS.readPlace('<name>'), o)).

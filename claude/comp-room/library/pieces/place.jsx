@@ -30,7 +30,7 @@
 //   var built = PCS.placeBuild(PCS.readPlace('table'), { name: 'PLACE 2', duration: 8, slots: { 'landmark-1': { file: '/path/to/tower.png', height: 520, foot: 2010, top: 64, at: { on: 'map', px: [414, 1575] } } }, setting: { backdrop: { z: 7200 } } });
 //   var spotOnMap = PCS.placeOn(built.pl, built.things.map, [736, 1112]);   // [x, z] under that pixel of the map
 //   var seen = PCS.placeFraming(built.pl, built.stations, built.things, { row: [1130, 1250] });
-//   return seen.far;   // { base: { box: [..], onScreen: 1, behind: false, underRow: 0 }, map: {..}, ... }: every thing seen from far, before any flight
+//   return seen.far;   // { base: { box: [..], onScreen: 1, behind: false, underRow: 0.67 }, map: {..}, ... }: every thing seen from far, before any flight (the plinth fills the caption row there, so it is held dim while captions run)
 // note: the place's coordinates: the ground is the plane y = 0, up is negative y, z grows away from the lens and x = 0 is the middle; pl.at(x, z) is the point [x, 0, z] on the ground. The ground's middle is at z 1800 and it reaches 1.5 tiles toward the lens and away from it.
 // note: pl.lay is the X rotation (90 or -90) that lays a flat layer down with its top edge nearest the lens; it is measured on the ground, so use it for anything you lay on the ground.
 // note: in Classic 3D a light reaches only the layers below it in the stack. A layer added to the place lands on top, unlit and casting no shadow, until pl.seat(layer) puts it under the lights.
