@@ -790,6 +790,59 @@ pitfalls: rotation turns around the anchor point, so a badly placed anchor makes
 build notes: `layer.property("ADBE Transform Group").property("ADBE Rotate Z").setValueAtTime(0,123); …setValueAtTime(23/23.976,134); prop.expression = 'loopOut("pingpong")';`. For the anchor: set `ADBE Anchor Point` to the branch base and compensate Position so the art does not jump (by hand in the interface with the Pan Behind tool, or by script). Nothing here needs the interface.
 unknowns: a playing view of the sway on its own (none exists in the video, see result); the camera's depth-of-field values while 05 is built (never shown; the far scenery is sharp in these paused frames although 04's own playback blurs it at the same framing); how the finished scene's branches were driven (keys plus loopOut, or something else); where the anchor point was placed; the second branch's second value and whether it got the loop expression. From the first branch reads a plain 134.0° at 0:00:01:00 where it earlier read 133.5° from the loop — whether its keys or expression were touched in between is not shown.
 
+## Gentle wind sway on a palm: CC Bend It with two keys and a ping-pong loop
+id: 04-wind-sway-bend-ping-pong-loop
+revision: 26a6a140
+job: keep-it-alive; support: establish-place
+status: proven (accepted 2026-12-11)
+variant of: 05-looping-wind-sway-rotation
+differs: Shared: a two-key ping-pong loop, where the parent keys one property at 0:00 and a second key about a second later and adds `loopOut("pingpong")` to it (parent steps 3 to 5; the same expression as here), so the sway runs for any length from two keys. Differences: here the keyed property is the Bend of CC Bend It, with Start held low on the trunk and End dragged up to the crown, so the trunk stays planted and only the crown leans; in the parent it is Z Rotation of a whole branch layer turning round its anchor, and the parent's anchor point is not shown (its unknowns). Here the keys are -2.0 at frame 0 and 0.5 at about frame 49 (inferred), eased with Easy Ease (hourglass icons shown); in the parent the keys are 123.0 degrees and 134.0 degrees at 0:00 and frame 23, and its step 6 measures them as linear, so its turnarounds are hard. Here the lean is about 1 degree (about 14 comp px at the crown); the parent swings 11 degrees. Here the half-cycle is about 49 frames at 29.97 fps (about 98 frames out and back); the parent's period is 46 frames at 23.976 fps (its timing line). Here the palm is a flat layer in a scene with 3D picture layers; the parent's step 1 describes a 3D layer rotating on Z Rotation. Here the author also says the loop can be pasted onto the Position of two trains; the parent's variations line names only trees as another use.
+what it does for a beat: Reach for it when a tall still cut-out (tree, flag pole, antenna) in a layered scene should look pushed by a light breeze, and the sway has to run for any length without piling up keys.
+what it looks like: A tall palm on its own: the trunk stays planted and the crown leans a touch one way, eases back, and repeats smoothly. The movement is small, about a degree of lean, not a whip.
+
+ingredients:
+- CC Bend It — stock; Effect > Distort > CC Bend It (inferred; the effect name is shown on screen, the menu is not)
+- Easy Ease on the keys — built-in (said: the keys get eased; the easy-ease key icons are shown; the menu or shortcut is not shown, F9 is inferred, though the narrator does use F9 for easing later in the video)
+- loopOut expression, ping-pong mode — built-in (said, shown)
+
+steps:
+1. Put the palm cut-out in the comp, in the stack directly below the road layer and above the pre-composed group of moving layers (the bridge with trains), so it stands between them (said: the palm goes in between the bridge and the road; stack order shown : road 2, palm 3, pre-composed group 4). The palm is a flat layer here (its 3D switch is off while the other picture layers are 3D, in a comp seen through an active camera; shown). Palm is at Position 960,540, Scale 100 %, anchor 343,540 (shown), i.e. a layer about 686 × 1080 in a 1920 × 1080 comp (inferred from the anchor).
+   - Solo the palm (click its Solo dot) so it is seen alone against black; the other layers' eyes stay on, they only grey out because of the solo (shown; the narrator does not mention it, so the click is inferred as a step; before the solo all eyes are on).
+2. Add CC Bend It to the palm (said "cc bend it"; the name on screen matches).
+   - Starting values: Bend 0.0, Start 343.0,810.0, End 343.0,270.0 (shown; the same)
+3. Leave Start at the trunk, 343,810 (said "leave that one"; shown). Drag End up the trunk, to the crown and the top of the layer (said "slightly higher").
+   - End: 374.0,13.0 (shown)
+   - Start was kept at 343.0,810.0 (shown), about three quarters of the way down the layer.
+4. Test the Bend slider by hand to find a small amount; the narrator warns against going far (said). The tested numbers are not read.
+5. Key Bend at the start of the comp (frame 0) at -2.0 (said "negative two", shown : the stopwatch is on and Bend reads -2.0, one key at frame 0).
+   - Bend: -2.0 at 0;00 (shown)
+6. Move the playhead to about 1.6 s, frame 49 (inferred) and set a second key a little above zero (the narrator gives no length, only "this time" while pointing at the ruler; the 1.6 s (frame 49) is read from the key marker).
+   - Second key about 1.6 s on, at about frame 49 (inferred, not said; read from the key marker's position, 787 px on a ruler where 10 frames are 57 px from the layer start at 507 px; ±2 frames)
+   - Bend: 0.5 (shown : the playhead is far past the last key and Bend holds at 0.5 with two key marks in the timeline)
+   - The narrator says "bump it up" for the second value; the 0.5 is the number on screen, so the narrator's sentence is no extra information.
+7. Select both keys and ease them (said: the keys get eased; the two Bend keys are drawn as Easy Ease hourglass icons, shown, against round icons before). Menu or F9 not shown: F9 inferred (the narrator names F9 for easing at 1:55.3 and 8:54.4, but not for this step).
+8. Alt-click the Bend stopwatch to open the expression field, and replace the default text with the loop expression. Pick it from the expression menu (said: type "loop", pick the entry, choose the quotation-mark item, then choose ping pong). On screen before: `effect("CC Bend It")(1)` (shown).
+   ```
+   loopOut('pingpong')
+   ```
+   shown (typed; again readable)
+9. Click away, and play: the crown now swings out and back forever from just two keys (said; seen where the viewer plays while the comp ruler playhead stays put).
+10. Copy the expression and paste it onto Position of both trains in the bridge pre-composition, so they also move back and forth (said, 7:25.1). Whether those layers already carry keys is not said and not read (unknown); the paste itself is not in the frames I read.
+
+layout: the crop is the whole comp (viewer zoom reads 100 %, the picture's four edges are inside the viewer, 1920 × 1080 comp); palm alone on black. Palm: height about 93 % of the comp height (top about 3 %, trunk foot about 96 %) (measured, shares of the whole comp); trunk foot centre about 49 % of the width, crown centre about 51 % (measured, shares of the whole comp); crown about 22 % of the width and about 36 % of the height, top to lowest frond (measured, shares of the whole comp); trunk about 2 % of the width at mid-height (measured, shares of the whole comp); sway: crown edges shift about 14 comp px, about 0.7 % of the width, between Bend -2.0 and 0.5, trunk foot unmoved, crown moves right as Bend rises (measured against, shares of the whole comp)
+
+timing and easing: Two keys on Bend: -2.0 at frame 0 and 0.5 at about frame 49 (a half-cycle about 1.6 s at 29.97 fps); Easy Ease on both (said "ease"; hourglass icons shown; F9 inferred). Ping-pong then gives a full out-and-back of about 98 frames (3.3 s). The work area runs from frame 0 to about 6;17 (about 197 frames; blue end marker, inferred from the ruler); no other timing given. Speed measured in comp frames, not video time: peak speed of an Easy Ease at influence 33 % is about 1.5 × the average of (2.5 Bend units / 49 frames).
+
+variations: The author says the same loop can be pasted into other properties, here the Position of two trains, so that they travel back and forth with no further keys. Amount depends on how far the Bend is keyed.
+
+pitfalls: Do not push Bend far: the narrator wants slight movement, not a big fold. Both anchor points of CC Bend It matter: one stays low, the other is dragged higher.
+
+
+build notes: Layer.property("Effects").addProperty("CC Bend It") (display name "CC Bend It"; I am not sure of the match name). Set Start [343,810] and End [374,13] in layer pixels, i.e. scale them to the layer you use (Start about 75 % down the layer, End about 1 % from its top, 5 % of its width to the right of centre line). Bend: setValueAtTime(0,-2) and setValueAtTime(49/fps,0.5); setTemporalEaseAtKey with KeyframeEase(0,33.33) on both keys (inferred). Bend.expression = "loopOut('pingpong')". For a taller or smaller object, scale Start and End with the layer and keep the same bend values; the bend is an angle-like amount, not pixels, so it does not scale with size, but the crown shift in pixels does (about 1.3 % of the object's height).
+
+(crop is the viewer picture in the 3840 × 2160 frame; clean from 438.2 to 438.9: and a cut at 438.5 checked, no handles or arrow; 437.8 still has selection handles. A second clean stretch is. The viewer's picture is the palm alone on black. Evidence that it plays: the comp ruler playhead and Bend (-2.0) are frozen, but the viewer's own time readout changes across (4;27, 0;15, 1;25, 4;09, 4;29) and the crown's edge shifts between them. The played window rests on that readout and the moving crown; redraws were not counted, so speed per comp frame is not measured.)
+unknowns: the bend values the narrator tests by hand; exact frame of the second key (read as about 49); the ease's influence and the shutter-free speed; the menu path for CC Bend It and for Easy Ease; the palm's file; whether the trains' Position already has keys, and what the pasted expression does to them; the speed per comp frame of the played preview; the palm's later 3D scene placement (belongs to the next steps of the video, not given here).
+
 ## Grass rippling in the wind with Wave Warp
 id: 06-wave-warp-grass-wind
 revision: dd4619ea
@@ -873,173 +926,54 @@ pitfalls: The cut must land while things are moving fast. If it lands on a still
 build notes: Split by script: `var b = layer.duplicate(); layer.outPoint = t; b.inPoint = t;` (equivalent to Split Layer) with t = 25/23.976 s. Second piece: `transform.scale.setValue([206,206])`. Position keys as above, then `setTemporalEaseAtKey(k, [new KeyframeEase(s, 88)], [new KeyframeEase(s, 88)])`. The drift keys' speeds are not shown; use the S-curve conversion (s = 0.159 × 153/16 × 23.976 ≈ 36 px/s for the first piece and 0.159 × 199/16 × 23.976 ≈ 47 px/s for the second). Posterize Time match name "ADBE Posterize Time" (Frame Rate 12).
 unknowns: The ease on the drift keys (eased icons and the S-curve preset are visible, but applying it is not shown). The drift key times are read from the ruler (±1 f). The comp's duration and work area. A full real-time playback of the finished cut with the slide down is not shown.
 
-## Four buttons slide together and melt into one large app-window card
-id: 07-shape-morph-into-app-window
-revision: d9215d5c
-job: hand-over; support: one-to-many, show-real-screen
-status: proven (accepted 2026-11-26)
-what it does for a beat: Use it when a scene of several rounded buttons or cards must turn into one large panel (a notes or dashboard window) without a visible cut. A match cut hides the swap.
-what it looks like: Four dark rounded buttons in a 2x2 grid slide toward the centre until they touch. A white rounded card replaces them while the background flips from near-black to pale grey, and the card then grows to fill about two thirds of the picture's width. Its edge is a thin light-grey line and its corners are softly rounded.
+## Bridge with two slowly converging trains, packed into one pre-comp
+id: 01-precomp-looping-moving-layers
+revision: da6eeed1
+job: keep-it-alive; support: establish-place
+status: proven (accepted 2026-12-11)
+what it does for a beat: Build a small self-contained animated prop (a structure carrying two moving vehicles) so it can later sit in a 3D scene as a single layer. Reach for it when a scene element needs its own subtle internal motion that stays independent of camera moves.
+what it looks like: A wide, flat elevated bridge in warm pink-orange tones with nine stout pillars; two blue-and-silver train cars sit on its deck side by side with a small gap. Over the first ~2.7 s of the comp the cars drift a few dozen pixels towards each other (in this stretch the drift is only keyed; it plays later in the finished scene, see layout). The group ends as one layer on a black ground.
 
 ingredients:
-- Four rounded-rectangle shape layers (the buttons), each with text and each parented to a null — built-in; made earlier in the video (see 01 and 05)
-- Position keyframes plus the bounce expression already sitting on those layers — built-in; expression from the pinned comment, said (pinned comment) for the first use in technique 02
-- One more rounded-rectangle shape layer, a duplicate of a button — built-in
-- Solid layer — built-in; Layer > New > Solid (inferred; the dialog is on screen but the menu is not)
-- Null object with Scale and Position keys, set as parent of the original null — built-in; Layer > New > Null Object (inferred)
-- Graph Editor (F9 for Easy Ease) — built-in
+- New composition, 1920×1080, 29.97 fps, 10 s — built-in; Composition Settings dialog (shown)
+- Three imported flat artworks: one bridge, two train cars (transparent PNGs, no background) — built-in; dragged from the Project panel to the timeline (said)
+- Position keyframes (all keys at once via the shortcut) — built-in
+- Easy Ease keyframe assistant — built-in; key F9 (said)
+- Pre-compose — built-in; right-click on the selected layers, Pre-compose (shown)
 
 steps:
-1. Start from the 2x2 grid of buttons on a dark ground, with the layer stack already built (shown).
-2. Select the four button shape layers, press P, and key Position at the grid's resting time (said; shown).
-   - Key time: 5:20 on the comp clock (shown, time display 0:00:05:20)
-   - Resting positions in this comp: 642.1,3041.8 / -638.9,3044.8 / 642.1,2486.8 / -638.9,2486.8, each on its button's own parent null (shown; the numbers depend on the parent null's offset, so treat them as scene values)
-3. Move to a later key (about 14 frames on, 6:09) and drag each button toward the middle so the four touch as one block (said "move them a bit to the center"; shown for end positions 427.8,2941.8 / -453.2,2941.9 / 427.8,2566.8 / -453.2,2563.9).
-   - The size of the touching block is not measured anywhere in the video (at 5:16 still shows the buttons at rest). At rest the four buttons span about 57% of the picture width x 43% of its height, each about 22% wide (measured, viewer x453–1460, y151–717 of the 1920 copy); the end positions below are the only data for the touching block
-   - Pairs sit about 880 px apart horizontally in layer units and about 375 px vertically (inferred from the numbers above)
-4. The bounce expression already on those position keys stays; nothing re-pasted (said).
-5. Duplicate one button shape (said; the author says any one will do). Delete the copy's keyframes (said), keep its effects (visible Light Sweep in the effect panel).
-   - Fill: solid white (said; shown white swatch in the toolbar). Narrator talks of a gradient fill and then turns it into solid.
-   - Stroke: left at 4 px, later changed to light grey (said; the swatch is on screen but its exact value is not readable)
-   - Scale: 72% (shown → panel reads 72,0 %)
-6. Key the shape's Size at the start, jump a couple of frames ahead and enlarge it so it covers all four buttons (said). While dragging with Cmd/Ctrl held, centre it among the four (said).
-   - Size is dragged wider; the reading is mid-drag with leading digits hidden by the cursor, so no first value is given
-   - Size at the 6:09 key: 2422.5 x 1056.2 (shown)
-   - Position: -6.2, 2749 (shown)
-   - Roundness: no Roundness row is visible; the first reading is 147.0 at comp time 6:24 (shown)
-7. Select all four button position keys and set Easy Ease (F9), then in the Graph Editor shape each speed curve the reverse of the entrance: slow start, fast finish (said). The author says to make it even quicker. Exact influences are not shown.
-7b. After the easing, drag the card shape layer all the way up the stack, above the adjustment layer (said at 28:31, later than the size keys and the easing; shown at layer 6, at layer 1). Final order: card, solid, adjustment layer (shown).
-8. Add a solid the size of the comp (shown : 3840 x 2160, Square Pixels) and name it as a white solid. Colour typed in its dialog: hex F4F4F4 (shown; the narrator mentions "a bit darker", so the screen's pale grey is what was used).
-   - Put it directly under the card shape layer and above the adjustment layer (said "move this below the shape"; shown stack order)
-9. Trim both the card and the solid so they begin at the last key (6:09): Alt+[ at the playhead (inferred; the narrator names the shortcut but the result is shown where both layer bars start at 6:09).
-   - Result: at 6:09 the four buttons are replaced in one frame by the white card on the pale ground (said that no transition is visible)
-10. The line around the card looks ugly at this stage (said). Change the card's stroke to light grey (said) so it separates from the grey ground (said).
-11. Make the card bigger without touching the button animation: add a new null above the original null and make the original null its child (said; shown stack, original null parented to "Null 2").
-    - New null Scale: keyed 100% → 300% (shown start 100%, end 300%)
-    - New null Position: keyed 1920,1080 → 1920,765 (shown)
-    - Keys begin around 5:12 and end near 7:02 on the clock at first (timeline, inferred from key positions); the author then drags them left and aligns the arrival (said), then Easy Ease and more ease influence in the Graph Editor (said)
-12. Key the card's Roundness on the shape layer and lower it while the card is arriving (said).
-    - Key at 6:24: Roundness 147.0 and Size 1229.4 x 822.5 (shown)
-    - Roundness 45.7 (shown), 48 at the end (shown)
-    - Size later: 1144.9 x 805.9 (shown), final 1161.5 x 809.2 (shown, same); with layer Scale 72% and the null at 300% this gives the final card width below
-13. Go to the end where nothing moves any more (said), and the card is ready for content (the author goes on to add elements in the next technique).
+1. Set up the composition: width 1920 px, height 1080 px, square pixels, frame rate 29.97 (narrator says "30"; the dialog shows 29.97 drop frame, screen wins), duration 10 s (0;00;10;00), black background. (said for 1920, 10 s and "30"; shown for 1080, 29.97, black)
+   - Width/Height: 1920 × 1080 (shown)
+   - Frame Rate: 29.97 (shown)
+   - Duration: 0;00;10;00 (shown)
+   - Background Color: black (shown)
+2. Drop the three artworks on the timeline. Stack order top to bottom: bridge, train A, train B. The bridge sits on top, so its rails and deck edge overlap the lower part of both train cars. (said for the drop; shown for the order)
+3. Scale both train layers down to the same size. (said; value shown)
+   - Scale (both trains, uniform): 44.6 % (shown, first train layer selected, Scale 44.6/44.6; shows the same value with a digit still changing, so is the landed frame; shows both trains selected with the same 44.6; the bridge is still 100 %)
+4. Place the trains on the bridge deck: one left, the other right. (said)
+   - Train A position: x 562, y 314 (shown, while the scale digit is still changing; timeline text says 568, screen wins). In that frame the two cars overlap on the left of the bridge.
+   - Train A nudged by hand about 19 px left, landing at x 543, y 314 (shown; the move itself is not narrated). Both cars are then apart on the deck.
+   - Train B position: not read on screen at this stage (see unknowns); at the keyframing step it is x 1394.
+5. Select all three layers, holding Shift as the narrator says, drag them down together so the bridge sits lower in the frame. Shift locks the move to one axis, which is why only y changes (Shift said; axis lock inferred; amounts shown)
+   - Net move: +73 px in y, x unchanged (314 + 73 = 387; x stays 543 for A). Trains then read y = 387 (shown); the bridge reads y = 613 (shown, up from 540, inferred start since the layer began at the comp centre 960,540, seen)
+6. Select both train layers and create a Position keyframe on each at time 0 with Alt+Shift+P. (said)
+   - Train A at 0: 543.0, 387.0 (shown)
+   - Train B at 0: 1394.0, 387.0 (shown)
+7. Move the time indicator to about 2 s 22 f (frame 82, 2.74 s) and nudge each train a little along x, the two towards each other. The narrator says "one left, the other right" without which; the screen shows them converging. (said for the move; shown for the time and Train B's value)
+   - Train B at 2;22: 1359.8, 387.0 (shown), i.e. 34 px left
+   - Train A at 2;22: about 574 (inferred: the panel read 572.0 at 2;09; Easy Ease at 33 % is about 93 % through its move by frame 69 of 82, so the end is near 543 + 31), i.e. about +31 px. Order on screen: Train B was moved first; Train A's row still shows only its time-0 key and 543.0 at 2;22, so A was moved after B (shown).
+   - The second key diamonds on both layers sit at the same time (shown, key at the same x on both rows)
+8. Select all keyframes and press F9 to apply Easy Ease. (said; hourglass-shaped key icons shown)
+9. Scale the bridge layer up slightly. (said; value shown)
+   - Bridge Scale: 109.5 % uniform (shown)
+   - Bridge Position: 960, 613 (shown)
+10. Select all three layers, right-click → Pre-compose, name it with a short descriptive name for the bridge-and-trains group, keep "Move all attributes into the new composition" and "Adjust composition duration to the time span of the selected layers" ticked, leave "Open New Composition" unticked, OK. (menu shown; dialog options shown; name visible only as the breadcrumb; the keys inside stay, the three layers become one layer)
+11. The comp now holds one layer (the pre-comp) on black. (shown)
 
-layout: all measured (viewer shows the picture at x 572–1291, y 272–676 of the 1920-wide copy, 719 x 404).
-- Card: 65% of the picture width (x 16.8%–82.2%) and 81% of the height (y 9%–91%), centred horizontally; its centre sits about 1% above the picture centre. measured
-- Corner radius against the card itself: about 33 px on the 1440 px wide result crop (straight top edge starts about 31 px in from the corner, straight side about 33 px down), card 942 px wide x 656 px tall there (x 241–1183, y 75–731 of crop 1143,543), so the radius is about 3.5% of the card's width (4% of its height; a cruder read of the outer arc gave 4.3%). Aim for a radius near 3.5–4.3% of the card's own width, not of the picture's. measured. Earlier read, same corner as a share of the picture: about 2.8% of the picture width (arc about 40 px in the 1440 px wide viewer, about 20 px of the 719 px copy). measured. Settings agree: Roundness 48 x layer Scale 0.72 x null 3 = about 104 px of 3840 = 2.7%. Both figures describe the same corner at different image sizes.
-- Fill almost white (about FC); ground pale grey about F0 to F2; edge line a thin light grey (darkest about C8, 200), about 3 px wide on the 1440 px crop (full-width half depth), i.e. about 0.3% of the card's width and 0.2% of the picture's, so in 3840 px terms about 8 px rendered (4 px stroke x 0.72 x 3 = 8.6 px agrees). Measured. measured; these come from the render and are not the typed values
-- The typed ground value is F4F4F4 (shown); the measured ground is about 240. The adjustment layer sits below the solid, so it cannot explain the difference; the cause is unexplained.
-- Faint white glints on the card's top and bottom edge near 70% of its width: left-over Light Sweep effects copied with the duplicated button (visible crops).
-- A thin square outline in the middle of the card is the null's bounding box; it belongs to the editor, not to the picture.
-- Consistency check: 1161.5 x 0.72 x 3 = 2509 px = 65.3% of 3840. matches the measured width.
-- Before the swap (5:16): the four buttons at rest span about 57% x 43% of the picture, each about 22% wide; the white card over them is 45% x 35%. measured
-- Motion: buttons travel inward toward the centre; the card then grows from the centre outward (scale and Position pull it slightly upward). The speed per frame is not measured; nothing in the video plays the finished move at real time inside the kept frames.
-
-timing and easing: Button keys 5:20 → 6:09 (14 frames, shown). Easy Ease then a graph edit to ease slowly out and arrive fast (said), exact influence not shown. Card/null keys: roughly 5:12 → 7:02 before the author drags them; final times not read. The null's easing: Easy Ease, then more influence (said).
-variations: Colour of the card and ground can change ("white for now", said); stroke colour; roundness; the card can copy an existing app design or be custom (said). Gradient fill was considered and dropped.
-pitfalls: The outline around the card looks bad at first (said). The author warns that the ease must run opposite to the entrance, otherwise the swap is visible. The card must start on the last key so the swap lands in one frame.
-build notes: In a script: add a rectangle shape layer (Rect Path Size and Roundness are animatable, Fill and Stroke under Contents), set Scale 72. Add a Solid via comp.layers.addSolid with colour [244,244,244]/255 at comp size, set its inPoint to the last key time and place it directly under the card; set the card's inPoint to the same time. Add a Null, parent the old null to it, key Scale [100,100]→[300,300] and Position [1920,1080]→[1920,765] with Easy Ease (KeyframeEaseDefaults, then raise influence by hand). The speed shaping in the Graph Editor and the drag alignment are hand work. The bounce is the pinned-comment expression on Position (see 02).
-unknowns: Exact times of the null's final keys; button size and exact first Size key value; speed influences; the stroke colour value; the card layer's start-of-clip frame (said to be trimmed, the in-point value is inferred as 6:09); light-sweep settings on the card; why the ground renders at about 240 while F4F4F4 (244) was typed. The narrator says the solid is "a bit darker" while the screen shows F4F4F4; the screen wins. Result crop (full-size frame, picture edges x1143–2583, y543–1353) verified; the null's thin square box shows in its centre. Result checked: crop identical (time clock in the display reads 8:12 at the latter; picture holds still). Result crop: the crop cannot be made clean. The null's red dotted square (about 114 px wide, full-frame x1863–1977, y832–946, just right of the card's middle; the box spans crop x720–833 and the card's middle is crop x713) stays on screen in every kept frame and in; ignore it when comparing. is the cleanest kept frame.
-
-## Grow an orb out of a small dot through a chain of linked nulls
-id: 11-scale-through-dot-null-link
-revision: a9bfba0f
-job: hand-over; support: light-the-hero, add-impact
-status: proven (accepted 2026-11-26)
-what it does for a beat: Use it when a pre-made glowing orb has to appear from a tiny marker already on screen and then swell to fill the frame, while its position and size keep moving without a jump.
-what it looks like: A small teal-and-violet blob sits as a dot at the end of a line of text on a pale window. It swells on a spiky speed curve, over a near-black ground, into a soft blob a few times its starting size. The viewer is full of guide lines and selection handles at the end, so the finished play is never shown clean.
-
-ingredients:
-- Pre-composed orb comp placed in the main comp — built-in; drag the comp into the main comp (shown)
-- Null object — built-in; Layer > New > Null Object (inferred; menu not on screen)
-- Parenting (pick-whip or Parent column drop-down) — built-in; the Parent column menu is on screen
-- Solid layer, 3840 x 2160, colour #111111 — built-in; Layer > New > Solid (inferred; dialog shown)
-- Keyframes, Easy Ease, Graph Editor — built-in
-
-steps:
-1. Drop the orb comp into the main comp and move it to the point on the timeline where the scene's other shape appears; its own transparency lets the scene show through. (said: "drag it in", "we even have transparency"; frame region; the exact frame is inferred)
-2. Align the orb comp on the small marker dot at the end of the text, and scale it down a little. (said; shown as a small orb at the text's end)
-3. Make a new null. Before linking anything to it, put the null exactly on the dot. (said; shown)
-   - Null 3 Position: 2004, 1275 (shown)
-   - Null 3 Scale: 100 % (shown)
-   - Null 3 Opacity: 0 % in its panel (shown)
-4. Parent the existing null at the top of the orb's chain to this new null. The chain on screen reads: shape layer 7/6/3/5 -> Null 1 -> Null 2 -> Null 3 (said; shown for Null 2 -> Null 3, for the shape layers following Null 1)
-5. Put a keyframe on Scale and on Position of the new null at one frame, then press U to show the keys. (said; shown : both stopwatches on, Position 2004, 1272)
-   - Position at that key: 2004, 1272 (shown)
-   - Scale at that key: 100 % (shown)
-6. Move a little later in time and raise Scale to enlarge the orb. Position is moved with it so the swell stays centred on the dot. (said "time this a bit around here and scale it up"; later key values not read)
-7. Link the orb layer to something already in the chain, not to the new null directly: choose a shape layer that is already parented. (said; shown, Parent menu with "Shape Layer 8" highlighted)
-   - After linking, the orb layer reads Anchor 1920, 1080 / Position -108, -118.9 / Scale 7.1 % (shown)
-8. Add a solid under the orb for the background: full comp size 3840 x 2160, colour #111111 (said "black background"; size shown; colour typed shown hex 111111). Place it below the orb layer in the stack (said "make sure this is below the orb"). It has no parent (shown : parent "None").
-9. Preview. The orb now grows from the dot with continuous motion. (said; the play is not shown clean)
-10. Ease the keys: select them and apply Easy Ease, then in the Graph Editor pull the speed handles to a tall narrow peak ("spiky"). (said; shown, a red/white bell-shaped speed curve with flat ends)
-   - Graph: keys at 9 s 17 f and 10 s 06 f, peak in the middle at 9 s 24 f (shown, read from the ruler)
-   - Same moment, Position 1972.5, 1174.5; Scale 258 % (shown)
-11. Move the end position of the null further right, and reduce the end scale because it was too big. (said; values not read)
-12. Pull the animation to start earlier and reshape the graph again. In the graph is narrower and Position 1998.3, 1254.5 / Scale 128.4 % at 9 s 14 f. (said; shown)
-
-layout: Two orb sizes are on screen, both measured (pixels where green or blue clearly exceeds red, 1st-99th percentile, inside the picture crop 680,394,1920,1080 of the full-size frame). Mid-swell, (time 9 s 24 f, Null 3 Scale 258 %, the speed peak of the first version): the orb is 181 px wide by 184 px tall, which is 9.4 % of the picture width and 17 % of the picture height (measured), centre about 51 % across and 57 % down. Largest orb on screen, (time 10 s 02 f, the key pair's second key is at 10 s 06 f, so this is at or near the end of the swell; Null 3's own values are not readable in that frame, the panel shows the orb layer): about 600 px wide by 654 px tall, which is 31 % of the picture width and 61 % of the picture height (measured), centre about 51 % across and 50 % down. Aim for the end-of-swell figure: the orb about 60 % of the picture height (the picture's short side here), about 3.5 times the mid-swell orb in linear size. (also 10 s 02 f, the orb layer's own Scale edited to a negative 1.9 %) shows a small 170 px orb and is not an end state; the viewer in these frames is being scrubbed and edited, so which frame is the final state is inferred. The orb is elongated slightly vertically because its art is not round. It carries a teal core fading to blue-violet at the lower edge and a soft dark rim (shown). Faint guide lines and the null's red handles sit on the picture (editor overlay, not part of the look). The ground is the #111111 solid, which renders near-black in the frame. Before the swell the same orb is a dot about 1/60 of the picture width, at the end of a line of dark text on a near-white window with three coloured dots at the top left. No shadow is cast. The window and text scene belong to the finished example and are not described in this recipe. Speed of motion and direction on the played preview were not measured; the played finished motion is never shown.
-timing and easing: Two keys per property about 49 frames (9 s 17 f to 10 s 06 f) apart in the first version (read ruler, shown). Easy Ease on both ends, then a spiky speed graph with a narrow peak (shown). Final timing was moved earlier (said; new numbers not read).
-variations: Put the orb comp on a layer linked to any already-linked object. Alter end position and end scale. Scale less if the orb is too big (said).
-pitfalls: Position the new null on the dot before parenting anything to it (said). Make sure the second comp is linked into the same chain (said). Keep the background solid below the orb (said).
-build notes: Null object "Null 3" with Position and Scale keys (property names Position, Scale); parent via layer.parent = Shape Layer 8 style chain. Apply Easy Ease with KeyframeEase on the keys and reshape influence in the Graph Editor by hand. Solid: addSolid([17/255,17/255,17/255], name, 3840, 2160, 1) placed below the orb layer. The comp-in-comp is Orb pre-comp as a layer. Parenting without Alt makes the child jump, so the odd Position/Scale values after linking are expected.
-unknowns: End-key position and scale; second-key time of the final version; keys' influence values; the played preview speed; null opacity reason (0 % is shown, probably only so it stays invisible); orb comp contents; whether the viewer had redrawn after the last change; position of the dot in comp pixels beyond Null 3's values; the result is a held frame with overlay handles, a clean play was not found.
-
-## Page-turn reveal of a flat screenshot over footage
-id: 08-page-turn-reveal
-revision: ba9bd404
-job: hand-over; support: show-real-screen
-status: proven (accepted 2026-11-28)
-what it does for a beat: Reach for it when a flat screenshot (a news headline, a channel page) should arrive or leave like a sheet of paper being peeled back, uncovering the footage under it.
-what it looks like: A full-frame dark web-page screenshot has its bottom-right corner lifted by a diagonal fold with a slim curled strip; as the fold travels towards the upper left the sheet peels away and a darkened talking-head clip shows beneath. The back of the sheet shows the page mirrored, slightly see-through. The video never plays this as a preview: only a still of the fold and scrubbed frames exist.
-
-ingredients:
-- CC Page Turn — stock; Effect > Distort > CC Page Turn (name shown in Effect Controls, menu path inferred)
-- Keyframes on Fold Position — built-in; stopwatch on, shown (blue stopwatch, value changing)
-- Black solid between screenshot and footage, opacity 70% — built-in (shown)
-- Easing helper panel (a third-party panel with Influence and Speed boxes, docked in the left column where Effect Controls was, tabbed beside it) — paid/unknown; shown. Not required: the same ease can be set in the Graph Editor (inferred)
-
-steps:
-1. Stack, top to bottom: the screenshot (1920x1080, full frame), a black solid, the talking-head footage. The comp is the footage's own comp, 25 fps. (shown)
-   - Screenshot layer in point: 3:12:31:08 (shown, bar starts at the playhead; bar starts two frames before the playhead at 31:10)
-   - Black solid Opacity: 70% from 31:08 on (shown : value 70% at 31:10, two keys, at about 30:18 and 31:08, read off the timeline bar at about 11 px a frame; the value at the first key is not read, so the solid fades up to 70% in the second before the screenshot arrives)
-   - Screenshot Opacity: 100% (shown)
-2. Apply CC Page Turn to the screenshot layer. (said; the narrator says "double C page turn", the screen shows CC Page Turn)
-   - Controls: Bottom Right Corner (shown)
-   - Fold Position: 1440, 540 when first seen (shown, comp 1920x1080)
-   - Fold Direction: 0x-60° (shown)
-   - Fold Radius: 50 (shown)
-   - Light Direction: 0x-60° (shown)
-   - Render: Front & Back Page (shown)
-   - Back Page: the screenshot layer itself (menus read "1. Scr…" and "Source", truncated; inferred)
-   - Back Opacity: 85 (shown)
-   - Paper Color: pale grey-cream (swatch only, exact value unknown)
-3. Drag the fold handle in the viewer to see the page act like a sheet flying in space. The author's drag passes through Fold Position 1440,540 and 1213,540, both read at 31:08, so the value moved while the playhead stood still: this is a drag, not an animation. (said; values shown)
-   - Fold Position: 1213, 540 at the moment of the clean peel still (shown)
-4. Switch on the stopwatch for Fold Position and make a second key where the value is far off the picture, so the page is fully gone. (stopwatch shown; key creation inferred)
-   - Fold Position at the later key: −3157, −1720 (shown at 32:00 and at 32:03; the timeline rows for Fold Position are not on screen, so neither key's own time nor the first key's value can be read)
-   - When the later key sits is not shown. The value -3157,-1720 is read at 32:00, but it could come from a drag made at 32:00 that made the key there; the page is also flat at 32:01, 32:05 and 32:15, which a move finished at or before 32:00 would not give. Unresolved. A first key near the screenshot's in point is inferred only
-5. Ease: the author turns to the easing helper panel (it replaces Effect Controls in the left column; no click is seen) and its boxes read Influence 1% and Speed 100 (shown). Which keys or handles were selected is not shown. An influence of 1% gives a near-instant snap at the key, not a soft glide (inferred; consistent, where the fold at 31:10 is already mostly across the picture). The narrator calls it "playing with the property"; the word "soften" is not supported. (shown)
-6. Scrub the playhead near the start and watch the page peel off and the footage show. The readouts across seven kept frames are 32:15, 31:07, 31:22, 32:05, 31:10, 31:03, 31:23, all read; they jump back and forth, so these are scrubs, and no preview plays. Footage alone at 31:07 and 31:03 is only the time before the screenshot's in point (31:08). The page is flat at 31:22, 31:23, 32:05 and 32:15, and mostly gone at 31:10, so the states do not follow one forward run (viewer lag or a different animation than the 31:08–32:00 one read earlier; unresolved). (shown, frames above)
-7. Mentioned, not built: put an animated paper-texture background under the screenshot for a news-headline look. (said)
-
-layout: (measured on the full-size 1920x1080 recording, viewer at 50%, picture x 560–1520, y 228–768, so 960x540 px = the comp at half size; the picture is the full 1080 px comp height, so the screenshot fills the frame)
-- The screenshot fills the picture edge to edge (measured).
-- Clean peel still, (Fold Position X 1213): the fold line runs from about 70% of picture width along the bottom edge up to the right edge at about 29% of picture height from the top. It leans about 52–53° from horizontal (run 290 px, rise 383 px of the 960x540 picture), bottom end left of top end (measured). Everything to the right of and below the line is peeled and shows the footage.
-- Curled strip (measured, viewer 50%): the lit strip is about 17–18 screen px across once the ~53° lean is allowed for, about 35 comp px, 1.8% of the comp width or 3.2% of its height, edged with a light highlight. Fold Radius 50 is the setting, not the strip's width: the strip is foreshortened. At (X 1440) the lift is a small corner curl about 25% of the width across, its tip about a third of the height up from the bottom, in the bottom-right corner (measured).
-- Back of the page: a mirrored, slightly transparent copy of the screenshot (Back Opacity 85), pale tint. In (31:10) what is left of the sheet is the back of the page: mirrored text running diagonally, a wedge in the upper left about 33% of the width wide along the top edge, tapering to a point at the bottom left. Its edge is the fold line at about 60° from horizontal (top end near x 875, bottom end near x 580 on the 960-wide picture; it was 52°). The mirrored text means the remnant is the sheet's back, flipped over, not the front.
-- Direction: the peel starts at the bottom-right corner and reaches the upper left last (: curl at lower right; : remnant upper left). No half-way frame is cut, because no played run exists.
-- Uncovered area: the footage under the black solid at 70%; a person centred, a wall picture above, sweater lettering at the bottom, reading dark. The screenshot itself is a dark-mode channel page (near-black ground, white text, coloured video thumbnails, a teal banner strip at the top), not plain dark with text. The footage's own grade is not shown.
-- All shadows and highlights are the effect's own (no separate drop shadow). No grain or vignette seen.
-- Motion speed in px per comp frame is not readable: scrubs only. The viewer lags the panels, so values were read where the readout held for several frames. The viewer zoom at those two frames (25% and 6.25%) is the author zooming out to see the page gone, not the effect.
-
-timing and easing: Comp 25 fps. Screenshot in point 31:08. Fold Position value −3157, −1720 at 32:00 and 32:03, and the key times are not read. Whether the move ended at or before 32:00 is not known (inferred at best): a drag at 32:00 could have made that value, and the page is flat at 32:01 to 32:15 (see step 4). Ease: Influence 1% and Speed 100 on the helper panel; that implies a hard snap at one end of the move (inferred), but the end it applies to, and the curve itself, are not shown. Measured shares of the move per frame are not available because no played run exists.
-
-variations: The narrator says to play with the property (the fold handle) and try different results; a paper-texture background gives a news-headline look. Controls is set to Bottom Right Corner; other corners are inferred.
-
-pitfalls: none given
-
-
-build notes: Add layer.property("Effects").addProperty("CC Page Turn") (match name not verified); properties as shown in Effect Controls: Controls, Fold Position, Fold Direction, Fold Radius, Light Direction, Render, Back Page, Back Opacity, Paper Color. Set two keys on Fold Position (first value 1440,540 is only the first position seen while dragging, inferred, not a known first key; e.g. 1440,540 → −3157,−1720, scaled to the comp: the end is about 2.6 comp widths left and 3.2 comp heights up from the start, well off the picture) and ease so it snaps near one end (Influence 1% is on screen; set it in the Graph Editor and check the render peels within a few frames). Darken the footage with a black solid at 70% under the screenshot. The Back Page layer menu probably needs setting by hand. Panel/easing helper not needed. Pass this build the fold peel for only as a still check; the played motion is not in the video.
-
-unknowns: the key times and the first key's value (shows 1440,540 and 1213,540, both at 31:08, from dragging; at 31:10 shows the page mostly gone while 31:22, 31:23, 32:05 show it flat); which end the 1% influence applies to; the ease curve; Paper Color value; whether the page is meant to fly in or out in the finished loop; the Back Page layer name (truncated); the solid's first opacity value; any grade on the footage; no clean, played window exists. (not) is the clean still: one small drag dot near the top right of the fold and no handles inside the inset crop; for a second reference, (scrub at 31:10) shows the remnant but has the anchor icon at the centre and layer-handle squares at the top and side edge middles. Cut from if a cleaner crop is needed.
+layout: measured on the result crop (874,266,1920,1080), which is the whole comp: viewer zoom reads 100 %, the comp's black rectangle is fully inside the viewer, and the crop is 1:1 with comp pixels (1920×1080); taken at comp time 2;19 with the cars near the end of their move. Every figure names its base: "comp W/H" = the 1920×1080 comp, "bridge W/H" = the bridge's own visible size, 1808 px wide × 546 px high. Bridge: x 57–1865 = 1808 px = 94 % of comp W, centred within 1 px; y 287 (highest roof edge) to 833 (pillar feet) = 546 px = 50.6 % of comp H, centre about 52 % down comp H (measured). Deck: the top of the rail sits 143 px below the bridge top = 26 % of bridge H (13 % of comp H); the slab's bottom edge is 278 px below the bridge top = 51 % of bridge H (25.7 % of comp H), so the pillars fill the lower 49 % of bridge H (measured). Pillars: nine; shaft centres 213 px apart for the first seven = 11.8 % of bridge W (11.1 % of comp W), the last two closer at about 10 % and 9 % of bridge W; each shaft 52–53 px wide = 2.9 % of bridge W (2.7 % of comp W) (measured). Train A: x 211–935 = 724 px = 37.7 % of comp W (40 % of bridge W); train B: x 998–1721 = 723 px = 37.7 % of comp W (40 % of bridge W); gap between them 63 px = 3.3 % of comp W (measured). Heights: the cars are not level. Train A's roof equipment tops out at y 287 (26.6 % of comp H) and its blue body top is at y 310 (28.7 % of comp H); train B's roof equipment at y 293 (27.1 % of comp H) and its blue body top at y 318 (29.4 % of comp H), so B sits about 6–8 px (0.6–0.7 % of comp H) lower than A (measured; both read from the picture, roofs include the silver roof fittings). Both cars share the deck; the lower third of each car is hidden behind the bridge rails (bridge is the top layer). Ground pure black, no shadow or glow (measured). Drift of each car about 31–34 px = 1.7 % of comp W (not seen in this still; from keyed values, not measured on a frame)
+timing and easing: Keys at 0 and at frame 82 (2;22) on both trains, Position only. F9 Easy Ease on all keys (influence 33.3 %, speed 0, default). The loop-back expression is NOT part of this step (it is added later in the video, in another technique, not here).
+variations: The narrator says to keep the movement subtle and to move the trains a little; the amount (about 33 px) is the author's pick of "subtle". The narrator says to adjust the scale and place things "somewhere here" (1:18–1:23); that these are free to vary is inferred.
+pitfalls: The narrator says only that the reason for pre-composing is coming up (1:11); that it lets the group be handled as one layer in 3D later is my reading (inferred). Nothing else warned.
+build notes: In a script: create a 1920×1080, 29.97 fps, 10 s comp with a black background; add three footage layers (transparent PNGs) in the order bridge / train A / train B; set Scale to [44.6,44.6] on trains and [109.5,109.5] on the bridge; offset all three Position y by +73; set Train A x to 543 (y 314) before the shared +73 y offset; set Position keys at 0 and 82/29.97 s, then set keyframe interpolation to Easy Ease (KeyframeEase(0,33.333) in and out); finally `comp.layers.precompose([indices], name, true)` (move all attributes). The artwork is not given, so use any wide bridge and two train cars cut-outs of similar proportions: bridge about 94 % of the comp width, each train about 40 % of the bridge width.
+result (played, finished scene with extras named in layout): start=849.0 end=855.0 animated crop=876,268,1916,1072 frame= (crop read from the 960-wide frame, approximate; a mouse arrow sits in the viewer's lower area and its camera handles show; a promotional text overlay is outside the picture)
+unknowns: The artwork itself and its native size; train B's x before the group was dragged down (never read); train A's second-key x (about 574, inferred); the exact key time was read only for the train B key (2;22); the name typed in the pre-comp dialog beyond its first letter (the finished breadcrumb shows a name for the bridge-and-trains group); whether the keys are ever played alone (they are not; only inside the finished scene). The result's viewer holds (diff against the clean frame ≤ 9 grey levels, from encoding), in this stretch the pre-comp plays no motion on screen.

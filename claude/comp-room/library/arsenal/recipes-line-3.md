@@ -2,6 +2,164 @@
 
 Generated from the recipe drafts; do not edit by hand. Recipes whose primary job is in this group. Find candidates for a beat with ae_arsenal find; read one with ae_arsenal get, or a section here by its heading.
 
+## Photo pyramid that dips, then splits into tiers to reveal labels
+id: 12-pyramid-tiers-spread-to-reveal-labels
+revision: 8f0a59ee
+job: make-concrete; support: add-impact
+status: proven (accepted 2026-11-21)
+what it does for a beat: A hierarchy or "levels" beat. A real-looking pyramid sits whole, gathers itself, then pulls apart into three tiers, and a label appears in each opening gap.
+what it looks like: A black-and-white, punchy-contrast photo of a stone pyramid, centred on black. It first squeezes in slightly: the top tier dips down and the base lifts up for half a second. Then the top shoots up and the base drops down in a sudden burst that eases out to rest, while the middle tier stays put. The cut faces show a flat dark grey band under each upper tier, so the slices read as solid blocks. Two small white bold lower-case labels ("level 2" and "level 1") sit in the black gaps, hidden behind the tiers until the gaps open.
+ingredients:
+- Art (build aid, not the technique): one pyramid photo cut into three tier images on transparent backgrounds. All three are the same canvas size and stay registered when stacked. Each upper tier carries a painted flat dark band along its bottom edge as its cut interior face. When closed, the tier below covers that band; when the tiers part, it shows. (said; the cutting was done in an image editor)
+- Three image layers (here smart-object layers from a layered file) — built-in import
+- Graph Editor, speed graph — built-in
+- A keyframe-easing extension — paid; used only for a starting ease, given below as numbers
+- An inertial-bounce expression on Position — built-in expressions; copied from the same video's earlier step-picture comp, where its first two lines are on screen
+- Text layers — built-in
+- Adjustment layer with Hue/Saturation and Levels — stock (Effect > Color Correction > Hue/Saturation; Effect > Color Correction > Levels)
+steps:
+1. Comp: 1920 x 1080 at 23.976 fps, black, 16 bpc (Levels shows a 0–32768 range). (1920 x 1080 said; 23.976 shown in the project panel; 16 bpc inferred from the Levels range shown)
+2. Import the three tier images and stack them all at Position 960, 540 so they form the whole pyramid. (paste said; positions shown in)
+   - Layer order top to bottom: base, middle, top (shown). Each lower tier covers the dark band of the tier above it.
+   - Closed pyramid spans comp x 351–1571 and y 239–840: 63.5 % of the width, 55.6 % of the height, centred. (measured)
+3. Key the top and base tiers' Position at 0 f, at about 13 f and at 1:11 (35 f). The middle tier gets no keys. (shown; 13 f read from the ruler, ±1 f)
+   - Base: 960, 540 → 960, 521 (anticipation, 19 px up) → 960, 761 (221 px below rest)
+   - Top: 960, 540 → 960, 555 (anticipation, 15 px down) → 960, 315 (225 px above rest)
+   - The base tier also has a fourth Position key at 2:02 (50 f), added and kept to the end (shown). Its value reads 960, 762.2, which includes the bounce, so it holds the base where it already rests; it can be ignored.
+   - The small opposite move first is the anticipation (said); the big move is the spread.
+4. Ease all keys with cubic-bezier 0.88, 0.14, 0.12, 0.86 (the extension's saved S-curve). (preset said; numbers shown)
+   - In After Effects terms, Influence 88 % in and out, with speed at each key 0.159 × that segment's average speed. (inferred conversion)
+5. Open the speed graph and reshape the anticipation segment so it is gentle and the spread is the burst. (said; shown)
+   - The 0 f key's outgoing handle is dragged down to Speed 0.00 px/s, Influence 24.57 % (shown, tooltip, the 41.61 px/s readings at 29.48 % and 43.24 % are mid-drag, and the settled graph starts at zero speed)
+   - Speed at the 13 f key: roughly 35–40 px/s (read off the graph)
+   - Final speed graph (shown): a small hump of about 150 px/s at about 2 f, falling to about 40 px/s at 13 f. Then the spread spikes to a sharp peak of about 1850 px/s at 24 f (1:00) and falls to about 30 px/s at 35 f. (peak values read off the graph, ±10 %)
+   - Before the edit, the anticipation hump peaked near 500 px/s (shown); the edit cut it to about a third.
+6. Add an inertial-bounce expression to the three tiers' Position. It is copied with Copy Expression Only from the step pictures' Scale in the earlier comp, and pasted onto the tiers. (said 28:38.9–28:51.1; Copy Expression Only shown; values turned red, shown)
+   - Its first lines, `amp = .1;` and `freq = 2.0;`, are shown in that earlier comp. The rest is not on screen; the standard form below, with decay 2.0, is inferred there from a measured overshoot:
+     ```
+     amp = .1;
+     freq = 2.0;
+     decay = 2.0;
+     n = 0;
+     if (numKeys > 0){ n = nearestKey(time).index; if (key(n).time > time){ n--; } }
+     if (n == 0){ t = 0; } else { t = time - key(n).time; }
+     if (n > 0 && t < 1){
+       v = velocityAtTime(key(n).time - thisComp.frameDuration/10);
+       value + v*amp*Math.sin(freq*t*2*Math.PI)/Math.exp(decay*t);
+     } else { value; }
+     ```
+   - Measured effect: small but visible. At 1:12 the base reads 960, 763.0 against its 761 key and the top 960, 313.1 against 315, about 2 px past the key (shown).
+7. Add the labels as white, bold, lower-case, centred text layers. In the stack, put them below the tier layers so the tiers hide them until the gaps open. Then trim both labels' in-points to about 17 f (said 29:16.8; label bars starting at about 0:17 shown), so neither can peek past the pyramid's narrow top during the 0–13 f squeeze (reason inferred).
+   - "level 2" centred in the upper gap: comp y 312–342, x 904–1014 (measured)
+   - "level 1" centred in the lower gap: comp y 744–774, x 909–1010 (measured)
+   - The ascender height is about 30 px, so the size is about 40 px (inferred). The font is a heavy geometric sans (inferred from shape; not named here).
+8. Add an adjustment layer on top with Hue/Saturation and Levels. (shown)
+   - Hue/Saturation: Master Saturation −100, Master Lightness 0 (shown)
+   - Levels (16 bpc): Input Black 3469.6, Input White 25186.4, Gamma 1.00, Output Black 0, Output White 32768 (shown). In 8-bit terms, Input Black 27 and Input White 196 (computed).
+9. Precompose the tiers and labels for later reuse. (said; the precomp layer is seen; the labels are inside it, since they scale with the tiers when the precomp is enlarged)
+layout: Measured on the settled spread at 1:12 (cut from the source, viewer at 50 %). measured: top tier y 13–258, x 753–1210. Middle tier y 399–663, x 513–1401. Base y 821–1064, x 351–1568. The black gaps are about 141 px (top to middle) and 158 px (middle to base). The labels sit in the vertical centre of those gaps; the top tier nearly touches the frame top (13 px) and the base nearly touches the bottom (16 px). The dark interior band renders flat grey level 44/255 after the grade. In colour it was a dark olive, painted as a flat fill. The photo renders full black-and-white with crushed blacks and bright highlights (from Levels). Background pure black, apart from faint dotted stray edge pixels in the black beside the tiers. These come from the art's cut edges, and the Levels push makes them show. No shadow between tiers, no blur, no grain beyond the photo's own texture. Motion blur: not seen switched on; the burst frames show no smear (only stepped positions).
+timing and easing: Anticipation 0–13 f (≤19 px). The spread is 13–35 f with peak speed about 1850 px/s at 24 f, then settles by 35 f (1:11). Middle tier still. The burst is the point: the top and base each cover about 240 px in under a second, most of it in the 6 frames around 24 f.
+variations: The same idea works with any layered photo object: buildings, cakes or stacks. More tiers give more labels. A finished version in the same video (a different file) sits on a white grid with tilted grey tiers. (shown)
+pitfalls: If the labels sit above the tiers in the stack, they show over the closed pyramid. Keep them below. (said) Without the painted interior band, the parted tiers look like thin paper cut-outs. (inferred from the build aid's purpose)
+build notes: Position keys by script, then `setTemporalEaseAtKey` per key. To match the shown speed graph: key 1 (0 f) gets out speed 0 px/s with Influence 24.57 % (shown). Key 2 (13 f) gets in/out speed ≈ 35–40 px/s (read off the graph). Key 3 (35 f) gets incoming speed ≈ 30 px/s and Influence ≈ 88 % or higher, so the peak lands near 24 f. Set `position.expression` on all three tiers to the text in step 6. Effects: "ADBE HUE SATURATION" (Master Saturation −100); "ADBE Easy Levels2" (in a 16 bpc project, Input Black 3469.6/32768 = 0.1059, Input White 25186.4/32768 = 0.7686 as normalised values). Labels: text layers moved below the tier layers with `moveAfter`.
+unknowns: The bounce expression's lines after `freq = 2.0;` (decay 2.0 inferred). The label font and exact size. The anticipation key time (about 13 f, from the ruler). The speed values other than the one tooltip (read off the graph).  Whether the grade adjustment layer went inside the precomp.
+
+## Pinned instant photos swaying on a grey map
+id: 14-pinned-photos-swaying-on-a-map
+revision: 8c3d0093
+job: point-at-detail; support: keep-it-alive, establish-place
+status: proven (accepted 2026-11-21)
+what it does for a beat: Marks a few places on a map with small pinned instant photos that hang and sway a little, so a travel or "where it happened" beat feels hand-made and alive while the camera holds or moves over it.
+what it looks like: An old printed two-page world map, turned grey and lifted in contrast, with three small instant-photo prints (white frame, thick bottom border, soft shadow) each held by a red pushpin at its top centre. Each print slowly rocks a few degrees around its pin; the pins do not move.
+ingredients:
+- Hue/Saturation — stock; Effect > Color Correction > Hue/Saturation (inferred menu)
+- Levels — stock; Effect > Color Correction > Levels (inferred menu)
+- Adjustment layer — built-in; Layer > New > Adjustment Layer (inferred menu)
+- Pre-compose — built-in; Shift+Cmd+C, "leave all attributes" option (said)
+- Pan Behind (anchor point) tool — built-in; Y key (said)
+- Null object — built-in; Layer > New > Null Object. The author used a free null-making extension (said); its nulls show as shape-type layers with an fx switch (shown). A plain null does the same job (inferred)
+- wiggle() expression on Rotation — built-in; Alt-click Rotation's stopwatch (said, shown)
+- Art: a large scan of an old printed world map, an empty instant-photo frame PNG with a soft drop shadow baked in, a red pushpin PNG with its own shadow baked in, and one photo per place (generated landscape pictures: mountains, a green valley, a sunny jungle)
+steps:
+1. Import the map scan and the art. The scan is very large. (said, shown)
+   - Map scan size: 9786 x 6309 px (shown; the narrator says a rounder figure, the panel wins)
+   - Project bit depth: 16 bpc (shown)
+2. Pre-compose the map layer, keeping all attributes, into a map precomp. Everything below is built inside that precomp. (said; shortcut said)
+   - Precomp length: 0:00:15:00 at 23.976 fps (shown)
+   - The outer comp the precomp sits in is 1920 x 1080 at 23.976 fps (said; size also inferred from the camera dialog in recipe 16)
+3. Add an adjustment layer directly above the map and give it Hue/Saturation to remove the colour. (shown)
+   - Channel Control: Master; Master Saturation: −100; all else default (shown)
+4. Add Levels to the same adjustment layer, below Hue/Saturation, to deepen the ink and brighten the paper. (shown)
+   - Channel: RGB (shown)
+   - Input Black: 2056.0 (16 bpc scale) ≈ 16 on an 8-bit scale (shown; 8-bit figure inferred)
+   - Input White: 28784.4 (16 bpc scale) ≈ 224 on an 8-bit scale (shown; 8-bit figure inferred)
+   - Gamma: 1.00; Output Black: 0.0; Output White: 32768.0 (shown)
+   - Clip To Output Black / White: "Off for 32 bpc Color" (defaults, shown)
+5. Above the adjustment layer, place one photo, the instant-photo frame on top of it, and the pushpin on top of both. The photo sits inside the frame's window. (said, shown)
+   - Frame layer Scale: 479% (shown; depends on the frame PNG's own size)
+   - Photo scaled to fill the frame's window, about 88% of the frame's width and the top ~75% of its height (inferred from the result frame)
+6. Rotate the pushpin slightly so its baked shadow falls naturally, scale it up a little, and centre it on the frame's top edge using the grid and proportional grid. (said)
+7. Duplicate photo + frame + pin once per place and swap in each place's photo. Colour-label each set (the author uses one label colour per place). (said, shown)
+8. Pre-compose each photo + frame pair (not the pin) into its own precomp named for the place. (said, shown)
+9. With the Pan Behind tool, drag each photo precomp's anchor point up to the pin's point, so it will swing from the pin. (said, shown mid-drag)
+10. Select the pin and its photo precomp, create a null, and parent both to it. One null per place. (said; only the North-America set is done — one null, with that pin and print parented to it, the other sets still "None" with their eyes off; all three nulls exist, each parenting its own pin and print, the nulls themselves unparented, shown)
+11. Scale each null down and move it onto its place: one on North America, one on western Europe (France), one on Asia. (said; P and S shortcuts said)
+12. On the first photo precomp, Alt-click the Rotation stopwatch and type a wiggle. (said, shown)
+   - First try: wiggle(1,10) (shown)
+   - Final: wiggle(.5,10), i.e. half a sway per second, up to about 10° either side (shown)
+13. Copy the expression and paste it onto the other two photo precomps' Rotation. (said, shown : each photo precomp has Rotation with an expression; one reads wiggle(.5,10))
+   - Readouts at the same moment differ per print, because each layer's wiggle has its own random seed: −3.7°, +0.2°, −2.3° (shown)
+layout: Measured on the 20% viewer (picture region in the full-size frame: x 850–3340, y 190–1210). The result view is a crop of the map at the editor's zoom, not the whole page: the map runs past all four edges, showing only its middle band (from the northern empire lettering down to the southern-ocean lettering), about 64–65% of the map's width, centred on the centre gutter, which runs vertically through the middle; the page edges, the far-north ocean and the bottom cartouche are outside it (measured; width share inferred from the viewer scale). To match it, frame that band, not the whole page. Each print is small: the western-Europe print about 4.4–4.6%, the Asia print about 4.2–4.4% and the North-America print about 3.5% of the crop's width (measured); North America's print is the smallest; cross-checked against the 51 px border stroke of recipe 15, a print is about 250–330 map px wide, about 3% of the 9786 px map width (measured, ±20%). Print height ≈ 1.18 × its width (measured). The photo fills the top ~75% of the print's height and ~88% of its width, leaving a thick white bottom border (measured). The pushpin is about 11% of the print's width, centred on the print's top edge and overlapping it (measured). Each print carries a soft, fairly even shadow halo all round, a little heavier below, and each pin a small shadow of its own, both baked into the PNGs (shown), not made by a step. Grey map tones on the rendered viewer: paper about 230, ink about 48 of 255, median 203 (measured); the old paper's blotches and fold shading come from the scan itself. The adjustment layer sits below the prints, so the photos and the red pins stay in full colour over the grey map (shown, layer order). Stack inside the map precomp, top to bottom: per place [null → pin → photo precomp], then the highlight and border shape layers of recipe 15 (Multiply), then the adjustment layer, then the map (shown). Motion: each print rocks about its pin; speed comes from the expression, wiggle(.5,10): about half a random change a second, up to ±10° either side (shown). The recorded preview cannot time it: the comp time display stays frozen at 0:00:00:21 through it (shown 049918–050063). The pins and the map do not move.
+timing and easing: No keys. Rotation is driven by wiggle(.5,10): about 0.5 random changes per second, amplitude up to ±10° (shown). Readouts: −4.4° at 0:00:03:16 with wiggle(1,10) (shown); +8.4° at 0:00:05:14 with wiggle(.5,10) (shown). The preview's start is not readable; the display holds at 0:00:00:21 while it plays (shown 049918–050063).
+variations: The author first used a sway of one per second and slowed it to half (shown). A plain null replaces the extension's null (inferred). A tape PNG was tried as the holder and deleted in favour of the pin (said).
+pitfalls: Put the anchor point at the pin before adding the wiggle, or the print spins around its own centre instead of hanging (said, inferred). Keep the pin outside the photo precomp so it does not rotate (shown). Put the prints above the grey adjustment layer, or they turn grey too (shown).
+build notes: Hue/Saturation is "ADBE HUE SATURATION" ("Master Saturation"); Levels is "ADBE Easy Levels2" (Input Black, Input White, Gamma, Output Black, Output White; values by script are on a 0–1 scale: Input Black ≈ 0.0627, Input White ≈ 0.8784). Set the anchor point by script to the pin's point in layer space and offset Position by the same amount so nothing jumps. Parent with layer.parent = null layer. Rotation expression: wiggle(.5,10). In 8 bpc the Levels values are the 8-bit figures above. Everything is scriptable.
+unknowns: The exact anchor-point values and each null's position and scale. The photo precomps' own size and duration. The pin's rotation and scale values. The photos' scale inside the frame. Whether the result clip is the live comp or an earlier save (the time display holds at 0:00:08:11 through the window, so it is a still view of the build).
+
+## Ink-blend place highlights and a self-drawing border on a grey map
+id: 15-map-highlights-and-border-trace
+revision: 7eb6b455
+job: point-at-detail; support: establish-place
+status: proven (accepted 2026-11-21)
+what it does for a beat: Points at a region on an old map with soft coloured blobs that look printed into the paper, and draws a country's outline on cue, for "here is where it happened" beats in a travel or history piece.
+what it looks like: On a grey, contrasty old world map, translucent cyan ovals sit over three places like watercolour washes (the map's lines show through them), and a thick mustard-yellow line traces around the United States, drawing itself from the top middle round the outline; in the result it is about 98% drawn, with a short undrawn piece left at the top middle. Where the cyan and the yellow overlap the paint reads green.
+ingredients:
+- Ellipse shape layer with fill — built-in; Ellipse tool on the toolbar (inferred)
+- Pen-drawn shape layer with stroke — built-in; Pen tool (said)
+- Multiply blend mode — built-in; layer Mode column (shown)
+- Trim Paths — built-in; shape layer Contents > Add > Trim Paths (said; menu inferred)
+- Hue/Saturation and Levels on an adjustment layer for the grey map — stock (shared set-up, below)
+- A keyframe-easing extension's curve preset (an extension; the same curve can be typed as a cubic bezier or set by influence, below)
+steps:
+1. Shared set-up, as in recipe 14: inside a map precomp (scan 9786 x 6309 px, 16 bpc project, 23.976 fps, 15 s), an adjustment layer above the map with Hue/Saturation Master Saturation −100 and Levels Input Black 2056.0 / Input White 28784.4 on the 16 bpc scale (≈16 / 224 on 8-bit), Gamma 1.00, Output 0.0–32768.0. (shown)
+2. Draw an ellipse over the first place (western Europe, around Paris). Remove its stroke and give it a fill. (said, shown)
+   - Fill Color: swatch about RGB 31, 201, 248 (#1FC9F8) (shown, sampled from the swatch). Wide-gamut warning: this is a saturated mid-tone sampled from the recording, so the swatch reading itself may be inflated by the display gamut; treat it as approximate (inferred).
+   - Scale: 189% (shown; depends on the drawn ellipse's size)
+   - Mode: Multiply (shown)
+3. Place the ellipse layer just above the grey adjustment layer and below the pushpins and photos. Being above the adjustment layer keeps it in colour. (said; layer order shown — words and screen agree)
+4. Duplicate it, scale the copy up and move it over the south of North America (around New Orleans); duplicate again for Asia. All three stay in Multiply. (said, shown)
+5. Solo the map and draw a closed-looking outline round the mainland United States with the Pen, on a new shape layer. (said, shown)
+   - Fill: None (shown)
+   - Stroke Width: 51 px (scrubbed down from about 101, shown)
+   - Stroke Color: swatch about RGB 231, 193, 79 (#E7C14F) (changed from blue; shown). Wide-gamut warning: this is a saturated mid-tone sampled from the recording, so the swatch reading itself may be inflated by the display gamut; treat it as approximate (inferred).
+   - Mode: Multiply (shown)
+6. Place the border layer just above the adjustment layer, below the three ellipses. (shown)
+7. Add Trim Paths to the border's contents, keyframe End, and set the first key to 0%. (said, shown)
+   - End: 0% at about 0:00:00:13, 100% at about 0:00:01:21 — about 32 frames, 1.33 s (shown; read from key positions on the ruler, ±1 frame)
+   - Start: 0%; Offset: 0° (defaults, inferred)
+   - The keys first sat at about 0:00:00:21 and 0:00:01:14 and were moved earlier before the result (shown then)
+8. Apply the extension's slow-in, slow-out curve to both End keys. (said, shown)
+   - Curve values: 0.88, 0.14, 0.12, 0.86 (a cubic bezier) (shown)
+   - Check: the readout of 97.9% at 0:00:01:18 matches this bezier (98.1% predicted), so the curve is applied (measured)
+9. Preview. (shown 053290–053339; the preview's comp range is not readable — the time display holds at 0:00:00:21 while it plays and reads 0:00:01:18 only after it stops, shown)
+10. The comp is never played past 0:00:01:18 here: End reads 97.9% and the author fits the view and leaves the precomp (shown). Running End on to 100% closes the outline (inferred, where the untrimmed stroke is continuous across the start point).
+layout: Measured on the result frame (viewer picture region in the full-size frame: x 1004–3840, y 146–1378). The border's bounding box spans x 15.5–75.4% and y 15–90% of that picture (measured). The North-America oval's centre is at about (49.6%, 68.7%) of the picture, its diameter about 14.8% of the picture width (measured), about 0.75 × the width of the nearby photo print (the print is about 19.7% of the picture width). The stroke is about 15% of that print's width; the 51 px stroke measures about 92–100 full-size px thick on the result frame, i.e. ≈1.8–1.95 full-size px per comp px (measured). In scene-free terms: the stroke is about 1/20 of the outline's width, and an oval is roughly the size of a large region (a few states, or half of France and its neighbours). Colour as rendered: cyan over paper ≈ RGB 3, 158–183, 188–221; yellow over paper ≈ RGB 209, 173, 35; cyan over yellow reads green; the map's black ink shows through both because of Multiply (measured). Wide-gamut warning: these saturated mid-tones render darker and more saturated than the swatch (the cyan's red of about 3, where swatch × paper would give about 28, points to display-gamut inflation of both the swatch and the render), and a different working colour space will shift them, so treat both as approximate. The pins and photo prints (recipe 14) sit above all shapes and stay in full colour (shown). Stack inside the map precomp, top to bottom: per place [null → pin → photo precomp], ellipses 1–3 (Multiply), border (Multiply), adjustment layer, map (shown). Draw direction (measured on preview frames): the line starts at the top middle of the US near the Great Lakes, runs west along the northern border, down the west coast, east along the Gulf, up the east coast and back west along the top; in the result a short gap remains at the top centre: that is the last 2.1% of the path, not yet drawn at End 97.9% (shown; before Trim Paths, the stroke is continuous there). In the finished tour (recipe 16) the trim keys are moved so the outline draws as the camera arrives over North America (said; montage frames 58792–58816 show it a short piece and then nearly closed).
+timing and easing: Trim Paths End 0% → 100% over about 1.33 s (32 frames) with a strong slow-in, slow-out: cubic bezier (0.88, 0.14, 0.12, 0.86) (shown). As an After Effects ease (inferred conversion): influence 88% on both keys, speed at each end about 0.16 × the average, peak in the middle about 7 × the average. The ovals do not animate.
+variations: The stroke was tried at about 101 px and reduced (shown). The stroke was blue first and changed to yellow (shown). The ovals are one ellipse duplicated and rescaled per place (said).
+pitfalls: Leave the shapes above the grey adjustment layer or they turn grey (shown). Use Multiply, not Normal, so the map's lines show through (shown).
+build notes: Shape layer contents: "ADBE Vector Shape - Ellipse", "ADBE Vector Graphic - Fill" (Color 0.122, 0.788, 0.973), "ADBE Vector Graphic - Stroke" (Color 0.906, 0.757, 0.310, Stroke Width 51), "ADBE Vector Filter - Trim" (Start, End, Offset). layer.blendingMode = BlendingMode.MULTIPLY. The border path's vertices are hand-drawn round the scan's own coastline; by script, trace it from the map (or sample points along the scan's US border) — the shape follows the artwork. Ease by script: on a 0→100% End move over 1.33 s the average speed is about 75 %/s; KeyframeEase(12, 88) as the first key's out-ease and the last key's in-ease reproduces the curve (handles 0.88, 0.14 and 0.12, 0.86). KeyframeEase(0, 88) would give zero speed at the ends, i.e. (0.88, 0, 0.12, 1), a close but stronger approximation. Layer order: moveAfter/moveBefore relative to the adjustment layer.
+unknowns: Each ellipse's drawn size and position in map pixels (only Scale 189% for the first is shown). The exact path vertices. Whether the ellipse had any feather (none visible). The other ovals' scale values. The exact key times (read ±1 frame). The extension's preset name and whether the curve is its default.
+
 ## Glossy red pill button that swings up from below in 3D
 id: 01-gradient-pill-button-3d-entrance
 revision: 9bd8db71

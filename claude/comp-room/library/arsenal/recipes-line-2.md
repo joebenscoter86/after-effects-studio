@@ -2,6 +2,170 @@
 
 Generated from the recipe drafts; do not edit by hand. Recipes whose primary job is in this group. Find candidates for a beat with ae_arsenal find; read one with ae_arsenal get, or a section here by its heading.
 
+## Soft word-by-word rise-and-fade text reveal
+id: 18-smooth-text-reveal
+revision: 8c8e30dd
+job: reveal-headline
+status: proven (accepted 2026-11-14)
+what it does for a beat: Use for a headline or tagline that should arrive gently, words sliding up and fading in one after another with a smooth overlap, with no per-word keyframes.
+what it looks like: A two-line bold sans headline in near-black on an off-white background; words rise a short distance and fade from grey to solid left to right, each overlapping the next (: the first three words solid, the fourth still pale and low). The fan of photo cards above, the underline under one word and the small button below are separate layers with their own animations (shown, separate layers parented to a null), not part of this technique.
+ingredients:
+- Text animator with Position and Opacity — built-in; text layer > Animate > Position, then Animator 1 > Add > Property > Opacity (said; shown)
+- Range Selector Advanced options — built-in (shown)
+steps:
+1. On a text layer add a Position animator (said; shown, Animator 1 with Position)
+2. Add Opacity to the same animator via its Add menu (said; shown, cursor on Add)
+3. Push the animator's Position down and set its Opacity to 0% (said)
+   - Position: 0.0,115.0 at first (shown), later changed to 0.0,75.0 (shown; not said)
+   - Opacity: 0% (said; shown)
+4. Open Range Selector 1 > Advanced and set:
+   - Based On: Words (shown; not said)
+   - Units: Percentage, Mode: Add, Amount: 100% (shown, left at default)
+   - Shape: Ramp Up (said; shown)
+   - Ease High: -50% (said "like -50"; shown)
+   - Ease Low: 100% (said; shown)
+   - Randomize Order: Off (shown)
+   - Start 0%, End 100% left at default (shown)
+5. Keyframe Range Selector Offset from -100% to 100% (said)
+   - Offset: -100% at 0:00:01:05 comp time, the layer's in point (shown)
+   - Offset: 100% at 0:00:03:06 (shown)
+6. Play: the words rise and fade in left to right (shown mid-reveal, finished)
+   - The text layer is parented to a null (shown : parent column reads "3. Null 1"); through the reveal the whole block holds still about 11.7 % of the comp's height above its final place (first word's ink top at about 43.4 % down, against 55.2 % when finished), then drops into place in about 0.4 s as the last two words arrive, slow at first, fast, then slowing into the stop; it does not drift while the earlier words reveal (measured on, in the result crop). The parent null most likely carries this move (inferred; its keyframes are not shown)
+layout: crop is the whole comp at 43.5 % (comp edges at the crop edges, measured on a still of the result); finished headline: centred on 50 % across; line 1 spans 19.9-80.1 % across (60 % of the comp's width), ink 55.2-61.9 % down; line 2 spans 32.3-68.1 % across (36 %), ink 66.3-73.1 % down; line to line 11.1 % of the comp's height (measured on a still of the result); mid-reveal: a settled word's ink is about 7 % of the comp's height tall and the word still entering sits about 3.5 % of the comp's height lower and mid grey, about half the 75 px push (measured); the whole block holds about 11.7 % of the comp's height above its final place until the last two words arrive, then drops in about 0.4 s (measured on) (all shares of the whole comp)
+timing and easing: Two Offset keyframes, -100% at comp frame 29 (0:00:01:05) and 100% at frame 78 (0:00:03:06) in a 23.976 fps comp, about 49 frames / 2.0 s (shown). Both keyframes are linear diamonds (shown, cropped); the softness comes from Ramp Up plus Ease High/Low, not from keyframe easing (inferred). The block's separate drop runs from about 383.2 in the source, over the last two words (measured).
+variations: none given
+pitfalls: none given
+build notes: Text layer > Text > Animators: addProperty("ADBE Text Animator"); in its Properties add "ADBE Text Position 3D" (0,75) and "ADBE Text Opacity" (0). Range selector "ADBE Text Selector": Advanced > "Based On" = Words (3; menu order Characters 1, Characters Excluding Spaces 2, Words 3, Lines 4; from memory, verify in After Effects), "Shape" = Ramp Up (2; from memory, verify in After Effects), "Ease High" -50, "Ease Low" 100; keyframe "Offset" -100 → 100 with linear interpolation. All settable by script.
+unknowns: whether Position 115 or 75 was the intended final value (75 is what the end state shows); font size and font (two different fonts appear in the character panel across frames); whether the author also changed anything on the layer's own transform; the parent null's keyframes and easing (not shown; the hold about 11.7 % high and the drop of about 0.4 s are measured, see step 6).
+
+## Letters tumble in from just in front of the lens, one after another
+id: 05-per-character-3d-fly-in-ramp-up
+revision: 95094a0c
+job: reveal-headline; support: add-impact
+status: unproven
+variant of: 18-smooth-text-reveal
+differs: the same mechanism as the parent: one text animator carrying a Position offset and a second property, its Range Selector 1 Offset keyed from −100 % to 100 %, with Advanced > Shape Ramp Up and Ease Low 100 %, and Units Percentage, Mode Add, Amount 100 %, Start 0 % and End 100 % left as they are (parent steps 1–5, the source video.md L685–L700). Second property: here Rotation with Enable Per-character 3D on, X 0°, Y 76°, Z 79° (steps 1–2); in the parent Opacity 0 % (L689). Position: here 0,0,−530, then 0,−35,−530, a negative Z that starts each letter between the word and the camera and lifts it clear of the floor (steps 3, 8); in the parent 0,115, then 0,75, a drop below the line (L688). Based On: here Characters (step 5); Words in the parent (L691). Ease High: here 0 %, left at its default (step 6); −50 % in the parent (L694). Order: here Randomize Order On, Seed 0, as an option (step 9); Off in the parent (L696). Keys: here 0:00:00:00 to 0:00:04:01, the second key dragged later from about 2.84 s, both made Easy Ease (steps 4, 7, 10); in the parent 0:00:01:05 to 0:00:03:06 (L699–L700), linear diamonds (timing, L704). Scene: here extruded, textured 3D letters in a lit Advanced 3D scene, each dragging its own shadow across the floor as it flies (ingredients); in the parent a flat two-line headline on off-white (L680), its layer parented to a null, and the whole block drops into place, most likely on that null (inferred in the parent, L702; the null's keyframes and easing are unknown, L711).
+what it does for a beat: A smooth, weighty title entrance for extruded 3D type: each letter starts turned and in front of the lens, then swings into place in a rolling wave, so the word assembles itself without any hard pop.
+what it looks like: The frame starts as plain sky; tumbling, rust-textured letters arrive one at a time, each first seen large and close to the lens and spun on two axes, and each shrinks back into its place on the floor with its shadow under it. With random order on, the letters arrive out of sequence: the fourth and fifth letters come in through the right edge, the second drops in from above, the third swings in over the right half, and the first comes in last through the left edge.
+ingredients:
+- Text animator with per-character 3D (Animate > Enable Per-character 3D) — built-in; shown
+- Animator properties Rotation (X, Y, Z Rotation) and Position — built-in; Animate menu shown, Add property menu shown
+- Range Selector 1 with its Advanced group (Shape, Ease High, Ease Low, Randomize Order) — built-in
+- The lit scene the animation plays in, already built before this span (top to bottom: a point light, a parallel light, an environment light, the text, a floor solid, a backdrop solid) — built-in. Its figures, so this recipe stands alone:
+  - Comp 1920x1080, 23.976 fps, Advanced 3D renderer (the renderer, extrusion, bevel and rust-and-pale-blue texture material come from 01); seen through the default active camera in this span, through 06's camera in the result
+  - Text: one word of five capitals, Character panel Poppins Black, 100 px, Tracking 17 with the text layer selected (shown). The tracking was 0 at the end of 04 (where two letters touch) and is changed off screen between the two spans: set it to 17 so the letters stand with small gaps and do not collide as they tumble (shown; the word is about 2–3% of the picture wider here than in 04 under the same default camera, 76% against 74% of the width: measured). Layer transform: Anchor Point 151.4,-35.7,0.0, Position 960,540,0, Scale 472% (shown)
+  - Backdrop (02): a 2D comp-size solid, pale sky blue RGB about 181,231,252 (#B5E7FC), at the bottom of the stack
+  - Floor (02): a duplicate of the backdrop made 3D, X Rotation 90°, Position 960,721,0, Scale 627%, Material Options > Accepts Shadows: Only, so it keeps the backdrop colour and shows only shadows; before the first letter arrives the frame is flat sky with no visible floor (measured:, grey 221 everywhere)
+  - Environment light (02): Intensity 187%, Casts Shadows On, Shadow Darkness 100%, X Rotation -25°, Y Rotation keyed linearly 235° at 0:00:00:00 → 195° at 0:00:04:23; this backlight casts every letter's shadow toward the camera, so each flying letter drags its own soft shadow across the floor
+  - Parallel rim light (03): Position 2920,-100,2663.3, Point of Interest 960,540,0, Casts Shadows Off, Intensity 216%
+  - Point fill light (04): Position 456,530,-666.7, Intensity 100%, Falloff Smooth, Radius 589, Falloff Distance 373, Casts Shadows Off; it brightens the first letter's face by about two-fifths
+  - the three lights keep the values they had at the end of 04 (no change to them is shown between the spans: inferred)
+steps:
+1. Twirl open the text layer, from Animate, choose Enable Per-character 3D (said "enable per character 3D"; shown menu open, ticked)
+   - Note: the same Animate menu in this version also lists Front, Bevel, Side and Back submenus (greyed here) beside the usual properties (shown)
+2. From Animate add Rotation; with per-character 3D on it brings X Rotation, Y Rotation and Z Rotation (said "add like a rotation value"; shown hovering Rotation, animator with three rotations)
+   - X Rotation: 0x+0.0° (shown)
+   - Y Rotation: 0x+76.0° (shown)
+   - Z Rotation: 0x+79.0° (shown)
+3. Add Position to the same animator (said "add in a position"; shown property menu, Position row in Animator 1; the exact click path Add > Property > Position is inferred)
+   - Position: 0.0,0.0,-530.0 — a negative Z so the letters start between the word and the camera (said "come past the camera"; shown). In scene-free terms: the animator's position is in the text layer's own space, so the layer's Scale of 472% makes -530 about -2500 comp px; with the default camera 2666.7 px from the word, each letter starts about 165 px in front of the lens, about 94% of the way from the word to the camera (inferred from the values; it is why each letter is first seen huge and cut by a frame edge)
+4. Open Range Selector 1 and keyframe Offset from -100% to 100% (said; shown)
+   - Offset at 0:00:00:00: -100% (shown)
+   - Offset second keyframe: 100%, first set at 0:00:02:20 (shown; position on the ruler matches ~2.84 s)
+   - Start 0%, End 100% left at defaults (shown)
+5. Under Advanced, set Shape to Ramp Up (said "set the shape to ramp up"; shown dropdown open, landed)
+   - Units: Percentage, Based On: Characters, Mode: Add, Amount: 100% (all defaults; shown)
+6. Set Ease Low to 100% (said; shown)
+   - Ease High: 0% (left at default; shown)
+7. Make both Offset keyframes Easy Ease (said "feel free", F9 is said; shown, keyframes changed from diamonds to hourglass easy-ease icons)
+8. Lift the animator's Y so the letters do not cut into the floor while they travel (said; shown)
+   - Animator Position: 0.0,-35.0,-530.0 (shown; X passes through 8.0 while being scrubbed, then returns to 0.0). In scene-free terms -35 is about 165 comp px up at Scale 472% (inferred)
+9. Optional: under Advanced turn Randomize Order on so letters arrive out of order (said "optional"; shown)
+   - Randomize Order: On, Random Seed: 0 (shown)
+10. Drag the 100% Offset keyframe later, from about 2.84 s to 0:00:04:01, to slow the whole wave down (not said; shown key at ~2.84 s, key selected at 0:00:04:01 with Offset 100%)
+11. The work area end is moved along the way (about 4.3 s, about 3.4 s, about 4.1 s); it only limits the preview and does not change the result (shown)
+layout: all shares are of the result crop 730,350,1510,845, which lies within 8–17 px of the viewer picture's edges (viewer x 724–2257, y 344–1206), so they are near-true comp shares through 06's camera. Comp time = real time − in this playback (measured from the red playback line in the timeline, 178 px per ruler second: 0.53 s at 334.55, 1.15 s at 335.2, 2.02 s at 336.0, 3.03 s at 337.0, so it plays at real speed). The red preview-time line is the time display that moves across the window; the timecode field stays parked at 0:00:04:23 through this playback and at 0:00:04:01 through 05's own playback (read on frames), so the parked timecode does not make the result a still.
+  - named frame (comp about 1.15 s; cut from the source video), letters mid-flight: the second letter nearly in place, slightly tilted, at about 28–49% of the width and 22–69% of the height; the third letter huge, tilted and soft, swinging across about 52–89% of the width from near the top edge (2%) to 73% of the height, in front of the fourth letter; the fifth letter landed at about 79–96%; the first letter not yet in; the floor shadows under the landed letters, plus a large soft shadow at the bottom centre from the third letter (grey about 85 against the sky's 221 at 90–98% of the height) (measured by eye on the crop and by grey level, ±2%)
+  - settled word, frame (comp about 2.8 s): word spans about 11%–92% of the width, centred; letter tops at about 33% and bases at about 67% of the height, so the capitals are about a third of the picture height; letters at rest at about 11–28%, 28–44%, 44–64%, 64–78% and 78–92% of the width (measured). In this technique's own framing (default camera, no push, crop 640,262,1366,764, arrow in frame) the settled word spans about 13%–89% with tops at about 33% (measured), so 06's push makes it a little larger
+  - floor shadow: the word's own shadow from the environment backlight (02), toward the camera, full width. Top edge about 69% of the height under the word and 72% at the frame edges; darkest at 75–78%, about 0.35–0.5 of the sky level (grey 78–107 against 221), lightening to about 0.7 (grey 150–160) at the bottom edge (measured on columns at 3%, 50% and 97%)
+  - background: flat pale sky blue RGB 181,231,252 (grey 221), no gradient (measured)
+  - motion, letter by letter (Random Seed 0, same order in 05's own playback and in 06's; comp times from 06's playback; letters named by their place in the word, 1 = leftmost) (measured on frames cut every 0.1 s):
+    - 4th letter first: seen at about 0.6 s entering through the right edge in the upper half, turned about 45°, moving left and down; upright by about 0.8 s at about 80–90% of the width, then creeps left into its place (64–78%) by about 1.5 s
+    - 5th letter: enters through the right edge at letter height at about 0.9 s, slides left into place (78–92%) by about 1.2 s
+    - 2nd letter: seen at about 1.0 s huge, through the top edge over the upper middle (about 15–65% of the width), dropping down and to the left as it shrinks; near its place by 1.2 s, settled by about 1.4 s
+    - 3rd letter: seen at about 1.1 s huge over the right half (about 55–100%), swings left as it shrinks, lands at 44–64% by about 1.5 s
+    - 1st letter last: enters through the left edge at about 1.3 s huge, lands at 11–28% by about 1.7 s
+    - speed: each letter takes about 0.3–0.5 s from first sight to near rest; crossing the frame edge it moves at roughly the picture's width per second (the 4th letter covers about 20% of the width in 0.2 s), then slows to a crawl over its last 0.2–0.3 s; starts come about 0.1–0.3 s apart; the word is down by about 2.0 s except the first letter, which creeps the last 1% of the height until about 2.5 s (its top at 31.4% at 2.0 s, 32.3% at 2.25 s, 32.7% at 2.5 s and after: measured); nothing visible moves after that except 06's camera push (word width 82.6% at 1.7 s, 80.8% at 2.0 s, 81.5% at 3.1 s: measured)
+    - every letter is seen nearest the camera first and lands upright; no letter is seen behind the word
+timing and easing: comp is 23.976 fps (shown). Range Selector Offset: -100% at 0:00:00:00 → 100% at 0:00:04:01 (final; first set at 0:00:02:20), both keyframes Easy Ease (shown). The animator's own Position and Rotation values are static; only Offset is keyframed. Shape Ramp Up with Ease High 0% / Ease Low 100% gives each letter a soft landing. On screen the visible motion runs from about 0.6 s to about 2.0 s of comp time, plus the first letter's last 1% creep to about 2.5 s; the second half of the 4.04 s Offset ramp moves almost nothing that can be seen (measured; that this comes from Ease Low 100% and Easy Ease is inferred). A build whose letters are all down by about 2–2.5 s is right.
+variations: the narrator says there are many ways to animate type and this is one; Randomize Order is optional (said); easy-easing the keyframes is optional (said); raise Y only if letters clip the floor (said)
+pitfalls: without Ramp Up the animation does not behave correctly (said, paraphrased); letters can dip into the floor during the move unless the animator Y is raised (said)
+build notes: textLayer.threeDLayer = true and textLayer.threeDPerChar = true. Animators: textLayer.property("ADBE Text Properties").property("ADBE Text Animators").addProperty("ADBE Text Animator"); in its "ADBE Text Animator Properties" add Position (ADBE Text Position 3D) [0,-35,-530], X Rotation (ADBE Text Rotation X) 0, Y Rotation (ADBE Text Rotation Y) 76, Z Rotation (ADBE Text Rotation) 79. Range Selector 1: Offset (ADBE Text Percent Offset) keys at 0 s = - (0:00:04:01 at 23.976) = 100, then setTemporalEaseAtKey with KeyframeEase(0, 33.33) on both and KeyframeInterpolationType.BEZIER. Advanced: Shape = Ramp Up (ADBE Text Range Shape), Ease High (ADBE Text Levels Max Ease) 0, Ease Low (ADBE Text Levels Min Ease) 100, Randomize Order (ADBE Text Randomize Order) 1, Random Seed 0. Confirm match names and the Shape enum index in the installed After Effects 27 before relying on them. Set the text's Tracking to 17 (TextDocument.tracking = 17). The text layer's own transform in the tutorial: Anchor Point 151.4,-35.7,0.0, Position 960,540,0, Scale 472% (shown); if the text is built at another scale, keep the scene-free start (about 165 px in front of the lens, about 165 px up) rather than the -530/-35 values. Build the lit scene listed under ingredients first. Another font or seed gives another order: compare the build letter by letter with the order in `layout` only when Seed 0 and a five-letter word are used. The animation itself is all scriptable.
+unknowns: no clean result exists for this technique alone: its own playback has the mouse arrow inside the viewer in every frame once the letters appear. The result named above is 06's playback of the same entrance (frame, cut from the source video; the settled frame is saved beside it); in it the depth-of-field blur on near letters and the slight camera push come from 06, not from this technique — in 05's own playback the near letters are sharp (shown). This technique gives the letters' paths, rotations, order and timing. Comp duration and work area length beyond ~4 s are not given; Random Seed is left at 0 and no other seed is tried; whether Easy Ease came from F9 or a menu is not seen
+
+## Caption that fades in dim, fills to full word by word, sharpens from a blur and keeps growing
+id: 13-text-fill-in-blur-and-scale-finish
+revision: e5af270d
+job: reveal-headline; support: keep-it-alive
+status: proven (accepted 2026-11-26)
+variant of: 18-smooth-text-reveal
+differs: the same mechanism as the parent: a text animator holding an Opacity property, its Range Selector 1 Advanced > Based On set to Words, and a keyed sweep of the selector so the words arrive one after another (steps 2, 4, 5; parent steps 2-5, the source video.md L686-L699). Units Percentage, Mode Add and Amount 100 % are the same defaults here (step 5) and in the parent (L692). Animator contents: here Opacity alone, about 10-15 % so the words show as a faint ghost, the final value unread (step 2, unknowns); in the parent Position (0,115 then 0,75) plus Opacity 0 % so the words start hidden and below the line (L688-L689). Which selector property is keyed: here Start 0 % to 100 %, over about 0.7 s, 12:00 to 12:19 (step 4); in the parent Offset -100 % to 100 % over about 2.0 s, with Start 0 % and End 100 % left at default (L697-L700). Selector shape: here Shape Square with Smoothness 100 % (step 5); in the parent Shape Ramp Up, Ease High -50 %, Ease Low 100 % (L693-L695). Extra layers of finish here, none in the parent's section: the whole layer's Opacity keyed 0 to 100 % (step 3), Gaussian Blur Blurriness 25 to 0 landing at about 12:00 (step 6), a new null with Scale 100 to 205 % parented above the earlier null so the block swells (steps 8-9), then the text layer's own Scale cut from 7.1 to 4.5 % and Leading opened to 132 (step 10), and Easy Ease on the keys (step 11); the parent's keys are linear diamonds, its softness coming from the ramp rather than key easing, which the parent itself marks inferred (L704 timing). Scene: here three centred white lines inside a glowing ring on black (layout); in the parent a two-line near-black headline on off-white, its layer parented to a null that the parent infers carries a drop into place, with the null's keyframes unknown (L702, L711).
+what it does for a beat: Closing caption for a hero graphic. The words are readable only as a faint ghost at first, then light up one word at a time while the block sharpens and slowly swells, so the shot never stops moving.
+what it looks like: Three centred lines of white sans text sit inside a glowing blue-to-cyan ring (the ring is the finished example's orb, drawn as several echoed outlines on black). The text starts as a dim, soft ghost, fills to solid white word by word, and the block then keeps creeping larger.
+
+ingredients:
+- Text layer, centred, white fill, three lines — built-in; paragraph text (said: "add a paragraph", fill to white said)
+- Text animator with an Opacity property and a Range Selector — built-in; Animate arrow on the text layer, shown
+- Gaussian Blur — stock; effect named on screen in the Effect Controls (shown)
+- Null object (a new one) with Scale keys, the earlier null parented to it — built-in; Layer > New > Null Object (menu named by the narrator, not on screen)
+- Text layer's own Scale, already cut to 7.1 % before this technique starts and then to 4.5 % — built-in; Properties panel (shown)
+- Easy Ease on keys — built-in; selected keys, F9 (said)
+
+steps:
+1. Put the three-line text in the middle of the comp, fill white, centre-aligned. The text sits inside the ring. (said: add paragraph, centre, white; position inferred)
+2. Add a text animator with Opacity, set its value to about 10–15 % so the words are barely visible. Wording is "10, maybe even 15"; the field is seen being typed as 10 (said; shown)
+   - Animator Opacity: 10 % typed (shown); the narrator then suggests 15 % and the final value is not read (unknowns)
+3. Fade the whole layer in: key the layer's Opacity from 0 % to 100 % over a short span (said; 0 % key shown, 100 % shown)
+   - The author says the text is hard to read at this point on purpose, because of the animator's low opacity. (said)
+4. In the animator's Range Selector, key Start from 0 % to 100 % to fill the text in. Start 0 % → 100 %; 100 % at comp time 0:00:12:19 (shown), Start 0 % at 12:00 (shown timeline). (said; shown)
+5. Under the Range Selector's Advanced group set Based On to Words, so the fill reaches one word at a time. (said; shown : Based On Words, Units Percentage, Mode Add, Amount 100 %, Shape Square, Smoothness 100 %)
+6. Add Gaussian Blur to the text layer and key Blurriness 25 → 0, finishing at about 12:00, just as the Start key begins to move (not at 12:19). Blur 25 shown typed (shown crop), 0.0 landed (shown, comp time 12:00, Start still 0 %). Start key of the blur at about 11:15 (inferred from key positions). Blur Dimensions reads "Horizontal and Ve…" (truncated on screen; Horizontal and Vertical is inferred), Repeat Edge Pixels on (shown). (said; shown)
+7. Link the text to the orb's shape layer or null so it moves with the ring. (said: either will do; the text layer's Parent column reads a shape layer, and no frame ties the text to either null, so how the text follows the later scale-up is not shown)
+8. Create a new null and parent the earlier null (the one already scaled to about 416 %) to it. (said; shown : the new null sits above the earlier one, whose parent reads the new null; earlier null's Scale reads 416 %)
+9. On the new null key Scale from 100 % to 205 %, so growth continues after the fill. 100 % key at about 10:22 and 205 % at 12:23 (inferred from key positions; shown for 100 %), 205 % shown Properties panel. Narrator: press S, set a key, drag the value. (said; shown)
+10. Make the text smaller and open the line spacing, on the text layer. (said: "a bit smaller", "more spacing")
+   - Text layer Scale: 7.1 % (shown, Properties panel crop) → 4.5 % (shown). Position moves with it: -106.5, -95.5 → -105.5, -104.6 (shown).
+   - Font size stays 77.5 px (shown): the smaller text is the layer Scale, not the font size.
+   - Leading: Auto, then a typed 77 (probably mid-typing), 132 landed. (shown)
+   - This cut shrinks the text block to about 0.63 of its width (25.9 % → 16.5 % of picture width, measured vs) while the ring stays the same size: 4.5/7.1 = 0.63, so it matches.
+11. Select the keys and Easy Ease them (F9). (said: F9; menu not on screen, so the Easy Ease name is inferred)
+
+layout: (all measured, the final held frame; comp picture 959 × 540 px in the 1920-wide small frame, i.e. 778,338 to 2696,1416 in the full frame, calibrated on the black comp rectangle's own edges; the viewer is at 66.7 % through, so those frames compare directly.)
+- Ring: 44 % of the picture width (420/959) and 75 % of its height (404/540), centred at about 47 % across and 50 % down; irregular rounded outline (wider at the lower left), a glowing gradient stroke, deep blue at the lower left through to cyan at the upper right; four or five offset echo copies give the thick, layered edge. The ring is the finished example's orb from earlier in the video (not built here; the Echo effect with Number of Echoes 4 is visible on that layer). The ring is already this size, so the null scale-up is already in effect there; it is about 21 % of the picture width at a null scale of 100 % (44 % ÷ 2.05; consistent with about 262 px's 85.7 % viewer and 310 px's 100 % viewer, same zoom-corrected).
+- Text block: 16.5 % of the picture width (158/959), three lines ("By giving you a / starting point / instantly"), line pitch 7.2 % of the picture height (39/540), block centre about 49 % across and 51 % down. White, regular weight. Before the text-layer Scale cut the block was 25.9 % wide with line pitch about 8.7 % of the height (leading Auto): the text swells less than the ring, growing only about 1.3 times while the ring grows about 2.06 times.
+- Background pure black. No shadow, no extra glow on the text.
+- At the faint stage the text is a grey ghost at about 10–15 % brightness, the ring has its full glow, and the viewer is at a different zoom than the end frames, so ring sizes are not compared between those frames.
+- The editor frames (etc.) carry guide rectangles and red selection handles; those are not part of the effect and are not used for the result line.
+
+- FINISHED PIECE (clean render at the start of the video, 28.4–30.85 s, measured on frames, full frame is the picture, ground near-black grey, not pure black): ring 43–44 % of the picture width and 75 % of its height, centre about 46.5 % across and 50 % down; four or five offset echo outlines, deep blue/violet at the bottom to bright cyan at the upper right, soft outer edge. Text block 16.4 % of the width, three lines, line pitch about 7 % of the height, centre about 49 % across and 51 % down, white with the last words just reaching full white. Window: at 28.4 s a soft blue-green blob about 19 % of the width at upper left; at about 28.9 s it is a dark glassy outline with a ghost of the text; at about 29.3 s a thin echoed ring, smaller (about 27 % wide), with the first words visible; at 29.7 s the ring is about 37 % wide; the first two lines are filled and 'instantly' is still dim; all three lines are filled and the ring is full size. After that the ring's echoes keep drifting slowly in shape while its size and the text stay about the same until the (frame difference between is small but not zero). Which traits the steps make: the word-by-word fill, the blur-to-sharp, the text's size relative to the ring. Growth in proportion (measured on frames cut at 29.3 s, 1920-wide: first line 190 px → 312 px wide, i.e. 9.9 % → 16.3 % of the width, x1.64; ring 520 px → 845 px wide, x1.62): in the finished piece text and ring grow together by the same factor over about 1.2 s. The steps here do NOT give this: the build's text grows only about 1.3x against the ring's 2.06x, and no frame shows what ties the text to the scaling null (step 7). To match the finished piece, the text must scale with the ring (e.g. parent the text to the scaling null chain, or key its Scale by the same factor); this is inferred from the measurement, not shown. Also, the first line is still a little greyer than the second line, so the fill is not quite complete there. Not made by these steps: the blob-to-ring opening, the echoed ring and its gradient (from the earlier orb tips); the piece is pre-made and may have extra layers; the framing differs from the editor frames, where the ring sits left of centre inside a larger viewer.
+timing and easing: Layer Opacity 0 → 100 % over about 11:07 to 12:01 (keys read, where Opacity shows 94 % at 12:00). Blur 25 → 0 finishes at 12:00. Start 0 % at 12:00 → 100 % at 12:19 (shown), about 0.7 s. Null scale 100 → 205 % over about 10:22–12:23 (inferred). Keys are Easy Eased (F9) last. Key positions are read from timeline pixels, approximate.
+
+variations: Based On can be characters or lines instead of words (inferred from the property being a menu; not said). Pop-up animation is mentioned as an option ("we can do a lot") but not built. Parenting to the shape layer or the null — "whatever you prefer". The author says it looks more luxurious with the text a bit smaller and more spaced.
+
+pitfalls: None given beyond the remark that the dim text is unreadable at first and that is intended.
+
+
+build notes: Text layer: add Animator > Opacity, set Opacity to about 10–15; Range Selector 1: Start keyframes 0 → 100 %, Advanced > Based On = Words. Layer Opacity keys 0 → 100. Effect > Blur & Sharpen > Gaussian Blur: Blurriness keys 25 → 0. Layer > New > Null Object (x1); set the earlier null's parent to it; Scale keys 100 → 205 on the new null. Text layer Transform Scale 7.1 → 4.5 % (position about -105.5, -104.6); Character panel Leading Auto → 132. Easy Ease selected keys (F9). Timing of keys has to be set by hand to the numbers above.
+
+unknowns:
+- Final value of the animator's Opacity (10 versus 15).
+- Exact key times (read from timeline pixel positions only).
+- How the text layer got its 7.1 % scale at the start (already set before this technique).
+- Whether the finished piece's text is parented to the scaling null or scaled by its own keys (measured: it grows x1.64 with the ring's x1.62, but the link is not shown).
+- What links the text layer to the later null chain (its Parent column reads a shape layer).
+- The finished piece's own key timings and the shown piece's exact values are not on screen; its timings above are read from the clip, not from the build.
+- Whether the viewer's last frame shows the growth ended (205 % key sits at 12:23, the time the display holds).
+
 ## Text that runs round a drawn path
 id: 19-text-on-a-path
 revision: d8d51815
@@ -1113,161 +1277,3 @@ variations: Split by characters or lines instead of words (DecomposeText offers 
 pitfalls: Delete the original text layer after decomposing, or the full line sits on top of the animated words. (said) Trim the in-points; otherwise each word sits visibly 49 px low before its rise. (said, in effect)
 build notes: Text by script: `layer.property("Source Text")` with TextDocument fontSize 36.3, leading 30.4, font "Satoshi-Black" (PostScript name inferred), fillColor [1,1,1], applyStroke false, tracking 0, justification LEFT_JUSTIFY. For a scripted build, skip DecomposeText. Create one text layer per word, set its x from the measured word positions or from the sourceRectAtTime() widths of the line's preceding text, and key Position y +49 → 0. Ease: `setTemporalEaseAtKey(1, [inEase], [new KeyframeEase(863, 4)])` on key 1 and `setTemporalEaseAtKey(2, [new KeyframeEase(10.9, 47)], [outEase])` on key 2. With separated dimensions, apply these to Y Position; otherwise to Position. In-points: `layer.inPoint = key1Time`. Posterize Time match name "ADBE Posterize Time"; Transform "ADBE Geometry2".
 unknowns: How DecomposeText's position expression offsets each word (not shown). The second key time per word is read from the ruler (±1 f). Whether the Posterize/jitter layers change the label's feel: the comp is not played after they are pasted.
-
-## Photo pyramid that dips, then splits into tiers to reveal labels
-id: 12-pyramid-tiers-spread-to-reveal-labels
-revision: 8f0a59ee
-job: make-concrete; support: add-impact
-status: proven (accepted 2026-11-21)
-what it does for a beat: A hierarchy or "levels" beat. A real-looking pyramid sits whole, gathers itself, then pulls apart into three tiers, and a label appears in each opening gap.
-what it looks like: A black-and-white, punchy-contrast photo of a stone pyramid, centred on black. It first squeezes in slightly: the top tier dips down and the base lifts up for half a second. Then the top shoots up and the base drops down in a sudden burst that eases out to rest, while the middle tier stays put. The cut faces show a flat dark grey band under each upper tier, so the slices read as solid blocks. Two small white bold lower-case labels ("level 2" and "level 1") sit in the black gaps, hidden behind the tiers until the gaps open.
-ingredients:
-- Art (build aid, not the technique): one pyramid photo cut into three tier images on transparent backgrounds. All three are the same canvas size and stay registered when stacked. Each upper tier carries a painted flat dark band along its bottom edge as its cut interior face. When closed, the tier below covers that band; when the tiers part, it shows. (said; the cutting was done in an image editor)
-- Three image layers (here smart-object layers from a layered file) — built-in import
-- Graph Editor, speed graph — built-in
-- A keyframe-easing extension — paid; used only for a starting ease, given below as numbers
-- An inertial-bounce expression on Position — built-in expressions; copied from the same video's earlier step-picture comp, where its first two lines are on screen
-- Text layers — built-in
-- Adjustment layer with Hue/Saturation and Levels — stock (Effect > Color Correction > Hue/Saturation; Effect > Color Correction > Levels)
-steps:
-1. Comp: 1920 x 1080 at 23.976 fps, black, 16 bpc (Levels shows a 0–32768 range). (1920 x 1080 said; 23.976 shown in the project panel; 16 bpc inferred from the Levels range shown)
-2. Import the three tier images and stack them all at Position 960, 540 so they form the whole pyramid. (paste said; positions shown in)
-   - Layer order top to bottom: base, middle, top (shown). Each lower tier covers the dark band of the tier above it.
-   - Closed pyramid spans comp x 351–1571 and y 239–840: 63.5 % of the width, 55.6 % of the height, centred. (measured)
-3. Key the top and base tiers' Position at 0 f, at about 13 f and at 1:11 (35 f). The middle tier gets no keys. (shown; 13 f read from the ruler, ±1 f)
-   - Base: 960, 540 → 960, 521 (anticipation, 19 px up) → 960, 761 (221 px below rest)
-   - Top: 960, 540 → 960, 555 (anticipation, 15 px down) → 960, 315 (225 px above rest)
-   - The base tier also has a fourth Position key at 2:02 (50 f), added and kept to the end (shown). Its value reads 960, 762.2, which includes the bounce, so it holds the base where it already rests; it can be ignored.
-   - The small opposite move first is the anticipation (said); the big move is the spread.
-4. Ease all keys with cubic-bezier 0.88, 0.14, 0.12, 0.86 (the extension's saved S-curve). (preset said; numbers shown)
-   - In After Effects terms, Influence 88 % in and out, with speed at each key 0.159 × that segment's average speed. (inferred conversion)
-5. Open the speed graph and reshape the anticipation segment so it is gentle and the spread is the burst. (said; shown)
-   - The 0 f key's outgoing handle is dragged down to Speed 0.00 px/s, Influence 24.57 % (shown, tooltip, the 41.61 px/s readings at 29.48 % and 43.24 % are mid-drag, and the settled graph starts at zero speed)
-   - Speed at the 13 f key: roughly 35–40 px/s (read off the graph)
-   - Final speed graph (shown): a small hump of about 150 px/s at about 2 f, falling to about 40 px/s at 13 f. Then the spread spikes to a sharp peak of about 1850 px/s at 24 f (1:00) and falls to about 30 px/s at 35 f. (peak values read off the graph, ±10 %)
-   - Before the edit, the anticipation hump peaked near 500 px/s (shown); the edit cut it to about a third.
-6. Add an inertial-bounce expression to the three tiers' Position. It is copied with Copy Expression Only from the step pictures' Scale in the earlier comp, and pasted onto the tiers. (said 28:38.9–28:51.1; Copy Expression Only shown; values turned red, shown)
-   - Its first lines, `amp = .1;` and `freq = 2.0;`, are shown in that earlier comp. The rest is not on screen; the standard form below, with decay 2.0, is inferred there from a measured overshoot:
-     ```
-     amp = .1;
-     freq = 2.0;
-     decay = 2.0;
-     n = 0;
-     if (numKeys > 0){ n = nearestKey(time).index; if (key(n).time > time){ n--; } }
-     if (n == 0){ t = 0; } else { t = time - key(n).time; }
-     if (n > 0 && t < 1){
-       v = velocityAtTime(key(n).time - thisComp.frameDuration/10);
-       value + v*amp*Math.sin(freq*t*2*Math.PI)/Math.exp(decay*t);
-     } else { value; }
-     ```
-   - Measured effect: small but visible. At 1:12 the base reads 960, 763.0 against its 761 key and the top 960, 313.1 against 315, about 2 px past the key (shown).
-7. Add the labels as white, bold, lower-case, centred text layers. In the stack, put them below the tier layers so the tiers hide them until the gaps open. Then trim both labels' in-points to about 17 f (said 29:16.8; label bars starting at about 0:17 shown), so neither can peek past the pyramid's narrow top during the 0–13 f squeeze (reason inferred).
-   - "level 2" centred in the upper gap: comp y 312–342, x 904–1014 (measured)
-   - "level 1" centred in the lower gap: comp y 744–774, x 909–1010 (measured)
-   - The ascender height is about 30 px, so the size is about 40 px (inferred). The font is a heavy geometric sans (inferred from shape; not named here).
-8. Add an adjustment layer on top with Hue/Saturation and Levels. (shown)
-   - Hue/Saturation: Master Saturation −100, Master Lightness 0 (shown)
-   - Levels (16 bpc): Input Black 3469.6, Input White 25186.4, Gamma 1.00, Output Black 0, Output White 32768 (shown). In 8-bit terms, Input Black 27 and Input White 196 (computed).
-9. Precompose the tiers and labels for later reuse. (said; the precomp layer is seen; the labels are inside it, since they scale with the tiers when the precomp is enlarged)
-layout: Measured on the settled spread at 1:12 (cut from the source, viewer at 50 %). measured: top tier y 13–258, x 753–1210. Middle tier y 399–663, x 513–1401. Base y 821–1064, x 351–1568. The black gaps are about 141 px (top to middle) and 158 px (middle to base). The labels sit in the vertical centre of those gaps; the top tier nearly touches the frame top (13 px) and the base nearly touches the bottom (16 px). The dark interior band renders flat grey level 44/255 after the grade. In colour it was a dark olive, painted as a flat fill. The photo renders full black-and-white with crushed blacks and bright highlights (from Levels). Background pure black, apart from faint dotted stray edge pixels in the black beside the tiers. These come from the art's cut edges, and the Levels push makes them show. No shadow between tiers, no blur, no grain beyond the photo's own texture. Motion blur: not seen switched on; the burst frames show no smear (only stepped positions).
-timing and easing: Anticipation 0–13 f (≤19 px). The spread is 13–35 f with peak speed about 1850 px/s at 24 f, then settles by 35 f (1:11). Middle tier still. The burst is the point: the top and base each cover about 240 px in under a second, most of it in the 6 frames around 24 f.
-variations: The same idea works with any layered photo object: buildings, cakes or stacks. More tiers give more labels. A finished version in the same video (a different file) sits on a white grid with tilted grey tiers. (shown)
-pitfalls: If the labels sit above the tiers in the stack, they show over the closed pyramid. Keep them below. (said) Without the painted interior band, the parted tiers look like thin paper cut-outs. (inferred from the build aid's purpose)
-build notes: Position keys by script, then `setTemporalEaseAtKey` per key. To match the shown speed graph: key 1 (0 f) gets out speed 0 px/s with Influence 24.57 % (shown). Key 2 (13 f) gets in/out speed ≈ 35–40 px/s (read off the graph). Key 3 (35 f) gets incoming speed ≈ 30 px/s and Influence ≈ 88 % or higher, so the peak lands near 24 f. Set `position.expression` on all three tiers to the text in step 6. Effects: "ADBE HUE SATURATION" (Master Saturation −100); "ADBE Easy Levels2" (in a 16 bpc project, Input Black 3469.6/32768 = 0.1059, Input White 25186.4/32768 = 0.7686 as normalised values). Labels: text layers moved below the tier layers with `moveAfter`.
-unknowns: The bounce expression's lines after `freq = 2.0;` (decay 2.0 inferred). The label font and exact size. The anticipation key time (about 13 f, from the ruler). The speed values other than the one tooltip (read off the graph).  Whether the grade adjustment layer went inside the precomp.
-
-## Pinned instant photos swaying on a grey map
-id: 14-pinned-photos-swaying-on-a-map
-revision: 8c3d0093
-job: point-at-detail; support: keep-it-alive, establish-place
-status: proven (accepted 2026-11-21)
-what it does for a beat: Marks a few places on a map with small pinned instant photos that hang and sway a little, so a travel or "where it happened" beat feels hand-made and alive while the camera holds or moves over it.
-what it looks like: An old printed two-page world map, turned grey and lifted in contrast, with three small instant-photo prints (white frame, thick bottom border, soft shadow) each held by a red pushpin at its top centre. Each print slowly rocks a few degrees around its pin; the pins do not move.
-ingredients:
-- Hue/Saturation — stock; Effect > Color Correction > Hue/Saturation (inferred menu)
-- Levels — stock; Effect > Color Correction > Levels (inferred menu)
-- Adjustment layer — built-in; Layer > New > Adjustment Layer (inferred menu)
-- Pre-compose — built-in; Shift+Cmd+C, "leave all attributes" option (said)
-- Pan Behind (anchor point) tool — built-in; Y key (said)
-- Null object — built-in; Layer > New > Null Object. The author used a free null-making extension (said); its nulls show as shape-type layers with an fx switch (shown). A plain null does the same job (inferred)
-- wiggle() expression on Rotation — built-in; Alt-click Rotation's stopwatch (said, shown)
-- Art: a large scan of an old printed world map, an empty instant-photo frame PNG with a soft drop shadow baked in, a red pushpin PNG with its own shadow baked in, and one photo per place (generated landscape pictures: mountains, a green valley, a sunny jungle)
-steps:
-1. Import the map scan and the art. The scan is very large. (said, shown)
-   - Map scan size: 9786 x 6309 px (shown; the narrator says a rounder figure, the panel wins)
-   - Project bit depth: 16 bpc (shown)
-2. Pre-compose the map layer, keeping all attributes, into a map precomp. Everything below is built inside that precomp. (said; shortcut said)
-   - Precomp length: 0:00:15:00 at 23.976 fps (shown)
-   - The outer comp the precomp sits in is 1920 x 1080 at 23.976 fps (said; size also inferred from the camera dialog in recipe 16)
-3. Add an adjustment layer directly above the map and give it Hue/Saturation to remove the colour. (shown)
-   - Channel Control: Master; Master Saturation: −100; all else default (shown)
-4. Add Levels to the same adjustment layer, below Hue/Saturation, to deepen the ink and brighten the paper. (shown)
-   - Channel: RGB (shown)
-   - Input Black: 2056.0 (16 bpc scale) ≈ 16 on an 8-bit scale (shown; 8-bit figure inferred)
-   - Input White: 28784.4 (16 bpc scale) ≈ 224 on an 8-bit scale (shown; 8-bit figure inferred)
-   - Gamma: 1.00; Output Black: 0.0; Output White: 32768.0 (shown)
-   - Clip To Output Black / White: "Off for 32 bpc Color" (defaults, shown)
-5. Above the adjustment layer, place one photo, the instant-photo frame on top of it, and the pushpin on top of both. The photo sits inside the frame's window. (said, shown)
-   - Frame layer Scale: 479% (shown; depends on the frame PNG's own size)
-   - Photo scaled to fill the frame's window, about 88% of the frame's width and the top ~75% of its height (inferred from the result frame)
-6. Rotate the pushpin slightly so its baked shadow falls naturally, scale it up a little, and centre it on the frame's top edge using the grid and proportional grid. (said)
-7. Duplicate photo + frame + pin once per place and swap in each place's photo. Colour-label each set (the author uses one label colour per place). (said, shown)
-8. Pre-compose each photo + frame pair (not the pin) into its own precomp named for the place. (said, shown)
-9. With the Pan Behind tool, drag each photo precomp's anchor point up to the pin's point, so it will swing from the pin. (said, shown mid-drag)
-10. Select the pin and its photo precomp, create a null, and parent both to it. One null per place. (said; only the North-America set is done — one null, with that pin and print parented to it, the other sets still "None" with their eyes off; all three nulls exist, each parenting its own pin and print, the nulls themselves unparented, shown)
-11. Scale each null down and move it onto its place: one on North America, one on western Europe (France), one on Asia. (said; P and S shortcuts said)
-12. On the first photo precomp, Alt-click the Rotation stopwatch and type a wiggle. (said, shown)
-   - First try: wiggle(1,10) (shown)
-   - Final: wiggle(.5,10), i.e. half a sway per second, up to about 10° either side (shown)
-13. Copy the expression and paste it onto the other two photo precomps' Rotation. (said, shown : each photo precomp has Rotation with an expression; one reads wiggle(.5,10))
-   - Readouts at the same moment differ per print, because each layer's wiggle has its own random seed: −3.7°, +0.2°, −2.3° (shown)
-layout: Measured on the 20% viewer (picture region in the full-size frame: x 850–3340, y 190–1210). The result view is a crop of the map at the editor's zoom, not the whole page: the map runs past all four edges, showing only its middle band (from the northern empire lettering down to the southern-ocean lettering), about 64–65% of the map's width, centred on the centre gutter, which runs vertically through the middle; the page edges, the far-north ocean and the bottom cartouche are outside it (measured; width share inferred from the viewer scale). To match it, frame that band, not the whole page. Each print is small: the western-Europe print about 4.4–4.6%, the Asia print about 4.2–4.4% and the North-America print about 3.5% of the crop's width (measured); North America's print is the smallest; cross-checked against the 51 px border stroke of recipe 15, a print is about 250–330 map px wide, about 3% of the 9786 px map width (measured, ±20%). Print height ≈ 1.18 × its width (measured). The photo fills the top ~75% of the print's height and ~88% of its width, leaving a thick white bottom border (measured). The pushpin is about 11% of the print's width, centred on the print's top edge and overlapping it (measured). Each print carries a soft, fairly even shadow halo all round, a little heavier below, and each pin a small shadow of its own, both baked into the PNGs (shown), not made by a step. Grey map tones on the rendered viewer: paper about 230, ink about 48 of 255, median 203 (measured); the old paper's blotches and fold shading come from the scan itself. The adjustment layer sits below the prints, so the photos and the red pins stay in full colour over the grey map (shown, layer order). Stack inside the map precomp, top to bottom: per place [null → pin → photo precomp], then the highlight and border shape layers of recipe 15 (Multiply), then the adjustment layer, then the map (shown). Motion: each print rocks about its pin; speed comes from the expression, wiggle(.5,10): about half a random change a second, up to ±10° either side (shown). The recorded preview cannot time it: the comp time display stays frozen at 0:00:00:21 through it (shown 049918–050063). The pins and the map do not move.
-timing and easing: No keys. Rotation is driven by wiggle(.5,10): about 0.5 random changes per second, amplitude up to ±10° (shown). Readouts: −4.4° at 0:00:03:16 with wiggle(1,10) (shown); +8.4° at 0:00:05:14 with wiggle(.5,10) (shown). The preview's start is not readable; the display holds at 0:00:00:21 while it plays (shown 049918–050063).
-variations: The author first used a sway of one per second and slowed it to half (shown). A plain null replaces the extension's null (inferred). A tape PNG was tried as the holder and deleted in favour of the pin (said).
-pitfalls: Put the anchor point at the pin before adding the wiggle, or the print spins around its own centre instead of hanging (said, inferred). Keep the pin outside the photo precomp so it does not rotate (shown). Put the prints above the grey adjustment layer, or they turn grey too (shown).
-build notes: Hue/Saturation is "ADBE HUE SATURATION" ("Master Saturation"); Levels is "ADBE Easy Levels2" (Input Black, Input White, Gamma, Output Black, Output White; values by script are on a 0–1 scale: Input Black ≈ 0.0627, Input White ≈ 0.8784). Set the anchor point by script to the pin's point in layer space and offset Position by the same amount so nothing jumps. Parent with layer.parent = null layer. Rotation expression: wiggle(.5,10). In 8 bpc the Levels values are the 8-bit figures above. Everything is scriptable.
-unknowns: The exact anchor-point values and each null's position and scale. The photo precomps' own size and duration. The pin's rotation and scale values. The photos' scale inside the frame. Whether the result clip is the live comp or an earlier save (the time display holds at 0:00:08:11 through the window, so it is a still view of the build).
-
-## Ink-blend place highlights and a self-drawing border on a grey map
-id: 15-map-highlights-and-border-trace
-revision: 7eb6b455
-job: point-at-detail; support: establish-place
-status: proven (accepted 2026-11-21)
-what it does for a beat: Points at a region on an old map with soft coloured blobs that look printed into the paper, and draws a country's outline on cue, for "here is where it happened" beats in a travel or history piece.
-what it looks like: On a grey, contrasty old world map, translucent cyan ovals sit over three places like watercolour washes (the map's lines show through them), and a thick mustard-yellow line traces around the United States, drawing itself from the top middle round the outline; in the result it is about 98% drawn, with a short undrawn piece left at the top middle. Where the cyan and the yellow overlap the paint reads green.
-ingredients:
-- Ellipse shape layer with fill — built-in; Ellipse tool on the toolbar (inferred)
-- Pen-drawn shape layer with stroke — built-in; Pen tool (said)
-- Multiply blend mode — built-in; layer Mode column (shown)
-- Trim Paths — built-in; shape layer Contents > Add > Trim Paths (said; menu inferred)
-- Hue/Saturation and Levels on an adjustment layer for the grey map — stock (shared set-up, below)
-- A keyframe-easing extension's curve preset (an extension; the same curve can be typed as a cubic bezier or set by influence, below)
-steps:
-1. Shared set-up, as in recipe 14: inside a map precomp (scan 9786 x 6309 px, 16 bpc project, 23.976 fps, 15 s), an adjustment layer above the map with Hue/Saturation Master Saturation −100 and Levels Input Black 2056.0 / Input White 28784.4 on the 16 bpc scale (≈16 / 224 on 8-bit), Gamma 1.00, Output 0.0–32768.0. (shown)
-2. Draw an ellipse over the first place (western Europe, around Paris). Remove its stroke and give it a fill. (said, shown)
-   - Fill Color: swatch about RGB 31, 201, 248 (#1FC9F8) (shown, sampled from the swatch). Wide-gamut warning: this is a saturated mid-tone sampled from the recording, so the swatch reading itself may be inflated by the display gamut; treat it as approximate (inferred).
-   - Scale: 189% (shown; depends on the drawn ellipse's size)
-   - Mode: Multiply (shown)
-3. Place the ellipse layer just above the grey adjustment layer and below the pushpins and photos. Being above the adjustment layer keeps it in colour. (said; layer order shown — words and screen agree)
-4. Duplicate it, scale the copy up and move it over the south of North America (around New Orleans); duplicate again for Asia. All three stay in Multiply. (said, shown)
-5. Solo the map and draw a closed-looking outline round the mainland United States with the Pen, on a new shape layer. (said, shown)
-   - Fill: None (shown)
-   - Stroke Width: 51 px (scrubbed down from about 101, shown)
-   - Stroke Color: swatch about RGB 231, 193, 79 (#E7C14F) (changed from blue; shown). Wide-gamut warning: this is a saturated mid-tone sampled from the recording, so the swatch reading itself may be inflated by the display gamut; treat it as approximate (inferred).
-   - Mode: Multiply (shown)
-6. Place the border layer just above the adjustment layer, below the three ellipses. (shown)
-7. Add Trim Paths to the border's contents, keyframe End, and set the first key to 0%. (said, shown)
-   - End: 0% at about 0:00:00:13, 100% at about 0:00:01:21 — about 32 frames, 1.33 s (shown; read from key positions on the ruler, ±1 frame)
-   - Start: 0%; Offset: 0° (defaults, inferred)
-   - The keys first sat at about 0:00:00:21 and 0:00:01:14 and were moved earlier before the result (shown then)
-8. Apply the extension's slow-in, slow-out curve to both End keys. (said, shown)
-   - Curve values: 0.88, 0.14, 0.12, 0.86 (a cubic bezier) (shown)
-   - Check: the readout of 97.9% at 0:00:01:18 matches this bezier (98.1% predicted), so the curve is applied (measured)
-9. Preview. (shown 053290–053339; the preview's comp range is not readable — the time display holds at 0:00:00:21 while it plays and reads 0:00:01:18 only after it stops, shown)
-10. The comp is never played past 0:00:01:18 here: End reads 97.9% and the author fits the view and leaves the precomp (shown). Running End on to 100% closes the outline (inferred, where the untrimmed stroke is continuous across the start point).
-layout: Measured on the result frame (viewer picture region in the full-size frame: x 1004–3840, y 146–1378). The border's bounding box spans x 15.5–75.4% and y 15–90% of that picture (measured). The North-America oval's centre is at about (49.6%, 68.7%) of the picture, its diameter about 14.8% of the picture width (measured), about 0.75 × the width of the nearby photo print (the print is about 19.7% of the picture width). The stroke is about 15% of that print's width; the 51 px stroke measures about 92–100 full-size px thick on the result frame, i.e. ≈1.8–1.95 full-size px per comp px (measured). In scene-free terms: the stroke is about 1/20 of the outline's width, and an oval is roughly the size of a large region (a few states, or half of France and its neighbours). Colour as rendered: cyan over paper ≈ RGB 3, 158–183, 188–221; yellow over paper ≈ RGB 209, 173, 35; cyan over yellow reads green; the map's black ink shows through both because of Multiply (measured). Wide-gamut warning: these saturated mid-tones render darker and more saturated than the swatch (the cyan's red of about 3, where swatch × paper would give about 28, points to display-gamut inflation of both the swatch and the render), and a different working colour space will shift them, so treat both as approximate. The pins and photo prints (recipe 14) sit above all shapes and stay in full colour (shown). Stack inside the map precomp, top to bottom: per place [null → pin → photo precomp], ellipses 1–3 (Multiply), border (Multiply), adjustment layer, map (shown). Draw direction (measured on preview frames): the line starts at the top middle of the US near the Great Lakes, runs west along the northern border, down the west coast, east along the Gulf, up the east coast and back west along the top; in the result a short gap remains at the top centre: that is the last 2.1% of the path, not yet drawn at End 97.9% (shown; before Trim Paths, the stroke is continuous there). In the finished tour (recipe 16) the trim keys are moved so the outline draws as the camera arrives over North America (said; montage frames 58792–58816 show it a short piece and then nearly closed).
-timing and easing: Trim Paths End 0% → 100% over about 1.33 s (32 frames) with a strong slow-in, slow-out: cubic bezier (0.88, 0.14, 0.12, 0.86) (shown). As an After Effects ease (inferred conversion): influence 88% on both keys, speed at each end about 0.16 × the average, peak in the middle about 7 × the average. The ovals do not animate.
-variations: The stroke was tried at about 101 px and reduced (shown). The stroke was blue first and changed to yellow (shown). The ovals are one ellipse duplicated and rescaled per place (said).
-pitfalls: Leave the shapes above the grey adjustment layer or they turn grey (shown). Use Multiply, not Normal, so the map's lines show through (shown).
-build notes: Shape layer contents: "ADBE Vector Shape - Ellipse", "ADBE Vector Graphic - Fill" (Color 0.122, 0.788, 0.973), "ADBE Vector Graphic - Stroke" (Color 0.906, 0.757, 0.310, Stroke Width 51), "ADBE Vector Filter - Trim" (Start, End, Offset). layer.blendingMode = BlendingMode.MULTIPLY. The border path's vertices are hand-drawn round the scan's own coastline; by script, trace it from the map (or sample points along the scan's US border) — the shape follows the artwork. Ease by script: on a 0→100% End move over 1.33 s the average speed is about 75 %/s; KeyframeEase(12, 88) as the first key's out-ease and the last key's in-ease reproduces the curve (handles 0.88, 0.14 and 0.12, 0.86). KeyframeEase(0, 88) would give zero speed at the ends, i.e. (0.88, 0, 0.12, 1), a close but stronger approximation. Layer order: moveAfter/moveBefore relative to the adjustment layer.
-unknowns: Each ellipse's drawn size and position in map pixels (only Scale 189% for the first is shown). The exact path vertices. Whether the ellipse had any feather (none visible). The other ovals' scale values. The exact key times (read ±1 frame). The extension's preset name and whether the curve is its default.
