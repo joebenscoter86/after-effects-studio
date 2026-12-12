@@ -14,7 +14,7 @@
 // option lamp: { from, at, intensity, cone, feather, shadow, diffusion, color }: the one spot light, from [x, y, z] at [x, y, z] (default from [2600, -3800, 7600], up and right behind the place, at [-200, 0, 2200]); intensity 150, cone 78, feather 90, shadow (its darkness, default 80; 0 casts none), diffusion 30, color the style's key colour
 // option ambient: the ambient light's intensity (default 28)
 // option vignette: the corners' darkening as opacity (default 60; 0 for none)
-// returns: { comp, ground, backdrop, lamp, ambient, vignette, lay, blockout, at(x, z), seat(layer), warnings }
+// returns: { comp, ground, backdrop, lamp, ambient, vignette, lay, blockout, at(x, z), seat(layer), keep(layer, share), warnings }
 // example:
 //   var pl = PCS.place({ name: 'PLACE 1', duration: 8, replace: true, ground: { art: '/path/to/ground.jpg' }, backdrop: { art: '/path/to/backdrop.jpg' } });
 //   var spotOnGround = pl.at(-300, 1400);
@@ -23,7 +23,7 @@
 // note: pl.lay is the X rotation (90 or -90) that lays a flat layer down with its top edge nearest the lens; it is measured on the ground, so use it for anything you lay on the ground.
 // note: in Classic 3D a light reaches only the layers below it in the stack. A layer added to the place lands on top, unlit and casting no shadow, until pl.seat(layer) puts it under the lights.
 // note: the place has no camera; add one (two-node, its point of interest down the ground) or fly one through it.
-// note: colour stays where the lamp falls: keep desaturates each art layer on its own, and the vignette is a black solid with an inverted soft mask. Never put a tint or colour effect over the whole frame.
+// note: colour stays where the lamp falls: keep desaturates each art layer on its own (pl.keep(layer, share) does the same to a thing put in the place), and the vignette is a black solid with an inverted soft mask. Never put a tint or colour effect over the whole frame.
 // note: PCS.readPlace(name) reads places/<name>.json beside the pieces; PCS.placeBuild(data, o) builds its setting, its things (each slot of data.slots through piece-place-things, its art from places/<name>/ or o.art[<slot id>]) and a copy of its camera stations, with o.name, o.duration the comp's and o.things false for the setting alone; it returns { pl, things, stations }. piece-place-table is such a place.
 // ---
 PCS.need('spot');
@@ -120,6 +120,7 @@ PCS.place = function (o) {
     comp: comp, ground: ground, backdrop: backdrop, lamp: lamp, ambient: ambient, vignette: vig, lay: lay, blockout: blockout,
     at: function (x, z) { return [x, 0, z]; },
     seat: function (L) { if (L.index < ambient.index) { L.moveAfter(ambient); } return L; },
+    keep: keep,
     warnings: PCS.warnings
   };
 };
@@ -136,7 +137,10 @@ PCS.readPlace = function (name) {
 // read stands in as the kit's flat card, with a warning (and the comp is a blockout when it is the ground or the backdrop).
 // Slot kinds: ground and backdrop (the setting's art), lie (PCS.placeLie, width), prop (PCS.placeProp, height and foot),
 // near (a prop at the lens's edge) and base (a prop something else stands on). A slot's lit (default 1) is the share of
-// its art's brightness it shows: below 1, a Tint named 'dim' holds it darker, which PCS.placeDim keys later if asked.
+// its art's brightness it shows: below 1, a Tint named 'dim' holds it darker, which PCS.placeDim keys later if asked; a
+// thing slot's keep is the share of its art's own colour kept, the rest going toward the style's ground, as the setting's
+// ground and backdrop take it (pl.keep). A thing whose art cannot be read stands in as the kit's flat card (a solid), and
+// then the place is a blockout too: pl.blockout is true and the comp is named '<name> (blockout)', as for the setting.
 // o.things false builds the setting and the stations only. Returns { pl, things: { <slot id>: layer, or placeLie's
 // { layer, point } for a lie }, stations }.
 PCS.placeBuild = function (data, o) {
@@ -162,7 +166,7 @@ PCS.placeBuild = function (data, o) {
   }
   opt.name = o.name || data.title || data.id; if (o.duration !== undefined) { opt.duration = o.duration; }
   if (o.replace !== undefined) { opt.replace = o.replace; }
-  var pl = PCS.place(opt); var things = {};
+  var pl = PCS.place(opt); var things = {}; var cards = [];
   var dim = function (L, lit) {
     if (lit === undefined || lit >= 1) { return; }
     var T = L.property('ADBE Effect Parade').addProperty('ADBE Tint'); T.name = 'dim';
@@ -179,9 +183,17 @@ PCS.placeBuild = function (data, o) {
       if (s.kind === 'lie') { made = PCS.placeLie(pl, { name: s.id, src: pathOf(s), at: s.at, width: s.width }); L = made.layer; }
       else if (s.kind === 'prop' || s.kind === 'near' || s.kind === 'base') { made = L = PCS.placeProp(pl, { name: s.id, src: pathOf(s), at: s.at, height: s.height, foot: s.foot, near: s.kind === 'near' }); }
       else { throw new Error('placeBuild: slot "' + s.id + '" is of kind "' + s.kind + '", not ground, backdrop, lie, prop, near or base'); }
-      L.comment += ' slot=' + s.kind; dim(L, s.lit);
+      L.comment += ' slot=' + s.kind;
+      // a slot's art is an image; a solid in its place is the kit's stand-in card, so the place is a blockout
+      if (L.source && L.source.mainSource instanceof SolidSource) { cards.push(s.id); }
+      else if (s.keep !== undefined) { pl.keep(L, s.keep); }
+      dim(L, s.lit);
       things[s.id] = made;
     }
+  }
+  if (cards.length) {
+    pl.blockout = true;
+    var bn = opt.name + ' (blockout)'; if (pl.comp.name !== bn) { pl.comp.name = bn; }
   }
   return { pl: pl, things: things, stations: copy(data.stations || {}) };
 };

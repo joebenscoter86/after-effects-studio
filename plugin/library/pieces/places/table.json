@@ -10,7 +10,7 @@
   "slots": [
     { "id": "ground", "kind": "ground", "file": "ground.jpg", "lit": 0.7 },
     { "id": "backdrop", "kind": "backdrop", "file": "backdrop.jpg", "lit": 0.65 },
-    { "id": "map", "kind": "lie", "file": "map.jpg", "at": [0, 2000], "width": 1680 },
+    { "id": "map", "kind": "lie", "file": "map.jpg", "at": [0, 2000], "width": 1680, "keep": 0.4, "lit": 0.8 },
     { "id": "landmark-1", "kind": "prop", "file": "landmark-1.png", "at": [-230, 2650], "height": 430, "foot": 793 },
     { "id": "landmark-2", "kind": "prop", "file": "landmark-2.png", "at": [245, 3332], "height": 380, "foot": 714 },
     { "id": "landmark-3", "kind": "prop", "file": "landmark-3.png", "at": [-416, 3951], "height": 620, "foot": 813 },

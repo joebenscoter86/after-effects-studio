@@ -748,14 +748,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "bc652c852a7844dc76a5a50cac74b8bb21ec81839cd05e66892815b0025aa98e"
+      "sha256": "aca328ff1dc1c17dc52b0b9f3eb37572f107a5b00e79a18790c680003be3a95a"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "f7fbed9cc02584cc5cd2347d2ab482518112298f03bb4679879bd56d2fc84a63"
+      "sha256": "224f6f573fd33477dce4e2832bedb9bed84f8e886303f354de9f12de79517474"
     },
     {
       "id": "arsenal-jobs",
@@ -839,7 +839,7 @@
       "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
       "path": "pieces/calls.json",
       "kind": "catalog",
-      "sha256": "1ffaf9d2205b81d8ffa3a143213aed96072c3cb2e4b51a31866e25648416a1fc"
+      "sha256": "c656705e6a98a95e965226743e42520f36063be4d102bfb795dead3a77722b90"
     },
     {
       "id": "pieces-style-dark-keynote",
@@ -1042,14 +1042,14 @@
       "title": "Piece: A work table at night, seen low as a landscape",
       "path": "pieces/place-table.jsx",
       "kind": "code",
-      "sha256": "339db3f559dc5db09f642dd4f7f97472dd81da4b25ea6a16ca40572fe3134256"
+      "sha256": "27dc65780ba94c0df98a7f7ece24bc0fbfa25d3e32123dada7773a5d0d5c6ea6"
     },
     {
       "id": "piece-place-table-proof",
       "title": "Proof scene for the A work table at night, seen low as a landscape piece",
       "path": "pieces/proof/place-table.jsx",
       "kind": "code",
-      "sha256": "e50b765b48d7e7608c47894dfd0224ba564d8eb9875e97ed961474cd1d2aced6"
+      "sha256": "4af3bf96d3eee8f445c227ab71215b5ba9042a1237dccfe45d0d5f726b529355"
     },
     {
       "id": "piece-place-things",
@@ -1070,7 +1070,7 @@
       "title": "Piece: A lit place a passage happens in",
       "path": "pieces/place.jsx",
       "kind": "code",
-      "sha256": "a11751563326ce7d29616d9a465d19ff32759eff46757a1ea6fc41d6ba2d1830"
+      "sha256": "0e1fcd9d36feef98ac430c321e0f0256a81968231c52f85d377693d56cc995d7"
     },
     {
       "id": "piece-place-proof",

@@ -28,6 +28,13 @@ function PCS_PROOF(styleName, fault) {
   var probeThings = 0; for (var pk in probe.things) { if (probe.things.hasOwnProperty(pk)) { probeThings++; } }
   if (probeThings) { fail('things: false still built ' + probeThings + ' things'); }
   PCS.removeComp(probe.pl.comp); PCS.warnings = [];
+  // with one thing's art missing, its flat card stands in and the place is a blockout too, with its things and stations
+  var thin = PCS.placeTable({ name: name + ' probe', duration: 1, replace: true, art: { 'landmark-1': '/no/such/landmark.png' } });
+  if (thin.pl.blockout !== true) { fail('with landmark-1\'s art missing the place is not marked a blockout'); }
+  var bn = name + ' probe (blockout)';
+  if (thin.pl.comp.name !== bn) { fail('with landmark-1\'s art missing the comp is named "' + thin.pl.comp.name + '", not "' + bn + '"'); }
+  if (!thin.things['landmark-1'] || !thin.things.map || !thin.things.base || !thin.stations.far) { fail('with landmark-1\'s art missing the build did not return its things and stations'); }
+  PCS.removeComp(thin.pl.comp); PCS.warnings = [];
 
   var t = PCS.placeTable({ name: name, duration: 6, replace: true });
   var pl = t.pl; var c = pl.comp;
