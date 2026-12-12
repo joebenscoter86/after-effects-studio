@@ -7,6 +7,7 @@
 // provides: environment: place; floor: ground; light: key; camera: travel; depth: parallax; depth: shadow
 // works with: piece-place, piece-place-things, piece-place-states, piece-place-flight, piece-place-enter
 // renderer: classic
+// cost: 0.097 s/frame, its proof comp's 180 frames at 1080 x 1920, full resolution, motion blur and depth of field on, Classic 3D, through the render queue to an H.264 movie, 2026-12-12, an Apple silicon Mac (M5 Max); the first of two runs, the second 0.020 from the cache
 // call: PCS.placeTable({ name, duration, replace, art, things })
 // option name, duration, replace: the comp's name (default 'PLACE table'), its length in seconds and whether to rebuild an earlier one of that name, as PCS.place takes them
 // option art: { <slot id>: path } swaps any slot's image for another of the same kind (a missing file is a flat card and a warning)

@@ -755,14 +755,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "70b837e32046c874690f728d3891fc04f55017c7b6715c0b1bea23c446cde642"
+      "sha256": "09ded1bd2a2ba53a5cca55f473a519f85b995c7066b111606f2ae1d9c1f2cc11"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "7f1a2a96ffa3ac942c8334fb55cb06ef986684f1a1c53a7675f84be40cfe9408"
+      "sha256": "99ee2f0bbea3f5ac2ac34be9cc0d5b0ae07240430bd6ec2409bf63e4bd008b22"
     },
     {
       "id": "arsenal-jobs",
@@ -1049,7 +1049,7 @@
       "title": "Piece: A work table at night, seen low as a landscape",
       "path": "pieces/place-table.jsx",
       "kind": "code",
-      "sha256": "27dc65780ba94c0df98a7f7ece24bc0fbfa25d3e32123dada7773a5d0d5c6ea6"
+      "sha256": "f10b650e7b2fd7a5bb493fe699f6ce8e5ee2a3d3ef3ddf16a6d23acac18336f4"
     },
     {
       "id": "piece-place-table-proof",
