@@ -15,7 +15,8 @@
 //   caption-hidden.png 4.8 over (68 %).
 //   The live checks over all 180 frames: clean tint at worst 7.04 (frame 76, a near landmark
 //   filling the frame in the fly-past), the tint fault 30 to 32 on every frame; the caption
-//   fault's three samples 10.79, 11.47, 13.17; one line of the page at the rest 43.3 px clean,
+//   fault's three samples 10.79, 11.47, 13.17; one line of the page at the rest 43.3 px clean (the
+//   fixtures' earlier page; the example's page as built now measures 44),
 //   40.7 with the caption fault, 13.3 with the small fault (small.png is that frame; type size
 //   is measured through the camera, not from pixels, so it has no comparison here). Its caption
 //   box (no caption there, landmarks under it) reads busy 14.0: the caption measure does not

@@ -13,7 +13,7 @@
 // option at: [x, z], a ground position: a standing thing's or a prop's foot middle, a lying thing's near edge middle
 // option on: placeStand, a thing it stands on (a layer placeProp made with surface, the example's base, say): its foot at that thing's surface row, at the thing's position, 4 in front of its face (scaled by width / 1080: near enough to sit on it, far enough not to fight it in depth); at is then not read. With on there is no contact shadow (it would lie on the ground, not on the thing). A thing with no surface throws before anything is made
 // option behind: placeStand with on, true stands it 4 behind the thing's face instead, so the thing hides its foot (for a surface at the thing's top edge)
-// option surface: placeProp, the source row a thing stood on it stands at, measured on the art like foot and top: on a top seen from above, a row in the top's back half (the example's plinth: its top runs from row 11 to its front edge at row 150, its surface 50), where a thing stood on it reads as standing on the top from the stations that see it; check what it stands up to with placeFraming's row; written as the comment word surface=
+// option surface: placeProp, the source row a thing stood on it stands at, measured on the art like foot and top: on a top seen from above, the middle row of the top face (the example's plinth: its top face runs from row 11 to row 150, so 80); written as the comment word surface=
 // option width: placeStand and placeLie, the thing's width on the ground (default 600)
 // option lean: placeStand, degrees its top leans back from upright, away from the lens, about its foot (default 0)
 // option rim: placeStand, the width of its edge line in px, in the style's type colour (default 3; 0 for none)

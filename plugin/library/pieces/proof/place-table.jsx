@@ -142,6 +142,8 @@ function PCS_PROOF(styleName, fault) {
   if (c.numLayers !== layersBefore || app.project.numItems !== itemsBefore) { fail('placeFraming left ' + (c.numLayers - layersBefore) + ' layers and ' + (app.project.numItems - itemsBefore) + ' items behind'); }
   var fp = framed.far.page;
   if (!fault && (fp.onScreen !== 1 || fp.behind || fp.underRow !== 0)) { fail('from far the page frames as ' + fp.box.join(', ') + ' (on screen ' + fp.onScreen + ', under the row ' + fp.underRow + ')'); }
+  // with a margin: its foot at least 40 px above the caption row (the far station frames it so; 49 px as shipped)
+  if (!fault && !(fp.box[3] <= capRow[0] - 40)) { fail('from far the page\'s foot is at y ' + fp.box[3] + ', not 40 px above the caption row at ' + capRow[0]); }
   for (var lm = 1; lm <= 4; lm++) { var fw4 = framed.wide['landmark-' + lm]; if (fw4.onScreen !== 1 || fw4.behind) { fail('from wide landmark-' + lm + ' frames as ' + fw4.box.join(', ') + ' (on screen ' + fw4.onScreen + ')'); } }
   if (framed.far['near-left'].behind !== true) { fail('from far the near cards are behind the lens, but framing says behind ' + framed.far['near-left'].behind); }
   if (framed.open['near-left'].behind !== false) { fail('from open the near cards are in front of the lens, but framing says behind'); }
@@ -201,13 +203,13 @@ function PCS_PROOF(styleName, fault) {
   if (!fault && lineHeightOnScreen < 40) { fail('at far one line of the page is ' + lineHeightOnScreen + ' px high, too small to read'); }
   if (fault === 'small' && lineHeightOnScreen > 24) { fail('the small fault left the lines ' + lineHeightOnScreen + ' px high'); }
   // the line the check's reading measure reads: two points lineh apart round the middle of what shows, in the frame
-  // that holds the rest's middle, a quarter of a frame in (ae_check_comp on this comp gives 43.9 px, frame 147)
+  // that holds the rest's middle, a quarter of a frame in (ae_check_comp on this comp gives 44 px, frame 147)
   var restMk = null; for (var rm = 1; rm <= mk.numKeys; rm++) { if (mk.keyValue(rm).comment === 'rest far reads=page') { restMk = rm; } }
   var rmid = mk.keyTime(restMk) + mk.keyValue(restMk).duration / 2; var fd = c.frameDuration; var tRead = (Math.floor(rmid / fd + 1e-6) + 0.25) * fd;
   var psr = page.sourceRectAtTime(tRead, false); var pmx = psr.left + psr.width / 2; var pmy = psr.top + psr.height / 2;
   var ra = PCS.onScreen(page, [pmx, pmy - 22, 0], tRead); var rb2 = PCS.onScreen(page, [pmx, pmy + 22, 0], tRead);
   var readLine = Math.round(Math.sqrt((rb2[0] - ra[0]) * (rb2[0] - ra[0]) + (rb2[1] - ra[1]) * (rb2[1] - ra[1])) * 10) / 10;
-  if (!fault && Math.abs(readLine - 43.9) > 0.5) { fail('from far the reading measure\'s line is ' + readLine + ' px, not 43.9'); }
+  if (!fault && Math.abs(readLine - 44) > 0.5) { fail('from far the reading measure\'s line is ' + readLine + ' px, not 44'); }
   if (fault === 'caption') {
     if (!(lt[1] - 40 < row && lb[1] + 40 > row)) { fail('the caption row at ' + row + ' does not lie over the page\'s lines (' + lt[1] + ' to ' + lb[1] + ')'); }
     var cap = c.layers.addText('what it learns'); cap.name = 'caption'; PCS.setText(cap, { size: 64, color: S.type });
@@ -224,7 +226,7 @@ function PCS_PROOF(styleName, fault) {
   // a page stood on the plinth: its foot on screen at the plinth's surface row (its slot's surface) as seen from far,
   // with no contact shadow; read, then removed (the still is the place as built above)
   var surf = PCS.num(base, 'surface', -1); var tf = legs[2].arrive; var nBefore = c.numLayers;
-  if (surf !== 50) { fail('the plinth\'s comment says surface ' + surf + ' (' + base.comment + '), not its slot\'s 50'); }
+  if (surf !== 80) { fail('the plinth\'s comment says surface ' + surf + ' (' + base.comment + '), not its slot\'s 80'); }
   var onBase = PCS.placeStand(pl, { name: 'page on base', src: pc, on: base, width: 300, lineHeight: 44 });
   var pfoot = PCS.onScreen(onBase, [pc.width / 2, pc.height, 0], tf); var bsurf = PCS.onScreen(base, [base.source.width / 2, surf, 0], tf);
   var wfoot = PCS.toWorld(onBase, [pc.width / 2, pc.height, 0], 0); var wsurf = PCS.toWorld(base, [base.source.width / 2, surf, 0], 0);

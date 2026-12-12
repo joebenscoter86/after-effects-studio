@@ -104,7 +104,7 @@
       "title": "A place and a flight through it",
       "path": "language/place-and-flight.md",
       "kind": "technique",
-      "sha256": "5819453427d7ee97844b6068da01a01be119e30b4d77076e51494237334eedfe"
+      "sha256": "702a81e5f6410d2cb442d474d8c65f8f8ebbf56e514064a2a3950beafd2453a0"
     },
     {
       "id": "assets-depth",
@@ -755,14 +755,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "2fdb96dd457ac6f74c0ec23a6d073fef1c79d5b7eaede8ae57a5fe36129558a4"
+      "sha256": "7b0004e8c4e65719e8d97fbb76065f90932e1a0490d739f1dece0e9441c41f6d"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "490768573d3b0d344db0eb4bf1f1465cc88457f27144a83eb1a6be99435c64db"
+      "sha256": "64bba690d4702be1fa1cd8f20959486a1e9b951ecf531c30d915d3c6612a317d"
     },
     {
       "id": "arsenal-jobs",
@@ -846,7 +846,7 @@
       "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
       "path": "pieces/calls.json",
       "kind": "catalog",
-      "sha256": "876fc312015b64763cc9017f20ed899c0645b81b1dc8b133d5fc948a3285ce03"
+      "sha256": "b08acac03e8c647cbc12bc40c258121d62c25dac3009104561be07b10f84d177"
     },
     {
       "id": "pieces-style-dark-keynote",
@@ -1021,7 +1021,7 @@
       "title": "Piece: A camera that flies from one thing to the next in a place",
       "path": "pieces/place-flight.jsx",
       "kind": "code",
-      "sha256": "4c236a4cbe9677cb557cdc5603692b1d1a4b98de0fc5fce65ce8f1e29b797599"
+      "sha256": "31c836cbbfea7834ffe66b6d3e2d260ecb0508f80f2d7e4921a19abffe9329d7"
     },
     {
       "id": "piece-place-flight-proof",
@@ -1049,21 +1049,21 @@
       "title": "Piece: A work table at night, seen low as a landscape",
       "path": "pieces/place-table.jsx",
       "kind": "code",
-      "sha256": "623dee5a80b30e6d3838cdbaa825ea02ad919a2c31b53dea8d1d49db1613f2c5"
+      "sha256": "fb7e4953c59639455e483b1c476dfdff620897c19da87c918cdfacb2ef6c39bf"
     },
     {
       "id": "piece-place-table-proof",
       "title": "Proof scene for the A work table at night, seen low as a landscape piece",
       "path": "pieces/proof/place-table.jsx",
       "kind": "code",
-      "sha256": "0d3288e40bfd5c670b0d9130f4dca34253260faffb8438838ee0c39329353063"
+      "sha256": "40a156832f3dd5cf92e504f3ea99b08ccfba03756b66f87e691b12eef09f9567"
     },
     {
       "id": "piece-place-things",
       "title": "Piece: Things that stand and lie in a place",
       "path": "pieces/place-things.jsx",
       "kind": "code",
-      "sha256": "1c2dcd3aa08e97ab102371f84e59d131722ed3649b87609ef63fe0d8796cd0a6"
+      "sha256": "8f656a753b45f394b7e7c4ceeb9b13b46ec640e8a373cb1060972e25546f4ae0"
     },
     {
       "id": "piece-place-things-proof",

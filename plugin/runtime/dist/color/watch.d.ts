@@ -80,7 +80,9 @@ export type WatchThresholdArgs = Partial<WatchThresholds>;
  *   by the checked comp's width (46 at 1920). About the height of a small
  *   caption line on a phone; a page whose lines are a few pixels high cannot
  *   be read. Measured live on the place kit's example table (LESSONS 88): the
- *   page at its rest 43.3 px (40.7 lifted for the caption), pulled back 13.3.
+ *   page at its rest 43.3 px (40.7 lifted for the caption), pulled back 13.3;
+ *   those figures are for the fixtures' earlier page (set by hand, before the
+ *   far station was re-framed), which now measures 44.
  */
 export declare const WATCH_DEFAULTS: WatchThresholds;
 export declare function resolveWatchThresholds(args?: WatchThresholdArgs): WatchThresholds;
