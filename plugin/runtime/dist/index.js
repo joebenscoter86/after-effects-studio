@@ -65466,7 +65466,7 @@ var CHECK_COMP_SHAPE = {
   ),
   thresholds: thresholdsSchema,
   ground: external_exports.array(external_exports.number()).optional().describe(
-    "The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past tintAbove are a tinted stretch: a colour cast over the shadows. Without it the measure is skipped and `tint` says so."
+    "The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past tintAbove are a tinted stretch: a colour cast over the shadows. Without it the measure is skipped: `tint.checked` is false and `tint.reason` says why."
   ),
   safeArea: external_exports.object({
     percent: external_exports.number().min(0).max(45).optional().describe("Inset on each side, as a percent of the frame's width (left/right) and height (top/bottom)."),
@@ -65779,11 +65779,11 @@ async function checkComp(args, transport2) {
   if (shownStretches.length < stretches.length) report.stretchesOmitted = stretches.length - shownStretches.length;
   if (findings?.extremes) report.extremes = findings.extremes;
   report.tint = args.ground ? {
-    measured: true,
+    checked: true,
     ground: args.ground,
     tintAbove: t.tintAbove,
     max: findings?.extremes?.shadowTint ?? null
-  } : { measured: false, why: "no ground colour given" };
+  } : { checked: false, reason: "no ground colour given" };
   notes.push(...findings?.notes ?? []);
   let structureSeconds = 0;
   let structure = null;

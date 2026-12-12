@@ -499,7 +499,7 @@ const CHECK_COMP_SHAPE = {
       "The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each " +
         "frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel " +
         "of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past " +
-        "tintAbove are a tinted stretch: a colour cast over the shadows. Without it the measure is skipped and `tint` says so.",
+        "tintAbove are a tinted stretch: a colour cast over the shadows. Without it the measure is skipped: `tint.checked` is false and `tint.reason` says why.",
     ),
   safeArea: z
     .object({
@@ -948,12 +948,12 @@ async function checkComp(args: Args, transport: AeTransport) {
   if (findings?.extremes) report.extremes = findings.extremes;
   report.tint = args.ground
     ? {
-        measured: true,
+        checked: true,
         ground: args.ground,
         tintAbove: t.tintAbove,
         max: findings?.extremes?.shadowTint ?? null,
       }
-    : { measured: false, why: "no ground colour given" };
+    : { checked: false, reason: "no ground colour given" };
   notes.push(...(findings?.notes ?? []));
 
   // Structure: on the call that reaches the end of the range. Read after the

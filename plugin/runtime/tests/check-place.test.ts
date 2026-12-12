@@ -209,7 +209,7 @@ describe("ae_check_comp: a wash over the frame", () => {
     );
     expect(isError).toBe(false);
     expect(res.stretches.filter((s: any) => s.kind === "tinted")).toEqual([]);
-    expect(res.tint.measured).toBe(true);
+    expect(res.tint.checked).toBe(true);
     expect(res.tint.ground).toEqual(GROUND);
     expect(res.tint.max.tint).toBeLessThanOrEqual(2);
     expect(res.thresholds.tintAbove).toBe(8);
@@ -246,7 +246,7 @@ describe("ae_check_comp: a wash over the frame", () => {
       {},
       fakeAe(10, (k, w, h) => place([22, 16, 9], k, w, h)),
     );
-    expect(res.tint).toEqual({ measured: false, why: "no ground colour given" });
+    expect(res.tint).toEqual({ checked: false, reason: "no ground colour given" });
     expect(res.stretches.filter((s: any) => s.kind === "tinted")).toEqual([]);
   });
 

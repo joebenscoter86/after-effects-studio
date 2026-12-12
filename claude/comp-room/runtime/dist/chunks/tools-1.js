@@ -1251,13 +1251,13 @@ async function checkComp(args, transport) {
 	if (shownStretches.length < stretches.length) report.stretchesOmitted = stretches.length - shownStretches.length;
 	if (findings?.extremes) report.extremes = findings.extremes;
 	report.tint = args.ground ? {
-		measured: true,
+		checked: true,
 		ground: args.ground,
 		tintAbove: t.tintAbove,
 		max: findings?.extremes?.shadowTint ?? null
 	} : {
-		measured: false,
-		why: "no ground colour given"
+		checked: false,
+		reason: "no ground colour given"
 	};
 	notes.push(...findings?.notes ?? []);
 	let structureSeconds = 0;
@@ -1588,7 +1588,7 @@ function init_check_comp() {
 			maxFrames: number().int().min(1).max(2e3).optional().describe("Frames checked per call at most (default 300); the rest is left for `next`."),
 			chunkFrames: number().int().min(1).max(300).optional().describe("Frames per After Effects script (default 100). A script returns as soon as it has asked for the frames; the files arrive over the following seconds. The next chunk is asked for only once every capture of this one has finished, so After Effects never holds more than one chunk in its queue."),
 			thresholds: thresholdsSchema,
-			ground: array(number()).optional().describe("The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past tintAbove are a tinted stretch: a colour cast over the shadows. Without it the measure is skipped and `tint` says so."),
+			ground: array(number()).optional().describe("The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past tintAbove are a tinted stretch: a colour cast over the shadows. Without it the measure is skipped: `tint.checked` is false and `tint.reason` says why."),
 			safeArea: object$1({
 				percent: number().min(0).max(45).optional().describe("Inset on each side, as a percent of the frame's width (left/right) and height (top/bottom)."),
 				px: number().min(0).optional().describe("Inset on each side, comp pixels.")
