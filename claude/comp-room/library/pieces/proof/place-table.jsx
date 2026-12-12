@@ -127,8 +127,10 @@ function PCS_PROOF(styleName, fault) {
   // the shares are measured, not only 1 or 0: from wide the near cards stand at the frame's lower-left corner, partly in it
   var nlw = framed.wide['near-left'];
   if (!(nlw.onScreen > 0 && nlw.onScreen < 1)) { fail('from wide the near cards frame as ' + nlw.box.join(', ') + ', on screen ' + nlw.onScreen + ', not partly'); }
-  // and a band over the page's lines is covered: a row the page lies under reads more than 0 (under the caption fault, the caption row itself)
-  var lineRow = fault === 'caption' ? capRow : [700, 800];
+  // and a band over the page is covered: a row the page lies under reads more than 0. The row is taken from the page's own
+  // box from far, so it holds under every fault (small pulls far back); under the caption fault it is the caption row itself
+  var fb = framed.far.page.box; var fm = Math.round((fb[1] + fb[3]) / 2);
+  var lineRow = fault === 'caption' ? capRow : [fm - 50, fm + 50];
   var under = PCS.placeFraming(pl, { far: stations.far }, { page: page }, { row: lineRow }).far.page.underRow;
   if (!(under > 0)) { fail('the page lies under the row [' + lineRow.join(', ') + '] from far, but framing says underRow ' + under); }
   if (fault === 'caption' && !(framed.far.page.underRow > 0)) { fail('under the caption fault the page\'s lines are in the caption row, but framing says underRow ' + framed.far.page.underRow); }

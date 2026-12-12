@@ -25,7 +25,7 @@
 // note: each leg keys the eye and the look at arrive - travel (where the last rest left them) and at arrive (the new station), easing 60 out and 85 in; between an arrival and the next departure the eye creeps, easing 50/50. The focus null moves over the leg's last 6 frames, by an expression on P_FOCUS.
 // note: the camera's position is P_RIG_A plus P_RIG_B and its point of interest P_LOOK, by expression; its focus distance is P_FOCUS's depth along the view, so whatever P_FOCUS sits on is sharp. While travelling only, it is kept from falling under half the distance to the look, eased in over a leg's first 6 frames and out over its last 6 (a leg under 12 frames: over half of it each), so it is the same at both ends of a leg as at the rests: P_FOCUS holds the last station's focus until the leg's last 6 frames, and a point the camera flies past would read 0 or less and blur the whole frame. During a rest the station's own focus holds exactly, a near one too.
 // note: rest markers: on 'P camera', one per leg after the first, from its arrive to the next leg's departure (the last to the comp's end), comment 'rest <id>' or 'rest <id> reads=<layer name>'.
-// note: a leg too fast to read warns (PCS.warnings), naming it '<from id> to <to id>', its travel and the time it suggests; it changes no key. The measure is picture: in each frame of the leg, how far the view turns plus how far the eye moves in distances to the look, as a share of the frame's height seen as an angle (from the zoom), the path's vias and hops included. Over 0.3 in one frame the picture smears: two legs of 0.63 s flown from high over a table to its far end, and up from low beside it, measured 0.38 and 0.43 and rendered as smears. The example place's legs run at 0.07 to 0.23, and the time suggested brings a leg to 0.2 (those two: 1.3 and 1.4 s). Give the leg that time by leaving earlier, or cut to the station; a via swings the path and does not slow it. A short hop between two stations close together (its whole move under 0.3) never warns, however brief.
+// note: a leg too fast to read warns (PCS.warnings), naming it '<from id> to <to id>', its travel and the time it suggests; it changes no key. The measure is picture: in each frame of the leg, how far the view turns plus how far the eye moves in distances to the look, as a share of the frame's height seen as an angle (from the zoom), over each leg's travel with its via and any hop in it (the rests are not measured). Over 0.3 in one frame the picture smears: a leg of 0.63 s flown from high over a table to its far end measured 0.38 and rendered as a smear; a second of 0.63 s, up from low beside the table, smeared too and measures 0.43 to 0.47 depending on where it looked. The example place's legs run at 0.07 to 0.23, and the time suggested brings a leg to 0.2 (the first leg: 1.3 s), read from the path without its hops, which keep their own times; when a hop alone sets the pace the warning says so. Give the leg that time by leaving earlier, or cut to the station; a via swings the path and does not slow it. A short hop between two stations close together (its whole move under 0.3) never warns, however brief.
 // note: it throws, before making any layer, when a leg names an unknown station, when a leg leaves before the one before it arrives (naming both), when a leg after the first has no travel, or when the comp already has a flight.
 // note: the nulls and the camera go on top of the stack, over the vignette: they take no light, so they never sit between the lights and the things. The comp's motion blur (the place sets it) blurs the move.
 // note: default distances are for a comp 1080 wide, and scale by its width / 1080.
@@ -126,20 +126,34 @@ PCS.placeFlight = function (pl, o) {
   var PA = PCS.TG(rigA).property('ADBE Position'); var PB = PCS.TG(rigB).property('ADBE Position'); var PK = PCS.TG(look).property('ADBE Position');
   var sub = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; };
   var len = function (a) { return Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); };
-  var viewAt = function (tm) { var e0 = add(PA.valueAtTime(tm, false), PB.valueAtTime(tm, false)); return { e: e0, v: sub(PK.valueAtTime(tm, false), e0) }; };
-  var r2 = function (x) { return Math.round(x * 100) / 100; }; var pace = [];
-  for (var fv = 1; fv < legs.length; fv++) {
-    var lt0 = legs[fv].arrive - legs[fv].travel; var peak = 0;
-    for (var ft = lt0; ft < legs[fv].arrive - 0.0005; ft += fr) {
-      var VA = viewAt(ft); var VB = viewAt(ft + fr); var da = len(VA.v); var db = len(VB.v);
+  // hops: true reads the eye with the hops on P_RIG_B (what the picture does); false, the path alone (what leaving earlier slows:
+  // hops are keyed at their own times and do not stretch with the leg)
+  var viewAt = function (tm, hops) { var e0 = hops ? add(PA.valueAtTime(tm, false), PB.valueAtTime(tm, false)) : PA.valueAtTime(tm, false); return { e: e0, v: sub(PK.valueAtTime(tm, false), e0) }; };
+  var peakOf = function (t0, t1, hops) {
+    var pk = 0;
+    for (var ft = t0; ft < t1 - 0.0005; ft += fr) {
+      var VA = viewAt(ft, hops); var VB = viewAt(ft + fr, hops); var da = len(VA.v); var db = len(VB.v);
       var cs = (VA.v[0] * VB.v[0] + VA.v[1] * VB.v[1] + VA.v[2] * VB.v[2]) / Math.max(1e-9, da * db);
       var turn = Math.acos(Math.max(-1, Math.min(1, cs))); var moved = len(sub(VB.e, VA.e)) / Math.max(1e-9, Math.min(da, db));
-      peak = Math.max(peak, (turn + moved) / fov);
+      pk = Math.max(pk, (turn + moved) / fov);
     }
+    return pk;
+  };
+  var r2 = function (x) { return Math.round(x * 100) / 100; }; var pace = [];
+  for (var fv = 1; fv < legs.length; fv++) {
+    var lt0 = legs[fv].arrive - legs[fv].travel; var peak = peakOf(lt0, legs[fv].arrive, true);
     pace.push({ from: legs[fv - 1].to, to: legs[fv].to, travel: legs[fv].travel, picture: r2(peak) });
     if (peak > FAST && !legs[fv].fast) {
-      var need = Math.ceil(10 * legs[fv].travel * peak / EASY - 0.0001) / 10;
-      PCS.warnings.push('placeFlight: the leg ' + legs[fv - 1].to + ' to ' + legs[fv].to + ' travels in ' + r2(legs[fv].travel) + ' s and its picture moves ' + r2(peak) + ' of the frame\'s height in one frame (over ' + FAST + ', it reads as a smear): give it at least ' + need + ' s (leave earlier), or cut to the station; fast: true on the leg keeps it as a whip');
+      var said = 'placeFlight: the leg ' + legs[fv - 1].to + ' to ' + legs[fv].to + ' travels in ' + r2(legs[fv].travel) + ' s and its picture moves ' + r2(peak) + ' of the frame\'s height in one frame (over ' + FAST + ', it reads as a smear): ';
+      var path = peakOf(lt0, legs[fv].arrive, false);
+      if (path > FAST) {
+        // the time from the path alone: a hop keeps its own times when the leg leaves earlier
+        var need = Math.ceil(10 * legs[fv].travel * path / EASY - 0.0001) / 10;
+        said += 'give it at least ' + need + ' s (leave earlier), or cut to the station' + (peak > path + 0.005 ? ', and give a hop in it more time' : '');
+      } else {
+        said += 'its path alone moves ' + r2(path) + ', so a hop in it sets the pace: give the hop more time or move it out of the leg, or cut to the station';
+      }
+      PCS.warnings.push(said + '; fast: true on the leg keeps it as a whip');
     }
   }
   // the focus: each station's point, or its layer's middle followed live; it moves over the leg's last 6 frames
