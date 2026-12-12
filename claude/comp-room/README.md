@@ -129,6 +129,7 @@ Proven techniques in the arsenal, each a still of our own proof build. The ae_ar
 ![Move or grow an object to a new place](library/arsenal/stills/piece-move.jpg)
 ![Seat a layer on a face of an object](library/arsenal/stills/piece-on-face.jpg)
 ![A picture or screenshot as the face of an object](library/arsenal/stills/piece-picture-face.jpg)
+![Things that stand and lie in a place](library/arsenal/stills/piece-place-things.jpg)
 ![A lit place a passage happens in](library/arsenal/stills/piece-place.jpg)
 ![Thick lit plate](library/arsenal/stills/piece-plate.jpg)
 ![Lit room for a full-frame cutaway](library/arsenal/stills/piece-room.jpg)

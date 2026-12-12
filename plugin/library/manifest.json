@@ -748,14 +748,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "4ddae0cd53b32e4233cdfcc58b23e22c33b238a080254d9cbfe2befd2abdfa94"
+      "sha256": "befb5e587c3dba9d50054a2c249d28f28527ac3840294a7be50b38493277bd43"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "6742afaf66c8523d2d6c50639cfbf9525bcccf4a4fec51956be1df4a2a7b6b04"
+      "sha256": "c477eca37ce74575946cca58a09cde6d7fb273a441a4428b12a54228d1d09e8c"
     },
     {
       "id": "arsenal-jobs",
@@ -839,7 +839,7 @@
       "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
       "path": "pieces/calls.json",
       "kind": "catalog",
-      "sha256": "7e08ff5261d6ef41e5b44b632013cbc8df15af77afed4c679e050e600a784995"
+      "sha256": "1fa68c843e8fc8b1ce19646177305526a9f419b4c595ded6be23e080e7f422a6"
     },
     {
       "id": "pieces-style-dark-keynote",
@@ -994,6 +994,20 @@
       "path": "pieces/proof/picture-face.jsx",
       "kind": "code",
       "sha256": "5b9559f20d6a87171094451d1041677365d04c3910a792b19a3bee93ee6e68c7"
+    },
+    {
+      "id": "piece-place-things",
+      "title": "Piece: Things that stand and lie in a place",
+      "path": "pieces/place-things.jsx",
+      "kind": "code",
+      "sha256": "6f5fd5f50cdb987231cbfb83b161b47044580ea9184dc97859f87eab28471c37"
+    },
+    {
+      "id": "piece-place-things-proof",
+      "title": "Proof scene for the Things that stand and lie in a place piece",
+      "path": "pieces/proof/place-things.jsx",
+      "kind": "code",
+      "sha256": "611aa973bf9fd9bb7329d634347ed77367c1756e27d66968aba6cd34155731a3"
     },
     {
       "id": "piece-place",
