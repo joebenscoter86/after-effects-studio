@@ -5756,7 +5756,7 @@ function init_watch() {
 			whiteMean: .99,
 			clipHighShare: .005,
 			clipLowShare: null,
-			tintAbove: 8,
+			tintAbove: 12,
 			busyAbove: 7,
 			lineHeightBelow: 26
 		};

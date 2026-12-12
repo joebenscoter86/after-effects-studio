@@ -204,13 +204,13 @@ describe("shadowTint: the colour of the darkest fifth against the ground", () =>
     expect(shadowTint(pic(GROUND), 270, 480, GROUND)!.tint).toBeLessThan(0.5);
   });
 
-  it("passes the example table's clean build and fails its faulty one at the default 8", () => {
+  it("passes the example table's clean build and fails its faulty one at the default 12", () => {
     const clean = shadowTint(pic([24, 23, 21]), 270, 480, GROUND)!;
     const faulty = shadowTint(pic([55, 43, 27]), 270, 480, GROUND)!;
     expect(clean.tint).toBeCloseTo(5, 0);
     expect(faulty.tint).toBeCloseTo(30, 0);
-    expect(clean.tint).toBeLessThanOrEqual(8);
-    expect(faulty.tint).toBeGreaterThan(8);
+    expect(clean.tint).toBeLessThanOrEqual(12);
+    expect(faulty.tint).toBeGreaterThan(12);
   });
 
   it("takes exactly the darkest fifth: brighter pixels do not lift it", () => {
@@ -246,7 +246,7 @@ describe("ae_check_comp: a wash over the frame", () => {
     expect(res.tint.checked).toBe(true);
     expect(res.tint.ground).toEqual(GROUND);
     expect(res.tint.max.tint).toBeLessThanOrEqual(2);
-    expect(res.thresholds.tintAbove).toBe(8);
+    expect(res.thresholds.tintAbove).toBe(12);
   });
 
   it("warm shadows report one tinted stretch over every frame, with the worst tint and its colour", async () => {

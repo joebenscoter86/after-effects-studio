@@ -9,11 +9,15 @@
 // ground [16, 16, 18], the caption's box from the live report):
 //   tint   ok.png 5.83 (darkest fifth 30.68, 28.96, 26.85)   tint.png 30.09 (54.98, 42.25, 26.89)
 //   busy   ok.png 4.3   caption-hidden.png 11.76   caption.png (caption showing) 35.57
+//   tintAbove 12: ok 6.2 under (51 %), tint.png 18.1 over. busyAbove 7: ok 2.7 under (39 %),
+//   caption-hidden.png 4.8 over (68 %).
 //   The live checks over all 180 frames: clean tint at worst 7.04 (frame 76, a near landmark
 //   filling the frame in the fly-past), the tint fault 30 to 32 on every frame; the caption
 //   fault's three samples 10.79, 11.47, 13.17; one line of the page at the rest 43.3 px clean,
 //   40.7 with the caption fault, 13.3 with the small fault (small.png is that frame; type size
-//   is measured through the camera, not from pixels, so it has no comparison here).
+//   is measured through the camera, not from pixels, so it has no comparison here). Its caption
+//   box (no caption there, landmarks under it) reads busy 14.0: the caption measure does not
+//   tell type from fine texture (LESSONS 91), so there is no "texture is not a finding" case.
 
 import { readFileSync } from "node:fs";
 import * as path from "node:path";

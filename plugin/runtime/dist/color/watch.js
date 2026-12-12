@@ -33,19 +33,21 @@ import { DIFF_DEFAULTS, pictureChange, summarizeSeries, } from "./motion.js";
  *   the top code by design; the box says where, the reader judges.
  * - clipLowShare null: a pure black background is at the bottom code
  *   everywhere by design; set it (for footage) to flag crushed blacks.
- * - tintAbove 8: eight 8-bit steps between the shadows' most and least
+ * - tintAbove 12: twelve 8-bit steps between the shadows' most and least
  *   leaning channels, after the ground's own balance. Measured live on the
  *   place kit's example table (quality/fixtures/place, LESSONS 88): the clean
  *   build reads 5.8 at its page rest and 7.04 at worst over all 180 frames
  *   (a near landmark filling the frame as the camera flies past it), the
- *   build washed by a sepia tint 30 to 32. A cast that sits in the mid-tones
- *   over near-black shadows is not seen by this measure.
+ *   build washed by a sepia tint 28.4 to 32.0; at 8 the clean build sat
+ *   within a third of the line. A cast that sits in the mid-tones over
+ *   near-black shadows is not seen by this measure (LESSONS 88).
  * - busyAbove 7: seven 8-bit steps of luma, on average, between neighbouring
  *   pixels inside a caption's box with the captions off. Measured live on the
  *   place kit's example table (LESSONS 88): the clean build 4.3 in the
  *   caption's box at the page rest, the build with the page's lines under the
  *   caption 10.8 to 13.2 (6 left the clean build within a third of the line).
- *   Any fine texture reads busy too, not only type: a contour map 10 to 14.
+ *   Any fine texture reads busy too, not only type: columns and a clock
+ *   tower 14, a contour map up to 18.6 (LESSONS 91); such a box is flagged.
  * - lineHeightBelow 26: comp pixels of one line of a page the camera rests
  *   on to be read, at a 1080-wide comp; unless given, ae_check_comp scales it
  *   by the checked comp's width (46 at 1920). About the height of a small
@@ -71,7 +73,7 @@ export const WATCH_DEFAULTS = {
     whiteMean: 0.99,
     clipHighShare: 0.005,
     clipLowShare: null,
-    tintAbove: 8,
+    tintAbove: 12,
     busyAbove: 7,
     lineHeightBelow: 26,
 };

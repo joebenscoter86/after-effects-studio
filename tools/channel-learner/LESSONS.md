@@ -438,20 +438,32 @@ The first video's 25 recipes all passed the check. Building them found three rec
 - **Why.** `placeProp` anchors a cut-out at its source's bottom edge. The shipped cut-outs are trimmed, but keep a transparent margin of 8 to 12 px under the thing (the plinth's last opaque row is 602 of 614), and at the plinth's scale that margin is 9 px of air. Nothing in the proof looked at where the art's opaque pixels end.
 - **Rule.** `placeProp` takes `foot`, the source row the thing stands on (default the bottom edge, so nothing else moved), and measures `height` from that row up; its header says to give it for a cut-out with a margin under the thing. Each prop slot in `places/table.json` gives its measured last opaque row, and `placeBuild` passes it on. The place-table proof asserts each landmark's anchor (its foot) is on the ground and on its plateau; its still shows the plinth's bottom step meeting the table. `node tools/pieces/check.mjs --only place,place-things,place-states,place-flight` passes unchanged.
 
-### 88. The place measures' first run in After Effects: the numbers, and busyAbove 6 sat too close to a clean build (place kit, 2026-12-12)
-- **What happened.** The three place measures of `ae_check_comp` had been built on simulated frames only. Run live on `place-table`'s proof (ground [16, 16, 18], `captions: { layers: ['caption'] }`, defaults; all 180 frames at quarter size), after lessons 89 and 90:
+### 88. The place measures' first run in After Effects: the numbers, two defaults moved, and a cast the shadow band misses (place kit, 2026-12-12)
+- **What happened.** The three place measures of `ae_check_comp` had been built on simulated frames only. Run live on `place-table`'s proof (ground [16, 16, 18], `captions: { layers: ['caption'] }`; all 180 frames at quarter size), after lessons 89 and 90:
 
-  | build | worst tint (all frames) | caption box busy (frames 104, 110, 117) | line at rest `far` |
+  | build | shadow tint, min / median / max over 180 frames | caption box busy (frames 104, 110, 117) | line at rest `far` |
   |---|---|---|---|
-  | clean | 7.04 (frame 76) | 4.33, 4.30, 4.28 (no caption; same box) | 43.3 px |
-  | `'tint'` | 32.01, every frame over 8 | 3.60, 3.56, 3.55 | 43.3 px |
-  | `'caption'` | 7.00 | 10.79, 11.47, 13.17 (captions off) | 40.7 px |
-  | `'small'` | 5.41 | 13.89, 14.05, 14.06 (no caption: the map's grid under the box) | 13.3 px |
+  | clean | 4.18 / 4.63 / 7.04 | 4.33, 4.30, 4.28 (no caption; same box) | 43.3 px |
+  | `'tint'` | 28.36 / 28.89 / 32.02 | 3.60, 3.56, 3.55 | 43.3 px |
+  | `'caption'` | 2.99 / 4.54 / 7.01 | 10.79, 11.47, 13.17 (captions off) | 40.7 px |
+  | `'small'` | 4.18 / 4.63 / 5.40 | 13.89, 14.05, 14.06 (no caption: landmarks under the box) | 13.3 px |
 
   Each fault raised only its own finding; the clean build raised none of the three. The projection agreed with a hand measurement: on a full-size render at 3.7 s the page's six lines start at rows 735, 779, 823, 866, 909, 952, 43.4 px apart, against 43.3 reported. Frame 76's darkest fifth read by hand from the check's own capture is 35.32, 33.03, 30.28 (tint 7.04), as reported; a full-size render of the same frame reads 6.40, so the quarter-size capture's softer depth of field lifts it a little.
-- **Why it mattered.** With busyAbove 6 the clean build's caption box (4.33) sat within a third of the line (under 4.0 is a third clear). tintAbove 8 has the clean build's worst frame at 7.04, also within a third, but its faults are far over (30 to 32).
-- **Rule.** `busyAbove` is 7 (`WATCH_DEFAULTS`, `plugin/runtime/src/color/watch.ts`): the clean build is 2.7 under it (38 %), the caption fault's lowest sample 3.8 over it (54 %). `tintAbove` stays 8 for now, though the clean build's fly-past frame is within a third of it: raising it would only widen the miss under "Still open", so that call is left to a review of the measure. `lineHeightBelow` stays 26 (clean 40.7 to 43.3, 57 % over; small 13.3, 49 % under). Frames of each build are kept in `quality/fixtures/place/` (README says how), and `plugin/runtime/tests/check-place-fixtures.test.ts` checks them against the defaults imported from the source, so a change to a default re-runs them.
-- **Still open.** A second, local reading of an earlier local build before and after its fix (a warm cast over a dark map, every tenth frame from the place's first, 34 frames each) did not separate them: before 0.78 to 5.90 (median 2.58), after 0.78 to 4.24 (median 2.09), none over 8. That build's shadows are near-black and neutral (darkest fifth about 9 to 21, lean under 4) and its cast sits in the mid-tones (lean 11.8 to 13.7 before, 4.8 to 5.0 after) and highlights (31 to 38 before, 12 to 28 after). `shadowTint` does not see a cast that leaves the shadows alone; tintAbove was not tuned to it. `busyness` reads any fine texture as busy, not only type: the map's grid under the caption box reads 14 with no type there.
+- **Why the defaults moved.** At tintAbove 8 the clean build's worst frame (7.04, a near landmark filling the frame in the fly-past) sat within a third of the line; at busyAbove 6 the clean caption box (4.33) did too (a third clear of 6 is under 4.0).
+- **Rule.** `WATCH_DEFAULTS` (`plugin/runtime/src/color/watch.ts`): `tintAbove` 12, with the clean build 4.96 under it (41 %) and the sepia build's lowest frame 16.4 over it (136 %); the earlier local build below, before and after its fix, reads at most 5.92, and the fixed project of lesson 91 at most 4.73, all under. `busyAbove` 7: the clean build 2.7 under (38 %), the caption fault's lowest sample 3.8 over (54 %) (lesson 91 says what it does not tell apart). `lineHeightBelow` stays 26 (clean 40.7 to 43.3, 57 % over; small 13.3, 49 % under). Frames of each build are kept in `quality/fixtures/place/` (README says how), and `plugin/runtime/tests/check-place-fixtures.test.ts` checks them against the defaults imported from the source.
+- **What the shadow band misses.** An earlier local build before and after its fix (a warm cast over a dark map; every tenth frame from the place's first, 34 frames each) reads 0.78 / 2.58 / 5.92 before and 0.78 / 2.09 / 4.24 after on the shadow band: the cast is not seen. Its shadows are near-black and neutral, darker than the ground; the cast sits in the mid-tones and highlights. Other bands, min / median / max (lean as `tint` computes it, against the ground):
+
+  | source | shadow 0-20 % | mid 40-60 % | 20-50 % | red minus blue shared by every band above the shadows | top 80-100 % |
+  |---|---|---|---|---|---|
+  | clean (180) | 4.18 / 4.63 / 7.04 | 6.73 / 8.12 / 14.76 | 3.26 / 6.51 / 12.95 | -0.92 / 6.13 / 12.64 | 17.45 / 27.77 / 35.71 |
+  | `'tint'` (180) | 28.36 / 28.89 / 32.02 | 33.28 / 35.33 / 40.50 | 31.36 / 32.61 / 38.37 | 30.86 / 31.89 / 37.77 | 44.61 / 53.93 / 60.69 |
+  | `'caption'` (180) | 2.99 / 4.54 / 7.01 | 6.73 / 8.12 / 14.31 | 5.95 / 6.60 / 11.48 | 3.22 / 6.15 / 10.30 | 17.56 / 25.72 / 34.97 |
+  | `'small'` (180) | 4.18 / 4.63 / 5.40 | 6.73 / 8.11 / 12.21 | 5.95 / 6.60 / 8.96 | 5.57 / 6.58 / 7.91 | 18.72 / 25.35 / 29.22 |
+  | fixtures (5) | 3.15 / 5.22 / 30.09 | 12.13 / 13.59 / 39.26 | 3.49 / 7.61 / 34.66 | -0.58 / 4.98 / 32.77 | 27.31 / 28.27 / 58.94 |
+  | before its fix (34) | 0.78 / 2.58 / 5.92 | 1.27 / 13.90 / 27.33 | 1.64 / 7.65 / 16.17 | -6.03 / 5.73 / 12.36 | 2.09 / 36.96 / 43.83 |
+  | after its fix (34) | 0.78 / 2.09 / 4.24 | 1.26 / 6.71 / 14.31 | 0.82 / 5.73 / 9.60 | -6.03 / 5.10 / 8.86 | 2.09 / 20.98 / 40.47 |
+
+  No band separates them: the clean table's own cream paper under its warm lamp leans as far in the mid-tones (up to 14.76) as the fixed build (14.31); the build before its fix is over that on 14 of 34 frames. The best candidate found, the median over the pixels above the darkest fifth of red minus blue as a share of their luma (x100), reads clean at most 16.7, after the fix at most 19.8, before it 29.4 median (about 26 of 34 frames over 19.8), the sepia build 46.1 at least; no line has a third of room on both sides. No second band was added. A cast that leaves the shadows alone is still not flagged; a measure for it needs a different idea (relative to the place's own materials, or across a cut).
 
 ### 89. The camera flew past its focus point and the frame went to a full blur (place kit, 2026-12-12)
 - **What happened.** The first live `ae_check_comp` of `place-table`'s clean proof flagged a tinted stretch (frames 78 to 98, worst 9.58), a frozen stretch over the same frames and a pop at 3.3 s. Its frames 2.6 to 3.3 s were one warm grey blur with nothing in it. The proof had passed every assertion and its still is taken at the rests.
@@ -462,6 +474,23 @@ The first video's 25 recipes all passed the check. Building them found three rec
 - **What happened.** `place-table`'s `'caption'` build raised a caption finding, but at 5.9 s (the wide view, busy 10.26 over the map) and not at the rest where the page's lines lie under the caption.
 - **Why.** The proof's caption layer lasted the whole 6 s comp. The caption measure samples each stretch of one text three times: two frames in, its middle and two frames before it goes (frames 2, 90 and 177 here). None fell on the rest at `far` (3.4 to 4.0 s).
 - **Rule.** The proof's caption is on screen only during the rest at `far` (in 3.4, out 4.0 s), as a reel's caption lasts its phrase; its header says so. Its three samples (frames 104, 110, 117) all fall on the page and all are findings (10.79, 11.47, 13.17).
+
+### 91. The caption measure cannot tell type from fine texture, and a fixed project is not silent (place kit, 2026-12-12)
+- **What happened.** On `place-table`'s `'small'` build the caption's box (no caption there) reads busy 13.9 to 14.1, over the type under the caption fault (10.8 to 13.2): the box lies over the clock tower and the temple's columns. Run read-only on the one fixed project the design names (its main comp from the place's first frame to the end, 331 frames, ground [16, 16, 18], its 24 caption layers there, `busyAbove` 0 so that every sample is listed), 67 of its 69 samples were read back: busy 0.13 / 3.7 / 18.55 (min / median / max), 20 over 7 and 26 over 6, on 10 of the 24 captions. Captured with the captions off, the boxes over 7 lie on the map's contour lines (16.5 to 18.6, the six samples from 37.0 to 37.7 s) and on the map's lines and cards later (11.6 to 15.3). Its shadow tint peaks at 4.73; no tinted stretch.
+- **Why.** `busyness` is the mean step between neighbouring pixels. At quarter size a row of type, a run of columns and a field of thin contour lines are all thin, light, high-contrast strokes on a darker ground. Other statistics of the same box were read on the type samples (4), the clean build's caption box (3), the small build's (3), five more texture boxes of the clean and small builds (map contours, the ruled table near and far, a landmark facade, the greenhouse, the observatory) and the fixed project's 20 boxes over 7:
+
+  | statistic | type under the caption | textures of the example place | fixed project boxes over 7 |
+  |---|---|---|---|
+  | mean step (busy) | 10.79 to 13.17 | 2.47 to 14.06 | 7.04 to 18.55 |
+  | share of steps over 40 | 11.5 to 13.0 % | 0 to 10.9 % | 0 to 15.1 % |
+  | 95th percentile step | 68.8 to 77.7 | 9.1 to 62.4 | 24.0 to 81.5 |
+  | 99th percentile step | 104.8 to 125.6 | 11.4 to 108.6 | 30.6 to 133.3 |
+  | luma spread (5 to 95 %) | 112.7 to 118.9 | 35.4 to 160.7 | 57.6 to 177.6 |
+  | mean step at half size | 14.3 to 16.2 | 4.4 to 18.1 | 9.9 to 20.7 |
+  | across / down steps | 0.76 to 0.80 | 0.17 to 1.79 | 0.32 to 1.77 |
+
+  Every statistic puts some texture at or over the type: none, alone or two together, has type over and every texture under, let alone with a third of room.
+- **Rule.** None yet: `busyAbove` stays 7 (lesson 88) and the measure is reported as it is. A caption over a place's contour map or columns will be flagged. Telling type apart needs to know what is under the box, not only how busy it is: for example which text layers (or comps holding text) lie under the caption's box at the sample's time, from the structure read.
 
 ## Running a video
 

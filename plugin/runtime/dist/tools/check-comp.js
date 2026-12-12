@@ -127,7 +127,7 @@ const thresholdsSchema = z
     "whiteShare 0.99 / whiteMean 0.99 (the same for near-white), " +
     "clipHighShare 0.005 (a frame is clipped when that share of pixels is at 255 in all three channels), " +
     "clipLowShare null (the same at 0; null measures but never flags: a black background is at 0 by design), " +
-    "tintAbove 8 (with `ground`: a frame is tinted when its darkest fifth leans from the ground colour by more than this, 0 to 255), " +
+    "tintAbove 12 (with `ground`: a frame is tinted when its darkest fifth leans from the ground colour by more than this, 0 to 255), " +
     "busyAbove 7 (with `captions`: a caption sample is a finding when the picture in the caption's box, captions off, is busier than this: the mean luma step between neighbouring pixels, 0 to 255), " +
     "lineHeightBelow 26 at a 1080-wide comp, scaled by the comp's width unless given (46 at 1920; a page read at a rest of a place's flight is a finding when one of its lines is shorter on screen than this, comp pixels; a given value is used as it is), " +
     "and the diff thresholds of ae_render_frame: changeAbove 0.04, spikeRatio 3, holdRatio 0.25, quietBelow 0.002, " +
@@ -207,7 +207,7 @@ const CHECK_COMP_SHAPE = {
         "once, at its middle) are captured with every caption layer switched off (one undo step, every switch put back, even when the " +
         "capture fails), and the picture inside the caption's box (from the structure read, scaled to the capture) is measured: `busy`, " +
         "the mean luma step between neighbouring pixels, 0 to 255. A sample busier than busyAbove is a finding: the caption sits on " +
-        "readable type. Reported as `captions` { checked, busyAbove, samples, findings [{ layer, text, at, box, busy }], skipped [{ layer, reason }] }; " +
+        "readable type, or on fine texture, which reads as busy (contour lines, columns: look at the frame before moving the caption). Reported as `captions` { checked, busyAbove, samples, findings [{ layer, text, at, box, busy }], skipped [{ layer, reason }] }; " +
         "a layer not found, with no readable bounds, or a box under 8 px in the capture lands in skipped. Measured on the call that reaches " +
         "the end of the range, with the structure checks; not in read-only mode (`captions.checked` false and `captions.reason` say why)."),
     safeArea: z
