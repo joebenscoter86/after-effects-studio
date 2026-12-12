@@ -12,9 +12,13 @@
 // AE_MCP_ENABLE_EVAL=1 in front of the command enables eval.run as check.mjs does.
 //
 // Exit codes: 0 the result was printed; 1 the tool returned an error (its text on stderr), or the tool is unknown, or
-// the call timed out; 2 bad arguments (a usage line); 3 the tool failed and After Effects is not open.
+// the call timed out; 2 bad arguments (a usage line), or the server is not built; 3 the tool failed because no
+// After Effects could take the call (the server's error code AE_NOT_FOUND or NO_INSTANCE, plugin/runtime/src/errors.ts).
 import fs from 'node:fs';
 import { aeRunning, connect, SERVER } from './mcp-client.mjs';
+
+/** The server's error codes for a call no After Effects could take: none found on this machine, or none running to reach. */
+export const NO_AE_CODES = ['AE_NOT_FOUND', 'NO_INSTANCE'];
 
 const USAGE = "usage: node tools/pieces/call.mjs [--out <file>] [--timeout <seconds>] <tool name> ['<json object>' | @args.json]";
 const DEFAULT_TIMEOUT = 600;
@@ -50,10 +54,23 @@ function isError(res) {
   try { return JSON.parse(text).ok === false; } catch { return false; }
 }
 
-/** The exit code for a result: 0, 1 for an error, 3 when a tool the server knows failed with After Effects not open. */
-export function exitCodeFor(res, { known, aeOpen }) {
+/**
+ * The error code in a failed result's envelope ({ ok: false, error: { code } }): from structuredContent, from a JSON
+ * text part, or from the "[CODE] message" first line errorResult writes. Undefined when there is none.
+ */
+export function errorCode(res) {
+  const fromEnvelope = (j) => (j && typeof j.error === 'object' && j.error ? j.error.code : undefined);
+  const sc = fromEnvelope(res.structuredContent);
+  if (sc) return sc;
+  const text = (res.content || []).find((x) => x.type === 'text')?.text ?? '';
+  try { const j = fromEnvelope(JSON.parse(text)); if (j) return j; } catch { /* not JSON */ }
+  return /^\[([A-Z_]+)\]/.exec(text)?.[1];
+}
+
+/** The exit code for a result: 0, 1 for an error, 3 when the server says no After Effects could take the call. */
+export function exitCodeFor(res) {
   if (!isError(res)) return 0;
-  return known && !aeOpen ? 3 : 1;
+  return NO_AE_CODES.includes(errorCode(res)) ? 3 : 1;
 }
 
 const textOf = (res) => (res.content || []).filter((x) => x.type === 'text').map((x) => x.text).join('\n');
@@ -66,15 +83,15 @@ async function main(argv) {
   const { client, close } = await connect('pieces-call');
   let timer;
   try {
-    const known = (await client.listTools()).tools.some((t) => t.name === a.tool);
     const ms = a.timeout * 1000;
     const timedOut = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${a.tool} did not answer within ${a.timeout} s`)), ms); });
     const res = await Promise.race([client.callTool({ name: a.tool, arguments: a.args }, undefined, { timeout: ms, maxTotalTimeout: ms }), timedOut]);
-    const code = exitCodeFor(res, { known, aeOpen: aeRunning() });
+    const code = exitCodeFor(res);
     const text = textOf(res);
     const images = (res.content || []).filter((x) => x.type === 'image').length;
     if (code === 3) {
-      console.error(`After Effects is not open; ${a.tool} needs it. Open it and call again.\n${text}`);
+      const why = aeRunning() ? 'no running After Effects could take the call' : 'After Effects is not open';
+      console.error(`${why}; ${a.tool} needs it. Open it (or close its dialog) and call again.\n${text}`);
     } else if (code === 1) {
       console.error(text || `${a.tool} returned an error with no text`);
     } else {

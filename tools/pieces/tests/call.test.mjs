@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { exitCodeFor, parseArgs } from '../call.mjs';
+import { errorCode, exitCodeFor, parseArgs } from '../call.mjs';
 import { SERVER } from '../mcp-client.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -62,15 +62,27 @@ test('call: a call past --timeout exits 1 and says so, and the server is shut do
   assert.match(r.stderr, /did not answer within 0\.001 s/);
 });
 
-test('call: exit codes: 0 done, 1 an error, 3 a known tool failed with After Effects not open', () => {
+test('call: exit codes: 0 done, 1 an error, 3 only when the server\'s error code says no After Effects took the call', () => {
   const ok = { content: [{ type: 'text', text: '{"ok":true}' }], isError: false };
-  const err = { content: [{ type: 'text', text: '{"ok":false,"error":"x"}' }], isError: true };
   const okFalse = { content: [{ type: 'text', text: '{"ok":false,"error":"x"}' }] };
-  assert.equal(exitCodeFor(ok, { known: true, aeOpen: false }), 0);
-  assert.equal(exitCodeFor(err, { known: true, aeOpen: true }), 1);
-  assert.equal(exitCodeFor(okFalse, { known: true, aeOpen: true }), 1);
-  assert.equal(exitCodeFor(err, { known: true, aeOpen: false }), 3);
-  assert.equal(exitCodeFor(err, { known: false, aeOpen: false }), 1);
+  const failed = (code, message) => ({ content: [{ type: 'text', text: `[${code}] ${message}` }], structuredContent: { ok: false, error: { code, message } }, isError: true });
+  assert.equal(exitCodeFor(ok), 0);
+  assert.equal(exitCodeFor(okFalse), 1);
+  // an offline tool's own error (ae_arsenal with a bad id) is 1, whether or not After Effects is open
+  assert.equal(exitCodeFor(failed('INVALID_ARGS', 'no entry piece-nope')), 1);
+  assert.equal(exitCodeFor(failed('TIMEOUT', 'AE never answered')), 1);
+  assert.equal(exitCodeFor(failed('NO_INSTANCE', 'no running After Effects instance')), 3);
+  assert.equal(exitCodeFor(failed('AE_NOT_FOUND', 'After Effects is not installed')), 3);
+  // the code is also read from the text alone: the "[CODE]" line, or a JSON envelope
+  assert.equal(errorCode({ content: [{ type: 'text', text: '[NO_INSTANCE] none' }], isError: true }), 'NO_INSTANCE');
+  assert.equal(errorCode({ content: [{ type: 'text', text: '{"ok":false,"error":{"code":"AE_NOT_FOUND"}}' }] }), 'AE_NOT_FOUND');
+  assert.equal(errorCode(okFalse), undefined);
+});
+
+test('call: a real offline-tool error (ae_arsenal get of an unknown id) exits 1 with the server\'s words', built, () => {
+  const r = call('ae_arsenal', '{"action":"get","id":"piece-no-such-piece"}');
+  assert.equal(r.status, 1, r.stderr);
+  assert.doesNotMatch(r.stderr, /After Effects is not open|could take the call/);
 });
 
 test('call: parseArgs reads the tool, the arguments and the flags', () => {
