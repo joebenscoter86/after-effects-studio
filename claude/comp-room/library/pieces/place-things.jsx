@@ -30,6 +30,8 @@
 // note: a standing thing and a prop cast the lamp's shadow but take no light themselves, so the art reads at its own colours; a lying thing takes the lamp's light and the shadows that fall on it; a near prop takes and casts nothing.
 // note: comment words: a standing thing 'place=stand srcw=<source width>' and 'lineh=<lineHeight>' when given; a lying thing 'place=lie srcw=', a prop 'place=prop'. Read them with PCS.num.
 // note: a lying thing lies at y = -1, just over the ground; its top edge is the far one, so it reads the right way up from the lens.
+// note: a standing thing's rim is a child layer named '<name> rim' (comment word 'place=rim'): it follows the page's position, but not its opacity or its effects. To bring a thing in or out whole, with its rim and contact shadow, use PCS.placeShow (piece-place-states).
+// note: default sizes are for a comp 1080 wide, and scale by its width / 1080.
 // ---
 PCS.need('place');
 // What the three share: the art or its stand-in card, the material for a kind, and the soft shadow at a foot.
@@ -85,7 +87,7 @@ PCS.placeStand = function (pl, o) {
   if (lean) { rx.setValue(-lean); if (PCS.toWorld(L, [sw / 2, 0, 0], 0)[2] < at[1]) { rx.setValue(lean); } }
   K.mat(L, true, false, false);
   L.comment = 'place=stand srcw=' + sw + (o.lineHeight ? ' lineh=' + o.lineHeight : '');
-  if (o.lineHeight && lean > 12) { PCS.warnings.push('placeStand: "' + o.name + '" leans ' + lean + ' degrees; its type (lines ' + o.lineHeight + ' px high) will not read well past 12'); }
+  if (o.lineHeight && Math.abs(lean) > 12) { PCS.warnings.push('placeStand: "' + o.name + '" leans ' + lean + ' degrees; its type (lines ' + o.lineHeight + ' px high) will not read well past 12'); }
   var made = [L];
   // the rim: a thin line round its edge, a shape layer riding on it just in front of its face
   var rim = dflt(o.rim, 3);

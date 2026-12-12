@@ -748,14 +748,14 @@
       "title": "Technique arsenal index: documents, vocabulary and counts",
       "path": "arsenal/index.json",
       "kind": "catalog",
-      "sha256": "befb5e587c3dba9d50054a2c249d28f28527ac3840294a7be50b38493277bd43"
+      "sha256": "166a319fdbdbda94f0332a007219d99a32c8e8564a7a0b2ea4714ab95294b30b"
     },
     {
       "id": "arsenal-catalog",
       "title": "Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal",
       "path": "arsenal/catalog.json",
       "kind": "catalog",
-      "sha256": "c477eca37ce74575946cca58a09cde6d7fb273a441a4428b12a54228d1d09e8c"
+      "sha256": "8399f8a54cea83d2f323be452373490c0417ad23b4ee8aa41c6d2ce8365d0794"
     },
     {
       "id": "arsenal-jobs",
@@ -839,7 +839,7 @@
       "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
       "path": "pieces/calls.json",
       "kind": "catalog",
-      "sha256": "1fa68c843e8fc8b1ce19646177305526a9f419b4c595ded6be23e080e7f422a6"
+      "sha256": "ff5314f2f32f309678bccb5e2b52b996db6e3d18154fac82c05e59a543eb5b45"
     },
     {
       "id": "pieces-style-dark-keynote",
@@ -996,11 +996,25 @@
       "sha256": "5b9559f20d6a87171094451d1041677365d04c3910a792b19a3bee93ee6e68c7"
     },
     {
+      "id": "piece-place-states",
+      "title": "Piece: What things in a place do over time",
+      "path": "pieces/place-states.jsx",
+      "kind": "code",
+      "sha256": "89a1baafceabafa49dbd6b4c34f5f5f389e5b1194f80c760b5fe08c31074a9c5"
+    },
+    {
+      "id": "piece-place-states-proof",
+      "title": "Proof scene for the What things in a place do over time piece",
+      "path": "pieces/proof/place-states.jsx",
+      "kind": "code",
+      "sha256": "7284902bfa3e722fab6336f619b85aa35fc18a3da6562ef9fa533b08d4c4ffd9"
+    },
+    {
       "id": "piece-place-things",
       "title": "Piece: Things that stand and lie in a place",
       "path": "pieces/place-things.jsx",
       "kind": "code",
-      "sha256": "6f5fd5f50cdb987231cbfb83b161b47044580ea9184dc97859f87eab28471c37"
+      "sha256": "bd02f233325772823a2943010b0d27454e3f87e82e6047f61438e26eef7b78df"
     },
     {
       "id": "piece-place-things-proof",
