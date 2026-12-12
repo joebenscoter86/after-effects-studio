@@ -42,6 +42,11 @@ import { DIFF_DEFAULTS, pictureChange, summarizeSeries, } from "./motion.js";
  *   pixels inside a caption's box with the captions off. Flat or softly lit
  *   ground reads near 0; rows of type read well over 20. A first value: the
  *   place kit's fixtures tune it (Task 13).
+ * - lineHeightBelow 26: comp pixels of one line of a page the camera rests
+ *   on to be read, at a 1080-wide comp; unless given, ae_check_comp scales it
+ *   by the checked comp's width (46 at 1920). About the height of a small
+ *   caption line on a phone; a page whose lines are a few pixels high cannot
+ *   be read. A first value: the place kit's fixtures tune it (Task 13).
  */
 export const WATCH_DEFAULTS = {
     changeAbove: DIFF_DEFAULTS.changeAbove,
@@ -63,6 +68,7 @@ export const WATCH_DEFAULTS = {
     clipLowShare: null,
     tintAbove: 8,
     busyAbove: 6,
+    lineHeightBelow: 26,
 };
 const LIMITS = {
     changeAbove: { min: 0, max: 1 },
@@ -84,6 +90,7 @@ const LIMITS = {
     clipLowShare: { min: 0, max: 1, above: true, nullable: true },
     tintAbove: { min: 0, max: 255 },
     busyAbove: { min: 0, max: 255 },
+    lineHeightBelow: { min: 0, max: 10000 },
 };
 export function resolveWatchThresholds(args = {}) {
     const out = { ...WATCH_DEFAULTS };

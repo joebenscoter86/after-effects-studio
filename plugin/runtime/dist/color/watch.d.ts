@@ -26,6 +26,8 @@ export interface WatchThresholds extends Omit<DiffThresholds, "amplify"> {
     tintAbove: number;
     /** A caption sample is a finding when the picture in its box (captions off) is busier than this, 0..255 (needs `captions`). */
     busyAbove: number;
+    /** A page read at a rest is a finding when one of its lines is shorter on screen than this, comp pixels (26 at 1080 wide; the default scales with the comp's width). */
+    lineHeightBelow: number;
 }
 export type WatchThresholdArgs = Partial<WatchThresholds>;
 /**
@@ -57,6 +59,11 @@ export type WatchThresholdArgs = Partial<WatchThresholds>;
  *   pixels inside a caption's box with the captions off. Flat or softly lit
  *   ground reads near 0; rows of type read well over 20. A first value: the
  *   place kit's fixtures tune it (Task 13).
+ * - lineHeightBelow 26: comp pixels of one line of a page the camera rests
+ *   on to be read, at a 1080-wide comp; unless given, ae_check_comp scales it
+ *   by the checked comp's width (46 at 1920). About the height of a small
+ *   caption line on a phone; a page whose lines are a few pixels high cannot
+ *   be read. A first value: the place kit's fixtures tune it (Task 13).
  */
 export declare const WATCH_DEFAULTS: WatchThresholds;
 export declare function resolveWatchThresholds(args?: WatchThresholdArgs): WatchThresholds;

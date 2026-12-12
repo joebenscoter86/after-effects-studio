@@ -72,13 +72,24 @@ type Paint = (k: number, w: number, h: number) => Float64Array;
 /**
  * `structure`: the structure read to return (default NO_STRUCTURE).
  * `hidden`: what a capture with layers switched off (`_hide`) shows
- * (default `paint`). `calls`: every request is recorded here.
+ * (default `paint`). `calls`: every request is recorded here. `width`: the
+ * comp's width (default 1080; the height keeps the 9:16 shape).
+ * `hiddenLost`: a capture with layers switched off writes its files but its
+ * call fails as if After Effects took it and the answer never came back.
  */
 function fakeAe(
   frames: number,
   paint: Paint,
-  opts: { structure?: Record<string, unknown>; hidden?: Paint; calls?: EvalRequest[] } = {},
+  opts: {
+    structure?: Record<string, unknown>;
+    hidden?: Paint;
+    calls?: EvalRequest[];
+    width?: number;
+    hiddenLost?: boolean;
+  } = {},
 ): AeTransport {
+  const cw = opts.width ?? CW;
+  const ch = Math.round((cw * CH) / CW);
   const ok = (result: unknown): EvalResult => ({
     ok: true,
     result,
@@ -96,8 +107,8 @@ function fakeAe(
           ok: true,
           compName: "Main",
           compId: 1,
-          width: CW,
-          height: CH,
+          width: cw,
+          height: ch,
           frameDuration: 1 / FPS,
           duration: frames / FPS,
           workAreaStart: 0,
@@ -119,8 +130,8 @@ function fakeAe(
           | null;
         const draw = hide !== null ? (opts.hidden ?? paint) : paint;
         const d = factor ?? 1;
-        const w = Math.round(CW / d);
-        const h = Math.round(CH / d);
+        const w = Math.round(cw / d);
+        const h = Math.round(ch / d);
         const out = [];
         for (const [i, k] of nums.entries()) {
           await fs.mkdir(path.dirname(paths[i]), { recursive: true });
@@ -132,6 +143,9 @@ function fakeAe(
             time: (k + 0.25) / FPS,
             captureKind: "direct",
           });
+        }
+        if (hide !== null && opts.hiddenLost) {
+          return { ...ok(null), ok: false, error: "timed out waiting for After Effects to answer" };
         }
         return ok({
           ok: true,
@@ -531,6 +545,25 @@ describe("ae_check_comp: type under a caption", () => {
     expect(res.captions.findings).toEqual([]);
   });
 
+  it("a capture with the captions off whose answer was lost says the eyes were not confirmed back on", async () => {
+    const { res, isError } = await check(
+      { captions: { layers: ["Captions"] }, settleTimeoutMs: 500, stallTimeoutMs: 500 },
+      fakeAe(30, flatPlace, { structure: ONE_CAPTION, hiddenLost: true }),
+    );
+    expect(isError).toBe(false);
+    expect(res.captions.checked).toBe(false);
+    expect(res.captions.reason).toMatch(/timed out/);
+    expect(res.notes.some((n: string) => /not confirmed.*caption layers' eyes/.test(n))).toBe(true);
+  });
+
+  it("a capture with the captions off that reports back adds no such note", async () => {
+    const { res } = await check(
+      { captions: { layers: ["Captions"] } },
+      fakeAe(30, flatPlace, { structure: ONE_CAPTION }),
+    );
+    expect(res.notes.some((n: string) => /not confirmed/.test(n))).toBe(false);
+  });
+
   it("in read-only mode the captions cannot be hidden: not measured, no findings, nothing switched off", async () => {
     process.env.AE_MCP_READONLY = "1";
     const calls: EvalRequest[] = [];
@@ -567,6 +600,152 @@ describe("ae_check_comp: type under a caption", () => {
       expect(JSON.stringify(res)).toMatch(/captions/);
     }
   });
+});
+
+// ---------------------------------------------------------------------------
+// Type too small
+// ---------------------------------------------------------------------------
+
+/** The structure read's reading section: one item per rest marker with reads. */
+const withReading = (items: unknown[]) => ({
+  ...NO_STRUCTURE,
+  reading: { items, removeErrors: [] },
+});
+
+const readItem = (o: Record<string, unknown>) => ({
+  layer: "page",
+  rest: "notes",
+  place: "Main",
+  via: null,
+  at: 1.5,
+  lineh: 44,
+  scale: 1,
+  ...o,
+});
+
+describe("ae_check_comp: type too small", () => {
+  afterEach(() => {
+    delete process.env.AE_MCP_READONLY;
+  });
+
+  it("a 44 px line seen at half size (22 px) is a finding and one at 40 px is not, against 26 at 1080 wide", async () => {
+    const calls: EvalRequest[] = [];
+    const structure = withReading([
+      readItem({ lineHeightPx: 22 }),
+      readItem({ layer: "sign", rest: "door", at: 3, lineHeightPx: 40 }),
+    ]);
+    const { res, isError } = await check({}, fakeAe(10, flatPlace, { structure, calls }));
+    expect(isError).toBe(false);
+    const reading = res.structure.reading;
+    expect(reading.checked).toBe(true);
+    expect(reading.lineHeightBelow).toBe(26);
+    expect(reading.comp).toBe("Main");
+    expect(res.thresholds.lineHeightBelow).toBe(26);
+    expect(reading.items).toHaveLength(2);
+    expect(reading.items[0]).toMatchObject({
+      layer: "page",
+      rest: "notes",
+      at: { time: 1.5, frame: 45 },
+      lineHeightPx: 22,
+    });
+    expect(reading.findings).toHaveLength(1);
+    expect(reading.findings[0]).toMatchObject({ layer: "page", rest: "notes", lineHeightPx: 22 });
+    expect(reading.findings[0].reading).toMatch(/22 px.*26/);
+    // The structure script was asked to measure it.
+    const s = calls.find((c) => c.label === "check_comp_structure")!;
+    expect(s.code).toMatch(/"reading":true/);
+  });
+
+  it("a 1920-wide comp uses a floor of 46", async () => {
+    const structure = withReading([
+      readItem({ lineHeightPx: 44 }),
+      readItem({ rest: "b", lineHeightPx: 47 }),
+    ]);
+    const { res } = await check({}, fakeAe(6, flatPlace, { structure, width: 1920 }));
+    expect(res.structure.reading.lineHeightBelow).toBe(46);
+    expect(res.thresholds.lineHeightBelow).toBe(46);
+    expect(res.structure.reading.findings.map((f: any) => f.lineHeightPx)).toEqual([44]);
+  });
+
+  it("an explicit lineHeightBelow is used as given, unscaled, and a bad one is refused", async () => {
+    const structure = withReading([readItem({ lineHeightPx: 44 })]);
+    const { res } = await check(
+      { thresholds: { lineHeightBelow: 30 } },
+      fakeAe(6, flatPlace, { structure, width: 1920 }),
+    );
+    expect(res.structure.reading.lineHeightBelow).toBe(30);
+    expect(res.structure.reading.findings).toEqual([]);
+    const bad = await check({ thresholds: { lineHeightBelow: -1 } }, fakeAe(6, flatPlace));
+    expect(bad.isError).toBe(true);
+    expect(JSON.stringify(bad.res)).toMatch(/lineHeightBelow/);
+  });
+
+  it("a place nested in the checked comp reports the number the script scaled and names the checked comp", async () => {
+    const structure = withReading([
+      readItem({ place: "Place", via: "Place", at: 2.5, scale: 0.5, lineHeightPx: 22 }),
+    ]);
+    const { res } = await check({}, fakeAe(6, flatPlace, { structure }));
+    const reading = res.structure.reading;
+    expect(reading.comp).toBe("Main");
+    expect(reading.items[0]).toMatchObject({
+      lineHeightPx: 22,
+      place: "Place",
+      via: "Place",
+      scale: 0.5,
+    });
+    expect(reading.findings).toHaveLength(1);
+    expect(reading.findings[0].reading).toMatch(/"Place"/);
+  });
+
+  it("an item the script could not measure is listed with its reason and the others are still measured", async () => {
+    const structure = withReading([
+      readItem({
+        layer: "gone",
+        lineh: undefined,
+        scale: undefined,
+        error: 'no layer named "gone" in comp Main',
+      }),
+      readItem({ lineHeightPx: 20 }),
+    ]);
+    const { res } = await check({}, fakeAe(6, flatPlace, { structure }));
+    const reading = res.structure.reading;
+    expect(reading.checked).toBe(true);
+    expect(reading.items[0]).toMatchObject({
+      layer: "gone",
+      reason: 'no layer named "gone" in comp Main',
+    });
+    expect(reading.items[0].lineHeightPx).toBeUndefined();
+    expect(reading.findings).toHaveLength(1);
+    expect(reading.findings[0].layer).toBe("page");
+  });
+
+  it("no rest markers with reads: not measured, and says so", async () => {
+    const { res } = await check({}, fakeAe(6, flatPlace, { structure: withReading([]) }));
+    expect(res.structure.reading).toEqual({ checked: false, reason: "no rest markers with reads" });
+  });
+
+  it("a measuring null left behind is reported in a note", async () => {
+    const structure = {
+      ...NO_STRUCTURE,
+      reading: { items: [readItem({ lineHeightPx: 40 })], removeErrors: ["Main: layer locked"] },
+    };
+    const { res } = await check({}, fakeAe(6, flatPlace, { structure }));
+    expect(res.structure.reading.checked).toBe(true);
+    expect(res.notes.some((n: string) => /__mcp_reading__.*Main: layer locked/.test(n))).toBe(true);
+  });
+
+  it("in read-only mode the measure is not run: it would add a temporary null", async () => {
+    process.env.AE_MCP_READONLY = "1";
+    const calls: EvalRequest[] = [];
+    const structure = withReading([readItem({ lineHeightPx: 22 })]);
+    const { res, isError } = await check({}, fakeAe(6, flatPlace, { structure, calls }));
+    expect(isError).toBe(false);
+    expect(res.structure.reading.checked).toBe(false);
+    expect(res.structure.reading.reason).toMatch(/read-only.*temporary null/);
+    expect(res.structure.reading.findings).toBeUndefined();
+    const s = calls.find((c) => c.label === "check_comp_structure")!;
+    expect(s.code).not.toMatch(/"reading":true/);
+  }, 30_000);
 });
 
 // ---------------------------------------------------------------------------
@@ -835,5 +1014,320 @@ describe("structure script: caption stretches and boxes", () => {
   it("reads no captions when none are asked for", () => {
     const out = run(structureJsx("Main", OPTS), mockComp());
     expect(out.captions).toBeUndefined();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The reading part of the structure script, against mock comps
+// ---------------------------------------------------------------------------
+
+describe("structure script: the page read at each rest", () => {
+  class TextLayer {}
+  class ShapeLayer {}
+  class AVLayer {}
+  class CompItem {}
+  class FootageItem {}
+  const PropertyType = { PROPERTY: 6212, INDEXED_GROUP: 6213, NAMED_GROUP: 6214 };
+
+  /** The project's root folder and the Solids folder addNull files its solid in (made on first use). */
+  function mockProject() {
+    const root: Record<string, any> = { numItems: 4 };
+    const solids: Record<string, any> = { numItems: 0, inRoot: false };
+    solids.remove = () => {
+      root.numItems--;
+      solids.inRoot = false;
+    };
+    return { root, solids };
+  }
+  type Proj = ReturnType<typeof mockProject>;
+
+  function run(code: string, comp: Record<string, any>, proj: Proj) {
+    const AE = { ...AE_HELPERS, findCompByNameOrId: () => comp };
+    const app = {
+      fonts: { missingOrSubstitutedFonts: [] },
+      project: { numItems: 0, item: () => null, rootFolder: proj.root },
+    };
+    return new Function(
+      "app",
+      "AE",
+      "TextLayer",
+      "ShapeLayer",
+      "AVLayer",
+      "CompItem",
+      "FootageItem",
+      "PropertyType",
+      code,
+    )(app, AE, TextLayer, ShapeLayer, AVLayer, CompItem, FootageItem, PropertyType) as Record<
+      string,
+      any
+    >;
+  }
+
+  const OPTS = {
+    from: 0,
+    to: 2,
+    step: 0.1,
+    margins: [0, 0, 0, 0] as [number, number, number, number],
+    boundsOf: "text" as const,
+    maxSamples: 400,
+    maxItems: 20,
+    maxProperties: 50000,
+    idleSeconds: 0,
+    timeDriven: IDLE_TIME_DRIVEN.source,
+    reading: true,
+  };
+
+  /** A comp whose layers keep live indexes, with layers.addNull as After Effects files it. */
+  function mockComp(name: string, proj: Proj, o: { throwOnRead?: boolean } = {}) {
+    const list: Record<string, any>[] = [];
+    const reads: Array<{ t: number; pt: number[]; expression: string }> = [];
+    const comp: Record<string, any> = Object.assign(new CompItem(), {
+      name,
+      id: name.length,
+      width: 1080,
+      height: 1920,
+      frameDuration: 1 / 30,
+      duration: 10,
+      time: 0,
+      reads,
+    });
+    Object.defineProperty(comp, "numLayers", { get: () => list.length });
+    comp.layer = (i: number) => list[i - 1];
+    const live = (L: Record<string, any>) => {
+      Object.defineProperty(L, "index", { get: () => list.indexOf(L) + 1 });
+      return L;
+    };
+    comp.add = (L: Record<string, any>) => {
+      list.push(live(L));
+      return L;
+    };
+    comp.layers = {
+      addNull: () => {
+        if (!proj.solids.inRoot) {
+          proj.solids.inRoot = true;
+          proj.root.numItems++;
+        }
+        proj.solids.numItems++;
+        const source = {
+          parentFolder: proj.solids,
+          remove: () => {
+            proj.solids.numItems--;
+          },
+        };
+        const pos: Record<string, any> = {
+          expression: "",
+          expressionError: "",
+          valueAtTime(t: number) {
+            if (o.throwOnRead) throw new Error("the expression engine stopped");
+            const m = /^thisComp\.layer\((\d+)\)\.toComp\(\[([^\]]*)\]\)$/.exec(pos.expression)!;
+            const pt = m[2].split(",").map(Number);
+            reads.push({ t, pt, expression: pos.expression });
+            return [...comp.layer(Number(m[1])).toCompAt(pt, t), 0];
+          },
+        };
+        const tr = { property: (n: string) => (n === "ADBE Position" ? pos : undefined) };
+        const N: Record<string, any> = live({
+          name: "Null 1",
+          enabled: true,
+          nullLayer: true,
+          inPoint: 0,
+          outPoint: 10,
+          numProperties: 0,
+          source,
+          property: (n: string) => (n === "ADBE Transform Group" ? tr : undefined),
+          remove: () => list.splice(list.indexOf(N), 1),
+        });
+        list.unshift(N);
+        return N;
+      },
+    };
+    return comp;
+  }
+
+  /** The flight's camera with rest markers: [comment, time, duration]. */
+  function camera(rests: Array<[string, number, number]>) {
+    const markers = {
+      numKeys: rests.length,
+      keyValue: (k: number) => ({ comment: rests[k - 1][0], duration: rests[k - 1][2] }),
+      keyTime: (k: number) => rests[k - 1][1],
+    };
+    return {
+      name: "P camera",
+      enabled: true,
+      inPoint: 0,
+      outPoint: 10,
+      numProperties: 0,
+      property: (n: string) => (n === "ADBE Marker" ? markers : undefined),
+    };
+  }
+
+  /** A standing page 600 x 800 whose source maps to the comp at `seen` times its size, its middle at the comp's. */
+  function page(name: string, comment: string, seen: number) {
+    return Object.assign(new AVLayer(), {
+      name,
+      comment,
+      enabled: true,
+      inPoint: 0,
+      outPoint: 10,
+      numProperties: 0,
+      source: { width: 600, height: 800 },
+      property: () => undefined,
+      toCompAt: (pt: number[]) => [540 + (pt[0] - 300) * seen, 960 + (pt[1] - 400) * seen],
+    });
+  }
+
+  /** A layer in `outer` that shows `inner`, at `scale` percent, starting at `start` s. */
+  function nest(outer: Record<string, any>, inner: Record<string, any>, scale: number, start = 0) {
+    const sc = { valueAtTime: () => [scale, scale, 100] };
+    const tr = { property: (n: string) => (n === "ADBE Scale" ? sc : undefined) };
+    return outer.add(
+      Object.assign(new AVLayer(), {
+        name: inner.name,
+        enabled: true,
+        inPoint: 0,
+        outPoint: 10,
+        startTime: start,
+        stretch: 100,
+        numProperties: 0,
+        source: inner,
+        property: (n: string) => (n === "ADBE Transform Group" ? tr : undefined),
+      }),
+    );
+  }
+
+  it("projects two points lineh apart down the page's middle at the rest's middle, and leaves the comp and project as found", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj);
+    comp.add(
+      camera([
+        ["rest wide", 0, 1],
+        ["rest notes reads=the notes page", 1, 1],
+        ["rest pass reads=the notes page", 2.5, 1 / 60],
+      ]),
+    );
+    comp.add(page("the notes page", "place=stand srcw=600 lineh=44", 0.5));
+    const out = run(structureJsx("Main", OPTS), comp, proj);
+    expect(out.ok).toBe(true);
+    expect(out.reading.items).toEqual([
+      {
+        layer: "the notes page",
+        rest: "notes",
+        place: "Main",
+        via: null,
+        at: 1.5,
+        lineh: 44,
+        scale: 1,
+        lineHeightPx: 22,
+      },
+    ]);
+    expect(out.reading.removeErrors).toEqual([]);
+    // Two reads, at the rest's middle, 44 source pixels apart down the middle column; the page's index after the null was added.
+    expect(comp.reads.map((r: any) => [r.t, r.pt])).toEqual([
+      [1.5, [300, 378, 0]],
+      [1.5, [300, 422, 0]],
+    ]);
+    expect(comp.reads[0].expression).toMatch(/^thisComp\.layer\(3\)/);
+    expect(comp.numLayers).toBe(2);
+    expect(comp.layer(1).name).toBe("P camera");
+    expect(proj.root.numItems).toBe(4);
+    expect(proj.solids.numItems).toBe(0);
+  });
+
+  it("removes the null when the measurement throws, lists the item with the reason, and still measures the next", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj, { throwOnRead: true });
+    comp.add(camera([["rest notes reads=page", 1, 1]]));
+    comp.add(page("page", "place=stand srcw=600 lineh=44", 0.5));
+    const place = mockComp("Place", proj);
+    place.add(camera([["rest b reads=page", 0, 2]]));
+    place.add(page("page", "place=stand srcw=600 lineh=40", 1));
+    nest(comp, place, 100);
+    const out = run(structureJsx("Main", OPTS), comp, proj);
+    expect(out.ok).toBe(true);
+    expect(out.reading.items[0]).toMatchObject({ layer: "page", rest: "notes" });
+    expect(out.reading.items[0].error).toMatch(/could not be projected.*expression engine stopped/);
+    expect(out.reading.items[0].lineHeightPx).toBeUndefined();
+    expect(out.reading.items[1]).toMatchObject({ place: "Place", lineHeightPx: 40 });
+    expect(comp.numLayers).toBe(3);
+    expect(place.numLayers).toBe(2);
+    expect(proj.root.numItems).toBe(4);
+    expect(proj.solids.numItems).toBe(0);
+  });
+
+  it("a place nested at 50% in the checked comp reports the halved number at the checked comp's time", () => {
+    const proj = mockProject();
+    const comp = mockComp("Reel", proj);
+    const place = mockComp("Place", proj);
+    place.add(camera([["rest notes reads=page", 2, 1]]));
+    place.add(page("page", "place=stand srcw=600 lineh=44", 1));
+    nest(comp, place, 50, 1);
+    const out = run(structureJsx("Reel", OPTS), comp, proj);
+    expect(out.reading.items).toEqual([
+      {
+        layer: "page",
+        rest: "notes",
+        place: "Place",
+        via: "Place",
+        at: 3.5,
+        lineh: 44,
+        scale: 0.5,
+        lineHeightPx: 22,
+      },
+    ]);
+    expect(place.reads[0].t).toBe(2.5);
+  });
+
+  it("a place nested two levels down is listed, not measured", () => {
+    const proj = mockProject();
+    const comp = mockComp("Reel", proj);
+    const mid = mockComp("Section", proj);
+    const place = mockComp("Place", proj);
+    place.add(camera([["rest notes reads=page", 2, 1]]));
+    place.add(page("page", "place=stand srcw=600 lineh=44", 1));
+    nest(mid, place, 100);
+    nest(comp, mid, 100);
+    const out = run(structureJsx("Reel", OPTS), comp, proj);
+    expect(out.reading.items).toHaveLength(1);
+    expect(out.reading.items[0]).toMatchObject({ layer: "page", rest: "notes", place: "Place" });
+    expect(out.reading.items[0].error).toMatch(/two levels down/);
+    expect(place.reads).toEqual([]);
+  });
+
+  it("names a reads layer it cannot find and one with no lineh word, and measures the rest", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj);
+    comp.add(
+      camera([
+        ["rest a reads=gone", 0, 1],
+        ["rest b reads=plain", 1, 1],
+        ["rest c reads=page", 2, 1],
+      ]),
+    );
+    comp.add(page("plain", "place=stand srcw=600", 1));
+    comp.add(page("page", "place=stand srcw=600 lineh=30", 1));
+    const out = run(structureJsx("Main", OPTS), comp, proj);
+    const [gone, plain, ok] = out.reading.items;
+    expect(gone.error).toBe('no layer named "gone" in comp Main');
+    expect(plain.error).toMatch(/no lineh= word/);
+    expect(ok.lineHeightPx).toBe(30);
+    expect(comp.numLayers).toBe(3);
+  });
+
+  it("with no camera markers that name a page the reading is empty", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj);
+    comp.add(camera([["rest wide", 0, 1]]));
+    const out = run(structureJsx("Main", OPTS), comp, proj);
+    expect(out.reading).toEqual({ items: [], removeErrors: [] });
+  });
+
+  it("reads nothing when the measure is not asked for", () => {
+    const proj = mockProject();
+    const comp = mockComp("Main", proj);
+    comp.add(camera([["rest notes reads=page", 1, 1]]));
+    comp.add(page("page", "place=stand srcw=600 lineh=44", 1));
+    const out = run(structureJsx("Main", { ...OPTS, reading: undefined }), comp, proj);
+    expect(out.reading).toBeUndefined();
+    expect(comp.numLayers).toBe(2);
   });
 });

@@ -3,7 +3,7 @@ import { _enum, _null, array, boolean, init_schemas, literal, number, object as 
 import { AMBIENT_CONTEXT_JSX, PACKAGE_ROOT, denyAppConfig, denyOperation, denyUnregisteredCategory, denyUnregisteredOperation, errorResult, getOp, init_config, init_errors, init_opschema, init_policy, init_registry, init_validate, jsxVal, listOps, policySummary, prepareOp, readOnlyMode, rejectedOutputPath, suggestName, summarizeParams, validateAeProjectDoc, validateOpArgs, wantsDialogSuppression, wantsRollback, wantsUndoGroup } from "./core-1.js";
 import { init_instances, instanceLabel, listInstances, resolveTarget } from "./transport-1.js";
 import { COMP_CORNERS_FN, COMP_INFO_FN, LAYER_FULL_FN, LIST_MISSING_FONTS_FN, LIST_MISSING_FOOTAGE_FN, MISSING_SOURCES_FN, OCIO_CAPTURE_FN, RENDER_FRAME_FN, init_snippets } from "./operations-4.js";
-import { PieceWatcher, busyness, calibrationKey, composeContactSheet, decodePng, encodePngSrgb8, init_calibration, init_place_measures, init_png16, init_settled_read, init_sheet, init_transform, init_watch, measureCaptureTransfer, profileForWorkingSpace, resample, resolveWatchThresholds, sceneLinearToDisplaySrgb, settleTimeoutFor, stampFiles, waitForSettled, watchArgsError } from "./color-1.js";
+import { PieceWatcher, WATCH_DEFAULTS, busyness, calibrationKey, composeContactSheet, decodePng, encodePngSrgb8, init_calibration, init_place_measures, init_png16, init_settled_read, init_sheet, init_transform, init_watch, measureCaptureTransfer, profileForWorkingSpace, resample, resolveWatchThresholds, sceneLinearToDisplaySrgb, settleTimeoutFor, stampFiles, waitForSettled, watchArgsError } from "./color-1.js";
 import { init_render_frame, init_save_project, init_version_info, renderFrameTool, saveProjectTool, versionInfoTool } from "./tools-2.js";
 import { promises, readFileSync, realpathSync } from "node:fs";
 import * as os$1 from "node:os";
@@ -877,6 +877,162 @@ function structureJsx(compNameOrId, o) {
             }
         }
 
+        // The page read at each rest (the reading measure). A place's flight
+        // marks each rest on its camera "P camera": "rest <id> reads=<layer
+        // name>" (the name runs to the end and may hold spaces), with a
+        // duration; a rest under two frames is a pass-through and is passed
+        // over. At the rest's middle (its time plus half its duration), two
+        // points of the read layer's middle column, lineh source pixels apart
+        // (its comment word lineh=, from the place kit) around its middle row,
+        // are projected through the camera by a toComp expression on a null
+        // added for it; the line's height on screen is the distance between
+        // them, comp pixels. The null (and the solid After Effects files with
+        // it, and a Solids folder made for it) is removed in a finally, even
+        // when the measurement throws; the whole script is one undo step (the
+        // transport's). The place is the checked comp or a comp laid in it
+        // (one level down: times are mapped to the checked comp and the
+        // height multiplied by that layer's y scale); a place deeper down is
+        // listed, not measured.
+        var _reading = null;
+        var _readNull = ${jsxVal(READING_NULL)};
+        function _linehOf(L) {
+            var c = String(AE.safeGet(function () { return L.comment; }, ""));
+            var m = /(?:^|\\s)lineh=([0-9]+(?:\\.[0-9]+)?)(?:\\s|$)/.exec(c);
+            return m ? Number(m[1]) : null;
+        }
+        function _restsOf(C) {
+            var out = [];
+            var n = AE.safeGet(function () { return C.numLayers; }, 0);
+            for (var i = 1; i <= n; i++) {
+                var CL = C.layer(i);
+                if (CL.name !== "P camera") continue;
+                var mk = AE.safeGet(function () { return CL.property("ADBE Marker"); }, null);
+                var nk = AE.safeGet(function () { return mk.numKeys; }, 0);
+                for (var k = 1; k <= nk; k++) {
+                    var mv = AE.safeGet(function () { return mk.keyValue(k); }, null);
+                    if (!mv) continue;
+                    var m = /^rest (\\S+) reads=(.+)$/.exec(String(mv.comment));
+                    if (!m) continue;
+                    var dur = Number(mv.duration) || 0;
+                    if (dur < 2 * C.frameDuration - 1e-9) continue;
+                    out.push({ id: m[1], reads: m[2], t: mk.keyTime(k) + dur / 2 });
+                }
+                break;
+            }
+            return out;
+        }
+        // The two points' comp positions in P at t, by a null with a toComp
+        // expression, or the reason they could not be read. The null is
+        // removed whatever happens; removeError says if it could not be.
+        function _project(P, TL, pts, t) {
+            var root = AE.safeGet(function () { return app.project.rootFolder; }, null);
+            var rootBefore = root ? AE.safeGet(function () { return root.numItems; }, null) : null;
+            var nul = null;
+            var nulSrc = null;
+            var out = null;
+            var removeError = null;
+            try {
+                nul = P.layers.addNull();
+                nulSrc = AE.safeGet(function () { return nul.source; }, null);
+                nul.name = _readNull;
+                var pos = nul.property("ADBE Transform Group").property("ADBE Position");
+                var got = [];
+                for (var pi = 0; pi < pts.length; pi++) {
+                    pos.expression = "thisComp.layer(" + TL.index + ").toComp([" + pts[pi][0] + ", " + pts[pi][1] + ", 0])";
+                    var v = pos.valueAtTime(t, false);
+                    var ee = AE.safeGet(function () { return pos.expressionError; }, "");
+                    if (ee) throw new Error("the toComp expression failed: " + ee);
+                    got.push([v[0], v[1]]);
+                }
+                out = { points: got };
+            } catch (eP) {
+                out = { error: "its line could not be projected: " + AE.errText(eP) };
+            } finally {
+                if (nul !== null) {
+                    try { nul.remove(); } catch (eRm) { removeError = 'the layer "' + _readNull + '" in comp ' + P.name + " could not be removed: " + AE.errText(eRm); }
+                }
+                if (nulSrc !== null && removeError === null) {
+                    var folder = AE.safeGet(function () { return nulSrc.parentFolder; }, null);
+                    try { nulSrc.remove(); } catch (eRs) { removeError = "the solid of the null could not be removed from the project: " + AE.errText(eRs); }
+                    if (removeError === null && folder && root && folder !== root && rootBefore !== null &&
+                        AE.safeGet(function () { return root.numItems; }, 0) > rootBefore &&
+                        AE.safeGet(function () { return folder.numItems; }, 1) === 0) {
+                        try { folder.remove(); } catch (eRf) { removeError = "the Solids folder made for the null could not be removed: " + AE.errText(eRf); }
+                    }
+                }
+            }
+            if (removeError !== null) out.removeError = removeError;
+            return out;
+        }
+        // The layer that lays a place in the checked comp: its time map and its y scale.
+        function _viaOf(NL) {
+            var start = Number(AE.safeGet(function () { return NL.startTime; }, 0)) || 0;
+            var stretch = Number(AE.safeGet(function () { return NL.stretch; }, 100));
+            if (!(stretch === stretch)) stretch = 100;
+            return {
+                name: NL.name,
+                remapped: AE.safeGet(function () { return NL.timeRemapEnabled; }, false) === true,
+                map: _mapper(start, stretch),
+                scale: function (t) {
+                    var sc = AE.safeGet(function () { return NL.property("ADBE Transform Group").property("ADBE Scale").valueAtTime(t, false); }, null);
+                    return sc && sc.length >= 2 ? Math.abs(sc[1]) / 100 : null;
+                }
+            };
+        }
+        function _measureRest(P, r, via) {
+            var item = { layer: r.reads, rest: r.id, place: P.name, via: via ? via.name : null, at: _r6(via ? via.map(r.t) : r.t) };
+            if (via && via.remapped) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " has time remapping: when the rest is seen there is not worked out"; return item; }
+            var TL = null;
+            for (var ti = 1; ti <= P.numLayers; ti++) {
+                if (P.layer(ti).name === r.reads) { TL = P.layer(ti); break; }
+            }
+            if (!TL) { item.error = 'no layer named "' + r.reads + '" in comp ' + P.name; return item; }
+            var lh = _linehOf(TL);
+            if (lh === null) { item.error = "its comment has no lineh= word (the height of one of its lines, source pixels)"; return item; }
+            item.lineh = lh;
+            var sw = AE.safeGet(function () { return TL.source.width; }, null);
+            var sh = AE.safeGet(function () { return TL.source.height; }, null);
+            if (!(sw > 0) || !(sh > 0)) { item.error = "it has no source size, so its middle is not known"; return item; }
+            var sc = 1;
+            if (via) {
+                sc = via.scale(item.at);
+                if (sc === null) { item.error = 'the scale of its layer "' + via.name + '" in ' + comp.name + " could not be read"; return item; }
+            }
+            var pr = _project(P, TL, [[sw / 2, sh / 2 - lh / 2], [sw / 2, sh / 2 + lh / 2]], r.t);
+            if (pr.removeError) _reading.removeErrors.push(pr.removeError);
+            if (pr.error) { item.error = pr.error; return item; }
+            var dx = pr.points[1][0] - pr.points[0][0];
+            var dy = pr.points[1][1] - pr.points[0][1];
+            item.scale = _r6(sc);
+            item.lineHeightPx = _r1(Math.sqrt(dx * dx + dy * dy) * sc);
+            return item;
+        }
+        if (_o.reading) {
+            _reading = { items: [], removeErrors: [] };
+            var _rs0 = _restsOf(comp);
+            for (var r0 = 0; r0 < _rs0.length; r0++) _reading.items.push(_measureRest(comp, _rs0[r0], null));
+            for (var rl = 1; rl <= comp.numLayers; rl++) {
+                var RL = comp.layer(rl);
+                var RS = AE.safeGet(function () { return RL.source; }, null);
+                if (!RS || !(RS instanceof CompItem)) continue;
+                var _rs1 = _restsOf(RS);
+                var _via = _viaOf(RL);
+                for (var r1 = 0; r1 < _rs1.length; r1++) _reading.items.push(_measureRest(RS, _rs1[r1], _via));
+                for (var dl = 1; dl <= RS.numLayers; dl++) {
+                    var DL = RS.layer(dl);
+                    var DS = AE.safeGet(function () { return DL.source; }, null);
+                    if (!DS || !(DS instanceof CompItem)) continue;
+                    var _rs2 = _restsOf(DS);
+                    for (var r2 = 0; r2 < _rs2.length; r2++) {
+                        _reading.items.push({
+                            layer: _rs2[r2].reads, rest: _rs2[r2].id, place: DS.name, via: RL.name, at: null,
+                            error: "the place is nested two levels down (in " + RS.name + ", in " + comp.name + "): it is measured in the checked comp or one level down only; check " + RS.name + " itself"
+                        });
+                    }
+                }
+            }
+        }
+
         // Expressions in error, in this comp and every comp nested in it, each once.
         var _expr = { compsWalked: 0, propertiesVisited: 0, total: 0, errors: [], truncated: false };
         function _exprWalk(group, path, layerRef) {
@@ -925,16 +1081,18 @@ function structureJsx(compNameOrId, o) {
             idle: _idle
         };
         if (_caps !== null) _structure.captions = _caps;
+        if (_reading !== null) _structure.reading = _reading;
         return _structure;
     `;
 }
-var CHECK_FRAME_PICK, IDLE_TIME_DRIVEN;
+var CHECK_FRAME_PICK, IDLE_TIME_DRIVEN, READING_NULL;
 function init_check_comp_jsx() {
 	return (init_check_comp_jsx = __esmMin((() => {
 		init_snippets();
 		init_registry();
 		CHECK_FRAME_PICK = .25;
 		IDLE_TIME_DRIVEN = /\btime\b|wiggle\(|loopIn|loopOut|valueAtTime|posterizeTime|Date\(/;
+		READING_NULL = "__mcp_reading__";
 	})))();
 }
 
@@ -982,7 +1140,8 @@ function aeFrameSource(transport, comp, opts) {
 			return {
 				error,
 				details: result,
-				outstanding: (await drain(paths, before)).outstanding
+				outstanding: (await drain(paths, before)).outstanding,
+				unconfirmed: true
 			};
 		}
 		const payload = result.result;
@@ -1161,6 +1320,7 @@ async function measureCaptions(transport, args, plan, layers, ctx) {
 				outstanding.push(...res.outstanding);
 				const hidden = res.details?.hidden;
 				if (hidden?.restored === false) notes.push(captionsNotRestored(hidden.restoreError));
+				else if (!hidden && res.unconfirmed) notes.push(CAPTIONS_UNCONFIRMED);
 				break;
 			}
 			if (res.info.hidden?.restored === false) notes.push(captionsNotRestored(res.info.hidden.restoreError));
@@ -1247,13 +1407,95 @@ async function measureCaptions(transport, args, plan, layers, ctx) {
 		notes
 	};
 }
-var CAPTION_MIN_BOX_PX, captionsNotRestored;
+var CAPTION_MIN_BOX_PX, CAPTIONS_UNCONFIRMED, captionsNotRestored;
 function init_check_comp_captions() {
 	return (init_check_comp_captions = __esmMin((() => {
 		init_place_measures();
 		init_check_comp_shared();
 		CAPTION_MIN_BOX_PX = 8;
+		CAPTIONS_UNCONFIRMED = "a capture with the caption layers switched off reached After Effects but its answer did not come back, so putting the caption layers' eyes back on was not confirmed: check the caption layers' eyes in the comp panel";
 		captionsNotRestored = (why) => `a caption layer's switch could not be put back after the captions were switched off (${why ?? "unknown error"}): check the caption layers' eyes in the comp panel`;
+	})))();
+}
+
+// server/tools/check-comp-reading.js
+function scaledLineHeightFloor(width) {
+	return Math.round(WATCH_DEFAULTS.lineHeightBelow * width / 1080);
+}
+function readingNotMeasured(readOnly, reason) {
+	if (readOnly) return {
+		checked: false,
+		reason: "read-only: the measure adds a temporary null to the place's comp (to project the page's lines through its camera), so it is not run"
+	};
+	return {
+		checked: false,
+		reason
+	};
+}
+function readingSection(payload, o) {
+	if (!payload) return {
+		section: readingNotMeasured(false, "the structure read returned no reading"),
+		notes: []
+	};
+	const notes = (payload.removeErrors ?? []).map((why) => `the reading measure's null "${READING_NULL}" may be left behind: ${why}. Delete it (and its solid) in the project`);
+	if (payload.items.length === 0) return {
+		section: {
+			checked: false,
+			reason: "no rest markers with reads"
+		},
+		notes
+	};
+	const fd = o.frameDuration;
+	const at = (t) => t === null ? null : {
+		time: r6(t),
+		frame: Math.floor(t / fd + 1e-6)
+	};
+	const items = payload.items.map((it) => {
+		const base = {
+			layer: it.layer,
+			rest: it.rest,
+			at: at(it.at),
+			...it.via !== null ? {
+				place: it.place,
+				via: it.via
+			} : {}
+		};
+		if (it.error !== void 0 || typeof it.lineHeightPx !== "number") return {
+			...base,
+			reason: it.error ?? "not measured"
+		};
+		return {
+			...base,
+			lineh: it.lineh,
+			scale: it.scale,
+			lineHeightPx: it.lineHeightPx
+		};
+	});
+	const findings = items.filter((it) => it.lineHeightPx !== void 0 && it.lineHeightPx < o.lineHeightBelow).map((it) => ({
+		layer: it.layer,
+		rest: it.rest,
+		at: it.at,
+		lineHeightPx: it.lineHeightPx,
+		reading: `at the rest "${it.rest}" (${it.at?.time ?? "?"} s) a line of "${it.layer}"` + (it.place !== void 0 ? ` (in the place "${it.place}")` : "") + ` is ${it.lineHeightPx} px high on screen, under ${o.lineHeightBelow} px: too small to read`
+	}));
+	return {
+		section: {
+			checked: true,
+			lineHeightBelow: o.lineHeightBelow,
+			comp: o.comp,
+			items: items.slice(0, 20),
+			...items.length > 20 ? { omitted: items.length - 20 } : {},
+			findings: findings.slice(0, 20),
+			...notes.length > 0 ? { notes } : {}
+		},
+		notes
+	};
+}
+function init_check_comp_reading() {
+	return (init_check_comp_reading = __esmMin((() => {
+		init_watch();
+		init_check_comp_jsx();
+		init_check_comp_shared();
 	})))();
 }
 
@@ -1328,6 +1570,7 @@ async function checkComp(args, transport) {
 	if (!planRes.ok) return toMcpResult(planRes);
 	const plan = planRes.result;
 	if (!plan || plan.ok !== true) return toMcpResult(planRes);
+	if (args.thresholds?.lineHeightBelow === void 0) t.lineHeightBelow = scaledLineHeightFloor(plan.width);
 	const fd = plan.frameDuration;
 	const compFrames = Math.max(1, Math.round(plan.duration / fd));
 	const fromSec = args.from ?? plan.workAreaStart;
@@ -1355,6 +1598,10 @@ async function checkComp(args, transport) {
 	const outDir = path$1.resolve(args.outDir ?? path$1.join(os$1.tmpdir(), "comp-room-check", `${String(plan.compName).replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 40)}-${Date.now()}`)).replace(/\\/g, "/");
 	const capDir = path$1.join(outDir, `captures-${randomUUID().slice(0, 8)}`).replace(/\\/g, "/");
 	const readOnly = readOnlyMode();
+	const place = {
+		readOnly,
+		lineHeightBelow: t.lineHeightBelow
+	};
 	const target = {
 		width: Math.max(1, Math.round(plan.width / downsample)),
 		height: Math.max(1, Math.round(plan.height / downsample))
@@ -1394,7 +1641,7 @@ async function checkComp(args, transport) {
 			reason: `source media missing for comp ${plan.compName}; restore or relink it, then check again`
 		};
 		report.missingFootage = plan.missingFootage;
-		report.structure = (await runStructure(args, transport, plan, first, end, fd, [])).report;
+		report.structure = (await runStructure(args, transport, plan, first, end, fd, [], place)).report;
 		report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
 		report.next = null;
 		report.timings = { totalSeconds: r3((performance.now() - started) / 1e3) };
@@ -1405,7 +1652,7 @@ async function checkComp(args, transport) {
 			checked: false,
 			reason: `${iccManagedReason(plan.workingSpace, plan.bitsPerChannel)} The whole-piece check's picture checks (blank frames, black bars, pops, stutters, cuts, clipping, elements off frame) are tuned on display values, so they are not run.`
 		};
-		report.structure = (await runStructure(args, transport, plan, first, end, fd, [])).report;
+		report.structure = (await runStructure(args, transport, plan, first, end, fd, [], place)).report;
 		report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
 		report.next = null;
 		report.timings = { totalSeconds: r3((performance.now() - started) / 1e3) };
@@ -1584,8 +1831,9 @@ async function checkComp(args, transport) {
 	let captionLayers = null;
 	if (nextOut === null && args.structure !== false) {
 		const s0 = performance.now();
-		const ran = await runStructure(args, transport, plan, first, end, fd, args.captions && !readOnly ? args.captions.layers : []);
+		const ran = await runStructure(args, transport, plan, first, end, fd, args.captions && !readOnly ? args.captions.layers : [], place);
 		structure = ran.report;
+		notes.push(...ran.notes);
 		captionLayers = ran.captions;
 		structureSeconds = (performance.now() - s0) / 1e3;
 		report.structure = structure;
@@ -1671,7 +1919,7 @@ async function checkComp(args, transport) {
 	report.notes = notes;
 	return jsonResult({ result: report });
 }
-async function runStructure(args, transport, plan, first, end, fd, captions) {
+async function runStructure(args, transport, plan, first, end, fd, captions, place) {
 	const pct = args.safeArea?.percent;
 	const px = args.safeArea?.px;
 	const margins = pct !== void 0 ? [
@@ -1702,7 +1950,8 @@ async function runStructure(args, transport, plan, first, end, fd, captions) {
 		maxProperties: 5e4,
 		idleSeconds: args.idleSeconds ?? 5,
 		timeDriven: IDLE_TIME_DRIVEN.source,
-		...captions.length > 0 ? { captions } : {}
+		...captions.length > 0 ? { captions } : {},
+		...place.readOnly ? {} : { reading: true }
 	};
 	const res = await transport.execute({
 		code: structureJsx(args.compNameOrId, opts),
@@ -1714,7 +1963,8 @@ async function runStructure(args, transport, plan, first, end, fd, captions) {
 			checked: false,
 			reason: `structure script failed: ${res.error ?? "unknown"}`
 		},
-		captions: null
+		captions: null,
+		notes: []
 	};
 	const s = res.result;
 	if (!s || s.ok !== true) return {
@@ -1722,7 +1972,8 @@ async function runStructure(args, transport, plan, first, end, fd, captions) {
 			checked: false,
 			reason: `structure script failed: ${s?.error ?? "no result"}`
 		},
-		captions: null
+		captions: null,
+		notes: []
 	};
 	const offFrame = s.bounds.findings.map((f) => ({
 		layer: {
@@ -1750,6 +2001,14 @@ async function runStructure(args, transport, plan, first, end, fd, captions) {
 	})).sort((a, b) => a.from.time - b.from.time);
 	const footageInComp = s.footage.items.filter((it) => it.usedInComps.length > 0);
 	const idle = opts.idleSeconds > 0 && s.idle ? idleEntries(s.idle.layers, opts.idleSeconds) : [];
+	const reading = place.readOnly ? {
+		section: readingNotMeasured(true, ""),
+		notes: []
+	} : readingSection(s.reading, {
+		comp: plan.compName,
+		frameDuration: fd,
+		lineHeightBelow: place.lineHeightBelow
+	});
 	return {
 		report: {
 			checked: true,
@@ -1794,10 +2053,12 @@ async function runStructure(args, transport, plan, first, end, fd, captions) {
 				...s.expressions.truncated ? { truncated: true } : {},
 				note: "read after the frames were rendered (expressionError is filled in when a broken expression is set; read late in case a just-opened project fills it only when evaluated)"
 			},
+			reading: reading.section,
 			idleReport: idleReportOf(s, opts.idleSeconds, idle),
 			idle: idle.slice(0, 20)
 		},
-		captions: s.captions?.layers ?? null
+		captions: s.captions?.layers ?? null,
+		notes: reading.notes
 	};
 }
 function idleReportOf(s, idleSeconds, idle) {
@@ -1920,6 +2181,7 @@ function init_check_comp() {
 		init_policy();
 		init_capture_shared();
 		init_check_comp_captions();
+		init_check_comp_reading();
 		init_check_comp_jsx();
 		init_check_comp_shared();
 		init_define_tool();
@@ -1927,7 +2189,7 @@ function init_check_comp() {
 		DEFAULT_IDLE_SECONDS = 5;
 		stretchSeverity = (s) => s.kind === "clipped-high" || s.kind === "clipped-low" ? (s.worst?.share ?? 0) * 1e3 + s.frames : s.kind === "tinted" ? (s.worst?.tint ?? 0) * 1e3 + s.frames : s.frames;
 		flagSeverity = (f) => f.kind === "pop" || f.kind === "cut" ? f.ratio : 1 / (f.ratio + 1e-6);
-		thresholdsSchema = record(string$1(), union([number(), _null()])).optional().describe("Override any threshold (the rest keep their defaults, all reported back as `thresholds`): frozenSeconds 0.5 (a run with no visible change at least this long is a frozen stretch), frozenShare 0.00002 (a pair shows no visible change when at most this share of pixels changed by more than changeAbove), darkBelow 0.04 / lightAbove 0.96 (a pixel is near-black when its brightest channel is at or below, near-white when its darkest is at or above), blackShare 0.99 / blackMean 0.01 (a frame is near-black when that share of pixels is near-black, or its mean luma is at or below), whiteShare 0.99 / whiteMean 0.99 (the same for near-white), clipHighShare 0.005 (a frame is clipped when that share of pixels is at 255 in all three channels), clipLowShare null (the same at 0; null measures but never flags: a black background is at 0 by design), tintAbove 8 (with `ground`: a frame is tinted when its darkest fifth leans from the ground colour by more than this, 0 to 255), busyAbove 6 (with `captions`: a caption sample is a finding when the picture in the caption's box, captions off, is busier than this: the mean luma step between neighbouring pixels, 0 to 255), and the diff thresholds of ae_render_frame: changeAbove 0.04, spikeRatio 3, holdRatio 0.25, quietBelow 0.002, movingShare 0.0005, window 3, repeatBelow 0.0001.");
+		thresholdsSchema = record(string$1(), union([number(), _null()])).optional().describe("Override any threshold (the rest keep their defaults, all reported back as `thresholds`): frozenSeconds 0.5 (a run with no visible change at least this long is a frozen stretch), frozenShare 0.00002 (a pair shows no visible change when at most this share of pixels changed by more than changeAbove), darkBelow 0.04 / lightAbove 0.96 (a pixel is near-black when its brightest channel is at or below, near-white when its darkest is at or above), blackShare 0.99 / blackMean 0.01 (a frame is near-black when that share of pixels is near-black, or its mean luma is at or below), whiteShare 0.99 / whiteMean 0.99 (the same for near-white), clipHighShare 0.005 (a frame is clipped when that share of pixels is at 255 in all three channels), clipLowShare null (the same at 0; null measures but never flags: a black background is at 0 by design), tintAbove 8 (with `ground`: a frame is tinted when its darkest fifth leans from the ground colour by more than this, 0 to 255), busyAbove 6 (with `captions`: a caption sample is a finding when the picture in the caption's box, captions off, is busier than this: the mean luma step between neighbouring pixels, 0 to 255), lineHeightBelow 26 at a 1080-wide comp, scaled by the comp's width unless given (46 at 1920; a page read at a rest of a place's flight is a finding when one of its lines is shorter on screen than this, comp pixels; a given value is used as it is), and the diff thresholds of ae_render_frame: changeAbove 0.04, spikeRatio 3, holdRatio 0.25, quietBelow 0.002, movingShare 0.0005, window 3, repeatBelow 0.0001.");
 		CHECK_COMP_SHAPE = {
 			compNameOrId: union([string$1(), number()]).describe("Composition name or numeric item id."),
 			from: number().nonnegative().optional().describe("Start of the range, seconds from the comp's start (default: the work area's start)."),
@@ -1960,7 +2222,7 @@ function init_check_comp() {
 		checkCompTool = defineTool({
 			name: "ae_check_comp",
 			title: "Check comp",
-			description: "Check a whole comp the way a viewer would watch it, in one call: walks the work area (or `from`..`to`), renders every frame (or every `every`th) at a reduced size, measures each in Node and lists what stands out. Flagged moments (`flags`, sorted by time): a one-frame pop or flash, a cut or jump, a stutter (a frame repeated while the frames around move) and a repeat at the edge of the range — the `diff` flags of ae_render_frame over the whole piece. Stretches: frozen (no visible change for at least frozenSeconds; a held title is legitimate, the report states the fact), near-black and near-white frames, and clipping (pixels at 255 in all three channels, with the box where they sit; per-channel shares alongside), and, given the style's `ground` colour, tinted frames (a colour cast over the shadows: the darkest fifth's mean colour leans from the ground's by more than tintAbove; `tint` gives the most tinted frame either way). Given the reel's `captions` layers, type under a caption: the picture in each caption's box, captured with the captions switched off, is measured for how busy it is (`captions`: a caption laid over readable type in the place). Structure, read from the project on the call that reaches the end of the range: text layers whose bounds leave the frame (or `safeArea`) while visible — layer, time range, edge, by how many pixels, partly or wholly outside — missing fonts and footage, expressions in error (in nested comps too), and a report (not faults) of layers on screen and visible with nothing changing on them for longer than `idleSeconds`. One contact sheet tiles the flagged moments, labelled with time and kind; the frames on it are kept beside it, every other capture is deleted as soon as it is measured. A clean comp returns empty lists and no sheet. Bounded: at most `maxFrames` frames a call (default 300); when the range is not finished the result says where to continue (`next.startFrame`): call again with the same arguments plus that startFrame. Captures are asked of After Effects a chunk at a time, the next chunk only once every capture of the last has finished writing, and the wait follows After Effects' pace (it goes on while captures keep arriving), so a long comp is not cut off part way. The check never returns with its captures still queued unless After Effects stopped writing (none finished for `stallTimeoutMs`): it then asks for nothing more, keeps the capture folder instead of deleting it, and says so in `captureQueue`; `coverage` says how many of the call's frames were measured. Numbers are display values of the picture the viewer sees (stage 'output', after colour conversion, as ae_render_frame writes the file), with the thresholds used; it never says pass or fail. Times are seconds from the comp's start (frame × frame duration), ignoring the display start time.",
+			description: "Check a whole comp the way a viewer would watch it, in one call: walks the work area (or `from`..`to`), renders every frame (or every `every`th) at a reduced size, measures each in Node and lists what stands out. Flagged moments (`flags`, sorted by time): a one-frame pop or flash, a cut or jump, a stutter (a frame repeated while the frames around move) and a repeat at the edge of the range — the `diff` flags of ae_render_frame over the whole piece. Stretches: frozen (no visible change for at least frozenSeconds; a held title is legitimate, the report states the fact), near-black and near-white frames, and clipping (pixels at 255 in all three channels, with the box where they sit; per-channel shares alongside), and, given the style's `ground` colour, tinted frames (a colour cast over the shadows: the darkest fifth's mean colour leans from the ground's by more than tintAbove; `tint` gives the most tinted frame either way). Given the reel's `captions` layers, type under a caption: the picture in each caption's box, captured with the captions switched off, is measured for how busy it is (`captions`: a caption laid over readable type in the place). Type too small: at each rest of a place's flight that reads a page (a camera \"P camera\" marker \"rest <id> reads=<layer>\"), in the comp or a comp laid in it, the on-screen height of one of the page's lines (`structure.reading`, against lineHeightBelow). Structure, read from the project on the call that reaches the end of the range: text layers whose bounds leave the frame (or `safeArea`) while visible — layer, time range, edge, by how many pixels, partly or wholly outside — missing fonts and footage, expressions in error (in nested comps too), and a report (not faults) of layers on screen and visible with nothing changing on them for longer than `idleSeconds`. One contact sheet tiles the flagged moments, labelled with time and kind; the frames on it are kept beside it, every other capture is deleted as soon as it is measured. A clean comp returns empty lists and no sheet. Bounded: at most `maxFrames` frames a call (default 300); when the range is not finished the result says where to continue (`next.startFrame`): call again with the same arguments plus that startFrame. Captures are asked of After Effects a chunk at a time, the next chunk only once every capture of the last has finished writing, and the wait follows After Effects' pace (it goes on while captures keep arriving), so a long comp is not cut off part way. The check never returns with its captures still queued unless After Effects stopped writing (none finished for `stallTimeoutMs`): it then asks for nothing more, keeps the capture folder instead of deleting it, and says so in `captureQueue`; `coverage` says how many of the call's frames were measured. Numbers are display values of the picture the viewer sees (stage 'output', after colour conversion, as ae_render_frame writes the file), with the thresholds used; it never says pass or fail. Times are seconds from the comp's start (frame × frame duration), ignoring the display start time.",
 			group: "render",
 			blockedInReadOnly: false,
 			effect: "write",

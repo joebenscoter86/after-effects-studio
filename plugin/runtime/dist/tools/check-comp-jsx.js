@@ -9,11 +9,13 @@
 //                 transform in a colour-managed project (_captureWithOcio,
 //                 shared with ae_render_frame); for the caption measure, with
 //                 the caption layers switched off and back on the same way.
-//   structureJsx  read-only: text layers whose bounds leave the frame (or a
-//                 safe area) while visible, missing fonts and footage,
-//                 expressions in error, when something changes on each
-//                 layer (for the idle report), and the caption layers'
-//                 stretches of one text with their boxes at sample frames.
+//   structureJsx  text layers whose bounds leave the frame (or a safe area)
+//                 while visible, missing fonts and footage, expressions in
+//                 error, when something changes on each layer (for the idle
+//                 report), the caption layers' stretches of one text with
+//                 their boxes at sample frames, and the on-screen height of a
+//                 line of each page read at a rest. Read-only, except that the
+//                 last adds a null to measure with and removes it again.
 import { COMP_CORNERS_FN, LIST_MISSING_FONTS_FN, LIST_MISSING_FOOTAGE_FN, MISSING_SOURCES_FN, OCIO_CAPTURE_FN, RENDER_FRAME_FN, } from "../operations/snippets.js";
 import { jsxVal } from "../registry.js";
 /** Where inside a frame a capture is taken: a quarter in (see ae_render_frame FRAME_PICK). */
@@ -176,8 +178,10 @@ export function captureJsx(compNameOrId, frames, paths, factor, tryOcio, hide = 
  * and an expression that names `time` but holds still counts as changing.
  */
 export const IDLE_TIME_DRIVEN = /\btime\b|wiggle\(|loopIn|loopOut|valueAtTime|posterizeTime|Date\(/;
+/** The name of the null the reading measure adds while it measures and then removes. */
+export const READING_NULL = "__mcp_reading__";
 /**
- * The read-only structure checks. Expressions in error are read last, and the
+ * The structure checks. Expressions in error are read last, and the
  * whole script runs after the capture pass. Measured live (AE 2027):
  * expressionError is filled in as soon as a broken expression is set, before
  * any render ("Expression disabled. Error at line ..."), and expressionEnabled
@@ -727,6 +731,162 @@ export function structureJsx(compNameOrId, o) {
             }
         }
 
+        // The page read at each rest (the reading measure). A place's flight
+        // marks each rest on its camera "P camera": "rest <id> reads=<layer
+        // name>" (the name runs to the end and may hold spaces), with a
+        // duration; a rest under two frames is a pass-through and is passed
+        // over. At the rest's middle (its time plus half its duration), two
+        // points of the read layer's middle column, lineh source pixels apart
+        // (its comment word lineh=, from the place kit) around its middle row,
+        // are projected through the camera by a toComp expression on a null
+        // added for it; the line's height on screen is the distance between
+        // them, comp pixels. The null (and the solid After Effects files with
+        // it, and a Solids folder made for it) is removed in a finally, even
+        // when the measurement throws; the whole script is one undo step (the
+        // transport's). The place is the checked comp or a comp laid in it
+        // (one level down: times are mapped to the checked comp and the
+        // height multiplied by that layer's y scale); a place deeper down is
+        // listed, not measured.
+        var _reading = null;
+        var _readNull = ${jsxVal(READING_NULL)};
+        function _linehOf(L) {
+            var c = String(AE.safeGet(function () { return L.comment; }, ""));
+            var m = /(?:^|\\s)lineh=([0-9]+(?:\\.[0-9]+)?)(?:\\s|$)/.exec(c);
+            return m ? Number(m[1]) : null;
+        }
+        function _restsOf(C) {
+            var out = [];
+            var n = AE.safeGet(function () { return C.numLayers; }, 0);
+            for (var i = 1; i <= n; i++) {
+                var CL = C.layer(i);
+                if (CL.name !== "P camera") continue;
+                var mk = AE.safeGet(function () { return CL.property("ADBE Marker"); }, null);
+                var nk = AE.safeGet(function () { return mk.numKeys; }, 0);
+                for (var k = 1; k <= nk; k++) {
+                    var mv = AE.safeGet(function () { return mk.keyValue(k); }, null);
+                    if (!mv) continue;
+                    var m = /^rest (\\S+) reads=(.+)$/.exec(String(mv.comment));
+                    if (!m) continue;
+                    var dur = Number(mv.duration) || 0;
+                    if (dur < 2 * C.frameDuration - 1e-9) continue;
+                    out.push({ id: m[1], reads: m[2], t: mk.keyTime(k) + dur / 2 });
+                }
+                break;
+            }
+            return out;
+        }
+        // The two points' comp positions in P at t, by a null with a toComp
+        // expression, or the reason they could not be read. The null is
+        // removed whatever happens; removeError says if it could not be.
+        function _project(P, TL, pts, t) {
+            var root = AE.safeGet(function () { return app.project.rootFolder; }, null);
+            var rootBefore = root ? AE.safeGet(function () { return root.numItems; }, null) : null;
+            var nul = null;
+            var nulSrc = null;
+            var out = null;
+            var removeError = null;
+            try {
+                nul = P.layers.addNull();
+                nulSrc = AE.safeGet(function () { return nul.source; }, null);
+                nul.name = _readNull;
+                var pos = nul.property("ADBE Transform Group").property("ADBE Position");
+                var got = [];
+                for (var pi = 0; pi < pts.length; pi++) {
+                    pos.expression = "thisComp.layer(" + TL.index + ").toComp([" + pts[pi][0] + ", " + pts[pi][1] + ", 0])";
+                    var v = pos.valueAtTime(t, false);
+                    var ee = AE.safeGet(function () { return pos.expressionError; }, "");
+                    if (ee) throw new Error("the toComp expression failed: " + ee);
+                    got.push([v[0], v[1]]);
+                }
+                out = { points: got };
+            } catch (eP) {
+                out = { error: "its line could not be projected: " + AE.errText(eP) };
+            } finally {
+                if (nul !== null) {
+                    try { nul.remove(); } catch (eRm) { removeError = 'the layer "' + _readNull + '" in comp ' + P.name + " could not be removed: " + AE.errText(eRm); }
+                }
+                if (nulSrc !== null && removeError === null) {
+                    var folder = AE.safeGet(function () { return nulSrc.parentFolder; }, null);
+                    try { nulSrc.remove(); } catch (eRs) { removeError = "the solid of the null could not be removed from the project: " + AE.errText(eRs); }
+                    if (removeError === null && folder && root && folder !== root && rootBefore !== null &&
+                        AE.safeGet(function () { return root.numItems; }, 0) > rootBefore &&
+                        AE.safeGet(function () { return folder.numItems; }, 1) === 0) {
+                        try { folder.remove(); } catch (eRf) { removeError = "the Solids folder made for the null could not be removed: " + AE.errText(eRf); }
+                    }
+                }
+            }
+            if (removeError !== null) out.removeError = removeError;
+            return out;
+        }
+        // The layer that lays a place in the checked comp: its time map and its y scale.
+        function _viaOf(NL) {
+            var start = Number(AE.safeGet(function () { return NL.startTime; }, 0)) || 0;
+            var stretch = Number(AE.safeGet(function () { return NL.stretch; }, 100));
+            if (!(stretch === stretch)) stretch = 100;
+            return {
+                name: NL.name,
+                remapped: AE.safeGet(function () { return NL.timeRemapEnabled; }, false) === true,
+                map: _mapper(start, stretch),
+                scale: function (t) {
+                    var sc = AE.safeGet(function () { return NL.property("ADBE Transform Group").property("ADBE Scale").valueAtTime(t, false); }, null);
+                    return sc && sc.length >= 2 ? Math.abs(sc[1]) / 100 : null;
+                }
+            };
+        }
+        function _measureRest(P, r, via) {
+            var item = { layer: r.reads, rest: r.id, place: P.name, via: via ? via.name : null, at: _r6(via ? via.map(r.t) : r.t) };
+            if (via && via.remapped) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " has time remapping: when the rest is seen there is not worked out"; return item; }
+            var TL = null;
+            for (var ti = 1; ti <= P.numLayers; ti++) {
+                if (P.layer(ti).name === r.reads) { TL = P.layer(ti); break; }
+            }
+            if (!TL) { item.error = 'no layer named "' + r.reads + '" in comp ' + P.name; return item; }
+            var lh = _linehOf(TL);
+            if (lh === null) { item.error = "its comment has no lineh= word (the height of one of its lines, source pixels)"; return item; }
+            item.lineh = lh;
+            var sw = AE.safeGet(function () { return TL.source.width; }, null);
+            var sh = AE.safeGet(function () { return TL.source.height; }, null);
+            if (!(sw > 0) || !(sh > 0)) { item.error = "it has no source size, so its middle is not known"; return item; }
+            var sc = 1;
+            if (via) {
+                sc = via.scale(item.at);
+                if (sc === null) { item.error = 'the scale of its layer "' + via.name + '" in ' + comp.name + " could not be read"; return item; }
+            }
+            var pr = _project(P, TL, [[sw / 2, sh / 2 - lh / 2], [sw / 2, sh / 2 + lh / 2]], r.t);
+            if (pr.removeError) _reading.removeErrors.push(pr.removeError);
+            if (pr.error) { item.error = pr.error; return item; }
+            var dx = pr.points[1][0] - pr.points[0][0];
+            var dy = pr.points[1][1] - pr.points[0][1];
+            item.scale = _r6(sc);
+            item.lineHeightPx = _r1(Math.sqrt(dx * dx + dy * dy) * sc);
+            return item;
+        }
+        if (_o.reading) {
+            _reading = { items: [], removeErrors: [] };
+            var _rs0 = _restsOf(comp);
+            for (var r0 = 0; r0 < _rs0.length; r0++) _reading.items.push(_measureRest(comp, _rs0[r0], null));
+            for (var rl = 1; rl <= comp.numLayers; rl++) {
+                var RL = comp.layer(rl);
+                var RS = AE.safeGet(function () { return RL.source; }, null);
+                if (!RS || !(RS instanceof CompItem)) continue;
+                var _rs1 = _restsOf(RS);
+                var _via = _viaOf(RL);
+                for (var r1 = 0; r1 < _rs1.length; r1++) _reading.items.push(_measureRest(RS, _rs1[r1], _via));
+                for (var dl = 1; dl <= RS.numLayers; dl++) {
+                    var DL = RS.layer(dl);
+                    var DS = AE.safeGet(function () { return DL.source; }, null);
+                    if (!DS || !(DS instanceof CompItem)) continue;
+                    var _rs2 = _restsOf(DS);
+                    for (var r2 = 0; r2 < _rs2.length; r2++) {
+                        _reading.items.push({
+                            layer: _rs2[r2].reads, rest: _rs2[r2].id, place: DS.name, via: RL.name, at: null,
+                            error: "the place is nested two levels down (in " + RS.name + ", in " + comp.name + "): it is measured in the checked comp or one level down only; check " + RS.name + " itself"
+                        });
+                    }
+                }
+            }
+        }
+
         // Expressions in error, in this comp and every comp nested in it, each once.
         var _expr = { compsWalked: 0, propertiesVisited: 0, total: 0, errors: [], truncated: false };
         function _exprWalk(group, path, layerRef) {
@@ -775,6 +935,7 @@ export function structureJsx(compNameOrId, o) {
             idle: _idle
         };
         if (_caps !== null) _structure.captions = _caps;
+        if (_reading !== null) _structure.reading = _reading;
         return _structure;
     `;
 }

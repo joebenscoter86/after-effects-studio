@@ -48,6 +48,8 @@ export interface StructureOptions {
     timeDriven: string;
     /** Names of the caption layers whose stretches and boxes the caption measure needs (none: not read). */
     captions?: string[];
+    /** Measure the page read at each rest of a flight (adds and removes a null: never in read-only mode). */
+    reading?: boolean;
 }
 /**
  * An enabled expression whose text matches this counts as changing all the
@@ -57,8 +59,10 @@ export interface StructureOptions {
  * and an expression that names `time` but holds still counts as changing.
  */
 export declare const IDLE_TIME_DRIVEN: RegExp;
+/** The name of the null the reading measure adds while it measures and then removes. */
+export declare const READING_NULL = "__mcp_reading__";
 /**
- * The read-only structure checks. Expressions in error are read last, and the
+ * The structure checks. Expressions in error are read last, and the
  * whole script runs after the capture pass. Measured live (AE 2027):
  * expressionError is filled in as soon as a broken expression is set, before
  * any render ("Expression disabled. Error at line ..."), and expressionEnabled

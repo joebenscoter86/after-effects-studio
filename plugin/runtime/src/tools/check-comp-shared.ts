@@ -94,6 +94,12 @@ export interface CaptureFailure {
   details?: unknown;
   /** As CaptureChunk.outstanding: captures the failed script may already have queued. */
   outstanding: string[];
+  /**
+   * The call failed after After Effects took it (a timeout, a lost answer):
+   * the script may have run, and what it reports of itself (`details`) is
+   * missing, so whatever it changes and puts back was not confirmed put back.
+   */
+  unconfirmed?: boolean;
 }
 
 /** Frame numbers in, file paths out. */
@@ -176,7 +182,7 @@ export function aeFrameSource(
         const error = result.error ?? "capture call failed";
         if (/never picked up/i.test(error)) return { error, details: result, outstanding: [] };
         const d = await drain(paths, before);
-        return { error, details: result, outstanding: d.outstanding };
+        return { error, details: result, outstanding: d.outstanding, unconfirmed: true };
       }
       const payload = result.result as
         | (CaptureInfo & {

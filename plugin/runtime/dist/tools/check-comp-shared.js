@@ -72,7 +72,7 @@ export function aeFrameSource(transport, comp, opts) {
                 if (/never picked up/i.test(error))
                     return { error, details: result, outstanding: [] };
                 const d = await drain(paths, before);
-                return { error, details: result, outstanding: d.outstanding };
+                return { error, details: result, outstanding: d.outstanding, unconfirmed: true };
             }
             const payload = result.result;
             const rendered = payload?.frames ?? [];

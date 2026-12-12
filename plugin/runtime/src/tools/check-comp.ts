@@ -13,7 +13,8 @@
 // The capture path sits behind FrameSource (frame numbers in, file paths out,
 // check-comp-shared.ts) so a render-queue PNG sequence can be added later
 // without touching the measuring. The place measures that need more than the
-// main pass live beside it: type under a caption (check-comp-captions.ts).
+// main pass live beside it: type under a caption (check-comp-captions.ts) and
+// type too small (check-comp-reading.ts, measured by the structure script).
 
 import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
@@ -38,6 +39,7 @@ import { readOnlyMode } from "../policy.js";
 import type { AeTransport } from "../transport/AeTransport.js";
 import { colorConversion, iccManagedReason, type ColorPayload, type Convert } from "./capture-shared.js";
 import { captionsNotMeasured, measureCaptions, type CaptionLayerPayload } from "./check-comp-captions.js";
+import { readingNotMeasured, readingSection, scaledLineHeightFloor, type ReadingPayload } from "./check-comp-reading.js";
 import { IDLE_TIME_DRIVEN, planJsx, structureJsx, type StructureOptions } from "./check-comp-jsx.js";
 import {
   aeFrameSource,
@@ -110,6 +112,8 @@ interface StructurePayload {
   };
   /** Present when caption layers were asked for. */
   captions?: { layers: CaptionLayerPayload[] };
+  /** Present when the reading measure was asked for. */
+  reading?: ReadingPayload;
   /** Missing when the script predates the idle report. */
   idle?: {
     layers: IdleLayer[];
@@ -228,6 +232,7 @@ const thresholdsSchema = z
       "clipLowShare null (the same at 0; null measures but never flags: a black background is at 0 by design), " +
       "tintAbove 8 (with `ground`: a frame is tinted when its darkest fifth leans from the ground colour by more than this, 0 to 255), " +
       "busyAbove 6 (with `captions`: a caption sample is a finding when the picture in the caption's box, captions off, is busier than this: the mean luma step between neighbouring pixels, 0 to 255), " +
+      "lineHeightBelow 26 at a 1080-wide comp, scaled by the comp's width unless given (46 at 1920; a page read at a rest of a place's flight is a finding when one of its lines is shorter on screen than this, comp pixels; a given value is used as it is), " +
       "and the diff thresholds of ae_render_frame: changeAbove 0.04, spikeRatio 3, holdRatio 0.25, quietBelow 0.002, " +
       "movingShare 0.0005, window 3, repeatBelow 0.0001.",
   );
@@ -412,6 +417,8 @@ export const checkCompTool = defineTool({
     "leans from the ground's by more than tintAbove; `tint` gives the most tinted frame either way). " +
     "Given the reel's `captions` layers, type under a caption: the picture in each caption's box, captured with the captions " +
     "switched off, is measured for how busy it is (`captions`: a caption laid over readable type in the place). " +
+    "Type too small: at each rest of a place's flight that reads a page (a camera \"P camera\" marker \"rest <id> reads=<layer>\"), in the comp or a comp laid in it, " +
+    "the on-screen height of one of the page's lines (`structure.reading`, against lineHeightBelow). " +
     "Structure, read from the project on the call that reaches the end of the range: text layers whose bounds " +
     "leave the frame (or `safeArea`) while visible — layer, time range, edge, by how many pixels, partly or " +
     "wholly outside — missing fonts and footage, expressions in error (in nested comps too), and a report (not " +
@@ -500,6 +507,7 @@ async function checkComp(args: Args, transport: AeTransport) {
   if (!planRes.ok) return toMcpResult(planRes);
   const plan = planRes.result as PlanPayload;
   if (!plan || plan.ok !== true) return toMcpResult(planRes);
+  if (args.thresholds?.lineHeightBelow === undefined) t.lineHeightBelow = scaledLineHeightFloor(plan.width);
   const fd = plan.frameDuration;
   const compFrames = Math.max(1, Math.round(plan.duration / fd));
 
@@ -551,6 +559,7 @@ async function checkComp(args: Args, transport: AeTransport) {
   const capDir = path.join(outDir, `captures-${randomUUID().slice(0, 8)}`).replace(/\\/g, "/");
 
   const readOnly = readOnlyMode();
+  const place = { readOnly, lineHeightBelow: t.lineHeightBelow };
   const target = {
     width: Math.max(1, Math.round(plan.width / downsample)),
     height: Math.max(1, Math.round(plan.height / downsample)),
@@ -588,7 +597,7 @@ async function checkComp(args: Args, transport: AeTransport) {
       reason: `source media missing for comp ${plan.compName}; restore or relink it, then check again`,
     };
     report.missingFootage = plan.missingFootage;
-    report.structure = (await runStructure(args, transport, plan, first, end, fd, [])).report;
+    report.structure = (await runStructure(args, transport, plan, first, end, fd, [], place)).report;
     report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
     report.next = null;
     report.timings = { totalSeconds: r3((performance.now() - started) / 1000) };
@@ -607,7 +616,7 @@ async function checkComp(args: Args, transport: AeTransport) {
       checked: false,
       reason: `${iccManagedReason(plan.workingSpace, plan.bitsPerChannel)} The whole-piece check's picture checks (blank frames, black bars, pops, stutters, cuts, clipping, elements off frame) are tuned on display values, so they are not run.`,
     };
-    report.structure = (await runStructure(args, transport, plan, first, end, fd, [])).report;
+    report.structure = (await runStructure(args, transport, plan, first, end, fd, [], place)).report;
     report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
     report.next = null;
     report.timings = { totalSeconds: r3((performance.now() - started) / 1000) };
@@ -797,8 +806,18 @@ async function checkComp(args: Args, transport: AeTransport) {
   let captionLayers: CaptionLayerPayload[] | null = null;
   if (nextOut === null && args.structure !== false) {
     const s0 = performance.now();
-    const ran = await runStructure(args, transport, plan, first, end, fd, args.captions && !readOnly ? args.captions.layers : []);
+    const ran = await runStructure(
+      args,
+      transport,
+      plan,
+      first,
+      end,
+      fd,
+      args.captions && !readOnly ? args.captions.layers : [],
+      place,
+    );
     structure = ran.report;
+    notes.push(...ran.notes);
     captionLayers = ran.captions;
     structureSeconds = (performance.now() - s0) / 1000;
     report.structure = structure;
@@ -948,7 +967,8 @@ async function runStructure(
   end: number,
   fd: number,
   captions: string[],
-): Promise<{ report: Record<string, unknown>; captions: CaptionLayerPayload[] | null }> {
+  place: { readOnly: boolean; lineHeightBelow: number },
+): Promise<{ report: Record<string, unknown>; captions: CaptionLayerPayload[] | null; notes: string[] }> {
   const pct = args.safeArea?.percent;
   const px = args.safeArea?.px;
   const margins: [number, number, number, number] =
@@ -970,16 +990,18 @@ async function runStructure(
     idleSeconds: args.idleSeconds ?? DEFAULT_IDLE_SECONDS,
     timeDriven: IDLE_TIME_DRIVEN.source,
     ...(captions.length > 0 ? { captions } : {}),
+    ...(place.readOnly ? {} : { reading: true }),
   };
   const res = await transport.execute({
     code: structureJsx(args.compNameOrId, opts),
     label: "check_comp_structure",
     timeoutMs: 120_000,
   });
-  if (!res.ok) return { report: { checked: false, reason: `structure script failed: ${res.error ?? "unknown"}` }, captions: null };
+  if (!res.ok)
+    return { report: { checked: false, reason: `structure script failed: ${res.error ?? "unknown"}` }, captions: null, notes: [] };
   const s = res.result as StructurePayload;
   if (!s || s.ok !== true)
-    return { report: { checked: false, reason: `structure script failed: ${s?.error ?? "no result"}` }, captions: null };
+    return { report: { checked: false, reason: `structure script failed: ${s?.error ?? "no result"}` }, captions: null, notes: [] };
   const offFrame = s.bounds.findings
     .map((f) => ({
       layer: { index: f.index, name: f.name, type: f.type },
@@ -997,6 +1019,9 @@ async function runStructure(
     .sort((a, b) => a.from.time - b.from.time);
   const footageInComp = s.footage.items.filter((it) => it.usedInComps.length > 0);
   const idle = opts.idleSeconds > 0 && s.idle ? idleEntries(s.idle.layers, opts.idleSeconds) : [];
+  const reading = place.readOnly
+    ? { section: readingNotMeasured(true, ""), notes: [] }
+    : readingSection(s.reading, { comp: plan.compName, frameDuration: fd, lineHeightBelow: place.lineHeightBelow });
   const report = {
     checked: true,
     safeArea: {
@@ -1035,12 +1060,14 @@ async function runStructure(
       ...(s.expressions.truncated ? { truncated: true } : {}),
       note: "read after the frames were rendered (expressionError is filled in when a broken expression is set; read late in case a just-opened project fills it only when evaluated)",
     },
+    // Type too small: a page read at a rest whose lines are too small on screen.
+    reading: reading.section,
     // Listed last and apart: a report for the reviewer, never a fault. It adds
     // nothing to counts, flags, stretches or the sheet.
     idleReport: idleReportOf(s, opts.idleSeconds, idle),
     idle: idle.slice(0, LIST_CAP),
   };
-  return { report, captions: s.captions?.layers ?? null };
+  return { report, captions: s.captions?.layers ?? null, notes: reading.notes };
 }
 
 

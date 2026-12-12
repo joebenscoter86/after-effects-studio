@@ -5757,7 +5757,8 @@ function init_watch() {
 			clipHighShare: .005,
 			clipLowShare: null,
 			tintAbove: 8,
-			busyAbove: 6
+			busyAbove: 6,
+			lineHeightBelow: 26
 		};
 		LIMITS = {
 			changeAbove: {
@@ -5844,6 +5845,10 @@ function init_watch() {
 			busyAbove: {
 				min: 0,
 				max: 255
+			},
+			lineHeightBelow: {
+				min: 0,
+				max: 1e4
 			}
 		};
 		TOP_CODE = 254.5 / 255;
@@ -6197,4 +6202,4 @@ function init_watch() {
 	})))();
 }
 
-export { EDGE_DEFAULTS, FEW_PIECES_NOTE, LOOK_RULES, PieceWatcher, SEEN_THROUGH_DEFAULTS, SPECK_DEFAULTS, alphaChange, analyzeCurve, analyzeFrame, buildSheet, busyness, calibrationKey, compareReferences, compareRegions, compareWithSheet, composeContactSheet, curveGraph, cutoutRegions, decodePng, diffArgsError, distanceTo, edgeArgsError, enclosedHoles, encodePngGray8, encodePngSrgb8, encodePngSrgbRgba8, flattenOver, frameLabel, furthestFrame, growMask, histogramOf, init_calibration, init_look, init_matte, init_motion, init_place_measures, init_png16, init_screen, init_settled_read, init_sheet, init_transform, init_watch, isPiece, isSheet, labOf, lookArgsError, lookCrops, matteCoverage, measureCaptureTransfer, measureEdge, measureLook, measureScreen, outlineTracker, parseTiming, pictureChange, pictureOf, profileForWorkingSpace, referenceReader, resample, resolveDiffThresholds, resolveEdgeThresholds, resolveScreenThresholds, resolveWatchThresholds, rgbHex, sampleRegions, sceneLinearToDisplaySrgb, screenArgsError, seenThroughInside, settleTimeoutFor, sheetMarkdown, soundOnsets, speckPieces, stampFiles, standingBase, subjectTop, summarizeFlicker, summarizeLookSeries, summarizeSeries, syncReport, unmatte, waitForSettled, watchArgsError };
+export { EDGE_DEFAULTS, FEW_PIECES_NOTE, LOOK_RULES, PieceWatcher, SEEN_THROUGH_DEFAULTS, SPECK_DEFAULTS, WATCH_DEFAULTS, alphaChange, analyzeCurve, analyzeFrame, buildSheet, busyness, calibrationKey, compareReferences, compareRegions, compareWithSheet, composeContactSheet, curveGraph, cutoutRegions, decodePng, diffArgsError, distanceTo, edgeArgsError, enclosedHoles, encodePngGray8, encodePngSrgb8, encodePngSrgbRgba8, flattenOver, frameLabel, furthestFrame, growMask, histogramOf, init_calibration, init_look, init_matte, init_motion, init_place_measures, init_png16, init_screen, init_settled_read, init_sheet, init_transform, init_watch, isPiece, isSheet, labOf, lookArgsError, lookCrops, matteCoverage, measureCaptureTransfer, measureEdge, measureLook, measureScreen, outlineTracker, parseTiming, pictureChange, pictureOf, profileForWorkingSpace, referenceReader, resample, resolveDiffThresholds, resolveEdgeThresholds, resolveScreenThresholds, resolveWatchThresholds, rgbHex, sampleRegions, sceneLinearToDisplaySrgb, screenArgsError, seenThroughInside, settleTimeoutFor, sheetMarkdown, soundOnsets, speckPieces, stampFiles, standingBase, subjectTop, summarizeFlicker, summarizeLookSeries, summarizeSeries, syncReport, unmatte, waitForSettled, watchArgsError };

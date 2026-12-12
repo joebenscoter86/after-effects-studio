@@ -91,6 +91,8 @@ export async function measureCaptions(transport, args, plan, layers, ctx) {
                 const hidden = res.details?.hidden;
                 if (hidden?.restored === false)
                     notes.push(captionsNotRestored(hidden.restoreError));
+                else if (!hidden && res.unconfirmed)
+                    notes.push(CAPTIONS_UNCONFIRMED);
                 break;
             }
             if (res.info.hidden?.restored === false)
@@ -177,5 +179,6 @@ export async function measureCaptions(transport, args, plan, layers, ctx) {
         notes,
     };
 }
+const CAPTIONS_UNCONFIRMED = "a capture with the caption layers switched off reached After Effects but its answer did not come back, so putting the caption layers' eyes back on was not confirmed: check the caption layers' eyes in the comp panel";
 const captionsNotRestored = (why) => `a caption layer's switch could not be put back after the captions were switched off (${why ?? "unknown error"}): check the caption layers' eyes in the comp panel`;
 //# sourceMappingURL=check-comp-captions.js.map
