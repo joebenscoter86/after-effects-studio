@@ -10,160 +10,31 @@
 // ae_render_frame's capture pieces (the saveFrameToPng snippet, the OCIO
 // display-transform capture, the colour conversion and the settled read).
 //
-// The capture path sits behind FrameSource (frame numbers in, file paths out)
-// so a render-queue PNG sequence can be added later without touching the
-// measuring.
+// The capture path sits behind FrameSource (frame numbers in, file paths out,
+// check-comp-shared.ts) so a render-queue PNG sequence can be added later
+// without touching the measuring. The place measures that need more than the
+// main pass live beside it: type under a caption (check-comp-captions.ts).
 import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { z } from "zod";
-import { decodePng, encodePngSrgb8 } from "../color/png16.js";
-import { busyness } from "../color/place-measures.js";
-import { settleTimeoutFor, stampFiles, waitForSettled } from "../color/settled-read.js";
-import { composeContactSheet, LABEL_CHAR_PX, resample } from "../color/sheet.js";
+import { encodePngSrgb8 } from "../color/png16.js";
+import { composeContactSheet, LABEL_CHAR_PX } from "../color/sheet.js";
 import { PieceWatcher, resolveWatchThresholds, watchArgsError, } from "../color/watch.js";
 import { rejectedOutputPath } from "../config.js";
 import { errorResult } from "../errors.js";
 import { readOnlyMode } from "../policy.js";
 import { colorConversion, iccManagedReason } from "./capture-shared.js";
-import { captureJsx, IDLE_TIME_DRIVEN, planJsx, structureJsx, } from "./check-comp-jsx.js";
+import { captionsNotMeasured, measureCaptions } from "./check-comp-captions.js";
+import { IDLE_TIME_DRIVEN, planJsx, structureJsx } from "./check-comp-jsx.js";
+import { aeFrameSource, CAPTURE_STALL_MS, frameOfCapture, LIST_CAP, r3, r6, readPicture, } from "./check-comp-shared.js";
 import { defineTool, jsonResult, toMcpResult } from "./define-tool.js";
-/**
- * How long the wait for a chunk goes on after the last capture finished
- * before After Effects is taken to have stopped writing (60 s: a quarter-size
- * capture of a heavy comp takes a few seconds, not a minute).
- */
-export const CAPTURE_STALL_MS = 60_000;
-/** The frame number a capture path names (frame-<k>.png), or null. */
-export function frameOfCapture(file) {
-    const m = /frame-(\d+)\.png$/.exec(file);
-    return m ? Number(m[1]) : null;
-}
-const frameFile = (dir, frame) => path.join(dir, `frame-${frame}.png`).replace(/\\/g, "/");
-/**
- * saveFrameToPng, a chunk at a time, waiting for the asynchronously written
- * files. The wait follows After Effects' pace: it goes on while captures keep
- * finishing and ends when none has finished for `stallMs`, so a long or heavy
- * comp is not cut off by a budget fixed in advance. Whatever is not finished
- * then is returned as `outstanding`; a script that failed part way, or a call
- * that timed out after After Effects took it, is waited on the same way
- * before the failure is returned, since the frames it queued are still
- * written.
- */
-export function aeFrameSource(transport, comp, opts) {
-    const stallMs = opts.stallMs ?? CAPTURE_STALL_MS;
-    const drain = async (paths, before) => {
-        if (paths.length === 0)
-            return { settled: new Set(), outstanding: [], unsettled: [] };
-        const settle = await waitForSettled(paths, {
-            timeoutMs: opts.settleTimeoutMs ?? settleTimeoutFor(paths.length, opts.pixels),
-            before,
-            stallMs,
-        });
-        return {
-            settled: new Set(settle.settled.map((i) => paths[i])),
-            outstanding: settle.unsettled.map((u) => u.path),
-            unsettled: settle.unsettled,
-        };
-    };
-    return {
-        async capture(frames, dir) {
-            const t0 = performance.now();
-            const paths = frames.map((k) => frameFile(dir, k));
-            await fs.mkdir(dir, { recursive: true });
-            const before = await stampFiles(paths);
-            const result = await transport.execute({
-                code: captureJsx(comp, frames, paths, opts.factor, opts.tryOcio, opts.hide ?? null),
-                label: "check_comp_capture",
-                timeoutMs: 60_000 + frames.length * 5_000,
-            });
-            if (!result.ok) {
-                // A call that never reached After Effects queued nothing; one that
-                // timed out after After Effects took it may have queued any of them.
-                const error = result.error ?? "capture call failed";
-                if (/never picked up/i.test(error))
-                    return { error, details: result, outstanding: [] };
-                const d = await drain(paths, before);
-                return { error, details: result, outstanding: d.outstanding };
-            }
-            const payload = result.result;
-            const rendered = payload?.frames ?? [];
-            const ok = rendered.filter((f) => f.ok && typeof f.writtenTo === "string");
-            const okPaths = ok.map((f) => f.writtenTo);
-            const okBefore = ok.map((f) => before[frames.indexOf(f.frame)]);
-            if (!payload || payload.ok !== true) {
-                // The script stopped part way: the frames it asked for before that are still written.
-                const d = await drain(okPaths, okBefore);
-                return {
-                    error: payload?.error ?? "capture reported no result",
-                    details: { resolution: payload?.resolution, ...(payload?.hidden ? { hidden: payload.hidden } : {}) },
-                    outstanding: d.outstanding,
-                };
-            }
-            const d = await drain(okPaths, okBefore);
-            const out = frames.map((frame) => {
-                const r = rendered.find((f) => f.frame === frame);
-                if (!r)
-                    return { frame, error: "not captured" };
-                if (!r.ok)
-                    return { frame, error: r.error ?? "capture failed" };
-                if (!d.settled.has(r.writtenTo)) {
-                    const u = d.unsettled.find((x) => x.path === r.writtenTo);
-                    return {
-                        frame,
-                        error: `the capture had not finished writing when the wait ended (no capture finished for ${(stallMs / 1000).toFixed(0)} s; ${u?.state ?? "missing"}): After Effects may still write it`,
-                    };
-                }
-                return { frame, path: r.writtenTo };
-            });
-            return {
-                frames: out,
-                info: {
-                    captureKind: payload.captureKind ?? null,
-                    workingSpace: payload.workingSpace,
-                    bitsPerChannel: payload.bitsPerChannel,
-                    projectFile: payload.projectFile ?? null,
-                    bgColor: payload.bgColor ?? null,
-                    resolution: payload.resolution,
-                    hidden: payload.hidden ?? null,
-                },
-                seconds: (performance.now() - t0) / 1000,
-                outstanding: d.outstanding,
-            };
-        },
-    };
-}
-/**
- * Decode, convert to display values (the output stage), shrink to `target`
- * when the capture came back bigger, and clamp. With a conversion the values
- * are quantized to 8 bits, as the file ae_render_frame writes would hold them.
- */
-async function readPicture(file, target, convert) {
-    const img = decodePng(await fs.readFile(file));
-    if (convert)
-        convert(img.rgb);
-    let rgb = img.rgb;
-    let width = img.width;
-    let height = img.height;
-    if (width > target.width + 1 || height > target.height + 1) {
-        rgb = resample(img, target.width, target.height);
-        width = target.width;
-        height = target.height;
-    }
-    const pic = new Float32Array(rgb.length);
-    for (let i = 0; i < rgb.length; i++) {
-        const v = rgb[i] < 0 ? 0 : rgb[i] > 1 ? 1 : rgb[i];
-        pic[i] = convert ? Math.round(v * 255) / 255 : v;
-        rgb[i] = pic[i];
-    }
-    return { pic, rgb, width, height, captured: [img.width, img.height] };
-}
+export { aeFrameSource, CAPTURE_STALL_MS, frameOfCapture, LIST_CAP, } from "./check-comp-shared.js";
+export { CAPTION_MIN_BOX_PX } from "./check-comp-captions.js";
 // ---------------------------------------------------------------------------
 // The tool
 // ---------------------------------------------------------------------------
-/** Items listed at most per list (counts are always complete). */
-export const LIST_CAP = 20;
 const DEFAULT_MAX_TILES = 12;
 export const DEFAULT_IDLE_SECONDS = 5;
 /**
@@ -211,9 +82,6 @@ export function idleEntries(layers, idleSeconds) {
     }
     return out.sort((a, b) => b.seconds - a.seconds || a.index - b.index);
 }
-const r6 = (v) => Math.round(v * 1e6) / 1e6;
-const r3 = (v) => Math.round(v * 1e3) / 1e3;
-const r1 = (v) => Math.round(v * 10) / 10;
 /** Pick at most `cap` items, worst first, taking turns between kinds so no kind crowds the others out. */
 function capWorst(items, kindOf, severity, cap) {
     const byKind = new Map();
@@ -983,178 +851,6 @@ async function runStructure(args, transport, plan, first, end, fd, captions) {
     };
     return { report, captions: s.captions?.layers ?? null };
 }
-// ---------------------------------------------------------------------------
-// Type under a caption
-// ---------------------------------------------------------------------------
-/** A caption box narrower or shorter than this in the captured frame is not measured. */
-export const CAPTION_MIN_BOX_PX = 8;
-/**
- * The captions section when it is not measured: not asked for, read-only
- * (the caption layers cannot be switched off), or `reason`.
- */
-function captionsNotMeasured(args, readOnly, reason) {
-    if (!args.captions)
-        return { checked: false, reason: "not asked for: no `captions` given" };
-    if (readOnly)
-        return { checked: false, reason: "read-only: captions cannot be hidden" };
-    return { checked: false, reason };
-}
-/**
- * Type under a caption: capture every sample frame the structure read chose
- * with all the caption layers it found switched off (the capture script puts
- * them back, even when it fails), then measure the picture inside each
- * sample's caption box, scaled to the captured frame and clamped to it.
- */
-async function measureCaptions(transport, args, plan, layers, ctx) {
-    const fd = plan.frameDuration;
-    const notes = [];
-    const outstanding = [];
-    // Skipped samples, one entry per layer and reason, with how many and the first time.
-    const skips = new Map();
-    const skip = (layer, why, frame) => {
-        const key = `${layer}\u0000${why}`;
-        const s = skips.get(key) ?? { layer, why, count: 0, first: frame };
-        s.count++;
-        if (frame !== null && (s.first === null || frame < s.first))
-            s.first = frame;
-        skips.set(key, s);
-    };
-    const samples = [];
-    const hide = [];
-    for (const L of layers) {
-        if (typeof L.index === "number")
-            hide.push({ index: L.index, name: L.name });
-        if (L.error) {
-            skip(L.name, L.error, null);
-            continue;
-        }
-        const stretches = L.stretches ?? [];
-        if (stretches.length === 0) {
-            skip(L.name, "not on screen in the checked range", null);
-            continue;
-        }
-        for (const st of stretches) {
-            for (const sm of st.samples) {
-                if (sm.error || !sm.box)
-                    skip(L.name, sm.error ?? "no box", sm.frame);
-                else
-                    samples.push({ layer: L.name, text: st.text, frame: sm.frame, box: sm.box });
-            }
-        }
-    }
-    const skippedList = () => [...skips.values()].map((s) => ({
-        layer: s.layer,
-        reason: s.first === null
-            ? s.why
-            : `${s.why} (${s.count} sample${s.count > 1 ? "s" : ""}, first at ${r6(s.first * fd)} s)`,
-    }));
-    const frames = [...new Set(samples.map((x) => x.frame))].sort((a, b) => a - b);
-    const findings = [];
-    let measured = 0;
-    let captureError = null;
-    if (frames.length > 0) {
-        const source = aeFrameSource(transport, args.compNameOrId, {
-            factor: args.downsample ?? 4,
-            tryOcio: args.colorManaged !== "off",
-            settleTimeoutMs: args.settleTimeoutMs,
-            stallMs: ctx.stallMs,
-            pixels: ctx.target.width * ctx.target.height,
-            hide,
-        });
-        const dir = path.join(ctx.outDir, `captions-${randomUUID().slice(0, 8)}`).replace(/\\/g, "/");
-        for (let c = 0; c < frames.length; c += ctx.chunkFrames) {
-            const chunk = frames.slice(c, c + ctx.chunkFrames);
-            const res = await source.capture(chunk, dir);
-            if ("error" in res) {
-                captureError = res.error;
-                outstanding.push(...res.outstanding);
-                const hidden = res.details?.hidden;
-                if (hidden?.restored === false)
-                    notes.push(captionsNotRestored(hidden.restoreError));
-                break;
-            }
-            if (res.info.hidden?.restored === false)
-                notes.push(captionsNotRestored(res.info.hidden.restoreError));
-            if (res.info.resolution?.set && res.info.resolution.restored === false) {
-                notes.push(`the comp's resolution could not be put back to ${JSON.stringify(res.info.resolution.before)} after a capture with the captions off (${res.info.resolution.restoreError ?? "unknown error"}): set it in the comp panel`);
-            }
-            for (const f of res.frames) {
-                const at = samples.filter((x) => x.frame === f.frame);
-                if (!f.path) {
-                    for (const x of at)
-                        skip(x.layer, `not captured: ${f.error ?? "capture failed"}`, x.frame);
-                    continue;
-                }
-                try {
-                    const pic = await readPicture(f.path, ctx.target, ctx.convert);
-                    const sx = pic.width / plan.width;
-                    const sy = pic.height / plan.height;
-                    for (const x of at) {
-                        const x0 = Math.max(0, Math.min(pic.width, Math.floor(x.box.x0 * sx)));
-                        const y0 = Math.max(0, Math.min(pic.height, Math.floor(x.box.y0 * sy)));
-                        const x1 = Math.max(0, Math.min(pic.width, Math.ceil(x.box.x1 * sx)));
-                        const y1 = Math.max(0, Math.min(pic.height, Math.ceil(x.box.y1 * sy)));
-                        if (x1 - x0 < CAPTION_MIN_BOX_PX || y1 - y0 < CAPTION_MIN_BOX_PX) {
-                            skip(x.layer, `its box is under ${CAPTION_MIN_BOX_PX} px in the ${pic.width}×${pic.height} capture`, x.frame);
-                            continue;
-                        }
-                        const busy = busyness(pic.pic, pic.width, pic.height, [x0, y0, x1, y1]);
-                        measured++;
-                        if (busy > ctx.busyAbove) {
-                            findings.push({
-                                layer: x.layer,
-                                text: x.text,
-                                at: { frame: x.frame, time: r6(x.frame * fd) },
-                                box: {
-                                    x: r1(x.box.x0),
-                                    y: r1(x.box.y0),
-                                    width: r1(x.box.x1 - x.box.x0),
-                                    height: r1(x.box.y1 - x.box.y0),
-                                },
-                                busy,
-                            });
-                        }
-                    }
-                }
-                catch (err) {
-                    for (const x of at)
-                        skip(x.layer, `could not read the capture: ${err instanceof Error ? err.message : String(err)}`, x.frame);
-                }
-                await fs.rm(f.path, { force: true });
-            }
-            if (res.outstanding.length > 0) {
-                outstanding.push(...res.outstanding);
-                captureError = "After Effects stopped writing the captures with the captions off";
-                break;
-            }
-        }
-        if (outstanding.length === 0)
-            await fs.rm(dir, { recursive: true, force: true });
-    }
-    if (captureError !== null && measured === 0) {
-        return {
-            section: { checked: false, reason: `the frames with the captions switched off could not be captured: ${captureError}` },
-            outstanding,
-            notes,
-        };
-    }
-    findings.sort((a, b) => a.at.frame - b.at.frame || a.layer.localeCompare(b.layer));
-    const skipped = skippedList();
-    return {
-        section: {
-            checked: true,
-            busyAbove: ctx.busyAbove,
-            samples: measured,
-            findings: findings.slice(0, LIST_CAP),
-            ...(findings.length > LIST_CAP ? { omitted: findings.length - LIST_CAP } : {}),
-            skipped: skipped.slice(0, LIST_CAP),
-            ...(captureError !== null ? { captureError } : {}),
-        },
-        outstanding,
-        notes,
-    };
-}
-const captionsNotRestored = (why) => `a caption layer's switch could not be put back after the captions were switched off (${why ?? "unknown error"}): check the caption layers' eyes in the comp panel`;
 function idleReportOf(s, idleSeconds, idle) {
     const base = {
         heading: "Report (not faults)",

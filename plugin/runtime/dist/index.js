@@ -3271,8 +3271,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path31) {
-      let input2 = path31;
+    function removeDotSegments(path33) {
+      let input2 = path33;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3346,11 +3346,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path31) {
-      if (path31 === "" || path31[0] === "/") {
-        return removeDotSegments(path31);
+    function removeDotSegmentsRelative(path33) {
+      if (path33 === "" || path33[0] === "/") {
+        return removeDotSegments(path33);
       }
-      const segments = path31.split("/");
+      const segments = path33.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3713,8 +3713,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path31 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path31 && path31 !== "/" ? path31 : void 0;
+        const path33 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path33 && path33 !== "/" ? path33 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7251,12 +7251,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs27, exportName) {
+    function addFormats(ajv, list, fs29, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs27[f]);
+        ajv.addFormat(f, fs29[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -8074,8 +8074,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path31, errorMaps, issueData } = params;
-  const fullPath = [...path31, ...issueData.path || []];
+  const { data, path: path33, errorMaps, issueData } = params;
+  const fullPath = [...path33, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -8190,11 +8190,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path31, key) {
+  constructor(parent, value, path33, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path31;
+    this._path = path33;
     this._key = key;
   }
   get path() {
@@ -12149,10 +12149,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path31) {
-  if (!path31)
+function getElementAtPath(obj, path33) {
+  if (!path33)
     return obj;
-  return path31.reduce((acc, key) => acc?.[key], obj);
+  return path33.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -12492,11 +12492,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path31, issues) {
+function prefixIssues(path33, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path31);
+    iss.path.unshift(path33);
     return iss;
   });
 }
@@ -12958,16 +12958,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path31 = []) => {
+  const processError = (error63, path33 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path31, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path33, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path31, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path31, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
       } else {
-        const fullpath = [...path31, ...issue2.path];
+        const fullpath = [...path33, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -13006,17 +13006,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path31 = []) => {
+  const processError = (error63, path33 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path31, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path33, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path31, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path31, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
       } else {
-        const fullpath = [...path31, ...issue2.path];
+        const fullpath = [...path33, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -13055,8 +13055,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path31 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path31) {
+  const path33 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path33) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -28607,11 +28607,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path31) {
-  if (path31.length === 0) {
+function getDotPath(path33) {
+  if (path33.length === 0) {
     return "object root";
   }
-  return path31.reduce((acc, seg, index) => {
+  return path33.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -30838,13 +30838,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path31 = ref.slice(1).split("/").filter(Boolean);
-  if (path31.length === 0) {
+  const path33 = ref.slice(1).split("/").filter(Boolean);
+  if (path33.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path31[0] === defsKey) {
-    const key = path31[1] === void 0 ? void 0 : decodeJSONPointerSegment(path31[1]);
+  if (path33[0] === defsKey) {
+    const key = path33[1] === void 0 ? void 0 : decodeJSONPointerSegment(path33[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -57695,13 +57695,13 @@ function fitMove(s, guess) {
   };
   const rl = nelderMead(fl, [guess.start, guess.end], [dur0 * 0.1, dur0 * 0.1]);
   const linear = { model: "linear", start: rl.x[0], end: Math.max(rl.x[0] + 1e-3, rl.x[1]), rms: rl.value };
-  const fs27 = (x) => {
+  const fs29 = (x) => {
     const f2 = clamp(x[1], 0.2, 20), d2 = clamp(x[2], 0.1, 60);
     return rmsOf(s, (t) => springFromRest(t - x[0], f2, d2));
   };
   let bestS = { x: [guess.start, 2, 6], value: Infinity };
   for (const f0 of [0.8, 1.5, 3, 6]) for (const d0 of [2, 5, 10, 20]) {
-    const r = nelderMead(fs27, [guess.start, f0, d0], [dur0 * 0.1, f0 * 0.3, d0 * 0.3]);
+    const r = nelderMead(fs29, [guess.start, f0, d0], [dur0 * 0.1, f0 * 0.3, d0 * 0.3]);
     if (r.value < bestS.value) bestS = r;
   }
   const f = clamp(bestS.x[1], 0.2, 20), d = clamp(bestS.x[2], 0.1, 60), w = 2 * Math.PI * f;
@@ -64162,10 +64162,10 @@ var catalogTool = defineTool({
 });
 
 // src/tools/check-comp.ts
-import { randomUUID as randomUUID5 } from "node:crypto";
-import { promises as fs24 } from "node:fs";
+import { randomUUID as randomUUID6 } from "node:crypto";
+import { promises as fs26 } from "node:fs";
 import * as os6 from "node:os";
-import * as path26 from "node:path";
+import * as path28 from "node:path";
 
 // src/color/place-measures.ts
 var SHADOW_SHARE = 0.2;
@@ -64702,6 +64702,15 @@ var PieceWatcher = class {
 
 // src/tools/check-comp.ts
 init_config();
+
+// src/tools/check-comp-captions.ts
+import { randomUUID as randomUUID5 } from "node:crypto";
+import { promises as fs25 } from "node:fs";
+import * as path27 from "node:path";
+
+// src/tools/check-comp-shared.ts
+import { promises as fs24 } from "node:fs";
+import * as path26 from "node:path";
 
 // src/tools/check-comp-jsx.ts
 init_registry();
@@ -65433,7 +65442,11 @@ function structureJsx(compNameOrId, o) {
     `;
 }
 
-// src/tools/check-comp.ts
+// src/tools/check-comp-shared.ts
+var LIST_CAP = 20;
+var r64 = (v) => Math.round(v * 1e6) / 1e6;
+var r32 = (v) => Math.round(v * 1e3) / 1e3;
+var r1 = (v) => Math.round(v * 10) / 10;
 var CAPTURE_STALL_MS = 6e4;
 function frameOfCapture(file2) {
   const m = /frame-(\d+)\.png$/.exec(file2);
@@ -65443,7 +65456,12 @@ var frameFile = (dir, frame) => path26.join(dir, `frame-${frame}.png`).replace(/
 function aeFrameSource(transport2, comp, opts) {
   const stallMs = opts.stallMs ?? CAPTURE_STALL_MS;
   const drain = async (paths, before) => {
-    if (paths.length === 0) return { settled: /* @__PURE__ */ new Set(), outstanding: [], unsettled: [] };
+    if (paths.length === 0)
+      return {
+        settled: /* @__PURE__ */ new Set(),
+        outstanding: [],
+        unsettled: []
+      };
     const settle2 = await waitForSettled(paths, {
       timeoutMs: opts.settleTimeoutMs ?? settleTimeoutFor(paths.length, opts.pixels),
       before,
@@ -65481,7 +65499,10 @@ function aeFrameSource(transport2, comp, opts) {
         const d2 = await drain(okPaths, okBefore);
         return {
           error: payload?.error ?? "capture reported no result",
-          details: { resolution: payload?.resolution, ...payload?.hidden ? { hidden: payload.hidden } : {} },
+          details: {
+            resolution: payload?.resolution,
+            ...payload?.hidden ? { hidden: payload.hidden } : {}
+          },
           outstanding: d2.outstanding
         };
       }
@@ -65535,7 +65556,169 @@ async function readPicture(file2, target, convert) {
   }
   return { pic, rgb, width, height, captured: [img.width, img.height] };
 }
-var LIST_CAP = 20;
+
+// src/tools/check-comp-captions.ts
+var CAPTION_MIN_BOX_PX = 8;
+function captionsNotMeasured(args, readOnly, reason) {
+  if (!args.captions) return { checked: false, reason: "not asked for: no `captions` given" };
+  if (readOnly) return { checked: false, reason: "read-only: captions cannot be hidden" };
+  return { checked: false, reason };
+}
+async function measureCaptions(transport2, args, plan, layers, ctx) {
+  const fd = plan.frameDuration;
+  const notes = [];
+  const outstanding = [];
+  const skips = /* @__PURE__ */ new Map();
+  const skip = (layer, why, frame) => {
+    const key = `${layer}\0${why}`;
+    const s = skips.get(key) ?? { layer, why, count: 0, first: frame };
+    s.count++;
+    if (frame !== null && (s.first === null || frame < s.first)) s.first = frame;
+    skips.set(key, s);
+  };
+  const samples = [];
+  const hide2 = [];
+  for (const L of layers) {
+    if (typeof L.index === "number") hide2.push({ index: L.index, name: L.name });
+    if (L.error) {
+      skip(L.name, L.error, null);
+      continue;
+    }
+    const stretches = L.stretches ?? [];
+    if (stretches.length === 0) {
+      skip(L.name, "not on screen in the checked range", null);
+      continue;
+    }
+    for (const st of stretches) {
+      for (const sm of st.samples) {
+        if (sm.error || !sm.box) skip(L.name, sm.error ?? "no box", sm.frame);
+        else samples.push({ layer: L.name, text: st.text, frame: sm.frame, box: sm.box });
+      }
+    }
+  }
+  const skippedList = () => [...skips.values()].map((s) => ({
+    layer: s.layer,
+    reason: s.first === null ? s.why : `${s.why} (${s.count} sample${s.count > 1 ? "s" : ""}, first at ${r64(s.first * fd)} s)`
+  }));
+  const frames = [...new Set(samples.map((x) => x.frame))].sort((a, b) => a - b);
+  const findings = [];
+  let measured = 0;
+  let captureError = null;
+  if (frames.length > 0) {
+    const source = aeFrameSource(transport2, args.compNameOrId, {
+      factor: args.downsample ?? 4,
+      tryOcio: args.colorManaged !== "off",
+      settleTimeoutMs: args.settleTimeoutMs,
+      stallMs: ctx.stallMs,
+      pixels: ctx.target.width * ctx.target.height,
+      hide: hide2
+    });
+    const dir = path27.join(ctx.outDir, `captions-${randomUUID5().slice(0, 8)}`).replace(/\\/g, "/");
+    for (let c = 0; c < frames.length; c += ctx.chunkFrames) {
+      const chunk2 = frames.slice(c, c + ctx.chunkFrames);
+      const res = await source.capture(chunk2, dir);
+      if ("error" in res) {
+        captureError = res.error;
+        outstanding.push(...res.outstanding);
+        const hidden = res.details?.hidden;
+        if (hidden?.restored === false) notes.push(captionsNotRestored(hidden.restoreError));
+        break;
+      }
+      if (res.info.hidden?.restored === false)
+        notes.push(captionsNotRestored(res.info.hidden.restoreError));
+      if (res.info.resolution?.set && res.info.resolution.restored === false) {
+        notes.push(
+          `the comp's resolution could not be put back to ${JSON.stringify(res.info.resolution.before)} after a capture with the captions off (${res.info.resolution.restoreError ?? "unknown error"}): set it in the comp panel`
+        );
+      }
+      for (const f of res.frames) {
+        const at = samples.filter((x) => x.frame === f.frame);
+        if (!f.path) {
+          for (const x of at)
+            skip(x.layer, `not captured: ${f.error ?? "capture failed"}`, x.frame);
+          continue;
+        }
+        try {
+          const pic = await readPicture(f.path, ctx.target, ctx.convert);
+          const sx = pic.width / plan.width;
+          const sy = pic.height / plan.height;
+          for (const x of at) {
+            const x0 = Math.max(0, Math.min(pic.width, Math.floor(x.box.x0 * sx)));
+            const y0 = Math.max(0, Math.min(pic.height, Math.floor(x.box.y0 * sy)));
+            const x1 = Math.max(0, Math.min(pic.width, Math.ceil(x.box.x1 * sx)));
+            const y1 = Math.max(0, Math.min(pic.height, Math.ceil(x.box.y1 * sy)));
+            if (x1 - x0 < CAPTION_MIN_BOX_PX || y1 - y0 < CAPTION_MIN_BOX_PX) {
+              skip(
+                x.layer,
+                `its box is under ${CAPTION_MIN_BOX_PX} px in the ${pic.width}\xD7${pic.height} capture`,
+                x.frame
+              );
+              continue;
+            }
+            const busy = busyness(pic.pic, pic.width, pic.height, [x0, y0, x1, y1]);
+            measured++;
+            if (busy > ctx.busyAbove) {
+              findings.push({
+                layer: x.layer,
+                text: x.text,
+                at: { frame: x.frame, time: r64(x.frame * fd) },
+                box: {
+                  x: r1(x.box.x0),
+                  y: r1(x.box.y0),
+                  width: r1(x.box.x1 - x.box.x0),
+                  height: r1(x.box.y1 - x.box.y0)
+                },
+                busy
+              });
+            }
+          }
+        } catch (err) {
+          for (const x of at)
+            skip(
+              x.layer,
+              `could not read the capture: ${err instanceof Error ? err.message : String(err)}`,
+              x.frame
+            );
+        }
+        await fs25.rm(f.path, { force: true });
+      }
+      if (res.outstanding.length > 0) {
+        outstanding.push(...res.outstanding);
+        captureError = "After Effects stopped writing the captures with the captions off";
+        break;
+      }
+    }
+    if (outstanding.length === 0) await fs25.rm(dir, { recursive: true, force: true });
+  }
+  if (captureError !== null && measured === 0) {
+    return {
+      section: {
+        checked: false,
+        reason: `the frames with the captions switched off could not be captured: ${captureError}`
+      },
+      outstanding,
+      notes
+    };
+  }
+  findings.sort((a, b) => a.at.frame - b.at.frame || a.layer.localeCompare(b.layer));
+  const skipped2 = skippedList();
+  return {
+    section: {
+      checked: true,
+      busyAbove: ctx.busyAbove,
+      samples: measured,
+      findings: findings.slice(0, LIST_CAP),
+      ...findings.length > LIST_CAP ? { omitted: findings.length - LIST_CAP } : {},
+      skipped: skipped2.slice(0, LIST_CAP),
+      ...captureError !== null ? { captureError } : {}
+    },
+    outstanding,
+    notes
+  };
+}
+var captionsNotRestored = (why) => `a caption layer's switch could not be put back after the captions were switched off (${why ?? "unknown error"}): check the caption layers' eyes in the comp panel`;
+
+// src/tools/check-comp.ts
 var DEFAULT_MAX_TILES = 12;
 var DEFAULT_IDLE_SECONDS = 5;
 function idleEntries(layers, idleSeconds) {
@@ -65570,9 +65753,6 @@ function idleEntries(layers, idleSeconds) {
   }
   return out.sort((a, b) => b.seconds - a.seconds || a.index - b.index);
 }
-var r64 = (v) => Math.round(v * 1e6) / 1e6;
-var r32 = (v) => Math.round(v * 1e3) / 1e3;
-var r1 = (v) => Math.round(v * 10) / 10;
 function capWorst(items, kindOf, severity, cap) {
   const byKind = /* @__PURE__ */ new Map();
   for (const it of items) {
@@ -65747,14 +65927,14 @@ async function checkComp(args, transport2) {
     time: r64((ownedTo + every) * fd),
     framesLeft: remaining
   } : null;
-  const outDir = path26.resolve(
-    args.outDir ?? path26.join(
+  const outDir = path28.resolve(
+    args.outDir ?? path28.join(
       os6.tmpdir(),
       "comp-room-check",
       `${String(plan.compName).replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 40)}-${Date.now()}`
     )
   ).replace(/\\/g, "/");
-  const capDir = path26.join(outDir, `captures-${randomUUID5().slice(0, 8)}`).replace(/\\/g, "/");
+  const capDir = path28.join(outDir, `captures-${randomUUID6().slice(0, 8)}`).replace(/\\/g, "/");
   const readOnly = readOnlyMode();
   const target = {
     width: Math.max(1, Math.round(plan.width / downsample)),
@@ -65869,7 +66049,7 @@ async function checkComp(args, transport2) {
         failures.push({ frame: f.frame, error: `could not read the capture: ${err instanceof Error ? err.message : String(err)}` });
       }
       readSeconds += (performance.now() - r0) / 1e3;
-      await fs24.rm(f.path, { force: true });
+      await fs26.rm(f.path, { force: true });
     }
     if (res.outstanding.length > 0) {
       outstanding.push(...res.outstanding);
@@ -65877,7 +66057,7 @@ async function checkComp(args, transport2) {
       break;
     }
   }
-  if (outstanding.length === 0) await fs24.rm(capDir, { recursive: true, force: true });
+  if (outstanding.length === 0) await fs26.rm(capDir, { recursive: true, force: true });
   const findings = watcher ? watcher.finish() : null;
   const measureSeconds = watcher ? watcher.measureMs / 1e3 : 0;
   let nextOut = next;
@@ -66024,7 +66204,7 @@ async function checkComp(args, transport2) {
     report.sheet = sheet.sheet;
     outstanding.push(...sheet.outstanding);
   }
-  if (outstanding.length === 0) await fs24.rmdir(outDir).catch(() => {
+  if (outstanding.length === 0) await fs26.rmdir(outDir).catch(() => {
   });
   report.captureQueue = outstanding.length === 0 ? {
     outstanding: 0,
@@ -66147,152 +66327,6 @@ async function runStructure(args, transport2, plan, first, end, fd, captions) {
   };
   return { report, captions: s.captions?.layers ?? null };
 }
-var CAPTION_MIN_BOX_PX = 8;
-function captionsNotMeasured(args, readOnly, reason) {
-  if (!args.captions) return { checked: false, reason: "not asked for: no `captions` given" };
-  if (readOnly) return { checked: false, reason: "read-only: captions cannot be hidden" };
-  return { checked: false, reason };
-}
-async function measureCaptions(transport2, args, plan, layers, ctx) {
-  const fd = plan.frameDuration;
-  const notes = [];
-  const outstanding = [];
-  const skips = /* @__PURE__ */ new Map();
-  const skip = (layer, why, frame) => {
-    const key = `${layer}\0${why}`;
-    const s = skips.get(key) ?? { layer, why, count: 0, first: frame };
-    s.count++;
-    if (frame !== null && (s.first === null || frame < s.first)) s.first = frame;
-    skips.set(key, s);
-  };
-  const samples = [];
-  const hide2 = [];
-  for (const L of layers) {
-    if (typeof L.index === "number") hide2.push({ index: L.index, name: L.name });
-    if (L.error) {
-      skip(L.name, L.error, null);
-      continue;
-    }
-    const stretches = L.stretches ?? [];
-    if (stretches.length === 0) {
-      skip(L.name, "not on screen in the checked range", null);
-      continue;
-    }
-    for (const st of stretches) {
-      for (const sm of st.samples) {
-        if (sm.error || !sm.box) skip(L.name, sm.error ?? "no box", sm.frame);
-        else samples.push({ layer: L.name, text: st.text, frame: sm.frame, box: sm.box });
-      }
-    }
-  }
-  const skippedList = () => [...skips.values()].map((s) => ({
-    layer: s.layer,
-    reason: s.first === null ? s.why : `${s.why} (${s.count} sample${s.count > 1 ? "s" : ""}, first at ${r64(s.first * fd)} s)`
-  }));
-  const frames = [...new Set(samples.map((x) => x.frame))].sort((a, b) => a - b);
-  const findings = [];
-  let measured = 0;
-  let captureError = null;
-  if (frames.length > 0) {
-    const source = aeFrameSource(transport2, args.compNameOrId, {
-      factor: args.downsample ?? 4,
-      tryOcio: args.colorManaged !== "off",
-      settleTimeoutMs: args.settleTimeoutMs,
-      stallMs: ctx.stallMs,
-      pixels: ctx.target.width * ctx.target.height,
-      hide: hide2
-    });
-    const dir = path26.join(ctx.outDir, `captions-${randomUUID5().slice(0, 8)}`).replace(/\\/g, "/");
-    for (let c = 0; c < frames.length; c += ctx.chunkFrames) {
-      const chunk2 = frames.slice(c, c + ctx.chunkFrames);
-      const res = await source.capture(chunk2, dir);
-      if ("error" in res) {
-        captureError = res.error;
-        outstanding.push(...res.outstanding);
-        const hidden = res.details?.hidden;
-        if (hidden?.restored === false) notes.push(captionsNotRestored(hidden.restoreError));
-        break;
-      }
-      if (res.info.hidden?.restored === false) notes.push(captionsNotRestored(res.info.hidden.restoreError));
-      if (res.info.resolution?.set && res.info.resolution.restored === false) {
-        notes.push(
-          `the comp's resolution could not be put back to ${JSON.stringify(res.info.resolution.before)} after a capture with the captions off (${res.info.resolution.restoreError ?? "unknown error"}): set it in the comp panel`
-        );
-      }
-      for (const f of res.frames) {
-        const at = samples.filter((x) => x.frame === f.frame);
-        if (!f.path) {
-          for (const x of at) skip(x.layer, `not captured: ${f.error ?? "capture failed"}`, x.frame);
-          continue;
-        }
-        try {
-          const pic = await readPicture(f.path, ctx.target, ctx.convert);
-          const sx = pic.width / plan.width;
-          const sy = pic.height / plan.height;
-          for (const x of at) {
-            const x0 = Math.max(0, Math.min(pic.width, Math.floor(x.box.x0 * sx)));
-            const y0 = Math.max(0, Math.min(pic.height, Math.floor(x.box.y0 * sy)));
-            const x1 = Math.max(0, Math.min(pic.width, Math.ceil(x.box.x1 * sx)));
-            const y1 = Math.max(0, Math.min(pic.height, Math.ceil(x.box.y1 * sy)));
-            if (x1 - x0 < CAPTION_MIN_BOX_PX || y1 - y0 < CAPTION_MIN_BOX_PX) {
-              skip(x.layer, `its box is under ${CAPTION_MIN_BOX_PX} px in the ${pic.width}\xD7${pic.height} capture`, x.frame);
-              continue;
-            }
-            const busy = busyness(pic.pic, pic.width, pic.height, [x0, y0, x1, y1]);
-            measured++;
-            if (busy > ctx.busyAbove) {
-              findings.push({
-                layer: x.layer,
-                text: x.text,
-                at: { frame: x.frame, time: r64(x.frame * fd) },
-                box: {
-                  x: r1(x.box.x0),
-                  y: r1(x.box.y0),
-                  width: r1(x.box.x1 - x.box.x0),
-                  height: r1(x.box.y1 - x.box.y0)
-                },
-                busy
-              });
-            }
-          }
-        } catch (err) {
-          for (const x of at)
-            skip(x.layer, `could not read the capture: ${err instanceof Error ? err.message : String(err)}`, x.frame);
-        }
-        await fs24.rm(f.path, { force: true });
-      }
-      if (res.outstanding.length > 0) {
-        outstanding.push(...res.outstanding);
-        captureError = "After Effects stopped writing the captures with the captions off";
-        break;
-      }
-    }
-    if (outstanding.length === 0) await fs24.rm(dir, { recursive: true, force: true });
-  }
-  if (captureError !== null && measured === 0) {
-    return {
-      section: { checked: false, reason: `the frames with the captions switched off could not be captured: ${captureError}` },
-      outstanding,
-      notes
-    };
-  }
-  findings.sort((a, b) => a.at.frame - b.at.frame || a.layer.localeCompare(b.layer));
-  const skipped2 = skippedList();
-  return {
-    section: {
-      checked: true,
-      busyAbove: ctx.busyAbove,
-      samples: measured,
-      findings: findings.slice(0, LIST_CAP),
-      ...findings.length > LIST_CAP ? { omitted: findings.length - LIST_CAP } : {},
-      skipped: skipped2.slice(0, LIST_CAP),
-      ...captureError !== null ? { captureError } : {}
-    },
-    outstanding,
-    notes
-  };
-}
-var captionsNotRestored = (why) => `a caption layer's switch could not be put back after the captions were switched off (${why ?? "unknown error"}): check the caption layers' eyes in the comp panel`;
 function idleReportOf(s, idleSeconds, idle) {
   const base = {
     heading: "Report (not faults)",
@@ -66352,11 +66386,11 @@ async function makeSheet(source, outDir, flags, stretches, structure, fd, range,
     if (!got?.path) continue;
     try {
       const pic = await readPicture(got.path, target, convert);
-      await fs24.writeFile(got.path, encodePngSrgb8(pic.width, pic.height, pic.rgb));
+      await fs26.writeFile(got.path, encodePngSrgb8(pic.width, pic.height, pic.rgb));
       images.push({ width: pic.width, height: pic.height, rgb: pic.rgb, bitDepth: 8 });
       kept.push({ frame: c.frame, time: r64(c.frame * fd), kinds: c.kinds, ...c.why ? { why: c.why } : {}, path: got.path });
     } catch {
-      await fs24.rm(got.path, { force: true });
+      await fs26.rm(got.path, { force: true });
     }
   }
   if (images.length === 0)
@@ -66369,8 +66403,8 @@ async function makeSheet(source, outDir, flags, stretches, structure, fd, range,
     thumbWidth: tileW,
     labels
   });
-  const sheetPath = path26.join(outDir, `check-sheet-${tag}.png`).replace(/\\/g, "/");
-  await fs24.writeFile(sheetPath, encodePngSrgb8(sheet.width, sheet.height, sheet.rgb));
+  const sheetPath = path28.join(outDir, `check-sheet-${tag}.png`).replace(/\\/g, "/");
+  await fs26.writeFile(sheetPath, encodePngSrgb8(sheet.width, sheet.height, sheet.rgb));
   return {
     sheet: {
       writtenTo: sheetPath,
@@ -66910,8 +66944,8 @@ var layerInfoTool = defineTool({
 });
 
 // src/tools/project-export.ts
-import { promises as fs25 } from "node:fs";
-import * as path27 from "node:path";
+import { promises as fs27 } from "node:fs";
+import * as path29 from "node:path";
 init_config();
 var projectExportTool = defineTool({
   name: "ae_project_export_json",
@@ -66933,7 +66967,7 @@ var projectExportTool = defineTool({
       const rejection = rejectedOutputPath(args.outPath);
       if (rejection !== null) {
         return errorResult("IO", rejection, {
-          details: { outPath: path27.resolve(args.outPath) },
+          details: { outPath: path29.resolve(args.outPath) },
           hint: "Write the document somewhere outside the mailbox, or omit outPath to receive it inline."
         });
       }
@@ -66952,10 +66986,10 @@ var projectExportTool = defineTool({
     const pretty = args.pretty ?? !!args.outPath;
     const jsonText = JSON.stringify(doc, null, pretty ? 2 : 0);
     if (args.outPath) {
-      const abs = path27.resolve(args.outPath);
+      const abs = path29.resolve(args.outPath);
       try {
-        await fs25.mkdir(path27.dirname(abs), { recursive: true });
-        await fs25.writeFile(abs, jsonText, "utf8");
+        await fs27.mkdir(path29.dirname(abs), { recursive: true });
+        await fs27.writeFile(abs, jsonText, "utf8");
       } catch (err) {
         return errorResult(
           "IO",
@@ -66986,8 +67020,8 @@ var projectExportTool = defineTool({
 });
 
 // src/tools/project-import.ts
-import { promises as fs26 } from "node:fs";
-import * as path28 from "node:path";
+import { promises as fs28 } from "node:fs";
+import * as path30 from "node:path";
 
 // src/schema.ts
 var SCHEMA_VERSION = 3;
@@ -66996,11 +67030,11 @@ var SCHEMA_VERSION = 3;
 var Validator = class {
   issues = [];
   warnings = [];
-  err(path31, message) {
-    this.issues.push({ path: path31, message });
+  err(path33, message) {
+    this.issues.push({ path: path33, message });
   }
-  warn(path31, message) {
-    this.warnings.push({ path: path31, message });
+  warn(path33, message) {
+    this.warnings.push({ path: path33, message });
   }
   isObject(v) {
     return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -67101,64 +67135,64 @@ function validateAeProjectDoc(doc) {
   }
   return { ok: v.issues.length === 0, issues: v.issues, warnings: v.warnings };
 }
-function validateLayer(v, path31, layer) {
+function validateLayer(v, path33, layer) {
   if (!v.isObject(layer)) {
-    v.err(path31, "not an object");
+    v.err(path33, "not an object");
     return;
   }
-  if (typeof layer.index !== "number") v.err(`${path31}.index`, "missing or not a number");
-  if (typeof layer.name !== "string") v.err(`${path31}.name`, "missing or not a string");
-  if (typeof layer.type !== "string") v.err(`${path31}.type`, "missing or not a string");
+  if (typeof layer.index !== "number") v.err(`${path33}.index`, "missing or not a number");
+  if (typeof layer.name !== "string") v.err(`${path33}.name`, "missing or not a string");
+  if (typeof layer.type !== "string") v.err(`${path33}.type`, "missing or not a string");
   else if (["AVLayer", "TextLayer", "ShapeLayer", "CameraLayer", "LightLayer", "Layer"].indexOf(
     layer.type
   ) === -1) {
-    v.warn(`${path31}.type`, `unknown layer type: ${layer.type}`);
+    v.warn(`${path33}.type`, `unknown layer type: ${layer.type}`);
   }
   if (layer.transformGroup)
-    validatePropertyGroup(v, `${path31}.transformGroup`, layer.transformGroup);
-  if (layer.effectsGroup) validatePropertyGroup(v, `${path31}.effectsGroup`, layer.effectsGroup);
-  if (layer.masksGroup) validatePropertyGroup(v, `${path31}.masksGroup`, layer.masksGroup);
-  if (layer.textGroup) validatePropertyGroup(v, `${path31}.textGroup`, layer.textGroup);
-  if (layer.contentsGroup) validatePropertyGroup(v, `${path31}.contentsGroup`, layer.contentsGroup);
-  if (layer.markers) validateProperty(v, `${path31}.markers`, layer.markers);
+    validatePropertyGroup(v, `${path33}.transformGroup`, layer.transformGroup);
+  if (layer.effectsGroup) validatePropertyGroup(v, `${path33}.effectsGroup`, layer.effectsGroup);
+  if (layer.masksGroup) validatePropertyGroup(v, `${path33}.masksGroup`, layer.masksGroup);
+  if (layer.textGroup) validatePropertyGroup(v, `${path33}.textGroup`, layer.textGroup);
+  if (layer.contentsGroup) validatePropertyGroup(v, `${path33}.contentsGroup`, layer.contentsGroup);
+  if (layer.markers) validateProperty(v, `${path33}.markers`, layer.markers);
   if (layer.timeRemapProperty)
-    validateProperty(v, `${path31}.timeRemapProperty`, layer.timeRemapProperty);
+    validateProperty(v, `${path33}.timeRemapProperty`, layer.timeRemapProperty);
 }
-function validatePropertyGroup(v, path31, group) {
+function validatePropertyGroup(v, path33, group) {
   if (!v.isObject(group)) {
-    v.err(path31, "not an object");
+    v.err(path33, "not an object");
     return;
   }
-  if (typeof group.matchName !== "string") v.err(`${path31}.matchName`, "missing or not a string");
+  if (typeof group.matchName !== "string") v.err(`${path33}.matchName`, "missing or not a string");
   if (Array.isArray(group.properties)) {
     for (let i = 0; i < group.properties.length; i++) {
-      validateProperty(v, `${path31}.properties[${i}]`, group.properties[i]);
+      validateProperty(v, `${path33}.properties[${i}]`, group.properties[i]);
     }
   }
   if (Array.isArray(group.groups)) {
     for (let i = 0; i < group.groups.length; i++) {
-      validatePropertyGroup(v, `${path31}.groups[${i}]`, group.groups[i]);
+      validatePropertyGroup(v, `${path33}.groups[${i}]`, group.groups[i]);
     }
   }
 }
-function validateProperty(v, path31, prop) {
+function validateProperty(v, path33, prop) {
   if (!v.isObject(prop)) {
-    v.err(path31, "not an object");
+    v.err(path33, "not an object");
     return;
   }
-  if (typeof prop.matchName !== "string") v.err(`${path31}.matchName`, "missing or not a string");
+  if (typeof prop.matchName !== "string") v.err(`${path33}.matchName`, "missing or not a string");
   if (Array.isArray(prop.keyframes)) {
     for (let i = 0; i < prop.keyframes.length; i++) {
-      validateKeyframe(v, `${path31}.keyframes[${i}]`, prop.keyframes[i]);
+      validateKeyframe(v, `${path33}.keyframes[${i}]`, prop.keyframes[i]);
     }
   }
 }
-function validateKeyframe(v, path31, kf) {
+function validateKeyframe(v, path33, kf) {
   if (!v.isObject(kf)) {
-    v.err(path31, "not an object");
+    v.err(path33, "not an object");
     return;
   }
-  if (typeof kf.time !== "number") v.err(`${path31}.time`, "missing or not a number");
+  if (typeof kf.time !== "number") v.err(`${path33}.time`, "missing or not a number");
 }
 
 // src/tools/project-import.ts
@@ -67187,9 +67221,9 @@ var projectImportTool = defineTool({
   handler: async (args, transport2) => {
     let doc;
     if (args.inPath) {
-      const abs = path28.resolve(args.inPath);
+      const abs = path30.resolve(args.inPath);
       try {
-        doc = JSON.parse(await fs26.readFile(abs, "utf8"));
+        doc = JSON.parse(await fs28.readFile(abs, "utf8"));
       } catch (err) {
         return errorResult(
           "IO",
@@ -67455,12 +67489,12 @@ var ALL_TOOLS = [
 // src/tools/arsenal.ts
 import { readFileSync as readFileSync3, realpathSync as realpathSync3 } from "node:fs";
 import { createHash as createHash3 } from "node:crypto";
-import path30 from "node:path";
+import path32 from "node:path";
 init_config();
 
 // src/tools/library.ts
 import { readFileSync as readFileSync2, realpathSync as realpathSync2 } from "node:fs";
-import path29 from "node:path";
+import path31 from "node:path";
 import { createHash as createHash2 } from "node:crypto";
 init_config();
 
@@ -67818,17 +67852,17 @@ ${r.text}`;
 
 // src/tools/library.ts
 function boundedFile(base, relative3) {
-  const candidate = path29.resolve(base, relative3);
+  const candidate = path31.resolve(base, relative3);
   const inside = (file3) => {
-    const rel = path29.relative(base, file3);
-    if (!rel || rel === ".." || rel.startsWith(".." + path29.sep) || path29.isAbsolute(rel)) throw new Error("Library path escapes bundle");
+    const rel = path31.relative(base, file3);
+    if (!rel || rel === ".." || rel.startsWith(".." + path31.sep) || path31.isAbsolute(rel)) throw new Error("Library path escapes bundle");
   };
   inside(candidate);
   const file2 = realpathSync2(candidate);
   inside(file2);
   return file2;
 }
-function readLibrary(document, query, root = path29.resolve(PACKAGE_ROOT, "../library")) {
+function readLibrary(document, query, root = path31.resolve(PACKAGE_ROOT, "../library")) {
   const base = realpathSync2(root);
   const manifest = JSON.parse(readFileSync2(boundedFile(base, "manifest.json"), "utf8"));
   const entries = manifest.documents;
@@ -67875,7 +67909,7 @@ function readLibrary(document, query, root = path29.resolve(PACKAGE_ROOT, "../li
   if (!entry) throw new Error("Unknown library document. Call ae_library without arguments for valid IDs.");
   return { document: entry.id, title: entry.title, kind: entry.kind, content: read(entry) };
 }
-function readLibraryEntry(document, root = path29.resolve(PACKAGE_ROOT, "../library")) {
+function readLibraryEntry(document, root = path31.resolve(PACKAGE_ROOT, "../library")) {
   const base = realpathSync2(root);
   const manifest = JSON.parse(readFileSync2(boundedFile(base, "manifest.json"), "utf8"));
   const entry = manifest.documents.find((e) => e.id === document);
@@ -67915,7 +67949,7 @@ var libraryTool = defineTool({
 });
 
 // src/tools/arsenal.ts
-var LIBRARY = path30.resolve(PACKAGE_ROOT, "../library");
+var LIBRARY = path32.resolve(PACKAGE_ROOT, "../library");
 var LEVELS2 = ["style", "world", "recipe"];
 var ArsenalRefusal = class extends Error {
 };
@@ -68200,10 +68234,10 @@ function pieceReply(r, warning, catalog, root = LIBRARY) {
   if (!detail) throw new Error(`the arsenal is inconsistent: pieces/calls.json has no call for ${r.id}`);
   const call = { ...signature, ...detail };
   readLibraryEntry(r.section.document, root);
-  const dir = path30.join(realpathSync3(root), "pieces");
+  const dir = path32.join(realpathSync3(root), "pieces");
   const calls = (e) => e.call?.functions?.length ? e.call.functions : [e.call?.load ?? ""];
   const others = catalog.entries.filter((e) => e.kind === "piece" && e.call && e.id !== r.id && calls(e).some((f) => call.example.includes(`PCS.${f}(`))).map((e) => e.call.load);
-  const load = `$.evalFile(File(${JSON.stringify(path30.join(dir, "pcs-core.jsx"))})); ${[...others, call.load].map((n) => `PCS.need('${n}');`).join(" ")}`;
+  const load = `$.evalFile(File(${JSON.stringify(path32.join(dir, "pcs-core.jsx"))})); ${[...others, call.load].map((n) => `PCS.need('${n}');`).join(" ")}`;
   const version3 = catalog.version;
   return [
     `ae_arsenal piece ${r.id}@${r.revision} (${r.status}; ${r.level === "world" ? "world" : "recipe"} level, runnable code; renderer ${r.cost.renderer}${r.cost.seconds_per_frame !== void 0 ? `, ${r.cost.seconds_per_frame} s/frame${r.cost.measured ? ` (${r.cost.measured})` : ""}` : ""}; catalog ${version3}; file library/pieces/${call.load}.jsx, readable with ae_library ${r.section.document})`,
@@ -68260,9 +68294,9 @@ function recipeReply(id, revision, root = LIBRARY) {
 }
 function readStill(still, root = LIBRARY) {
   const base = realpathSync3(root);
-  const file2 = realpathSync3(path30.resolve(base, still.path));
-  const rel = path30.relative(base, file2);
-  if (!rel || rel.startsWith("..") || path30.isAbsolute(rel)) throw new Error("Arsenal still escapes the library");
+  const file2 = realpathSync3(path32.resolve(base, still.path));
+  const rel = path32.relative(base, file2);
+  if (!rel || rel.startsWith("..") || path32.isAbsolute(rel)) throw new Error("Arsenal still escapes the library");
   const bytes = readFileSync3(file2);
   if (createHash3("sha256").update(bytes).digest("hex") !== still.sha256) throw new Error(`Arsenal still hash mismatch: ${still.path}`);
   return bytes;
