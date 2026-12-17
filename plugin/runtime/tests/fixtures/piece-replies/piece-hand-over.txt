@@ -1,0 +1,27 @@
+ae_arsenal piece piece-hand-over@861db960 (proven; recipe level, runnable code; renderer advanced-3d; catalog <version>; file library/pieces/hand-over.jsx, readable with ae_library piece-hand-over)
+Hand over from a face card beat to a cutaway room: In one comp with one camera, turns a face card beat into a full-frame cutaway: the face card slides away, the dark backplate falls away to reveal a lit room, the stage's light gives way to the room's, the camera travels from the face-on view down into the room, and the object that carried the idea flies into the room and lands where it belongs.
+use it for: the moment the explanation leaves the speaker for a cutaway; continuity between a face card beat and the cutaway after it; a carried object from the previous beat flying into the room
+jobs: hand-over, establish-place, move-camera; provides: camera: travel; environment: room; needs: nothing
+
+load (in eval.run with rollback: false; the house style is on until PCS.use picks another, by style block name or a style object):
+  $.evalFile(File("<library>/pieces/pcs-core.jsx")); PCS.need('plate'); PCS.need('spot'); PCS.need('stage'); PCS.need('hand-over');
+call: PCS.handOver(st, { t, dur, carry, to, pose, leave })
+options:
+  st: what PCS.stage returned (the beat's comp, its backplate, its lights and its camera)
+  t: when the hand-over starts (required)
+  dur: seconds, default 1.0
+  carry: the layer that carries the idea into the room (optional); it keeps its colour and flies in an arc
+  to: where carry lands, [x, y, z] in the room (rm.stand(h, x, z) or rm.lie(x, z, depth) give a spot on the floor)
+  pose: carry's [x, y] rotation on landing, default [0, -12]
+  leave: layers that are finished; each tips away into the dark as the room arrives
+returns: what PCS.room returns, for the room's floor, lights and spots
+example:
+  var st = PCS.stage({ name: 'BEAT 4', duration: 6, stitch: { path: 'stitch.mp4', start: 12.4 } });
+  var tile = PCS.plate(st.comp, { name: 'tile', w: 300, h: 300, round: 56, color: PCS.S.accent, pos: [540, 560, 0] });
+  var rm = PCS.handOver(st, { t: 2.0, carry: tile, to: [540, 1349, 700] });
+  PCS.spot(rm.comp, { name: 'pool', on: tile, from: 'above', t: 3.0, dimKey: 0.5 });
+works with: piece-stage, piece-room, piece-land-on, piece-tip-away, piece-stand-up
+loads itself: room, tip-away, hide
+note: nothing cuts: one comp, one camera, and the carried object stays in view the whole way. The accent stays on it.
+note: the stage's key and fill are renamed 'stage key' and 'stage fill' and fade out; 'key' is the room's from then on.
+note: what is finished leaves in the same half second as the room arrives; never fade or grey it out.

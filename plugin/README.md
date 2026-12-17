@@ -16,6 +16,16 @@ The doctor checks local files and path discovery; it does not test live AE conne
 
 The server is bundled: users do not need npm dependencies, a Content checkout, a Higgsfield account, or an AE panel. Generated images and video are optional inputs from separately available tools.
 
+### Produce and resume a private film
+
+[Run a production across sessions](library/language/studio-direction.md#run-a-production-across-sessions) with `scripts/production.mjs`. The local studio binds the take to three studies and the chosen edit, checks handoffs, and stops for missing creative work. For paired motion shots it also scores contacts, tests declared picture changes, prepares a blind comparison and can build and export two timelines in a verified empty scratch project. The native step needs a supervised AE session.
+
+### Review what a spoken film says
+
+Ask “Listen to the take first, then use my private style profile to direct three studies.” [Personal direction](library/language/studio-direction.md#commission-a-spoken-reel) keeps the speaker’s meaning and your current brief ahead of optional preferences. After the independent viewing you can inspect the choices in the film and save notes without changing your defaults.
+
+Ask “Watch this cut without the brief, tell me what you think I'm offering, then compare the recording, captions and animation.” The [editorial director](library/references/review.md#editorial-director) gives your agent a way to preserve independent readings, inspect a claim in context and compare revisions in a local player. It uses the original recording, a matching MP4 and its SRT, with FFmpeg and ffprobe. An optional local whisper.cpp model adds transcription clues. The host needs actual listening and picture access to judge meaning. All review files are private working material.
+
 ## What runs locally and what access it has
 
 The installed plugin starts its bundled Node MCP server with standard input/output. That server exchanges temporary request and response files with AE and asks the operating system to run AE scripts. It does not start a public web server or require a publisher account. The OS/AE permissions allow the controller to inspect the open project and, when writes are enabled, create, change or delete native items and save AEPs/exports to paths you choose. `eval.run` can run custom AE scripting and is enabled by default; set `AE_MCP_ENABLE_EVAL=0` to remove that capability or `AE_MCP_READONLY=1` to restrict project writes. The per-user mailbox is temporary, but your saved AEPs and exports remain where you put them.

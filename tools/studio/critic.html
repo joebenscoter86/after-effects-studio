@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src file: 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Passage screening</title>
+<style>
+:root{color-scheme:dark;--bg:#171816;--panel:#20211e;--ink:#f4f2eb;--muted:#bdbdb3;--line:#5d6057;--accent:#ead19e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{width:min(100% - 2rem,48rem);margin:auto;padding:clamp(1.5rem,7vh,5rem) 0 3rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-bottom:.8rem;border-bottom:1px solid var(--line)}
+header strong{font-weight:600}
+#progress{color:var(--muted);font-variant-numeric:tabular-nums}
+section{margin-top:1.8rem}
+h1{font:400 clamp(2rem,6vw,3.6rem)/1.09 Georgia,serif;letter-spacing:-.035em;margin:0 0 1rem}
+p{margin:0 0 1rem;color:var(--muted)}
+#notice{color:var(--accent);margin-top:1rem}
+button{min-height:44px;cursor:pointer;font:600 1rem/1.25 system-ui,sans-serif;border:1px solid transparent;border-radius:.35rem;background:var(--accent);color:#221b10;padding:.65rem 1.05rem}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+video{display:block;width:100%;max-height:68vh;object-fit:contain;background:black;border-radius:.45rem}
+form{max-width:38rem}
+label,legend{display:block;font-weight:600;margin-bottom:.4rem}
+textarea{display:block;width:100%;min-height:5.5rem;resize:vertical;border:1px solid var(--line);border-radius:.35rem;padding:.65rem .75rem;background:var(--panel);color:var(--ink);font:inherit;margin:0 0 1.1rem}
+#impression{min-height:9rem}
+fieldset{margin:1.3rem 0;padding:0;border:0}
+.choices{display:flex;flex-wrap:wrap;gap:.5rem}
+.choices label{display:flex;align-items:center;gap:.45rem;min-height:44px;margin:0;padding:.35rem .65rem;border:1px solid var(--line);border-radius:.35rem;font-weight:500}
+.choices label:has(:checked){border-color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Passage screening</strong><span id="progress"></span></header>
+<section id="intro" hidden>
+<h1 tabindex="-1">Ready to watch?</h1>
+<p>Set your device volume so you can hear the passage. Keep this page visible until playback ends.</p>
+<button id="watch" type="button">Play passage</button>
+</section>
+<section id="player" aria-label="Passage player" hidden>
+<video id="film" playsinline disablepictureinpicture disableremoteplayback preload="metadata" aria-label="Current passage"></video>
+</section>
+<section id="first" hidden>
+<h1 tabindex="-1">First impression</h1>
+<form id="first-form" autocomplete="off">
+<label for="impression">If this were the first thing you got back, what would you do with it?</label>
+<textarea id="impression" required></textarea>
+<button id="lock" type="submit">Save first impression</button>
+</form>
+</section>
+<section id="review" hidden>
+<h1 tabindex="-1">Review the passage</h1>
+<p>You can replay the passage. Judge what you received. A clear idea can still need a rebuild. A quiet hold can be the strongest choice.</p>
+<form id="review-form" autocomplete="off">
+<fieldset>
+<legend>Can you follow the idea?</legend>
+<div class="choices">
+<label><input type="radio" name="clarity" value="clear" required>Clear</label>
+<label><input type="radio" name="clarity" value="unclear">Unclear</label>
+<label><input type="radio" name="clarity" value="unsure">Unsure</label>
+</div>
+</fieldset>
+<label for="meaning">In one sentence, what happened and what did you take away?</label>
+<textarea id="meaning" required></textarea>
+<label for="stance">What is the speaker asking the audience to feel or believe? Cite a phrase and a cue in the delivery. For wordless work, use the score or context. Flag missing evidence.</label>
+<textarea id="stance" required></textarea>
+<label for="subtext">Give the animation a line of its own. What does it sound like the speaker is saying now? Point to the gesture, metaphor or staging that adds that attitude.</label>
+<textarea id="subtext" required></textarea>
+<label for="craft">Pick one precise beat. What do the drawing, staging and timing contribute beyond the words? What would survive a simpler treatment?</label>
+<textarea id="craft" required></textarea>
+<label for="fit">Imagine the same delivery with a plain illustration. What changes in the promise, dignity or relationship with the audience? Test the strongest opposing reading. Contrast can be intentional and effective.</label>
+<textarea id="fit" required></textarea>
+<fieldset>
+<legend>How does the picture affect the voice?</legend>
+<div class="choices">
+<label><input type="radio" name="relation" value="supports" required>Supports it</label>
+<label><input type="radio" name="relation" value="contrast">Productive contrast</label>
+<label><input type="radio" name="relation" value="distorts">Materially misrepresents it</label>
+<label><input type="radio" name="relation" value="unresolved">Insufficient evidence</label>
+</div>
+<p>If the premise misrepresents the speaker, reject and change the idea. If essential evidence is missing, abstain unless a separate blocker is evident.</p>
+</fieldset>
+<label for="sound">What did you hear at a specific beat, and how did it work with the picture? State any listening limits.</label>
+<textarea id="sound" required></textarea>
+<label for="impact">If this shipped unchanged, what would a viewer miss, misunderstand or lose trust in? Cite the beat and consequence, or explain why it works. Would perfect timing rescue the premise?</label>
+<textarea id="impact" required></textarea>
+<label for="polish">Which change could wait without hurting the audience or the speaker’s credibility? “None” is fine.</label>
+<textarea id="polish" required></textarea>
+<fieldset>
+<legend>Would you ship this passage as delivered?</legend>
+<p>A different way to draw, cut or mix it is optional unless the current choice materially hurts the experience. Reject only for an observed problem you can connect to a consequence. A broken premise can survive a perfect execution.</p>
+<div class="choices">
+<label><input type="radio" name="severity" value="ready" required>Keep · ready</label>
+<label><input type="radio" name="severity" value="optional">Keep · optional polish</label>
+<label><input type="radio" name="severity" value="blocking">Reject · material problem</label>
+<label><input type="radio" name="severity" value="unknown">Abstain · essential evidence missing</label>
+</div>
+</fieldset>
+<label for="reason">Which observation decides the shipping call? Name any limits on what you saw or heard.</label>
+<textarea id="reason" required></textarea>
+<label for="earliest">Where does the first material problem start? Say “None” if ready.</label>
+<textarea id="earliest" required></textarea>
+<label for="preserve">What would you preserve?</label>
+<textarea id="preserve" required></textarea>
+<label for="repair">What is the smallest necessary repair? Say “None” if ready.</label>
+<textarea id="repair" required></textarea>
+<label for="check">How would you check the repair?</label>
+<textarea id="check" required></textarea>
+<p id="conflict" role="alert" hidden>Check the voice and shipping choices. A material distortion blocks release. Unresolved voice evidence requires abstention or a separate blocker.</p>
+<button id="next" type="submit">Save and continue</button>
+</form>
+</section>
+<section id="finished" hidden>
+<h1 tabindex="-1">Screening complete</h1>
+<p>Download your responses and give the file to the screening organizer.</p>
+<button id="export" type="button">Download responses</button>
+</section>
+<section id="unavailable" hidden>
+<h1 tabindex="-1">Screening unavailable</h1>
+</section>
+<p id="notice" role="status" hidden></p>
+</main>
+<script>
+const cases = __CASES__
+const el = id => document.getElementById(id)
+const film = el('film')
+const fields = ['meaning', 'stance', 'subtext', 'craft', 'fit', 'sound', 'impact', 'polish', 'reason', 'earliest', 'preserve', 'repair', 'check']
+const verdict = new Map([['ready', 'keep'], ['optional', 'keep'], ['blocking', 'reject'], ['unknown', 'abstain']])
+function compatible(relation, decision) {
+  if (relation === 'distorts') return decision === 'reject'
+  if (relation === 'unresolved') return decision === 'reject' || decision === 'abstain'
+  return relation === 'supports' || relation === 'contrast'
+}
+const pages = ['intro', 'first', 'review', 'finished', 'unavailable']
+const signature = JSON.stringify(cases.map(({id, sha256}) => [id, sha256]))
+const storageKey = 'passage-screening-v4:' + signature
+const tolerance = 0.08
+let records
+let index
+let phase
+let attempt
+
+function show(page, message = '') {
+  phase = page
+  for (const id of pages) el(id).hidden = id !== page
+  el('player').hidden = page !== 'playing' && page !== 'review'
+  el('notice').hidden = !message
+  el('notice').textContent = message
+  el('progress').textContent = index < cases.length ? 'Passage ' + (index + 1) + ' of ' + cases.length : ''
+  el(page)?.querySelector('h1')?.focus()
+}
+
+function unavailable(message) {
+  show('unavailable', message)
+  attempt = null
+  film.pause()
+}
+
+function persist() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(records))
+    return true
+  } catch {
+    unavailable('This browser could not save to local storage. Open the screening in a browser that permits local storage for this file.')
+    return false
+  }
+}
+
+function resume() {
+  index = records.findIndex(row => !row.review)
+  if (index < 0) {
+    index = cases.length
+    film.pause()
+    film.removeAttribute('src')
+    show('finished')
+    return
+  }
+  const row = records[index]
+  const source = './' + row.id + '.mp4'
+  film.pause()
+  if (film.getAttribute('src') !== source) film.src = source
+  film.controls = Boolean(row.firstImpression)
+  if (row.firstImpression) {
+    el('next').textContent = index === cases.length - 1 ? 'Save and finish' : 'Save and continue'
+    show('review')
+  } else {
+    show(row.playback ? 'first' : 'intro')
+  }
+}
+
+function snapshot() {
+  const played = film.played
+  const ranges = []
+  for (let i = 0; i < played.length; i++) ranges.push([played.start(i), played.end(i)])
+  return {
+    startedAt: attempt.startedAt,
+    wallSeconds: (performance.now() - attempt.started) / 1000,
+    duration: Number.isFinite(film.duration) ? film.duration : null,
+    position: film.currentTime,
+    playedRanges: ranges,
+    droppedFrames: film.getVideoPlaybackQuality?.().droppedVideoFrames ?? null,
+    ended: film.ended,
+    rate: film.playbackRate,
+    volume: film.volume,
+    muted: film.muted,
+    visible: !document.hidden
+  }
+}
+
+function covered(playback) {
+  const {duration, position, playedRanges, wallSeconds, ended} = playback
+  if (!ended || !duration || position < duration - tolerance || wallSeconds < duration - tolerance) return false
+  let end = 0
+  for (const [start, stop] of playedRanges) {
+    if (start > end + tolerance) return false
+    end = Math.max(end, stop)
+  }
+  return end >= duration - tolerance
+}
+
+function retry(reason) {
+  if (!attempt) return
+  records[index].interrupted.push({...snapshot(), reason})
+  attempt = null
+  film.pause()
+  film.load()
+  if (persist()) show('intro', reason + ' Start the passage again from the beginning.')
+}
+
+function checkPlayback() {
+  if (!attempt) return false
+  if (document.hidden) retry('The screening went out of view.')
+  else if (film.muted || film.volume <= 0) retry('Playback was muted.')
+  else if (film.playbackRate !== 1) retry('Playback changed speed.')
+  else if (film.seeking) retry('Playback moved to another position.')
+  return Boolean(attempt)
+}
+
+el('watch').onclick = () => {
+  if (phase !== 'intro' || attempt) return
+  film.muted = false
+  film.volume = 1
+  film.playbackRate = 1
+  attempt = {started: performance.now(), startedAt: new Date().toISOString()}
+  show('playing')
+  if (checkPlayback()) film.play().catch(() => retry('Playback could not start.'))
+}
+
+document.addEventListener('visibilitychange', checkPlayback)
+window.addEventListener('pagehide', () => retry('The screening went out of view.'))
+film.addEventListener('volumechange', checkPlayback)
+film.addEventListener('ratechange', checkPlayback)
+film.addEventListener('timeupdate', checkPlayback)
+film.addEventListener('seeking', () => retry('Playback moved to another position.'))
+film.addEventListener('pause', () => {
+  if (!film.ended && film.paused) retry('Playback was paused.')
+})
+film.addEventListener('error', () => {
+  if (attempt) retry('The video could not play.')
+  else if (phase === 'intro' || phase === 'review') {
+    el('notice').textContent = 'The video could not load. Make sure the screening files are together.'
+    el('notice').hidden = false
+  }
+})
+film.addEventListener('ended', () => {
+  if (!checkPlayback()) return
+  const playback = snapshot()
+  if (!covered(playback)) {
+    retry('Playback did not cover the full passage.')
+    return
+  }
+  attempt = null
+  records[index].playback = playback
+  if (persist()) show('first')
+})
+
+for (const id of ['impression', ...fields]) {
+  const field = el(id)
+  field.oninput = () => field.setCustomValidity('')
+}
+function hasText(field) {
+  field.setCustomValidity(field.value.trim() ? '' : 'Please enter a response.')
+  return field.reportValidity()
+}
+
+el('first-form').onsubmit = event => {
+  event.preventDefault()
+  const impression = el('impression')
+  if (phase !== 'first' || !records[index].playback || records[index].firstImpression || !hasText(impression)) return
+  records[index].firstImpression = {text: impression.value, savedAt: new Date().toISOString()}
+  if (!persist()) return
+  el('first-form').reset()
+  resume()
+}
+
+el('review-form').onsubmit = event => {
+  event.preventDefault()
+  if (phase !== 'review' || !records[index].firstImpression) return
+  const clarity = new FormData(event.currentTarget).get('clarity')
+  if (!['clear', 'unclear', 'unsure'].includes(clarity)) return
+  const severity = new FormData(event.currentTarget).get('severity')
+  const decision = verdict.get(severity)
+  if (!decision || !fields.every(id => hasText(el(id)))) return
+  const relation = new FormData(event.currentTarget).get('relation')
+  if (!compatible(relation, decision)) {
+    el('conflict').hidden = false
+    return
+  }
+  el('conflict').hidden = true
+  const details = Object.fromEntries(fields.map(id => [id, el(id).value]))
+  records[index].review = {clarity, relation, severity, decision, ...details, savedAt: new Date().toISOString()}
+  if (!persist()) return
+  el('review-form').reset()
+  resume()
+}
+
+el('export').onclick = () => {
+  if (phase !== 'finished' || !records.every(row => row.review)) return
+  const json = JSON.stringify({schema: 4, responses: records}, null, 2)
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([json], {type: 'application/json'}))
+  link.download = 'screening-responses.json'
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(link.href), 15000)
+}
+
+function initialize() {
+  const ids = new Set(cases.map(row => row.id))
+  if (!cases.length || ids.size !== cases.length ||
+      !cases.every(({id, sha256}) => /^[\da-f]{8}$/.test(id) && /^[\da-f]{64}$/.test(sha256))) {
+    unavailable('The screening list is incomplete. Ask the organizer for a fresh copy.')
+    return
+  }
+  try {
+    const saved = localStorage.getItem(storageKey)
+    records = saved ? JSON.parse(saved) : cases.map(({id, sha256}) => ({id, sha256, interrupted: []}))
+    let incomplete = false
+    if (!Array.isArray(records) || records.length !== cases.length ||
+        !records.every((row, i) => {
+          const aligned = !incomplete || (!row.playback && !row.firstImpression && !row.review)
+          incomplete ||= !row.review
+          return aligned && row.id === cases[i].id && row.sha256 === cases[i].sha256 &&
+            Array.isArray(row.interrupted) && (!row.playback || covered(row.playback)) &&
+            (!row.firstImpression || row.playback) && (!row.review || (row.firstImpression &&
+              ['clear', 'unclear', 'unsure'].includes(row.review.clarity) &&
+              compatible(row.review.relation, row.review.decision) &&
+              verdict.has(row.review.severity) && verdict.get(row.review.severity) === row.review.decision &&
+              fields.every(id => typeof row.review[id] === 'string' && row.review[id].trim())))
+        })) {
+      unavailable('Saved responses could not be read. Ask the organizer before continuing.')
+      return
+    }
+  } catch {
+    unavailable('Saved responses could not be accessed. Open the screening in a browser that permits local storage for this file.')
+    return
+  }
+  if (persist()) resume()
+}
+
+initialize()
+</script>
+</body>
+</html>

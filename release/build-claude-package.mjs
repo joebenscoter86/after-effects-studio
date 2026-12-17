@@ -20,7 +20,12 @@ const CLAUDE_SRC = path.join(ROOT, 'claude', 'src');
 // Mirrors release/build-package.py. README.md is replaced by claude/src/README.md once that exists.
 const FILES = [
   'README.md', 'PROVENANCE.md', 'THIRD-PARTY-NOTICES.txt', 'license.md', 'runtime/LICENSE',
-  'scripts/doctor.mjs', 'scripts/doctor-core.mjs', 'scripts/verify-export.mjs',
+  'scripts/doctor.mjs', 'scripts/doctor-core.mjs', 'scripts/verify-export.mjs', 'scripts/studio.mjs', 'scripts/finish.mjs', 'scripts/production.mjs',
+  'scripts/mix.mjs',
+  'scripts/rush.mjs',
+  'scripts/study.mjs',
+  'scripts/desk.mjs',
+  'scripts/journey.mjs',
 ];
 const TREES = ['assets', 'docs', 'examples', 'library', 'skills', 'runtime/jsx'];
 const JUNK = new Set(['.DS_Store']);

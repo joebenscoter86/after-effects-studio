@@ -24,18 +24,16 @@
 // pieces checked, for when a piece was changed on purpose, and the first still of a new piece; then run
 // `node tools/channel-learner/arsenal.mjs`.
 import { spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { stillArgs, acrossArgs } from './still.mjs';
+import { aeRunning, connect, payload, ROOT, SERVER } from './mcp-client.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+export { aeRunning };
 export const LIBRARY = path.join(ROOT, 'plugin', 'library');
 export const PROOFS = path.join(LIBRARY, 'pieces', 'proof');
 export const STILLS = path.join(LIBRARY, 'arsenal', 'stills');
-const SERVER = path.join(ROOT, 'plugin', 'runtime', 'dist', 'index.js');
 const STILL_WIDTH = 480;                 // the catalog's still width (tools/channel-learner/arsenal.mjs)
 
 /** A pixel has changed when a channel moved by more than this (0..255). */
@@ -116,21 +114,6 @@ function diffPicture(saved, fresh, out) {
     '-frames:v', '1', out]);
 }
 
-/** Whether After Effects is running. macOS and Windows; elsewhere it cannot be open, so false. */
-export function aeRunning(platform = process.platform) {
-  if (platform === 'darwin') return spawnSync('pgrep', ['-x', 'After Effects']).status === 0;
-  if (platform === 'win32') return /AfterFX\.exe/i.test(spawnSync('tasklist', ['/FI', 'IMAGENAME eq AfterFX.exe'], { encoding: 'utf8' }).stdout || '');
-  return false;
-}
-
-/** The JSON a tool call returned (its first text part), or an error with the server's words. */
-function payload(res) {
-  const text = (res.content || []).find((x) => x.type === 'text')?.text ?? '';
-  let j; try { j = JSON.parse(text); } catch { throw new Error(text || 'no reply'); }
-  if (res.isError || j.ok === false) throw new Error(j.error?.message || j.error || j.message || text);
-  return j;
-}
-
 async function main(argv) {
   const arg = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
   const flag = (n) => argv.includes(n);
@@ -149,14 +132,7 @@ async function main(argv) {
     return 3;
   }
 
-  const require = createRequire(path.join(ROOT, 'plugin', 'runtime', 'package.json'));
-  const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
-  const { StdioClientTransport } = require('@modelcontextprotocol/sdk/client/stdio.js');
-  const client = new Client({ name: 'pieces-check', version: '1' });
-  await client.connect(new StdioClientTransport({
-    command: process.execPath, args: [SERVER], cwd: path.dirname(path.dirname(SERVER)),
-    env: { ...process.env, AE_MCP_ENABLE_EVAL: '1' }, stderr: 'ignore',
-  }));
+  const { client, close } = await connect('pieces-check', { AE_MCP_ENABLE_EVAL: '1' });
   const run = async (code) => payload(await client.callTool({ name: 'ae_do', arguments: { operation: 'eval.run', args: { code, rollback: false } } }, undefined, { timeout: 300000 }));
   const result = (j) => j.result ?? j.data?.result ?? j.data ?? j;
 
@@ -166,7 +142,7 @@ async function main(argv) {
     before = result(await run('var ids = []; for (var i = 1; i <= app.project.numItems; i++) { ids.push(app.project.item(i).id); } return { ids: ids };')).ids;
   } catch (e) {
     console.error(`After Effects is open but did not answer: ${e.message}`);
-    await client.close(); return 3;
+    await close(); return 3;
   }
   console.log(`Checking ${only.length} piece${only.length === 1 ? '' : 's'} in style "${style}" against the catalog's stills; pictures in ${out}`);
 
@@ -225,7 +201,7 @@ async function main(argv) {
         'for (var m = 0; m < mine.length; m++) { try { mine[m].remove(); } catch (e) {} }\n' +
         'return { removed: mine.length, items: app.project.numItems };').catch((e) => console.error(`could not remove the proof comps: ${e.message}`));
     }
-    await client.close();
+    await close();
   }
 
   const total = (Date.now() - started) / 1000;

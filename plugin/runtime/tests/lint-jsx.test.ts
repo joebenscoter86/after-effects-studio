@@ -12,6 +12,11 @@ import { lintCodegenDir, lintCodegenFile } from "./helpers/lint-codegen.js";
 import { findTernaryChains, lintJsxDir } from "./helpers/lint-jsx.js";
 
 const JSX_DIR = fileURLToPath(new URL("../jsx/", import.meta.url));
+// The library's pieces and their proofs run in After Effects too (loaded by $.evalFile), so they are ES3 as well.
+const PIECE_DIRS = [
+  fileURLToPath(new URL("../../library/pieces/", import.meta.url)),
+  fileURLToPath(new URL("../../library/pieces/proof/", import.meta.url)),
+];
 // Whole of src/, not just operations + tools: the `jsx*` encoder helpers the
 // lint trusts by name live in registry.ts, and trusting them is only sound
 // while their own bodies are scanned too.
@@ -20,6 +25,17 @@ const SRC_DIR = fileURLToPath(new URL("../src/", import.meta.url));
 describe("jsx/ ES3 lint", () => {
   it("has zero error-severity findings", () => {
     const findings = lintJsxDir(JSX_DIR);
+    const errors = findings.filter((f) => f.severity === "error");
+    const report = errors
+      .map((f) => `${f.file}:${f.line} [${f.rule}] ${f.description}\n    > ${f.text}`)
+      .join("\n");
+    expect(errors.length, report).toBe(0);
+  });
+});
+
+describe("library pieces ES3 lint", () => {
+  it("has zero error-severity findings in pieces/ and pieces/proof/", () => {
+    const findings = PIECE_DIRS.flatMap((d) => lintJsxDir(d));
     const errors = findings.filter((f) => f.severity === "error");
     const report = errors
       .map((f) => `${f.file}:${f.line} [${f.rule}] ${f.description}\n    > ${f.text}`)

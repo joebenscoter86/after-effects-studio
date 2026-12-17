@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { McpTestClient } from "./harness.js";
 
 const EXPECTED_TOOLS = [
+  "comp_room_brief",
   "ae_library",
   "ae_arsenal",
   "ae_catalog",
@@ -40,10 +41,49 @@ describe("mcp server over stdio (offline)", () => {
     expect(names).toEqual(EXPECTED_TOOLS.toSorted());
   });
 
+  it("starts new creative work with the Comp Room brief and leaves the treatment open by default", async () => {
+    expect(client.instructions()).toContain("comp_room_brief");
+    const takeaway = "Show where the saved hour goes";
+    expect(await client.call("comp_room_brief")).toMatchObject({
+      status: "wait_for_creator", missing: ["viewer takeaway", "creative direction"],
+    });
+    for (const input of [{ takeaway }, { takeaway, control: "delegated" }, { takeaway, creatorWords: "Test CompRoom" }]) {
+      expect(await client.call("comp_room_brief", input)).toMatchObject({
+        status: "wait_for_creator", missing: ["creative direction"],
+      });
+    }
+  });
+
+  it("keeps supplied and explicitly delegated directions distinct and isolated", async () => {
+    for (const [control, creatorWords] of [["supplied", "Show the screen beside me"], ["delegated", "Surprise me"]]) {
+      const input = { takeaway: "Show the time saved", control, creatorWords };
+      expect(await client.call("comp_room_brief", input)).toMatchObject({
+        status: "ready",
+        brief: input,
+        challenge: {
+          direction: expect.stringContaining("Before locking"),
+          study: expect.stringMatching(/middle beat.*different action.*plain control/),
+          compare: expect.stringMatching(/desk.mjs challenge.*desk.mjs reject/),
+          finish: expect.stringMatching(/different beat.*export.*desk.mjs decision/),
+        },
+      });
+      expect(await client.call("comp_room_brief", { control, creatorWords })).toMatchObject({
+        status: "wait_for_creator", missing: ["viewer takeaway"],
+      });
+      expect(await client.call("comp_room_brief")).toMatchObject({ status: "wait_for_creator" });
+    }
+  });
+
   it("the server instructions send an agent planning shots to ae_arsenal per beat, by job, before building", () => {
     const text = client.instructions() ?? "";
     expect(text).toMatch(/ae_arsenal/);
     expect(text).toMatch(/ae_arsenal[^.]*\bper beat\b[^.]*\bjob\b[^.]*before building/i);
+  });
+
+  it("the server instructions say to browse the world level for a piece longer than one beat, before asking per beat", () => {
+    const text = client.instructions() ?? "";
+    expect(text).toMatch(/for a piece longer than one beat, browse the world level first and decide whether it has a place; then ask ae_arsenal per beat/);
+    expect(text).toMatch(/\bplace-and-flight\b/);
   });
 
   it("ae_arsenal answers offline: the job list and a refused job", async () => {

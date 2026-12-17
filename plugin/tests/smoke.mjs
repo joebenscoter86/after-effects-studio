@@ -46,7 +46,8 @@ child.stdout.on('data',d=>{
 });
 child.on('exit',code=>{for(const p of pending.values()){clearTimeout(p.timer);p.reject(new Error(`Server exited ${code}: ${stderr}`));}pending.clear();});
 function rpc(method,params={}){const id=next++;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{pending.delete(id);reject(new Error(`Uncertain completion: ${method} timed out. Inspect AE before retrying.`));},90000);pending.set(id,{resolve,reject,timer});child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n');});}
-function unpack(r){if(r.isError)throw new Error(JSON.stringify(r));return r.structuredContent||JSON.parse(r.content.find(c=>c.type==='text').text);}
+// A text reply is JSON, or a head line and then JSON (the ae_library listing says on its first line how to read one).
+function unpack(r){if(r.isError)throw new Error(JSON.stringify(r));if(r.structuredContent)return r.structuredContent;const t=r.content.find(c=>c.type==='text').text;try{return JSON.parse(t);}catch{return JSON.parse(t.slice(t.indexOf('\n')+1));}}
 async function tool(name,args={}){return unpack(await rpc('tools/call',{name,arguments:args}));}
 // A library document reply is text only: its first line carries the document's id, kind, size and sha256.
 async function libText(args){const r=await rpc('tools/call',{name:'ae_library',arguments:args});if(r.isError)throw new Error(JSON.stringify(r));assert.equal(r.structuredContent,undefined);return r.content.find(c=>c.type==='text').text;}
@@ -82,6 +83,16 @@ try{
  assert.equal(init.serverInfo.name,serverName);
  child.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
  const ts=await rpc('tools/list');assert(ts.tools.some(t=>t.name==='ae_library'));report.tools=ts.tools.map(t=>t.name);
+ const briefTool=ts.tools.find(t=>t.name==='comp_room_brief');
+ assert.equal(briefTool?.annotations?.readOnlyHint,true);
+ const takeaway='Show where the saved hour goes';
+ assert.equal((await tool('comp_room_brief',{takeaway})).status,'wait_for_creator');
+ const directed=await tool('comp_room_brief',{takeaway,control:'supplied',creatorWords:'Keep me beside the screen demo'});
+ assert.equal(directed.status,'ready');
+ assert.match(directed.challenge.compare,/desk\.mjs challenge/);
+ assert.match(directed.challenge.finish,/export/);
+ assert.equal(directed.brief.creatorWords,'Keep me beside the screen demo');
+ report.checks.push('Comp Room requested missing creative direction and retained the supplied treatment');
  const libCount=JSON.parse(readFileSync(new URL('library/manifest.json',root),'utf8')).documents.length;   // the shipped manifest's count, so the check follows the library
  const lib=await tool('ae_library');assert.equal(lib.documents.length,libCount);assert.deepEqual(lib.startHere,["motion-language","production-workflow","brief-template"]);
  assert.deepEqual(lib.modules.map(m=>m.id),['foundation','typography','paper-collage','visual-styles']);
@@ -93,6 +104,15 @@ try{
   assert.equal(createHash('sha256').update(text).digest('hex'),e.sha256,`${d.id}: rebuilt text`);assert(text.length>100);
   if(text.length+header.length+2>LIB_REPLY)inParts++;}
  const bad=await rpc('tools/call',{name:'ae_library',arguments:{document:'../../package.json'}});assert.equal(bad.isError,true);
+ // Exercise the same discovery route a host uses to get a runnable world.
+ const found=await tool('ae_arsenal',{action:'find',job:'establish-place'});
+ const table=found.results.find(r=>r.id==='piece-place-table');
+ assert.ok(table && shipped.has(table.section.document),'The table and its source must be discoverable');
+ const got=await rpc('tools/call',{name:'ae_arsenal',arguments:{action:'get',id:table.id}});
+ assert.ok(!got.isError);
+ const piece=got.content.find(c=>c.type==='text').text;
+ assert.ok(piece.includes(table.id+'@'+table.revision) && piece.includes('PCS.placeTable'));
+ report.checks.push('Found and read '+table.id+'@'+table.revision+' through ae_arsenal and ae_library');
  report.checks.push(`MCP handshake, tool discovery, all ${libCount} hashed library documents read whole (${inParts} of them through their sections), four module routes, default craft routing and traversal rejection`);
  const cat=await tool('ae_catalog');report.catalog=cat;report.checks.push('Offline policy-filtered operation catalog');
  if(live){

@@ -324,7 +324,7 @@ Compare still has no candidate whose result is this against that: SonduckFilm's 
   - The camera and depth-of-field moves may merge into existing camera recipes as variants. Lesson 43 keeps them findable for show-real-screen.
   - With eight moves, the $40 may be tight (piece 12 spent $38 on six). Ask Joe before going past it.
 - **Proof screens (Joe, 2026-11-26: "real claude screenshot. there should be plenty to choose from in the content repo assets"):** not Higgsfield art and not an invented app.
-  - Use the Claude reel screens in `~/Projects/Content/reels/*/screens/`. They are dark, 2736 × 1578, recreated in HTML with invented chats and people (for example `2026-10-27-job-applications-check/screens/claude-tailor-answer.png` and `2026-11-22-done-by-lunch/screens/chat-build-connector.png`).
+  - Use synthetic dark Claude screens at 2736 × 1578, recreated in HTML with invented chats and people.
   - About a dozen come in `-empty` and filled pairs, which suit the Typewriter move.
   - Never use the raw signed-in references in `~/Assets/joeb/screens/refs/`, which show private things.
   - The screens show "Joe · Max" in the sidebar, and the proof stills ship in the public plugin. Crop it out if Joe asks.

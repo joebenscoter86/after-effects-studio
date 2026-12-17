@@ -293,6 +293,27 @@ test('the bundled runtime serves exactly what the Codex runtime serves', async (
   assert.ok(find.results.length > 0 && find.results.every((c) => c.status === 'proven' && c.still), 'add-depth candidates are proven, with stills');
 });
 
+// A piece's data file is library content outside the manifest: the bundled runtime finds it in the package's own
+// library (runtime/../library/pieces/), as the Codex runtime does in plugin/library.
+test('the bundled runtime answers a piece with its data file from the package\'s library', async () => {
+  const { outDir } = await sharedBuild();
+  const input = [
+    { jsonrpc: '2.0', id: 0, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } },
+    { jsonrpc: '2.0', method: 'notifications/initialized' },
+    { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'ae_arsenal', arguments: { action: 'get', id: 'piece-place-table' } } },
+  ].map((m) => JSON.stringify(m)).join('\n') + '\n';
+  const r = spawnSync(process.execPath, [path.join(outDir, 'runtime/dist/index.js')], { cwd: os.tmpdir(), input, encoding: 'utf8', timeout: 60_000, maxBuffer: 64 * 1024 * 1024 });
+  const reply = r.stdout.split('\n').filter(Boolean).map((l) => JSON.parse(l)).find((m) => m.id === 1);
+  assert.ok(reply?.result, `no reply: ${r.stderr}`);
+  const text = reply.result.content.filter((c) => c.type === 'text').map((c) => c.text).join('\n');
+  assert.doesNotMatch(text, /^data_note:/m);
+  assert.match(text, /^data: pieces\/places\/table\.json, /m);
+  const block = text.slice(text.indexOf('\ndata (pieces/places/table.json):\n')).split('\n').slice(2).join('\n').split('\nStill of ')[0];
+  const shipped = JSON.parse(await fs.readFile(path.join(outDir, 'library/pieces/places/table.json'), 'utf8'));
+  assert.deepEqual(JSON.parse(block), shipped);
+  assert.ok(text.includes(path.join(await fs.realpath(outDir), 'library', 'pieces', 'pcs-core.jsx')), 'the load line is the package\'s library');
+});
+
 test('notices credit the style library source', async () => {
   const { outDir } = await sharedBuild();
   const notices = await fs.readFile(path.join(outDir, 'THIRD-PARTY-NOTICES.txt'), 'utf8');
@@ -473,7 +494,11 @@ test('bundled images follow the directory image rule', async () => {
     for (const img of images) {
       const base = path.basename(img);
       const stem = base.replace(/\.[^.]+$/, '');
-      if (spans.some((s) => s.includes(base) || (s.includes(stem) && /\*/.test(s)) || s.includes(img))) named.push(`${rel} names ${img}`);
+      // a glob on the image's name (`01-p*`, `*-p.jpg`, `ground.*`), not any span holding the word and a star: the place
+      // art's plain stems (base, map, ground) turn up in code such as `layer.startTime = base + i * step`
+      const esc = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const glob = new RegExp(`\\*[\\w-]*${esc}\\b|\\b${esc}[\\w-]*\\*|\\b${esc}\\.[*{]`);
+      if (spans.some((s) => s.includes(base) || glob.test(s) || s.includes(img))) named.push(`${rel} names ${img}`);
     }
   }
   assert.deepEqual(named, []);

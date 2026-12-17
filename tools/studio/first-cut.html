@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Comp Room · First cut</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--ink:#f6f3ee;--muted:#bdbab6;--line:#393937;--accent:#ff986a}
+body{margin:0;background:#121313;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:880px;margin:auto;padding:24px clamp(18px,5vw,50px) 42px}
+header,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;letter-spacing:.13em;font-size:13px;border-bottom:1px solid var(--line);padding-bottom:19px}
+header b{display:flex;align-items:center;gap:10px}header span,small,output{font:13px ui-monospace,monospace;color:var(--accent);letter-spacing:.05em}
+h1{font:normal clamp(47px,8vw,76px)/1 Georgia,serif;letter-spacing:-.055em;margin:32px 0 18px}
+h2{font-size:20px;font-weight:560;letter-spacing:-.025em;margin:0 0 14px}
+p,li,footer{color:var(--muted)}p{margin:8px 0}b{color:var(--ink)}li{padding:4px 0}ol{padding-left:21px}
+details{margin:22px 0 30px;border-left:2px solid var(--accent);padding:3px 16px}
+summary{cursor:pointer;font-weight:550;font-size:15px}
+button,select,textarea,input{font:inherit;color:inherit;background:#242525;border:1px solid #494948;border-radius:9px;padding:10px 14px}
+button{cursor:pointer;font-weight:540}button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.6;cursor:auto}
+button.primary{background:var(--accent);color:#231408;border-color:transparent}
+:focus-visible{outline:3px solid #82c8ff;outline-offset:3px}
+nav{gap:7px}nav button{padding:8px 12px;font-size:14px;background:transparent}
+nav button[aria-pressed=true]{background:#f6f3ee;color:#161615}
+article{padding:clamp(19px,4vw,30px);background:#1e1f1f;border-radius:17px;margin:16px 0 20px;border:1px solid #333534}
+blockquote{font:normal clamp(24px,4vw,32px)/1.26 Georgia,serif;letter-spacing:-.026em;margin:0 0 22px;user-select:all}
+output{font-size:19px;color:var(--ink);margin-left:auto}
+#status{min-height:1.45em;margin:11px 0 0;color:#dbd8d3;font-size:14px}
+#log{border-top:1px solid var(--line);padding-top:22px;margin-top:24px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px}
+label{font-size:14px;color:var(--muted);display:block;margin-bottom:13px}
+select,input,textarea{display:block;width:100%;color:var(--ink);font-size:16px;margin-top:6px}
+textarea{resize:vertical}footer{font-size:13px;margin-top:24px} [hidden]{display:none!important}
+</style></head>
+<body><main>
+<header><b><svg width="38" height="32" viewBox="0 0 38 32" aria-hidden="true"><g fill="none" stroke="#ff986a" stroke-width="3" stroke-linejoin="round"><path d="M3 16 19 4l16 12-16 12Z"/><path d="m3 8 16 12L35 8"/></g></svg>COMP ROOM</b><span>MAC PREVIEW &nbsp; / &nbsp; 04</span></header>
+<h1>The first cut</h1>
+<p>Start a fresh Codex chat with a folder of new footage. Keep this guide outside the project. Paste only the prompt. Answer creative questions in your own words.</p>
+<details><summary>Installing or replacing the preview</summary>
+<ol><li>Keep projects outside the installation folder. If Build 3 is installed, open its Setup app, choose <b>Remove Preview</b>, confirm removal and quit Setup.</li>
+<li>Unzip <b>comp-room-setup-0.1.0-4.zip</b> into a new folder. Open Comp Room Setup and choose <b>Install Comp Room</b>. Allow the 194 MB tool download.</li>
+<li>Quit and reopen ChatGPT. Start a local Codex chat. If you need to point Setup at ChatGPT, use <b>Choose App…</b>.</li></ol></details>
+<nav aria-label="Trial prompt">
+<button aria-pressed="true">First try</button><button aria-pressed="false">Collection</button><button aria-pressed="false">Tutorial</button><button aria-pressed="false">Commercial</button>
+</nav>
+<article><blockquote id="prompt"></blockquote>
+<div class="row"><button id="copy" class="primary">Copy prompt</button><button id="start">Start timer</button><output id="clock">00:00</output></div>
+<p id="status" role="status">Start the optional timer when you send the prompt.</p></article>
+<p id="tip">Keep the first response and the first movie. If you have to redirect the agent, record what happened before you step in.</p>
+<section id="log" hidden>
+<h2>How did it go?</h2>
+<div class="row" id="stop"><button id="film" class="primary">First movie ready</button><button id="miss">Stopped without a movie</button></div>
+<div id="results" hidden>
+<div class="fields">
+<label>Did it find Comp Room?<select id="found"><option value="">Unknown</option><option>On its own</option><option>After a reminder</option><option>No</option></select></label>
+<label>Asked about direction?<select id="asked"><option value="">Unknown</option><option>Yes</option><option>No</option></select></label>
+<label>Reminders or rescues<input id="rescues" type="number" min="0" step="1" placeholder="Unknown"></label>
+</div>
+<div class="fields" id="verdicts"></div>
+<label>What stood out? <textarea id="note" rows="3" placeholder="Optional. Keep personal details out of the note."></textarea></label>
+<div class="row"><button id="save" class="primary">Save trial record</button><button id="again">New trial</button></div>
+<p id="saved" role="status"></p>
+</div></section>
+<footer>Offline guide · No uploads. The timer and answers stay in this tab until you save a local JSON file. Keep the movie separately.</footer>
+</main>
+<script>
+const prompts = [
+  "I want to try Comp Room. Can you make a reel from these clips?",
+  "Use Comp Room to turn these clips into a short vertical reel that helps someone choose a favorite. You direct it.",
+  "Use Comp Room to turn this recording and screen capture into a reel a first-time user can follow. You direct it.",
+  "Use Comp Room to make a cinematic spot for this product using the supplied assets and claims. You direct it."
+]
+const el=id=>document.getElementById(id), buttons=[...document.querySelectorAll('nav button')]
+let chosen=0,start=null,end=null,film=null,timer
+function select(i){
+  chosen=i
+  buttons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===i)))
+  el('prompt').textContent=prompts[i]
+  el('status').textContent='Start the optional timer when you send the prompt.'
+}
+buttons.forEach((b,i)=>b.onclick=()=>select(i))
+select(0)
+el('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(prompts[chosen]);el('status').textContent='Copied. Paste into a fresh Codex chat.'}
+  catch{
+    const r=document.createRange()
+    r.selectNodeContents(el('prompt'))
+    getSelection().removeAllRanges()
+    getSelection().addRange(r)
+    el('status').textContent='Prompt selected. Press Command C to copy.'
+  }
+}
+function clock(){
+  const t=Math.floor(((end??Date.now())-start)/1000)
+  el('clock').textContent=[Math.floor(t/60),t%60].map(v=>String(v).padStart(2,'0')).join(':')
+}
+el('start').onclick=()=>{
+  start=Date.now()
+  timer=setInterval(clock,500)
+  buttons.forEach(b=>b.disabled=true)
+  el('start').hidden=true
+  el('log').hidden=false
+  el('status').textContent='Timing this attempt. Stop at the first playable movie or when the attempt ends.'
+}
+const checks={brief:'Meets the brief?',keep:'Keep working from it?',post:'Post this version?'}
+for(const [key,label] of Object.entries(checks)){
+  const l=document.createElement('label'),q=document.createElement('select')
+  q.id=key;l.textContent=label
+  for(const s of ['','Yes','No','Unsure'])q.add(new Option(s||'Unanswered',s))
+  l.append(q);el('verdicts').append(l)
+}
+function stop(hasFilm){
+  end=Date.now();clearInterval(timer);clock();film=hasFilm
+  el('stop').hidden=true;el('results').hidden=false;el('verdicts').hidden=!film
+  el('status').textContent=film?'First cut timed. Watch it before requesting any changes.':'Attempt ended without a movie. Keep this result too.'
+  el('tip').hidden=true
+}
+el('film').onclick=()=>stop(true)
+el('miss').onclick=()=>stop(false)
+el('save').onclick=()=>{
+  if(!el('rescues').reportValidity())return
+  const data={schema:1,guideBuild:4,trial:buttons[chosen].textContent,prompt:prompts[chosen],
+    started:new Date(start).toISOString(),ended:new Date(end).toISOString(),elapsedMs:end-start,
+    movie:film,found:el('found').value||null,directionAsked:el('asked').value||null,
+    rescues:el('rescues').value===''?null:el('rescues').valueAsNumber,
+    verdicts:film?Object.fromEntries(Object.keys(checks).map(k=>[k,el(k).value||null])):null,
+    note:el('note').value.trim()}
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+  a.download='comp-room-trial-'+start+'.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  el('saved').textContent='Check Downloads for '+a.download+'.'
+}
+el('again').onclick=()=>{if(confirm('Clear this trial and start again? Save the record first if you want to keep it.'))location.reload()}
+</script>
+</body></html>

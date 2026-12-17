@@ -1,8 +1,8 @@
 {
- "arsenal": "The library at three levels: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in) and recipes (one technique for one beat). Among the recipes, pieces are runnable code: one file each, called by name. Every entry has a still and says what it provides. Look at a level as pictures with ae_arsenal browse; ask per beat by job, by what an entry provides, or in plain words, with find (by job, main-job entries first and pieces first among them; in plain words, pieces first); read any entry with get (a piece answers with its call); list the jobs and the provides vocabulary with jobs.",
+ "arsenal": "The library at three levels: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in) and recipes (one technique for one beat). Pieces are runnable code: one file each, called by name; most are recipes, and a piece can also be a world (a whole place built from its own art). Every entry has a still and says what it provides. Look at a level as pictures with ae_arsenal browse; ask per beat by job, by what an entry provides, or in plain words, with find (by job, main-job entries first and pieces first among them; in plain words, pieces first); read any entry with get (a piece answers with its call); list the jobs and the provides vocabulary with jobs.",
  "tool": "ae_arsenal",
  "vocab": "jobs-v1",
- "version": "8e63c464",
+ "version": "fa6462d6",
  "documents": [
   {
    "id": "arsenal-index",
@@ -81,6 +81,12 @@
    "title": "Pieces: the shared helpers every piece uses (PCS core)",
    "path": "pieces/pcs-core.jsx",
    "kind": "code"
+  },
+  {
+   "id": "pieces-calls",
+   "title": "Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get",
+   "path": "pieces/calls.json",
+   "kind": "catalog"
   },
   {
    "id": "pieces-style-dark-keynote",
@@ -212,6 +218,78 @@
    "id": "piece-picture-face-proof",
    "title": "Proof scene for the A picture or screenshot as the face of an object piece",
    "path": "pieces/proof/picture-face.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place-enter",
+   "title": "Piece: In from a stage to a place",
+   "path": "pieces/place-enter.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place-enter-proof",
+   "title": "Proof scene for the In from a stage to a place piece",
+   "path": "pieces/proof/place-enter.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place-flight",
+   "title": "Piece: A camera that flies from one thing to the next in a place",
+   "path": "pieces/place-flight.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place-flight-proof",
+   "title": "Proof scene for the A camera that flies from one thing to the next in a place piece",
+   "path": "pieces/proof/place-flight.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place-states",
+   "title": "Piece: What things in a place do over time",
+   "path": "pieces/place-states.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place-states-proof",
+   "title": "Proof scene for the What things in a place do over time piece",
+   "path": "pieces/proof/place-states.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place-table",
+   "title": "Piece: A work table at night, seen low as a landscape",
+   "path": "pieces/place-table.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place-table-proof",
+   "title": "Proof scene for the A work table at night, seen low as a landscape piece",
+   "path": "pieces/proof/place-table.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place-things",
+   "title": "Piece: Things that stand and lie in a place",
+   "path": "pieces/place-things.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place-things-proof",
+   "title": "Proof scene for the Things that stand and lie in a place piece",
+   "path": "pieces/proof/place-things.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place",
+   "title": "Piece: A lit place a passage happens in",
+   "path": "pieces/place.jsx",
+   "kind": "code"
+  },
+  {
+   "id": "piece-place-proof",
+   "title": "Proof scene for the A lit place a passage happens in piece",
+   "path": "pieces/proof/place.jsx",
    "kind": "code"
   },
   {
@@ -360,12 +438,12 @@
   }
  ],
  "counts": {
-  "recipes": 195,
+  "recipes": 200,
   "proven": 149,
-  "stills": 191,
-  "pieces": 20,
+  "stills": 197,
+  "pieces": 26,
   "style_blocks": 5,
   "styles": 34,
-  "worlds": 4
+  "worlds": 5
  }
 }

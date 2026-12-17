@@ -14,7 +14,7 @@ The same test showed what the library lacks. The comp wanted glass keys on a dar
 2. **No picture.** The agent used what it could see (it tiled the recipe stills into a sheet). Styles were a list of titles.
 3. **Filed by what it is, not what it gives.** The style is called "Glass product", a launch-film look. The agent wanted "a material for objects on a dark floor". Nothing connected the two.
 
-Evidence, all under `/Users/joeb/Projects/Content/.claude/worktrees/projects-ui-animation-a440f8/docs/experiments/2026-11-24-rebrief-test/`: `rebrief.md`, `directions.md` (two hand-written direction records), `board-old-vs-new.png`, `keys-one-take.mp4`, `ae/keys-one-take.aep`.
+Local evidence: `rebrief.md`, `directions.md` (two hand-written direction records), `board-old-vs-new.png`, `keys-one-take.mp4`, `ae/keys-one-take.aep`.
 
 ## Goals
 

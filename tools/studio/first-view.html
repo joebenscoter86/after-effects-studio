@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>First viewing</title>
+<style>
+:root{color-scheme:dark;--paper:#fbf8ef;--dim:#aaa9a6;--gold:#f5bd80}
+*{box-sizing:border-box}
+body{margin:0;background:#111111;color:var(--paper);font:17px/1.5 system-ui,sans-serif}
+main{display:grid;place-items:center;min-height:100svh}
+article{width:min(89%,555px);padding:24px 0 42px}
+small{display:flex;align-items:center;gap:.85em;color:var(--gold);font:12px/1.6 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+small:before{content:"";display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--gold)}
+h1{font:normal clamp(45px,8.5vw,79px)/1.04 Georgia,serif;letter-spacing:-.053em;margin:.45em 0}
+p{max-width:46ch;color:var(--dim);margin:0 0 1.5em}
+button{appearance:none;border:none;border-radius:40px;padding:16px 24px;background:var(--paper);color:#141414;font:600 16px/1.2 system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+video{display:block;width:100%;height:calc(100svh - 72px);object-fit:contain;background:#000}
+section{width:100%;background:#000}
+nav{height:72px;display:flex;justify-content:center;align-items:center;gap:8px}
+nav button{color:#e1dfdb;background:#202020;font-size:14px;padding:14px 18px;font-weight:500}
+nav button:active,nav button.flash{color:#141414;background:var(--gold)}
+textarea{resize:vertical;width:100%;min-height:144px;border:1px solid #696969;border-radius:8px;display:block;background:#1c1c1c;color:var(--paper);font:inherit;padding:15px;margin:0 0 24px}
+[hidden]{display:none!important}
+#notice{color:var(--gold);font-size:14px;margin:14px 0}
+</style></head><body><main>
+<article id="intro">
+<small>First viewing</small>
+<h1>Watch once,<br>without sound.</h1>
+<p>Watch as you normally would. If something is unclear or you lose interest, you can tap a button to mark the moment. The film keeps playing.</p>
+<button id="start">Play film &nbsp; ▶</button>
+</article>
+<section id="stage" hidden>
+<video id="film" playsinline muted disablepictureinpicture preload="auto"></video>
+<nav><button id="confused">Lost the thread</button><button id="attention">Lost interest</button></nav>
+</section>
+<article id="notes" hidden>
+<small>First impression</small>
+<h1><label for="account">What happened?</label></h1>
+<p>In your own words, describe what you took away. Mention anything that held your attention or left you unsure.</p>
+<textarea id="account" maxlength="12000" autocomplete="off"></textarea>
+<button id="save" disabled>Save first impression</button>
+<p id="notice" role="status"></p>
+</article>
+<article id="error" hidden><small>Viewing stopped</small><h1>Playback failed.</h1><p>Let the moderator know how much you saw. Keep this attempt in the record.</p></article>
+</main>
+<script>
+const session=__SCREENING__
+const el=id=>document.getElementById(id)
+const film=el('film'),notes=el('account'),save=el('save')
+const marks=[]
+let start,record,interrupted=false
+function page(name){for(const item of document.querySelector('main').children)item.hidden=item.id!==name}
+function fail(){page('error')}
+function flag(){if(start!==undefined&&!record)interrupted=true}
+film.onerror=fail
+film.onseeking=film.onratechange=flag
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flag()})
+film.onpause=()=>{if(!film.ended&&start!==undefined){flag();film.play().catch(fail)}}
+film.src='./picture.mp4'
+el('start').onclick=()=>{
+ if(start!==undefined)return
+ start=performance.now();page('stage')
+ film.play().catch(fail)
+}
+for(const kind of ['confused','attention']){
+ const button=el(kind)
+ button.onclick=()=>{
+   if(film.paused||film.ended||marks.length>=100||record)return
+   marks.push({kind,time:film.currentTime})
+   button.classList.add('flash');setTimeout(()=>button.classList.remove('flash'),180)
+ }
+}
+film.onended=()=>{
+ if(record||start===undefined)return
+ record={schema:1,...session,ended:film.ended,duration:film.duration,position:film.currentTime,
+  wallSeconds:(performance.now()-start)/1000,playback:interrupted?'interrupted':'complete',
+  dropped:film.getVideoPlaybackQuality?.().droppedVideoFrames??null,marks}
+ page('notes')
+}
+notes.oninput=()=>{save.disabled=!notes.value.trim()}
+save.onclick=()=>{
+ if(!record||!notes.value.trim())return
+ notes.readOnly=true
+ const response=JSON.stringify({...record,account:notes.value},null,2)
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([response],{type:'application/json'}))
+ a.download='view-'+session.session.slice(0,8)+'.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+ save.textContent='Save another copy'
+ el('notice').textContent='Give the saved file to the moderator before continuing.'
+}
+</script></body></html>

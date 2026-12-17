@@ -40,6 +40,8 @@ import { compareTranscripts, isSpeech, parseJson3, parseWhisperJson, screenOnlyS
 import { measureChanges, noisyCells, pickFrames } from './lib/change.mjs';
 import { diffRows, readBoxes, toRows } from './lib/screen-text.mjs';
 import { buildTimeline, renderTimelineMarkdown } from './lib/timeline.mjs';
+import { observe, compareReadings } from './lib/watch.mjs';
+import { intake } from '../../plugin/studio/reference.mjs';
 
 export const STEPS = ['info', 'video', 'captions', 'audio', 'whisper', 'changes', 'frames', 'text', 'timeline'];
 
@@ -225,7 +227,7 @@ const screenOnly = (state, info) => done(state, 'whisper')
 const noSpeechReason = (state) => `no speech: whisper ran (${state.steps.whisper?.note ?? 'done'}) but heard only music or markers, and the video has no chapters to split it by and is longer than ${SCREEN_ONLY_UNCHAPTERED_MAX_S / 60} min`;
 
 // YouTube's "Sign in to confirm you're not a bot". Retrying soon only makes it worse.
-const BOT_CHECK = /confirm you.?re not a bot|sign in to confirm/i;
+const BOT_CHECK = /confirm you.?re not a bot|sign in to (?:confirm|view|watch)|login (?:challenge|required)|authentication required/i;
 const isBotCheck = (e) => BOT_CHECK.test(errText(e));
 const botReason = (e) => `youtube bot check: ${errText(e).split('\n')[0].trim()}`;
 // yt-dlp's "unable to download video data: HTTP Error 403: Forbidden".
@@ -560,11 +562,39 @@ async function link(root, to, d) {
 
 // ---------- entry ----------
 
-const USAGE = 'usage: learn.mjs gather <url> --out <dir> | align <dir> | status <dir> | link <worktree root> [--to <dir>]   [--redo <step>[,<step>]]';
+const USAGE = 'usage: learn.mjs gather <url> --out <dir> | align <dir> | status <dir> | link <worktree root> [--to <dir>] | observe <study> --spec <spec.json> --out <new-dir> | compare <observation> --reading <observations.json> [--key <frozen.json>] --out <new-dir>   [--redo <step>[,<step>]]';
 
 export async function run(argv, deps = {}) {
   const d = { ...realDeps, ...deps };
   const args = [...argv];
+  if (args[0] === 'intake') {
+    // Network acquisition is a deliberate repository-only operation. The
+    // installed entry can register a link and consume a local study offline.
+    const resume = args.at(-1) === '--resume';
+    if (resume) args.pop();
+    const fetch = args.at(-1) === '--gather';
+    if (fetch) args.pop();
+    const [,plan,vault,flag,folder] = args;
+    if (!(args.length === 3 || args.length === 5 && flag === '--study')) {
+      d.log('usage: learn.mjs intake request.json vault [--study folder] [--gather] [--resume]');
+      return 1;
+    }
+    const collect = fetch ? async (url, dir) => {
+      const local = {...d, log: () => {}};
+      const code = await gather(url, dir, local, []);
+      if (code !== 0) return code;
+      if ((await loadState(dir)).video.id !== new URL(url).searchParams.get('v')) return 1;
+      return align(dir, local, []);
+    } : undefined;
+    try {
+      const row = await intake(plan, vault, {study:folder, collect, resume});
+      d.log(JSON.stringify(row));
+      return row.state === 'ready' ? 0 : row.state === 'access-stopped' ? 3 : 2;
+    } catch (e) {
+      d.log('error: ' + errText(e));
+      return 1;
+    }
+  }
   const take = (flag) => {
     const i = args.indexOf(flag);
     if (i < 0) return undefined;
@@ -572,12 +602,23 @@ export async function run(argv, deps = {}) {
     return value;
   };
   const out = take('--out');
+  const spec = take('--spec');
+  const reading = take('--reading');
+  const key = take('--key');
   const to = take('--to');
   const redo = (take('--redo') ?? '').split(',').filter(Boolean);
   const bad = redo.filter((s) => !STEPS.includes(s));
   if (bad.length) { d.log(`unknown step ${bad.join(', ')}; steps are ${STEPS.join(', ')}`); return 1; }
   const [cmd, target] = args;
   try {
+    if (cmd === 'observe' && target && spec && out && args.length===2) {
+      d.log(JSON.stringify(await observe(resolve(target), JSON.parse(await readFile(spec,'utf8')), resolve(out))));
+      return 0;
+    }
+    if (cmd === 'compare' && target && reading && out && args.length===2) {
+      d.log(JSON.stringify(await compareReadings(resolve(target), reading, resolve(out), key)));
+      return 0;
+    }
     if (cmd === 'gather' && target && out) return await gather(target, resolve(out), d, redo);
     if (cmd === 'align' && target) return await align(resolve(target), d, redo);
     if (cmd === 'status' && target) return await status(resolve(target), d);

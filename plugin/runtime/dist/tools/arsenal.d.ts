@@ -1,16 +1,46 @@
 import { z } from "zod";
-export declare const LEVELS: readonly ["direction", "world", "recipe"];
+export declare const LEVELS: readonly ["style", "world", "recipe"];
 export type Level = (typeof LEVELS)[number];
-/** One catalog entry at any level. A recipe has a job (or is a build aid); a style is a direction or a world. */
+/** How to call a piece, as the catalog has it: the file to load, the functions it defines and the call. */
+export type PieceCall = {
+    load: string;
+    functions?: string[];
+    signature: string;
+};
+/**
+ * The rest of a piece's call, in library/pieces/calls.json by entry id: its options, what it returns, a short example
+ * and notes; a world also its art slots (the pictures it is built from) and its camera stations.
+ */
+export type PieceCallDetail = {
+    options: Array<{
+        name: string;
+        text: string;
+    }>;
+    returns: string | null;
+    example: string;
+    notes: string[];
+    art?: Array<{
+        slot: string;
+        text: string;
+    }>;
+    stations?: Array<{
+        id: string;
+        text: string;
+    }>;
+};
+/**
+ * One catalog entry at any level. A recipe has a job (or is a build aid); a piece is a recipe that is runnable code;
+ * a style entry is a style or a world.
+ */
 export type ArsenalEntry = {
     id: string;
     revision: string;
     name: string;
     line: string;
     status: "proven" | "unproven";
-    kind: "technique" | "build-aid" | "unmatched" | "style";
+    kind: "technique" | "build-aid" | "unmatched" | "style" | "piece";
     level: Level;
-    /** Other levels the entry serves (a world that is also a direction). */
+    /** Other levels the entry serves (a world that is also a style). */
     also_level?: Level[];
     /** What the entry gives a piece, "key" or "key: word", from the catalog's provides vocabulary. */
     provides: string[];
@@ -44,6 +74,20 @@ export type ArsenalEntry = {
         path: string;
         sha256: string;
     } | null;
+    /**
+     * Styles only: the style block the pieces read (library/pieces/styles/<block>.json, PCS.use('<block>')); role house
+     * (the default) or example for the blocks that are entries of their own; what is still open in it.
+     */
+    block?: string;
+    role?: "house" | "example";
+    default?: boolean;
+    open?: string[];
+    /** Pieces only: when to reach for it, the other pieces it loads itself, and how to call it. */
+    use_for?: string;
+    requires?: string[];
+    call?: PieceCall;
+    /** Pieces only: a data file the piece reads (a place's setting, slots and stations), relative to library/pieces/. */
+    data?: string;
 };
 /** A recipe entry: the name the job query and its tests use. */
 export type ArsenalRecipe = ArsenalEntry;
@@ -76,6 +120,9 @@ export type Candidate = Pick<ArsenalRecipe, "id" | "revision" | "name" | "line" 
     still: string | null;
     fit: string;
     variants?: string[];
+    variant_of?: string;
+    kind?: "piece";
+    call?: string;
 };
 export type FindAnswer = {
     vocab: string;
@@ -86,14 +133,18 @@ export type FindAnswer = {
 /** A refusal the asker can act on (an unknown job, another vocab); the message says what is valid. */
 export declare class ArsenalRefusal extends Error {
 }
-/** Per beat: a ranked shortlist. Refuses another vocab or an unknown job id; never guesses one. */
 export declare function findTechniques(catalog: ArsenalCatalog, ask: BeatAsk): FindAnswer;
 /** "material: glass" -> ["material", "glass"]; "depth" -> ["depth", null]; anything else null. */
 export declare function parseProvides(p: string): [string, string | null] | null;
 export declare const atLevel: (e: ArsenalEntry, level: Level) => boolean;
+/** A word cut to its stem, so turns, turned and turning all read "turn" and flips and flipping read "flip". */
+export declare function stem(word: string): string;
+/** The stems a plain-words ask looks for: common words dropped, each stem once. */
+export declare function queryWords(query: string): string[];
 export type ProvidesAsk = {
     level?: string;
     provides?: string[];
+    query?: string;
     shelf?: "shipped" | "user";
     status?: "proven" | "any";
     exclude?: string[];
@@ -103,17 +154,24 @@ export type EntrySummary = Pick<ArsenalEntry, "id" | "revision" | "level" | "als
     still: string | null;
     fit: string;
     variants?: string[];
+    variant_of?: string;
+    use_for?: string;
+    call?: string;
 };
 export type ProvidesAnswer = {
     vocab: string;
     version: string;
     results: EntrySummary[];
     relaxed?: string[];
+    words?: string[];
 };
 /**
- * Entries across levels by what they provide and/or by level. Proven only unless status is any (relaxed when that
- * leaves nothing). Ranked by how many asked provides an entry gives, then with a still before without, then catalog
- * order; never by a preferred look. A variant stands behind its parent.
+ * Entries across levels by what they provide, by level and/or by plain words (query). Proven only unless status is
+ * any (relaxed when that leaves nothing). With query, only the entries that carry the most of its words are kept
+ * (every word when any entry has them all, else "words" is named in relaxed), pieces first among them. Then ranked by
+ * how many asked provides an entry gives, then with a still before without, then catalog order; never by a
+ * preferred look. A variant stands behind a parent that answers the same ask; one that alone gives what was asked
+ * is found on its own and names its parent.
  */
 export declare function findByProvides(catalog: ArsenalCatalog, ask: ProvidesAsk): ProvidesAnswer;
 export type BrowseAsk = {
@@ -130,9 +188,13 @@ export type BrowseTile = {
     name: string;
     level: Level;
     also_level?: Level[];
+    kind?: "piece";
+    role?: "house" | "example";
+    block?: string;
     provides: string[];
     status: ArsenalEntry["status"];
     no_still?: string;
+    variant_of?: string;
 };
 export type BrowsePage = {
     vocab: string;
@@ -149,8 +211,9 @@ export type BrowsePage = {
 export declare const BROWSE_PAGE = 12;
 export declare const BROWSE_PAGE_MAX = 24;
 /**
- * One page of a level (or every level, directions first) as tiles: id, name and provides for each, in catalog order.
- * Entries with no still are hidden unless include_unpictured, and counted. A variant stands behind its parent.
+ * One page of a level (or every level, styles first) as tiles: id, name and provides for each, in catalog order.
+ * Entries with no still are hidden unless include_unpictured, and counted. A variant stands behind its parent unless
+ * the parent is not on the page's list (a provides filter it alone meets); then it is a tile of its own.
  */
 export declare function browseCatalog(catalog: ArsenalCatalog, ask?: BrowseAsk): BrowsePage;
 export declare function loadCatalog(root?: string): ArsenalCatalog;
@@ -165,9 +228,29 @@ export declare function listJobs(root?: string): {
         definition: string;
     }[];
     tags: Record<string, string>;
-    levels: readonly ("world" | "direction" | "recipe")[];
+    levels: readonly ("world" | "style" | "recipe")[];
     provides: Record<string, string[]>;
 };
+/** The most bytes of a piece's data file printed whole; a larger one is answered with its top-level keys and their sizes. */
+export declare const DATA_BYTES = 16000;
+/**
+ * A piece's data file (r.data, relative to the library's pieces folder) for its get reply: one line for the head and
+ * the block that goes after the call lines. A path that leaves the pieces folder (symbolic links followed) is
+ * refused; a file that is missing or is not JSON gives a data_note line and no block; a file over DATA_BYTES gives a
+ * data_note and its top-level keys with their sizes instead of its content.
+ */
+export declare function pieceData(data: string, root?: string): {
+    head: string;
+    block: string[];
+};
+/**
+ * How to call a piece, not prose: the line that loads it (with this install's absolute library path), the call, its
+ * options (and a world's art and stations), what it returns, a short example, the pieces it works with and its notes. The
+ * options, art, stations, returns, example and notes are read from pieces/calls.json (LESSONS 83). The piece's file and calls.json are read through the manifest,
+ * so a file that changed since the catalog was built is refused, never run. A piece with a data file (a place's setting,
+ * slots and stations) says so in one head line and carries the file after its notes, so it does not push the call out of sight.
+ */
+export declare function pieceReply(r: ArsenalEntry, warning: string | null, catalog: ArsenalCatalog, root?: string): string;
 /** One recipe's full text as a reply: a header line with id@revision, a warning when a pinned revision differs. */
 export declare function recipeReply(id: string, revision: string | undefined, root?: string): string;
 export declare const arsenalTool: import("./define-tool.js").ToolSpec<{
@@ -179,10 +262,11 @@ export declare const arsenalTool: import("./define-tool.js").ToolSpec<{
     }>;
     level: z.ZodOptional<z.ZodEnum<{
         world: "world";
-        direction: "direction";
+        style: "style";
         recipe: "recipe";
     }>>;
     provides: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodArray<z.ZodString>]>>;
+    query: z.ZodOptional<z.ZodString>;
     shelf: z.ZodOptional<z.ZodEnum<{
         user: "user";
         shipped: "shipped";

@@ -4,7 +4,8 @@
 // into the next one), one small record per frame and one per pair. At the end
 // the records become one report: flagged moments (the `diff` flag kinds of
 // motion.ts over the whole range) and stretches (frozen, near-black,
-// near-white, clipped). Numbers and places only; it never passes or fails a
+// near-white, clipped and, given the style's ground colour, tinted: the place
+// measures of place-measures.ts). Numbers and places only; it never passes or fails a
 // piece. A held title is a frozen stretch: the report states it, the reader
 // judges.
 //
@@ -12,6 +13,7 @@
 // picture as the viewer sees it (stage 'output' of ae_render_frame).
 
 import type { Box } from "./matte.js";
+import { frameCast, shadowTint, type Rgb, type ShadowTint } from "./place-measures.js";
 import {
   DIFF_DEFAULTS,
   pictureChange,
@@ -42,6 +44,16 @@ export interface WatchThresholds extends Omit<DiffThresholds, "amplify"> {
   clipHighShare: number;
   /** The same at the bottom code; null (the default) measures it but never flags it. */
   clipLowShare: number | null;
+  /** A frame is tinted when its darkest fifth leans from the ground colour by more than this, 0..255 (needs a ground colour). */
+  tintAbove: number;
+  /** The checked range has a colour cast when the median of its frames' frameCast (chroma over luma x 100 above the shadows) is over this (needs a ground colour). */
+  castAbove: number;
+  /** A caption sample is a finding when the picture in its box (captions off) is busier than this, 0..255 (needs `captions`). */
+  busyAbove: number;
+  /** A caption sample counts a readable thing under it when the thing's on-screen box covers more than this share of the caption's box, 0..1. */
+  overlapAbove: number;
+  /** A page read at a rest is a finding when one of its lines is shorter on screen than this, comp pixels (26 at 1080 wide; the default scales with the comp's width). */
+  lineHeightBelow: number;
 }
 
 export type WatchThresholdArgs = Partial<WatchThresholds>;
@@ -66,6 +78,35 @@ export type WatchThresholdArgs = Partial<WatchThresholds>;
  *   the top code by design; the box says where, the reader judges.
  * - clipLowShare null: a pure black background is at the bottom code
  *   everywhere by design; set it (for footage) to flag crushed blacks.
+ * - tintAbove 12: twelve 8-bit steps between the shadows' most and least
+ *   leaning channels, after the ground's own balance. Measured live on the
+ *   place kit's example table (quality/fixtures/place, LESSONS 88): the clean
+ *   build reads 5.8 at its page rest and 7.04 at worst over all 180 frames
+ *   (a near landmark filling the frame as the camera flies past it), the
+ *   build washed by a sepia tint 28.4 to 32.0; at 8 the clean build sat
+ *   within a third of the line. A cast that sits in the mid-tones over
+ *   near-black shadows is not seen by this measure (LESSONS 88).
+ * - castAbove 22: the median over the checked range of each frame's median
+ *   chroma over luma x 100 above its shadows (frameCast). Measured live
+ *   (LESSONS 88): the example table's builds 14.4 to 14.5, a fixed earlier
+ *   build 12.0 and 12.4, the sepia build 48.8, the earlier build before its
+ *   fix 29.4. A place whose own materials are strongly coloured reads higher:
+ *   raise castAbove for it.
+ * - busyAbove 7: seven 8-bit steps of luma, on average, between neighbouring
+ *   pixels inside a caption's box with the captions off. Measured live on the
+ *   place kit's example table (LESSONS 88): the clean build 4.3 in the
+ *   caption's box at the page rest, the build with the page's lines under the
+ *   caption 10.8 to 13.2 (6 left the clean build within a third of the line).
+ *   Any fine texture reads busy too, not only type: columns and a clock
+ *   tower 14, a contour map up to 18.6 (LESSONS 91); such a box is flagged.
+ * - lineHeightBelow 26: comp pixels of one line of a page the camera rests
+ *   on to be read, at a 1080-wide comp; unless given, ae_check_comp scales it
+ *   by the checked comp's width (46 at 1920). About the height of a small
+ *   caption line on a phone; a page whose lines are a few pixels high cannot
+ *   be read. Measured live on the place kit's example table (LESSONS 88): the
+ *   page at its rest 43.3 px (40.7 lifted for the caption), pulled back 13.3;
+ *   those figures are for the fixtures' earlier page (set by hand, before the
+ *   far station was re-framed), which now measures 44.
  */
 export const WATCH_DEFAULTS: WatchThresholds = {
   changeAbove: DIFF_DEFAULTS.changeAbove,
@@ -85,6 +126,11 @@ export const WATCH_DEFAULTS: WatchThresholds = {
   whiteMean: 0.99,
   clipHighShare: 0.005,
   clipLowShare: null,
+  tintAbove: 12,
+  castAbove: 22,
+  busyAbove: 7,
+  overlapAbove: 0.1,
+  lineHeightBelow: 26,
 };
 
 const LIMITS: Record<
@@ -108,6 +154,11 @@ const LIMITS: Record<
   whiteMean: { min: 0, max: 1 },
   clipHighShare: { min: 0, max: 1, above: true },
   clipLowShare: { min: 0, max: 1, above: true, nullable: true },
+  tintAbove: { min: 0, max: 255 },
+  castAbove: { min: 0, max: 10000 },
+  busyAbove: { min: 0, max: 255 },
+  overlapAbove: { min: 0, max: 1 },
+  lineHeightBelow: { min: 0, max: 10000 },
 };
 
 export function resolveWatchThresholds(args: WatchThresholdArgs = {}): WatchThresholds {
@@ -168,6 +219,10 @@ export interface FrameMeasure {
   lightShare: number;
   clipHigh: ClipStats;
   clipLow: ClipStats;
+  /** The darkest fifth's colour against the ground (place-measures.ts); only when a ground colour is given. */
+  shadow?: ShadowTint | null;
+  /** How coloured the frame is above its shadows (frameCast); only when a ground colour is given. */
+  cast?: number | null;
 }
 
 const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
@@ -298,7 +353,7 @@ export interface MomentFlag {
   reading: string;
 }
 
-export type StretchKind = "frozen" | "near-black" | "near-white" | "clipped-high" | "clipped-low";
+export type StretchKind = "frozen" | "near-black" | "near-white" | "clipped-high" | "clipped-low" | "tinted";
 
 export interface Stretch {
   kind: StretchKind;
@@ -315,7 +370,16 @@ export interface Stretch {
   openStart?: boolean;
   openEnd?: boolean;
   /** The frame that reads furthest past the threshold, and its numbers. */
-  worst?: { frame: number; time: number; share?: number; meanLuma?: number; channels?: Rgb3 };
+  worst?: {
+    frame: number;
+    time: number;
+    share?: number;
+    meanLuma?: number;
+    channels?: Rgb3;
+    /** tinted: the frame's tint and the mean colour of its darkest fifth, 0..255. */
+    tint?: number;
+    meanRgb?: Rgb;
+  };
   /** frozen: the largest change of any pair in the stretch. */
   largestChange?: number;
   /** clipped: the box around the clipped pixels over the whole stretch, comp pixels. */
@@ -340,6 +404,10 @@ export interface PieceFindings {
     clipHighAll: { max: number; frame: number | null };
     clipLowAll: { max: number; frame: number | null };
     pairChange: { median: number; max: number };
+    /** With a ground colour: the most tinted frame's darkest fifth; null when no frame could be measured. */
+    shadowTint?: { tint: number; meanRgb: Rgb; frame: number; time: number } | null;
+    /** With a ground colour: the median of the owned frames' frameCast, near-black frames left out (null when none is left). */
+    cast?: { median: number | null; frames: number; nearBlackLeftOut: number };
   } | null;
   notes: string[];
 }
@@ -356,6 +424,8 @@ export interface PieceOptions {
   /** The range starts before / goes on after the frames this watcher sees. */
   openStart?: boolean;
   openEnd?: boolean;
+  /** The style's ground colour, 0..255: given, each frame's darkest fifth is measured against it (tinted stretches). */
+  ground?: Rgb;
 }
 
 interface FrameRecord {
@@ -392,7 +462,12 @@ export class PieceWatcher {
   /** Measure one frame (frames must arrive in increasing order) and keep only what the report needs. */
   add(f: WatchFrame): void {
     const t0 = performance.now();
-    this.frames.push({ frame: f.frame, m: measureFrame(f.pic, f.width, f.height, this.t) });
+    const m = measureFrame(f.pic, f.width, f.height, this.t);
+    if (this.o.ground) {
+      m.shadow = shadowTint(f.pic, f.width, f.height, this.o.ground);
+      m.cast = frameCast(f.pic, f.width, f.height);
+    }
+    this.frames.push({ frame: f.frame, m });
     const p = this.prev;
     if (p !== null) {
       const contiguous =
@@ -490,8 +565,11 @@ export class PieceWatcher {
         : this.frameStretches("clipped-low", (m) =>
             m.clipLow.all >= (t.clipLowShare as number) ? m.clipLow.all : null,
           )),
+      ...(this.o.ground === undefined
+        ? []
+        : this.frameStretches("tinted", (m) => (m.shadow && m.shadow.tint > t.tintAbove ? m.shadow.tint : null))),
     ].filter((s) => this.ownedFrame(s.from.frame) || this.ownedFrame(s.to.frame) || this.spansOwned(s));
-    const order: StretchKind[] = ["frozen", "near-black", "near-white", "clipped-high", "clipped-low"];
+    const order: StretchKind[] = ["frozen", "near-black", "near-white", "clipped-high", "clipped-low", "tinted"];
     stretches.sort((a, b) => a.from.frame - b.from.frame || order.indexOf(a.kind) - order.indexOf(b.kind));
 
     let extremes: PieceFindings["extremes"] = null;
@@ -513,6 +591,13 @@ export class PieceWatcher {
         .sort((a, b) => a - b);
       if (hi.max <= 0) hi.frame = null;
       if (lo.max <= 0) lo.frame = null;
+      let tinted: { tint: number; meanRgb: Rgb; frame: number; time: number } | null = null;
+      for (const f of owned) {
+        const sh = f.m.shadow;
+        if (sh && (tinted === null || sh.tint > tinted.tint)) {
+          tinted = { tint: sh.tint, meanRgb: sh.meanRgb, frame: f.frame, time: r6(f.frame * this.o.frameDuration) };
+        }
+      }
       extremes = {
         meanLuma: { min: lmin, max: lmax },
         clipHighAll: hi,
@@ -521,6 +606,7 @@ export class PieceWatcher {
           median: changes.length > 0 ? changes[Math.floor((changes.length - 1) / 2)] : 0,
           max: changes.length > 0 ? changes[changes.length - 1] : 0,
         },
+        ...(this.o.ground ? { shadowTint: tinted, cast: this.castOf(owned) } : {}),
       };
     }
 
@@ -533,6 +619,21 @@ export class PieceWatcher {
       extremes,
       notes,
     };
+  }
+
+  /** The median of the frames' frameCast, near-black frames (a fade) left out so they do not drag it. */
+  private castOf(owned: FrameRecord[]): { median: number | null; frames: number; nearBlackLeftOut: number } {
+    const t = this.t;
+    const values: number[] = [];
+    let black = 0;
+    for (const f of owned) {
+      if (f.m.darkShare >= t.blackShare || f.m.meanLuma <= t.blackMean) black++;
+      else if (typeof f.m.cast === "number") values.push(f.m.cast);
+    }
+    values.sort((a, b) => a - b);
+    const k = values.length;
+    const median = k === 0 ? null : k % 2 ? values[(k - 1) / 2] : r6((values[k / 2 - 1] + values[k / 2]) / 2);
+    return { median, frames: k, nearBlackLeftOut: black };
   }
 
   private spansOwned(s: Stretch): boolean {
@@ -651,7 +752,15 @@ export class PieceWatcher {
       };
       const when = `${secs(from * fd)} to ${secs(to * fd)} (frames ${from} to ${to})`;
       const m = worst.m;
-      if (kind === "near-black" || kind === "near-white") {
+      if (kind === "tinted") {
+        const sh = m.shadow as ShadowTint;
+        const g = this.o.ground as Rgb;
+        s.worst = { frame: worst.frame, time: r6(worst.frame * fd), tint: sh.tint, meanRgb: sh.meanRgb };
+        s.reading =
+          `tinted from ${when}: the darkest fifth of the frame leans from the ground colour ${g.join(",")} by more than ${this.t.tintAbove}; ` +
+          `at worst (frame ${worst.frame}) its mean colour is ${sh.meanRgb.join(",")}, tint ${sh.tint} (largest minus smallest channel of that colour less the ground). ` +
+          "A colour cast over the shadows, from a backdrop, a coloured light or a wash; a grade the style asks for is legitimate";
+      } else if (kind === "near-black" || kind === "near-white") {
         const share = kind === "near-black" ? m.darkShare : m.lightShare;
         s.worst = { frame: worst.frame, time: r6(worst.frame * fd), share, meanLuma: m.meanLuma };
         s.reading =

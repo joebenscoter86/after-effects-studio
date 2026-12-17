@@ -1,0 +1,31 @@
+{
+  "id": "table",
+  "title": "PLACE table",
+  "setting": {
+    "ground": { "tile": [3, 3], "size": 2560, "keep": 0.10 },
+    "backdrop": { "z": 7000, "x": -1730, "y": 3500, "scale": 1050, "keep": 0.45 },
+    "ambient": 28,
+    "vignette": 60
+  },
+  "slots": [
+    { "id": "ground", "kind": "ground", "file": "ground.jpg", "lit": 0.7 },
+    { "id": "backdrop", "kind": "backdrop", "file": "backdrop.jpg", "lit": 0.65 },
+    { "id": "map", "kind": "lie", "file": "map.jpg", "at": [0, 2000], "width": 1680, "keep": 0.4, "lit": 0.8 },
+    { "id": "landmark-1", "kind": "prop", "file": "landmark-1.png", "at": [-230, 2650], "height": 430, "foot": 793 },
+    { "id": "landmark-2", "kind": "prop", "file": "landmark-2.png", "at": [245, 3332], "height": 380, "foot": 714 },
+    { "id": "landmark-3", "kind": "prop", "file": "landmark-3.png", "at": [-416, 3951], "height": 620, "foot": 813 },
+    { "id": "landmark-4", "kind": "prop", "file": "landmark-4.png", "at": [259, 4510], "height": 330, "foot": 639 },
+    { "id": "base", "kind": "base", "file": "base.png", "at": [0, 5050], "height": 470, "foot": 603, "surface": 80 },
+    { "id": "near-left", "kind": "near", "file": "near-left.png", "at": [-360, 900], "height": 250, "foot": 460, "lit": 0.6 },
+    { "id": "near-right", "kind": "near", "file": "near-right.png", "at": [360, 1020], "height": 220, "foot": 307, "lit": 0.6 }
+  ],
+  "stations": {
+    "open": { "eye": [0, -400, 200], "look": [0, -250, 2600], "focus": [-230, -215, 2650] },
+    "landmark-1": { "eye": [-120, -640, 1350], "look": [-230, -150, 2650], "focus": [-230, -215, 2650] },
+    "landmark-2": { "eye": [140, -640, 2030], "look": [245, -150, 3332], "focus": [245, -190, 3332] },
+    "landmark-3": { "eye": [-250, -760, 2600], "look": [-416, -260, 3951], "focus": [-416, -310, 3951] },
+    "landmark-4": { "eye": [150, -620, 3210], "look": [259, -140, 4510], "focus": [259, -165, 4510] },
+    "far": { "eye": [-80, -720, 3850], "look": [0, -510, 5050], "focus": [0, -560, 5050] },
+    "wide": { "eye": [820, -2850, 620], "look": [0, -260, 3300], "focus": [0, -260, 3300] }
+  }
+}

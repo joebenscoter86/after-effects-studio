@@ -3271,8 +3271,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path31) {
-      let input2 = path31;
+    function removeDotSegments(path33) {
+      let input2 = path33;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3346,11 +3346,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path31) {
-      if (path31 === "" || path31[0] === "/") {
-        return removeDotSegments(path31);
+    function removeDotSegmentsRelative(path33) {
+      if (path33 === "" || path33[0] === "/") {
+        return removeDotSegments(path33);
       }
-      const segments = path31.split("/");
+      const segments = path33.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3713,8 +3713,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path31 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path31 && path31 !== "/" ? path31 : void 0;
+        const path33 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path33 && path33 !== "/" ? path33 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7251,12 +7251,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs27, exportName) {
+    function addFormats(ajv, list, fs29, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs27[f]);
+        ajv.addFormat(f, fs29[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -8074,8 +8074,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path31, errorMaps, issueData } = params;
-  const fullPath = [...path31, ...issueData.path || []];
+  const { data, path: path33, errorMaps, issueData } = params;
+  const fullPath = [...path33, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -8190,11 +8190,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path31, key) {
+  constructor(parent, value, path33, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path31;
+    this._path = path33;
     this._key = key;
   }
   get path() {
@@ -12149,10 +12149,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path31) {
-  if (!path31)
+function getElementAtPath(obj, path33) {
+  if (!path33)
     return obj;
-  return path31.reduce((acc, key) => acc?.[key], obj);
+  return path33.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -12492,11 +12492,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path31, issues) {
+function prefixIssues(path33, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path31);
+    iss.path.unshift(path33);
     return iss;
   });
 }
@@ -12958,16 +12958,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path31 = []) => {
+  const processError = (error63, path33 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path31, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path33, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path31, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path31, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
       } else {
-        const fullpath = [...path31, ...issue2.path];
+        const fullpath = [...path33, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -13006,17 +13006,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path31 = []) => {
+  const processError = (error63, path33 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path31, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path33, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path31, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path31, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
       } else {
-        const fullpath = [...path31, ...issue2.path];
+        const fullpath = [...path33, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -13055,8 +13055,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path31 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path31) {
+  const path33 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path33) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -22043,8 +22043,8 @@ var error43 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue2.divisor}`;
       case "unrecognized_keys": {
-        const plural3 = issue2.keys.length > 1 ? "s" : "";
-        return `Chave${plural3} inv\xE1lida${plural3}: ${joinValues(issue2.keys, ", ")}`;
+        const plural4 = issue2.keys.length > 1 ? "s" : "";
+        return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues(issue2.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue2.origin, "definite")}`;
@@ -22188,8 +22188,8 @@ var error44 = () => {
       case "not_multiple_of":
         return `N\xFAmero inv\xE1lido: deve ser m\xFAltiplo de ${issue2.divisor}`;
       case "unrecognized_keys": {
-        const plural3 = issue2.keys.length > 1 ? "s" : "";
-        return `Chave${plural3} inv\xE1lida${plural3}: ${joinValues(issue2.keys, ", ")}`;
+        const plural4 = issue2.keys.length > 1 ? "s" : "";
+        return `Chave${plural4} inv\xE1lida${plural4}: ${joinValues(issue2.keys, ", ")}`;
       }
       case "invalid_key":
         return `Entrada inv\xE1lida n${translateOriginWithArticle(issue2.origin, "definite")}`;
@@ -28607,11 +28607,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path31) {
-  if (path31.length === 0) {
+function getDotPath(path33) {
+  if (path33.length === 0) {
     return "object root";
   }
-  return path31.reduce((acc, seg, index) => {
+  return path33.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -30838,13 +30838,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path31 = ref.slice(1).split("/").filter(Boolean);
-  if (path31.length === 0) {
+  const path33 = ref.slice(1).split("/").filter(Boolean);
+  if (path33.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path31[0] === defsKey) {
-    const key = path31[1] === void 0 ? void 0 : decodeJSONPointerSegment(path31[1]);
+  if (path33[0] === defsKey) {
+    const key = path33[1] === void 0 ? void 0 : decodeJSONPointerSegment(path33[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -45886,12 +45886,12 @@ function labOf(rgb) {
   const A = 500 * (fx - fy);
   const B = 200 * (fy - fz);
   const hue = (Math.atan2(B, A) * 180 / Math.PI + 360) % 360;
-  const r25 = (v) => Math.round(v * 100) / 100;
+  const r26 = (v) => Math.round(v * 100) / 100;
   return {
-    L: r25(L),
-    a: r25(A),
-    b: r25(B),
-    chroma: r25(Math.hypot(A, B)),
+    L: r26(L),
+    a: r26(A),
+    b: r26(B),
+    chroma: r26(Math.hypot(A, B)),
     hue: Math.round(hue * 10) / 10
   };
 }
@@ -46423,8 +46423,8 @@ function gridRegions(width, height) {
   return out;
 }
 function frameLevels(img) {
-  const BINS2 = 1024;
-  const hist = [new Uint32Array(BINS2), new Uint32Array(BINS2), new Uint32Array(BINS2), new Uint32Array(BINS2)];
+  const BINS3 = 1024;
+  const hist = [new Uint32Array(BINS3), new Uint32Array(BINS3), new Uint32Array(BINS3), new Uint32Array(BINS3)];
   const sum = [0, 0, 0];
   let n = 0;
   for (let y = 0; y < img.height; y += 2)
@@ -46432,18 +46432,18 @@ function frameLevels(img) {
       const p = (y * img.width + x) * 3;
       const px2 = [img.rgb[p], img.rgb[p + 1], img.rgb[p + 2]];
       for (let c = 0; c < 3; c++) {
-        hist[c][Math.min(BINS2 - 1, Math.max(0, Math.floor(px2[c] * BINS2)))]++;
+        hist[c][Math.min(BINS3 - 1, Math.max(0, Math.floor(px2[c] * BINS3)))]++;
         sum[c] += px2[c];
       }
-      hist[3][Math.min(BINS2 - 1, Math.max(0, Math.floor(luma(px2) * BINS2)))]++;
+      hist[3][Math.min(BINS3 - 1, Math.max(0, Math.floor(luma(px2) * BINS3)))]++;
       n++;
     }
   const pct = (h, q) => {
     const want = q * n;
     let acc = 0;
-    for (let b = 0; b < BINS2; b++) {
+    for (let b = 0; b < BINS3; b++) {
       acc += h[b];
-      if (acc >= want) return (b + 0.5) / BINS2;
+      if (acc >= want) return (b + 0.5) / BINS3;
     }
     return 1;
   };
@@ -46597,7 +46597,7 @@ function referenceReader(opts) {
     const [width, height] = size2;
     const avg = (v) => v.reduce((s, x) => s + x, 0) / (v.length || 1);
     const r33 = (v) => Math.round(v * 1e3) / 1e3;
-    const r25 = (v) => Math.round(v * 100) / 100;
+    const r26 = (v) => Math.round(v * 100) / 100;
     const regionReports = [];
     for (const r of regions) {
       const e = perRegion.get(r.name);
@@ -46610,8 +46610,8 @@ function referenceReader(opts) {
         role: e.role,
         colour: labOf(mean),
         mean,
-        sharpness: { edgeWidth: ew === null ? null : r25(ew), p90: p90 === null ? null : r25(p90) },
-        grain: r25(avg(e.grain))
+        sharpness: { edgeWidth: ew === null ? null : r26(ew), p90: p90 === null ? null : r26(p90) },
+        grain: r26(avg(e.grain))
       });
     }
     const gridEw = regionReports.slice(0, 9).flatMap((r) => r.sharpness.edgeWidth === null ? [] : [r.sharpness.edgeWidth]);
@@ -46685,8 +46685,8 @@ function referenceReader(opts) {
         },
         detail: { x: r33(avg(weights.map((w) => w.detail.x))), y: r33(avg(weights.map((w) => w.detail.y))) }
       },
-      sharpness: { edgeWidth: gridEw.length ? r25(median2(gridEw)) : null },
-      grain: r25(avg(regionReports.slice(0, 9).map((r) => r.grain))),
+      sharpness: { edgeWidth: gridEw.length ? r26(median2(gridEw)) : null },
+      grain: r26(avg(regionReports.slice(0, 9).map((r) => r.grain))),
       motion: {
         consecutive,
         spacing,
@@ -47948,8 +47948,8 @@ function speckPieces(alpha, width, height, opts = {}, rgb) {
           k++;
         }
       if (k > 0) {
-        const r1 = (v) => Math.round(v * 10) / 10;
-        piece.colour = { L: r1(sl / k), a: r1(sa / k), b: r1(sb / k), pixels: k };
+        const r12 = (v) => Math.round(v * 10) / 10;
+        piece.colour = { L: r12(sl / k), a: r12(sa / k), b: r12(sb / k), pixels: k };
       }
     }
     pieces.push(piece);
@@ -55226,8 +55226,8 @@ function speckAccepted(p, accept) {
 function speckColour(t) {
   const c = t.colourSum;
   if (!c || c.pixels === 0) return null;
-  const r1 = (v) => Math.round(v * 10) / 10;
-  return { L: r1(c.L / c.pixels), a: r1(c.a / c.pixels), b: r1(c.b / c.pixels), pixels: c.pixels };
+  const r12 = (v) => Math.round(v * 10) / 10;
+  return { L: r12(c.L / c.pixels), a: r12(c.a / c.pixels), b: r12(c.b / c.pixels), pixels: c.pixels };
 }
 var SPECK_SKIN_A = 20;
 var SPECK_PALE_A = 12;
@@ -56349,8 +56349,8 @@ async function runSoftenEdge(args, io) {
     for (let y = Math.max(0, bottom - settings.feather); y < Math.min(H, bottom + settings.feather); y += 4) {
       const inRow = (p) => p >= y * W && p < (y + 4) * W && deepAt(p);
       const r0 = meanLab(wb, inRow);
-      const r1 = meanLab(wa, inRow);
-      if (r0 && r1 && r0.n >= 20) worst = Math.max(worst, deltaE(r0.lab, r1.lab));
+      const r12 = meanLab(wa, inRow);
+      if (r0 && r12 && r0.n >= 20) worst = Math.max(worst, deltaE(r0.lab, r12.lab));
     }
     return {
       frame: f,
@@ -57695,13 +57695,13 @@ function fitMove(s, guess) {
   };
   const rl = nelderMead(fl, [guess.start, guess.end], [dur0 * 0.1, dur0 * 0.1]);
   const linear = { model: "linear", start: rl.x[0], end: Math.max(rl.x[0] + 1e-3, rl.x[1]), rms: rl.value };
-  const fs27 = (x) => {
+  const fs29 = (x) => {
     const f2 = clamp(x[1], 0.2, 20), d2 = clamp(x[2], 0.1, 60);
     return rmsOf(s, (t) => springFromRest(t - x[0], f2, d2));
   };
   let bestS = { x: [guess.start, 2, 6], value: Infinity };
   for (const f0 of [0.8, 1.5, 3, 6]) for (const d0 of [2, 5, 10, 20]) {
-    const r = nelderMead(fs27, [guess.start, f0, d0], [dur0 * 0.1, f0 * 0.3, d0 * 0.3]);
+    const r = nelderMead(fs29, [guess.start, f0, d0], [dur0 * 0.1, f0 * 0.3, d0 * 0.3]);
     if (r.value < bestS.value) bestS = r;
   }
   const f = clamp(bestS.x[1], 0.2, 20), d = clamp(bestS.x[2], 0.1, 60), w = 2 * Math.PI * f;
@@ -58019,12 +58019,12 @@ function shotList(stats, rules = SHOT_RULES, register2) {
     const reg = register2 ? register2(i) : null;
     cand.push({ i, reg, soft, same: !!reg && reg.score >= rules.sameScore && reg.residual <= rules.sameResidual });
   }
-  const r1 = (x) => Math.round(x * 10) / 10;
+  const r12 = (x) => Math.round(x * 10) / 10;
   const aside = (c, kind) => out.notCuts.push({
     frame: stats[c.i].index,
     time: stats[c.i].time,
     kind,
-    change: r1(ch[c.i]),
+    change: r12(ch[c.i]),
     ...c.reg ? { shift: { dx: c.reg.dx, dy: c.reg.dy, score: Math.round(c.reg.score * 1e3) / 1e3 } } : {}
   });
   for (let k = 0; k < cand.length; ) {
@@ -58034,7 +58034,7 @@ function shotList(stats, rules = SHOT_RULES, register2) {
     if (top.same) for (const c of run) aside(c, c.reg && Math.hypot(c.reg.dx, c.reg.dy) >= 1 ? "pan" : "motion");
     else {
       const cut = run.find((c) => !c.same) ?? top;
-      out.cuts.push({ frame: stats[cut.i].index, time: stats[cut.i].time, change: r1(ch[cut.i]), ...cut.soft ? { soft: true } : {} });
+      out.cuts.push({ frame: stats[cut.i].index, time: stats[cut.i].time, change: r12(ch[cut.i]), ...cut.soft ? { soft: true } : {} });
       for (const c of run) if (c !== cut) aside(c, c.same && c.reg && Math.hypot(c.reg.dx, c.reg.dy) >= 1 ? "pan" : "motion");
     }
     k = e + 1;
@@ -64162,10 +64162,112 @@ var catalogTool = defineTool({
 });
 
 // src/tools/check-comp.ts
-import { randomUUID as randomUUID5 } from "node:crypto";
-import { promises as fs24 } from "node:fs";
+import { randomUUID as randomUUID6 } from "node:crypto";
+import { promises as fs26 } from "node:fs";
 import * as os6 from "node:os";
-import * as path26 from "node:path";
+import * as path28 from "node:path";
+
+// src/color/place-measures.ts
+var SHADOW_SHARE = 0.2;
+var BINS2 = 4096;
+var r25 = (v) => Math.round(v * 100) / 100;
+function shadowTint(pic, width, height, ground) {
+  const n = width * height;
+  if (n <= 0 || pic.length < n * 3) return null;
+  const want = Math.max(1, Math.ceil(n * SHADOW_SHARE));
+  const binOf = new Uint16Array(n);
+  const counts = new Uint32Array(BINS2);
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const l = 0.2126 * pic[i] + 0.7152 * pic[i + 1] + 0.0722 * pic[i + 2];
+    const b = l <= 0 ? 0 : l >= 1 ? BINS2 - 1 : Math.floor(l * BINS2);
+    binOf[p] = b;
+    counts[b]++;
+  }
+  let cut = 0;
+  let below = 0;
+  while (below + counts[cut] < want) below += counts[cut++];
+  const sum = [0, 0, 0];
+  const edge = [0, 0, 0];
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const b = binOf[p];
+    if (b > cut) continue;
+    const into = b < cut ? sum : edge;
+    into[0] += pic[i];
+    into[1] += pic[i + 1];
+    into[2] += pic[i + 2];
+  }
+  const share = (want - below) / counts[cut];
+  const meanRgb = [0, 1, 2].map((c) => r25((sum[c] + edge[c] * share) / want * 255));
+  const d = meanRgb.map((v, c) => v - ground[c]);
+  return { meanRgb, tint: r25(Math.max(...d) - Math.min(...d)) };
+}
+function busyness(pic, width, height, box2) {
+  const x0 = Math.max(0, Math.floor(box2[0]));
+  const y0 = Math.max(0, Math.floor(box2[1]));
+  const x1 = Math.min(width, Math.ceil(box2[2]));
+  const y1 = Math.min(height, Math.ceil(box2[3]));
+  if (x1 - x0 < 1 || y1 - y0 < 1 || pic.length < width * height * 3) return 0;
+  const luma4 = (x, y) => {
+    const i = (y * width + x) * 3;
+    return 0.2126 * pic[i] + 0.7152 * pic[i + 1] + 0.0722 * pic[i + 2];
+  };
+  let sum = 0;
+  let pairs = 0;
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const l = luma4(x, y);
+      if (x + 1 < x1) {
+        sum += Math.abs(luma4(x + 1, y) - l);
+        pairs++;
+      }
+      if (y + 1 < y1) {
+        sum += Math.abs(luma4(x, y + 1) - l);
+        pairs++;
+      }
+    }
+  }
+  return pairs === 0 ? 0 : r25(sum / pairs * 255);
+}
+var CAST_BIN = 0.05;
+var CAST_BINS = 8e3;
+var CAST_LUMA_FLOOR = 2 / 255;
+function frameCast(pic, width, height) {
+  const n = width * height;
+  if (n <= 0 || pic.length < n * 3) return null;
+  const luma4 = new Float32Array(n);
+  const lumaBins = new Uint32Array(BINS2);
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const l = 0.2126 * pic[i] + 0.7152 * pic[i + 1] + 0.0722 * pic[i + 2];
+    luma4[p] = l;
+    lumaBins[l <= 0 ? 0 : l >= 1 ? BINS2 - 1 : Math.floor(l * BINS2)]++;
+  }
+  const want = Math.max(1, Math.ceil(n * SHADOW_SHARE));
+  let cut = 0;
+  let below = 0;
+  while (below + lumaBins[cut] < want) below += lumaBins[cut++];
+  const counts = new Uint32Array(CAST_BINS);
+  let m = 0;
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const l = luma4[p];
+    if (l <= CAST_LUMA_FLOOR) continue;
+    const b = l >= 1 ? BINS2 - 1 : Math.floor(l * BINS2);
+    if (b <= cut) continue;
+    const r = pic[i];
+    const g = pic[i + 1];
+    const bl = pic[i + 2];
+    const max = r > g ? r > bl ? r : bl : g > bl ? g : bl;
+    const min = r < g ? r < bl ? r : bl : g < bl ? g : bl;
+    const v = (max - min) / l * 100;
+    counts[Math.min(CAST_BINS - 1, Math.floor(v / CAST_BIN))]++;
+    m++;
+  }
+  if (m === 0) return 0;
+  const half = Math.floor(m / 2);
+  let seen = 0;
+  let k = 0;
+  while (seen + counts[k] <= half) seen += counts[k++];
+  return r25((k + 0.5) * CAST_BIN);
+}
 
 // src/color/watch.ts
 var WATCH_DEFAULTS = {
@@ -64185,7 +64287,12 @@ var WATCH_DEFAULTS = {
   whiteShare: 0.99,
   whiteMean: 0.99,
   clipHighShare: 5e-3,
-  clipLowShare: null
+  clipLowShare: null,
+  tintAbove: 12,
+  castAbove: 22,
+  busyAbove: 7,
+  overlapAbove: 0.1,
+  lineHeightBelow: 26
 };
 var LIMITS2 = {
   changeAbove: { min: 0, max: 1 },
@@ -64204,7 +64311,12 @@ var LIMITS2 = {
   whiteShare: { min: 0, max: 1, above: true },
   whiteMean: { min: 0, max: 1 },
   clipHighShare: { min: 0, max: 1, above: true },
-  clipLowShare: { min: 0, max: 1, above: true, nullable: true }
+  clipLowShare: { min: 0, max: 1, above: true, nullable: true },
+  tintAbove: { min: 0, max: 255 },
+  castAbove: { min: 0, max: 1e4 },
+  busyAbove: { min: 0, max: 255 },
+  overlapAbove: { min: 0, max: 1 },
+  lineHeightBelow: { min: 0, max: 1e4 }
 };
 function resolveWatchThresholds(args = {}) {
   const out = { ...WATCH_DEFAULTS };
@@ -64335,7 +64447,12 @@ var PieceWatcher = class {
   /** Measure one frame (frames must arrive in increasing order) and keep only what the report needs. */
   add(f) {
     const t0 = performance.now();
-    this.frames.push({ frame: f.frame, m: measureFrame(f.pic, f.width, f.height, this.t) });
+    const m = measureFrame(f.pic, f.width, f.height, this.t);
+    if (this.o.ground) {
+      m.shadow = shadowTint(f.pic, f.width, f.height, this.o.ground);
+      m.cast = frameCast(f.pic, f.width, f.height);
+    }
+    this.frames.push({ frame: f.frame, m });
     const p = this.prev;
     if (p !== null) {
       const contiguous = f.frame === p.frame + this.o.every && f.width === p.width && f.height === p.height;
@@ -64426,9 +64543,10 @@ var PieceWatcher = class {
       ...t.clipLowShare === null ? [] : this.frameStretches(
         "clipped-low",
         (m) => m.clipLow.all >= t.clipLowShare ? m.clipLow.all : null
-      )
+      ),
+      ...this.o.ground === void 0 ? [] : this.frameStretches("tinted", (m) => m.shadow && m.shadow.tint > t.tintAbove ? m.shadow.tint : null)
     ].filter((s) => this.ownedFrame(s.from.frame) || this.ownedFrame(s.to.frame) || this.spansOwned(s));
-    const order = ["frozen", "near-black", "near-white", "clipped-high", "clipped-low"];
+    const order = ["frozen", "near-black", "near-white", "clipped-high", "clipped-low", "tinted"];
     stretches.sort((a, b) => a.from.frame - b.from.frame || order.indexOf(a.kind) - order.indexOf(b.kind));
     let extremes = null;
     if (owned.length > 0) {
@@ -64445,6 +64563,13 @@ var PieceWatcher = class {
       const changes = this.segments.flat().filter((p) => this.ownedFrame(p.to)).map((p) => p.change).sort((a, b) => a - b);
       if (hi.max <= 0) hi.frame = null;
       if (lo.max <= 0) lo.frame = null;
+      let tinted = null;
+      for (const f of owned) {
+        const sh = f.m.shadow;
+        if (sh && (tinted === null || sh.tint > tinted.tint)) {
+          tinted = { tint: sh.tint, meanRgb: sh.meanRgb, frame: f.frame, time: r63(f.frame * this.o.frameDuration) };
+        }
+      }
       extremes = {
         meanLuma: { min: lmin, max: lmax },
         clipHighAll: hi,
@@ -64452,7 +64577,8 @@ var PieceWatcher = class {
         pairChange: {
           median: changes.length > 0 ? changes[Math.floor((changes.length - 1) / 2)] : 0,
           max: changes.length > 0 ? changes[changes.length - 1] : 0
-        }
+        },
+        ...this.o.ground ? { shadowTint: tinted, cast: this.castOf(owned) } : {}
       };
     }
     return {
@@ -64464,6 +64590,20 @@ var PieceWatcher = class {
       extremes,
       notes
     };
+  }
+  /** The median of the frames' frameCast, near-black frames (a fade) left out so they do not drag it. */
+  castOf(owned) {
+    const t = this.t;
+    const values = [];
+    let black = 0;
+    for (const f of owned) {
+      if (f.m.darkShare >= t.blackShare || f.m.meanLuma <= t.blackMean) black++;
+      else if (typeof f.m.cast === "number") values.push(f.m.cast);
+    }
+    values.sort((a, b) => a - b);
+    const k = values.length;
+    const median7 = k === 0 ? null : k % 2 ? values[(k - 1) / 2] : r63((values[k / 2 - 1] + values[k / 2]) / 2);
+    return { median: median7, frames: k, nearBlackLeftOut: black };
   }
   spansOwned(s) {
     const own2 = this.o.owned;
@@ -64574,7 +64714,12 @@ var PieceWatcher = class {
       };
       const when = `${secs2(from * fd)} to ${secs2(to * fd)} (frames ${from} to ${to})`;
       const m = worst.m;
-      if (kind === "near-black" || kind === "near-white") {
+      if (kind === "tinted") {
+        const sh = m.shadow;
+        const g = this.o.ground;
+        s.worst = { frame: worst.frame, time: r63(worst.frame * fd), tint: sh.tint, meanRgb: sh.meanRgb };
+        s.reading = `tinted from ${when}: the darkest fifth of the frame leans from the ground colour ${g.join(",")} by more than ${this.t.tintAbove}; at worst (frame ${worst.frame}) its mean colour is ${sh.meanRgb.join(",")}, tint ${sh.tint} (largest minus smallest channel of that colour less the ground). A colour cast over the shadows, from a backdrop, a coloured light or a wash; a grade the style asks for is legitimate`;
+      } else if (kind === "near-black" || kind === "near-white") {
         const share = kind === "near-black" ? m.darkShare : m.lightShare;
         s.worst = { frame: worst.frame, time: r63(worst.frame * fd), share, meanLuma: m.meanLuma };
         s.reading = `${kind} from ${when}: at worst (frame ${worst.frame}) mean luma ${fmt4(m.meanLuma)}, ${fmt4(share * 100)}% of pixels ${kind === "near-black" ? `at or below ${this.t.darkBelow}` : `at or above ${this.t.lightAbove}`} in every channel`;
@@ -64621,6 +64766,15 @@ var PieceWatcher = class {
 // src/tools/check-comp.ts
 init_config();
 
+// src/tools/check-comp-captions.ts
+import { randomUUID as randomUUID5 } from "node:crypto";
+import { promises as fs25 } from "node:fs";
+import * as path27 from "node:path";
+
+// src/tools/check-comp-shared.ts
+import { promises as fs24 } from "node:fs";
+import * as path26 from "node:path";
+
 // src/tools/check-comp-jsx.ts
 init_registry();
 var CHECK_FRAME_PICK = 0.25;
@@ -64649,7 +64803,7 @@ function planJsx(compNameOrId) {
         };
     `;
 }
-function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
+function captureJsx(compNameOrId, frames, paths, factor, tryOcio, hide2 = null) {
   return `
         ${RENDER_FRAME_FN}
         ${OCIO_CAPTURE_FN}
@@ -64659,6 +64813,7 @@ function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
         var _frameNums = ${jsxVal(frames)};
         var _paths = ${jsxVal(paths)};
         var _factor = ${jsxVal(factor)};
+        var _hide = ${jsxVal(hide2)};
         var _pick = ${jsxVal(CHECK_FRAME_PICK)};
         var _ws = AE.safeGet(function () { return app.project.workingSpace; }, "None");
         var _cms = AE.safeGet(function () { return Number(app.project.colorManagementSystem); }, null);
@@ -64675,8 +64830,29 @@ function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
             }
         }
         var _res = { asked: _factor, before: null, set: false };
+        var _hid = null;
+        var _hidSaved = [];
+        if (_hide !== null) {
+            for (var _hc = 0; _hc < _hide.length; _hc++) {
+                var _hcL = AE.safeGet(function () { return comp.layer(_hide[_hc].index); }, null);
+                if (!_hcL || _hcL.name !== _hide[_hc].name) {
+                    return { ok: false, error: "captions: layer " + _hide[_hc].index + ' is no longer "' + _hide[_hc].name + '"; nothing was switched off', resolution: _res, frames: [] };
+                }
+            }
+            _hid = { layers: _hide, set: false };
+        }
         var _renderError = null;
         try {
+            if (_hide !== null) {
+                for (var _hi = 0; _hi < _hide.length; _hi++) {
+                    var _hL = comp.layer(_hide[_hi].index);
+                    var _hs = { layer: _hL, enabled: _hL.enabled, locked: !!_hL.locked };
+                    _hidSaved.push(_hs);
+                    if (_hs.locked) _hL.locked = false;
+                    if (_hL.enabled) _hL.enabled = false;
+                }
+                _hid.set = true;
+            }
             _res.before = AE.safeGet(function () { return [comp.resolutionFactor[0], comp.resolutionFactor[1]]; }, null);
             if (_factor !== null && _res.before !== null && (_res.before[0] !== _factor || _res.before[1] !== _factor)) {
                 try {
@@ -64703,13 +64879,29 @@ function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
                     _res.restoreError = AE.errText(eRestore);
                 }
             }
+            if (_hid !== null) {
+                var _notBack = [];
+                for (var _hr = _hidSaved.length - 1; _hr >= 0; _hr--) {
+                    var _hb = _hidSaved[_hr];
+                    try {
+                        if (_hb.layer.locked) _hb.layer.locked = false;
+                        if (_hb.layer.enabled !== _hb.enabled) _hb.layer.enabled = _hb.enabled;
+                        if (_hb.locked) _hb.layer.locked = true;
+                    } catch (eBack) {
+                        _notBack.push(AE.safeGet(function () { return _hb.layer.index + " " + _hb.layer.name; }, "?") + ": " + AE.errText(eBack));
+                    }
+                }
+                _hid.restored = _notBack.length === 0;
+                if (_notBack.length > 0) _hid.restoreError = _notBack.join("; ");
+            }
         }
-        if (_renderError !== null) return { ok: false, error: "capture failed: " + AE.errText(_renderError), resolution: _res, frames: _frames };
+        if (_renderError !== null) return { ok: false, error: "capture failed: " + AE.errText(_renderError), resolution: _res, hidden: _hid, frames: _frames };
         return {
             ok: true,
             frames: _frames,
             captureKind: _frames.length > 0 ? _frames[0].captureKind : null,
             resolution: _res,
+            hidden: _hid,
             workingSpace: _ws,
             bitsPerChannel: AE.safeGet(function () { return app.project.bitsPerChannel; }, 8),
             projectFile: app.project.file ? app.project.file.fsName.replace(/\\\\/g, "/") : null,
@@ -64718,6 +64910,8 @@ function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
     `;
 }
 var IDLE_TIME_DRIVEN = /\btime\b|wiggle\(|loopIn|loopOut|valueAtTime|posterizeTime|Date\(/;
+var READING_NULL = "__mcp_reading__";
+var UNDER_NULL = "__mcp_under__";
 function structureJsx(compNameOrId, o) {
   return `
         ${COMP_CORNERS_FN}
@@ -64835,7 +65029,7 @@ function structureJsx(compNameOrId, o) {
             return { x0: x0, y0: y0, x1: x1, y1: y1, via: via };
         }
         function _visibleAt(L, t) {
-            if (t < L.inPoint || t >= L.outPoint) return false;
+            if (t < Math.min(L.inPoint, L.outPoint) || t >= Math.max(L.inPoint, L.outPoint)) return false;
             var op = AE.safeGet(function () { return L.property("ADBE Transform Group").property("ADBE Opacity").valueAtTime(t, false); }, 100);
             return op > 0;
         }
@@ -65183,6 +65377,571 @@ function structureJsx(compNameOrId, o) {
             }
         }
 
+        // The caption layers (the caption measure): for each name, the first
+        // top-level layer of that name, its stretches of one text while
+        // visible, and its box at each stretch's sample frames. Frames are
+        // walked at their capture times ((k + pick) x frame duration) over
+        // the checked range; a frame belongs to a stretch when the layer is
+        // visible there (eye on, inside its in and out points, opacity above
+        // 0) with the same source text as the frame before (a layer that is
+        // not text has one text, null). A stretch is sampled two frames
+        // after it starts, at its middle and two frames before it ends;
+        // under five frames, once at its middle. Boxes are comp pixels.
+        var _caps = null;
+        var _capPick = ${jsxVal(CHECK_FRAME_PICK)};
+        function _capLayerNamed(name) {
+            for (var ni = 1; ni <= comp.numLayers; ni++) {
+                var NL = comp.layer(ni);
+                if (NL.name === name) return NL;
+            }
+            return null;
+        }
+        function _capSamples(a, b) {
+            var mid = Math.floor((a + b) / 2);
+            if (b - a + 1 < 5) return [mid];
+            var out = [a + 2];
+            if (mid !== a + 2) out.push(mid);
+            if (b - 2 !== mid) out.push(b - 2);
+            return out;
+        }
+        function _caption(name) {
+            var CL = _capLayerNamed(name);
+            if (!CL) return { name: name, error: 'no layer named "' + name + '" in comp ' + comp.name };
+            var out = { name: name, index: CL.index, stretches: [] };
+            if (!CL.enabled) { out.error = "hidden (eye off): not on screen"; return out; }
+            if (typeof CL.sourceRectAtTime !== "function") { out.error = "no sourceRectAtTime: its box cannot be read"; return out; }
+            var doc = CL instanceof TextLayer
+                ? AE.safeGet(function () { return CL.property("ADBE Text Properties").property("ADBE Text Document"); }, null)
+                : null;
+            var k0 = Math.round(_o.from / _fd);
+            var k1 = Math.round(_o.to / _fd);
+            var run = null;
+            for (var k = k0; k < k1; k++) {
+                var t = (k + _capPick) * _fd;
+                var vis = _visibleAt(CL, t);
+                var txt = null;
+                if (vis && doc) txt = AE.safeGet(function () { return String(doc.valueAtTime(t, false).text); }, null);
+                if (run !== null && (!vis || txt !== run.text)) { out.stretches.push(run); run = null; }
+                if (vis && run === null) run = { from: k, to: k, text: txt };
+                if (run !== null) run.to = k;
+            }
+            if (run !== null) out.stretches.push(run);
+            for (var si = 0; si < out.stretches.length; si++) {
+                var st = out.stretches[si];
+                var frames = _capSamples(st.from, st.to);
+                st.samples = [];
+                for (var fi = 0; fi < frames.length; fi++) {
+                    var ft = (frames[fi] + _capPick) * _fd;
+                    comp.time = ft;
+                    var b = null;
+                    var err = null;
+                    try { b = _boxAt(CL, ft); } catch (eCap) { err = "its box could not be read: " + AE.errText(eCap); }
+                    if (err === null && !b) err = "no readable bounds (an empty text or a zero-size box)";
+                    else if (err === null && b.error) err = b.error;
+                    st.samples.push(err !== null
+                        ? { frame: frames[fi], error: err }
+                        : { frame: frames[fi], box: { x0: _r1(b.x0), y0: _r1(b.y0), x1: _r1(b.x1), y1: _r1(b.y1) } });
+                }
+            }
+            return out;
+        }
+        if (_o.captions && _o.captions.length > 0) {
+            _caps = { layers: [] };
+            var _capPrevTime = comp.time;
+            try {
+                for (var cni = 0; cni < _o.captions.length; cni++) _caps.layers.push(_caption(_o.captions[cni]));
+            } finally {
+                comp.time = _capPrevTime;
+            }
+        }
+
+        // The page read at each rest (the reading measure). A place's flight
+        // marks each rest on its camera "P camera": "rest <id> reads=<layer
+        // name>" (the name runs to the end and may hold spaces), with a
+        // duration; a rest under two frames is a pass-through and is passed
+        // over. In the frame that holds the middle of the visible part of
+        // the rest, read at the time the captured frames are read at,
+        // the page's line is measured as the caption measure measures it
+        // (_pageLines: two points lineh source pixels apart, lineh its comment
+        // word from the place kit, round the middle of what shows of it, a
+        // grow or rise mask included, projected through the camera by a toComp
+        // expression on a transient null); the line's height on screen is the
+        // distance between them, comp pixels. The null (and the solid After
+        // Effects files with it, and a Solids folder made for it) is removed
+        // in a finally, even when the measurement throws; the whole script is
+        // one undo step (the transport's). The place is the checked comp or a comp laid in it
+        // (one level down: times are mapped to the checked comp and the line's
+        // two ends through that layer's 2D transform, its parents included, as
+        // the caption measure maps them; a 3D, collapsed or time-remapped
+        // nesting layer is listed with the reason); a place deeper down is
+        // listed, not measured. So is a rest the viewer never sees: its
+        // span outside the checked range, or a nested place whose layer is
+        // switched off or not on during the rest. A throw while reading one rest
+        // becomes that rest's reason; the rest of the report still comes back.
+        var _reading = null;
+        var _readNull = ${jsxVal(READING_NULL)};
+        function _linehOf(L) {
+            var c = String(AE.safeGet(function () { return L.comment; }, ""));
+            var m = /(?:^|\\s)lineh=([0-9]+(?:\\.[0-9]+)?)(?:\\s|$)/.exec(c);
+            return m ? Number(m[1]) : null;
+        }
+        function _restsOf(C) {
+            var out = [];
+            var n = AE.safeGet(function () { return C.numLayers; }, 0);
+            for (var i = 1; i <= n; i++) {
+                var CL = AE.safeGet(function () { return C.layer(i); }, null);
+                if (!CL || AE.safeGet(function () { return CL.name; }, null) !== "P camera") continue;
+                var mk = AE.safeGet(function () { return CL.property("ADBE Marker"); }, null);
+                var nk = AE.safeGet(function () { return mk.numKeys; }, 0);
+                for (var k = 1; k <= nk; k++) {
+                    var mv = AE.safeGet(function () { return mk.keyValue(k); }, null);
+                    if (!mv) continue;
+                    var m = /^rest (\\S+) reads=(.+)$/.exec(String(mv.comment));
+                    if (!m) continue;
+                    var dur = Number(mv.duration) || 0;
+                    if (dur < 2 * C.frameDuration - 1e-9) continue;
+                    try {
+                        out.push({ id: m[1], reads: m[2], t: mk.keyTime(k), duration: dur });
+                    } catch (eK) {
+                        out.push({ id: m[1], reads: m[2], t: null, error: "its rest marker's time could not be read: " + AE.errText(eK) });
+                    }
+                }
+                break;
+            }
+            return out;
+        }
+        // The layer that lays a place in the checked comp: its time map, and
+        // the layer itself (its 2D transform maps the place's points up).
+        function _viaOf(NL) {
+            var start = Number(AE.safeGet(function () { return NL.startTime; }, 0)) || 0;
+            var stretch = Number(AE.safeGet(function () { return NL.stretch; }, 100));
+            if (!(stretch === stretch)) stretch = 100;
+            return {
+                name: String(AE.safeGet(function () { return NL.name; }, "?")),
+                layer: NL,
+                enabled: AE.safeGet(function () { return NL.enabled; }, true) !== false,
+                inPoint: Number(AE.safeGet(function () { return NL.inPoint; }, NaN)),
+                outPoint: Number(AE.safeGet(function () { return NL.outPoint; }, NaN)),
+                remapped: AE.safeGet(function () { return NL.timeRemapEnabled; }, false) === true,
+                map: _mapper(start, stretch),
+                // The other way: a time in the checked comp to the nested comp's time.
+                unmap: function (t) { return stretch === 0 ? start : (t - start) * 100 / stretch; }
+            };
+        }
+        // One rest's item: measured, or listed with the reason it was not
+        // (a throw anywhere in the measure becomes the reason, so one bad
+        // rest never ends the structure read).
+        // When a rest is read, in the checked comp: in the frame that holds its
+        // visible middle, where the captured frames are read (the frame's start plus
+        // _capPick of a frame), as the caption measure reads its samples.
+        function _restAt(r, via) {
+            var a = via ? via.map(r.t) : r.t;
+            var b = via ? via.map(r.t + r.duration) : r.t + r.duration;
+            var start = Math.max(_o.from, Math.min(a, b));
+            var end = Math.min(_o.to, Math.max(a, b));
+            if (via) {
+                start = Math.max(start, Math.min(via.inPoint, via.outPoint));
+                end = Math.min(end, Math.max(via.inPoint, via.outPoint));
+            }
+            // Preserve the nominal diagnostic time for invisible rests.
+            var frame = Math.floor((a + b) / (2 * _fd) + 1e-6);
+            if (end > start) {
+                var first = Math.ceil(start / _fd - _capPick - 1e-6);
+                var last = Math.ceil(end / _fd - _capPick - 1e-6) - 1;
+                if (first <= last) frame = Math.min(last, Math.max(first, Math.floor((start + end) / (2 * _fd) + 1e-6)));
+            }
+            return (frame + _capPick) * _fd;
+        }
+        function _measureRestSafe(P, r, via) {
+            var base = function () {
+                return { layer: r.reads, rest: r.id, place: AE.safeGet(function () { return P.name; }, "?"), via: via ? via.name : null, at: null };
+            };
+            if (r.t === null) { var it0 = base(); it0.error = r.error; return it0; }
+            try {
+                return _measureRest(P, r, via);
+            } catch (eM) {
+                var it1 = base();
+                it1.at = AE.safeGet(function () { return _r6(_restAt(r, via)); }, null);
+                it1.error = "it could not be measured: " + AE.errText(eM);
+                return it1;
+            }
+        }
+        function _measureRest(P, r, via) {
+            var tc = _restAt(r, via);
+            var item = { layer: r.reads, rest: r.id, place: P.name, via: via ? via.name : null, at: _r6(tc) };
+            if (via && via.remapped) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " has time remapping: when the rest is seen there is not worked out"; return item; }
+            // As the caption measure: a 3D or collapsed nesting layer draws the place through the checked comp's own
+            // camera, which a 2D mapping does not follow.
+            if (via && AE.safeGet(function () { return via.layer.threeDLayer; }, false)) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " is 3D: its line is not mapped to the checked comp"; return item; }
+            if (via && AE.safeGet(function () { return via.layer.collapseTransformation; }, false)) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " collapses transformations: its line is not mapped to the checked comp"; return item; }
+            // A rest the viewer never sees in the checked range is listed, not measured.
+            if (via && !via.enabled) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " is switched off: the rest is not seen"; return item; }
+            // A layer stretched backwards may report its in point after its out point: take the smaller and the larger.
+            var vOn = via ? Math.min(via.inPoint, via.outPoint) : 0;
+            var vOff = via ? Math.max(via.inPoint, via.outPoint) : 0;
+            if (via && !(vOn === vOn && vOff === vOff)) {
+                item.error = 'its layer "' + via.name + '" in ' + comp.name + ": its in or out point could not be read, so whether the rest is seen is not known";
+                return item;
+            }
+            if (via && !(item.at >= vOn && item.at < vOff)) {
+                item.error = 'its layer "' + via.name + '" in ' + comp.name + " is not on at " + item.at + " s (it is on from " + _r6(vOn) + " s to " + _r6(vOff) + " s): the rest is not seen";
+                return item;
+            }
+            if (!(item.at >= _o.from - 1e-9 && item.at < _o.to - 1e-9)) {
+                item.error = "the rest at " + item.at + " s is outside the checked range (" + _r6(_o.from) + " s to " + _r6(_o.to) + " s)";
+                return item;
+            }
+            var r0 = via ? via.map(r.t) : r.t;
+            var r1 = via ? via.map(r.t + r.duration) : r.t + r.duration;
+            if (!(tc >= Math.min(r0, r1) - 1e-9 && tc < Math.max(r0, r1) - 1e-9)) {
+                item.error = "no capture sample inside the visible rest";
+                return item;
+            }
+            var TL = null;
+            for (var ti = 1; ti <= P.numLayers; ti++) {
+                if (P.layer(ti).name === r.reads) { TL = P.layer(ti); break; }
+            }
+            if (!TL) { item.error = 'no layer named "' + r.reads + '" in comp ' + P.name; return item; }
+            var lh = _linehOf(TL);
+            if (lh === null) { item.error = "its comment has no lineh= word (the height of one of its lines, source pixels)"; return item; }
+            item.lineh = lh;
+            var tp = via ? via.unmap(tc) : tc;
+            var three = AE.safeGet(function () { return TL.threeDLayer; }, false) === true;
+            var got = null;
+            try {
+                _withNull(P, _readNull, _reading.removeErrors, function (pos) { got = _pageLines(pos, TL, lh, three, [tp], false)[0]; });
+            } catch (eP) {
+                item.error = "its line could not be projected: " + AE.errText(eP);
+                return item;
+            }
+            if (got.error) { item.error = got.error; return item; }
+            // One level down: the line's two ends through the nesting layer's 2D transform, its parents included.
+            var line = got.line;
+            if (via) {
+                var a0 = _toComp2D(via.layer, got.ends[0], tc);
+                var a1 = _toComp2D(via.layer, got.ends[1], tc);
+                if (a0 === null || a1 === null) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " has a 3D parent: its line is not mapped to the checked comp"; return item; }
+                line = Math.sqrt((a1[0] - a0[0]) * (a1[0] - a0[0]) + (a1[1] - a0[1]) * (a1[1] - a0[1]));
+            }
+            // scale: what the nesting took the line by (1 in the checked comp itself)
+            item.scale = _r6(got.line > 0 ? line / got.line : 1);
+            item.lineHeightPx = _r1(line);
+            return item;
+        }
+        if (_o.reading) {
+            _reading = { items: [], removeErrors: [] };
+            var _rs0 = _restsOf(comp);
+            for (var r0 = 0; r0 < _rs0.length; r0++) _reading.items.push(_measureRestSafe(comp, _rs0[r0], null));
+            for (var rl = 1; rl <= comp.numLayers; rl++) {
+                var RL = AE.safeGet(function () { return comp.layer(rl); }, null);
+                if (!RL) continue;
+                var RS = AE.safeGet(function () { return RL.source; }, null);
+                if (!RS || !(RS instanceof CompItem)) continue;
+                var _rs1 = _restsOf(RS);
+                var _via = _viaOf(RL);
+                for (var r1 = 0; r1 < _rs1.length; r1++) _reading.items.push(_measureRestSafe(RS, _rs1[r1], _via));
+                for (var dl = 1; dl <= RS.numLayers; dl++) {
+                    var DL = AE.safeGet(function () { return RS.layer(dl); }, null);
+                    if (!DL) continue;
+                    var DS = AE.safeGet(function () { return DL.source; }, null);
+                    if (!DS || !(DS instanceof CompItem)) continue;
+                    var _rs2 = _restsOf(DS);
+                    for (var r2 = 0; r2 < _rs2.length; r2++) {
+                        _reading.items.push({
+                            layer: _rs2[r2].reads, rest: _rs2[r2].id, place: DS.name, via: RL.name, at: null,
+                            error: "the place is nested two levels down (in " + RS.name + ", in " + comp.name + "): it is measured in the checked comp or one level down only; check " + RS.name + " itself"
+                        });
+                    }
+                }
+            }
+        }
+
+        // What lies under each caption sample (the caption measure): the
+        // readable things of the checked comp and one level down, other
+        // than the caption layers: text layers, layers whose comment carries
+        // lineh= (a page a place stands up), and, through a comp layer, the
+        // text layers its comp holds (the union of their own boxes, so a
+        // page's margins do not count). At each sample time where a thing is
+        // visible (not a guide layer or a track matte, eye on, inside its in and out points, opacity above 0;
+        // through its nesting layer, that layer too), its source rect's
+        // corners and two points one line apart down its middle are read in
+        // its comp by a transient 3D null with a toComp expression (one
+        // expression per point, read at every time), so 2D and 3D layers go
+        // the same way; one level down they are mapped through the nesting
+        // layer's 2D transform (a 3D, collapsed or time-remapped nesting
+        // layer: not checked). A corner behind the camera: not checked at
+        // that time. The nulls (and their solids, and a Solids folder made
+        // for them) are removed in a finally. Each sample gains "under"
+        // (things whose box overlaps the caption's: the share of the
+        // caption's box, and one line's height on screen when known) and
+        // "notChecked".
+        var _underNullName = ${jsxVal(UNDER_NULL)};
+        var _underRemoveErrors = [];
+        function _withNull(P, nullName, removeErrors, fn) {
+            var root = AE.safeGet(function () { return app.project.rootFolder; }, null);
+            var rootBefore = root ? AE.safeGet(function () { return root.numItems; }, null) : null;
+            var nul = null;
+            var nulSrc = null;
+            try {
+                nul = P.layers.addNull();
+                nulSrc = AE.safeGet(function () { return nul.source; }, null);
+                nul.name = nullName;
+                nul.threeDLayer = true;
+                return fn(nul.property("ADBE Transform Group").property("ADBE Position"));
+            } finally {
+                var removeError = null;
+                if (nul !== null) {
+                    try { nul.remove(); } catch (eRm) { removeError = 'the layer "' + nullName + '" in comp ' + P.name + " could not be removed: " + AE.errText(eRm); }
+                }
+                if (nulSrc !== null && removeError === null) {
+                    var folder = AE.safeGet(function () { return nulSrc.parentFolder; }, null);
+                    try { nulSrc.remove(); } catch (eRs) { removeError = "the solid of the null could not be removed from the project: " + AE.errText(eRs); }
+                    if (removeError === null && folder && root && folder !== root && rootBefore !== null &&
+                        AE.safeGet(function () { return root.numItems; }, 0) > rootBefore &&
+                        AE.safeGet(function () { return folder.numItems; }, 1) === 0) {
+                        try { folder.remove(); } catch (eRf) { removeError = "the Solids folder made for the null could not be removed: " + AE.errText(eRf); }
+                    }
+                }
+                if (removeError !== null) removeErrors.push(removeError);
+            }
+        }
+        // What shows of layer i when the expression is read: its source rect,
+        // cut to the bounds of its mask named grow or rise (what the place
+        // kit's placeGrow keys; a page with placeRows shows whole). With pt
+        // [fx, fy, dy], the expression a transient 3D null carries to read the
+        // point fx across and fy down what shows, plus dy source pixels: [x, y]
+        // where toComp puts it, and its depth along the active camera's view
+        // (1 for a 2D layer, or when the comp has no camera). With no pt: what
+        // shows, [width, height, 0] in source pixels.
+        function _shownExpr(i, pt, three) {
+            var head = "var L = thisComp.layer(" + i + "); var r = L.sourceRectAtTime(time, false); var s = { left: r.left, top: r.top, width: r.width, height: r.height }; " +
+                "var mp = null; try { mp = L.mask('grow').maskPath; } catch (e0) { try { mp = L.mask('rise').maskPath; } catch (e1) { mp = null; } } " +
+                "if (mp) { var vs = mp.points(); if (vs.length > 0) { var a0 = vs[0][0], b0 = vs[0][1], a1 = a0, b1 = b0; " +
+                "for (var k = 1; k < vs.length; k++) { a0 = Math.min(a0, vs[k][0]); a1 = Math.max(a1, vs[k][0]); b0 = Math.min(b0, vs[k][1]); b1 = Math.max(b1, vs[k][1]); } " +
+                "var x0 = Math.max(s.left, a0), y0 = Math.max(s.top, b0), x1 = Math.min(s.left + s.width, a1), y1 = Math.min(s.top + s.height, b1); " +
+                "s = { left: x0, top: y0, width: Math.max(0, x1 - x0), height: Math.max(0, y1 - y0) }; } } ";
+            if (!pt) return head + "[s.width, s.height, 0]";
+            var q = "[s.left + " + pt[0] + " * s.width, s.top + " + pt[1] + " * s.height + " + pt[2] + ", 0]";
+            return head + "var q = " + q + "; var p = L.toComp(q); var d = 1; " +
+                (three ? "try { var c = thisComp.activeCamera; var e = c.toWorld([0, 0, 0]); d = dot(L.toWorld(q) - e, normalize(c.toWorld([0, 0, 1]) - e)); } catch (err) { d = 1; } " : "") +
+                "[p[0], p[1], d]";
+        }
+        // The points a thing is read by: what shows of it at each time (its
+        // size), its four corners when corners is true, and, with a line
+        // height lh, two points lh apart round its middle. One entry per time:
+        // { size, corners, line } (line: their distance on screen, its comp's
+        // pixels; null with no lh), or { error } when nothing of it shows then
+        // or a point is behind the camera. Both the caption measure and the
+        // reading measure read a page's line by this one function.
+        function _pageLines(pos, L, lh, three, ts, corners) {
+            var pts = corners ? [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]] : [];
+            if (lh > 0) { pts.push([0.5, 0.5, -lh / 2]); pts.push([0.5, 0.5, lh / 2]); }
+            var read = function (expr) {
+                pos.expression = expr;
+                var row = [];
+                for (var n = 0; n < ts.length; n++) {
+                    var v = pos.valueAtTime(ts[n], false);
+                    var ee = AE.safeGet(function () { return pos.expressionError; }, "");
+                    if (ee) throw new Error("the toComp expression failed: " + ee);
+                    row.push([v[0], v[1], v[2]]);
+                }
+                return row;
+            };
+            var sizes = read(_shownExpr(L.index, null, three));
+            var vals = [];
+            for (var pq = 0; pq < pts.length; pq++) vals.push(read(_shownExpr(L.index, pts[pq], three)));
+            var out = [];
+            for (var nr = 0; nr < ts.length; nr++) {
+                if (!(sizes[nr][0] > 0 && sizes[nr][1] > 0)) { out.push({ error: "nothing of it shows (its grow or rise mask shows none of it)" }); continue; }
+                var cs = [];
+                var behind = false;
+                for (var cq = 0; cq < pts.length; cq++) {
+                    var w = vals[cq][nr];
+                    if (three && !(w[2] > 0)) behind = true;
+                    cs.push([w[0], w[1]]);
+                }
+                if (behind) { out.push({ error: "a corner is behind the camera" }); continue; }
+                var e = { size: [sizes[nr][0], sizes[nr][1]], corners: corners ? cs.slice(0, 4) : null, line: null, ends: null };
+                if (lh > 0) {
+                    var a = cs[cs.length - 2], b = cs[cs.length - 1];
+                    e.ends = [a, b];
+                    e.line = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
+                }
+                out.push(e);
+            }
+            return out;
+        }
+        function _underKind(L) {
+            if (L instanceof TextLayer) return "text";
+            var c = String(AE.safeGet(function () { return L.comment; }, ""));
+            if (/(?:^|\\s)lineh=[0-9]/.test(c)) return "page";
+            return null;
+        }
+        // Seen in the picture: not a guide layer (it never renders) nor a layer used as a track matte (it shows
+        // nothing itself), its eye on, inside its in and out points, its opacity above 0.
+        function _visibleOn(L, t) {
+            if (AE.safeGet(function () { return L.guideLayer; }, false) === true) return false;
+            if (AE.safeGet(function () { return L.isTrackMatte; }, false) === true) return false;
+            if (AE.safeGet(function () { return L.enabled; }, true) === false) return false;
+            return AE.safeGet(function () { return _visibleAt(L, t); }, false) === true;
+        }
+        function _underThings(capIdx) {
+            var out = [];
+            for (var ui = 1; ui <= comp.numLayers; ui++) {
+                var UL = AE.safeGet(function () { return comp.layer(ui); }, null);
+                if (!UL || capIdx["i" + ui]) continue;
+                var kind = _underKind(UL);
+                if (kind) out.push({ L: UL, P: comp, kind: kind, nest: null, via: null });
+                var US = AE.safeGet(function () { return UL.source; }, null);
+                if (kind === "page" || !US || !(US instanceof CompItem)) continue;
+                var nv = null;
+                for (var di = 1; di <= AE.safeGet(function () { return US.numLayers; }, 0); di++) {
+                    var DL = AE.safeGet(function () { return US.layer(di); }, null);
+                    var dk = DL ? _underKind(DL) : null;
+                    if (!dk) continue;
+                    if (nv === null) nv = _viaOf(UL);
+                    out.push({ L: DL, P: US, kind: dk, nest: UL, via: nv });
+                }
+            }
+            return out;
+        }
+        function _underCaptions() {
+            var capIdx = {};
+            var times = [];
+            var seen = {};
+            for (var ci = 0; ci < _caps.layers.length; ci++) {
+                var CLy = _caps.layers[ci];
+                if (typeof CLy.index === "number") capIdx["i" + CLy.index] = true;
+                var sts = CLy.stretches || [];
+                for (var sj = 0; sj < sts.length; sj++) {
+                    var sms = sts[sj].samples || [];
+                    for (var sk = 0; sk < sms.length; sk++) {
+                        sms[sk].under = [];
+                        sms[sk].notChecked = [];
+                        if (sms[sk].box && !seen["f" + sms[sk].frame]) { seen["f" + sms[sk].frame] = true; times.push(sms[sk].frame); }
+                    }
+                }
+            }
+            times.sort(function (a, b) { return a - b; });
+            var things = _underThings(capIdx);
+            // Per thing and sample frame: its box and line height in the checked comp, or why not.
+            var got = {};
+            var byComp = [];
+            for (var hi = 0; hi < things.length; hi++) {
+                var H = things[hi];
+                H.at = {};
+                H.need = [];
+                for (var tj = 0; tj < times.length; tj++) {
+                    var ts = (times[tj] + _capPick) * _fd;
+                    if (H.nest === null) {
+                        if (_visibleOn(H.L, ts)) H.need.push({ frame: times[tj], t: ts, tc: ts });
+                        continue;
+                    }
+                    if (!_visibleOn(H.nest, ts)) continue;
+                    var tm = H.via.unmap(ts);
+                    if (!_visibleOn(H.L, tm)) continue;
+                    var why = null;
+                    if (H.via.remapped) why = 'its layer "' + H.nest.name + '" has time remapping';
+                    else if (AE.safeGet(function () { return H.nest.threeDLayer; }, false)) why = 'its layer "' + H.nest.name + '" is 3D';
+                    else if (AE.safeGet(function () { return H.nest.collapseTransformation; }, false)) why = 'its layer "' + H.nest.name + '" collapses transformations';
+                    if (why !== null) { H.at["f" + times[tj]] = { error: why }; continue; }
+                    H.need.push({ frame: times[tj], t: tm, tc: ts });
+                }
+                if (H.need.length === 0) continue;
+                var bucket = null;
+                for (var bj = 0; bj < byComp.length; bj++) if (byComp[bj].P === H.P) bucket = byComp[bj];
+                if (bucket === null) { bucket = { P: H.P, things: [] }; byComp.push(bucket); }
+                bucket.things.push(H);
+            }
+            for (var pc = 0; pc < byComp.length; pc++) {
+                var B = byComp[pc];
+                try {
+                    _withNull(B.P, _underNullName, _underRemoveErrors, function (pos) {
+                        for (var bt = 0; bt < B.things.length; bt++) {
+                            var T = B.things[bt];
+                            var three = AE.safeGet(function () { return T.L.threeDLayer; }, false) === true;
+                            var lh = null;
+                            if (T.kind === "page") lh = _linehOf(T.L);
+                            else lh = AE.safeGet(function () { return Number(T.L.property("ADBE Text Properties").property("ADBE Text Document").valueAtTime(T.need[0].t, false).fontSize); }, null);
+                            var ts = [];
+                            for (var nt = 0; nt < T.need.length; nt++) ts.push(T.need[nt].t);
+                            var seen = _pageLines(pos, T.L, lh, three, ts, true);
+                            for (var nr = 0; nr < T.need.length; nr++) {
+                                var N = T.need[nr];
+                                var g = seen[nr];
+                                if (g.error) {
+                                    // Nothing of it shows: nothing lies under the caption (not a reason to list it).
+                                    if (/nothing of it shows/.test(g.error)) continue;
+                                    T.at["f" + N.frame] = { error: g.error };
+                                    continue;
+                                }
+                                var cs = g.corners.slice(0);
+                                if (g.ends) { cs.push(g.ends[0]); cs.push(g.ends[1]); }
+                                if (T.nest !== null) {
+                                    var mapped = [];
+                                    for (var cq = 0; cq < cs.length; cq++) {
+                                        var m = _toComp2D(T.nest, cs[cq], N.tc);
+                                        if (m === null) break;
+                                        mapped.push(m);
+                                    }
+                                    if (mapped.length < cs.length) { T.at["f" + N.frame] = { error: 'its layer "' + T.nest.name + '" is 3D or has a 3D parent' }; continue; }
+                                    cs = mapped;
+                                }
+                                var bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+                                for (var cc = 0; cc < 4; cc++) {
+                                    if (cs[cc][0] < bx0) bx0 = cs[cc][0];
+                                    if (cs[cc][0] > bx1) bx1 = cs[cc][0];
+                                    if (cs[cc][1] < by0) by0 = cs[cc][1];
+                                    if (cs[cc][1] > by1) by1 = cs[cc][1];
+                                }
+                                var rec = { box: [bx0, by0, bx1, by1] };
+                                if (cs.length === 6) {
+                                    var lx = cs[5][0] - cs[4][0];
+                                    var ly = cs[5][1] - cs[4][1];
+                                    rec.lineHeightPx = _r1(Math.sqrt(lx * lx + ly * ly));
+                                }
+                                T.at["f" + N.frame] = rec;
+                            }
+                        }
+                    });
+                } catch (eU) {
+                    for (var fe = 0; fe < B.things.length; fe++) {
+                        for (var fq = 0; fq < B.things[fe].need.length; fq++) {
+                            var fk = "f" + B.things[fe].need[fq].frame;
+                            if (!B.things[fe].at[fk]) B.things[fe].at[fk] = { error: "its box could not be projected: " + AE.errText(eU) };
+                        }
+                    }
+                }
+            }
+            // Each sample: the things whose box overlaps the caption's, as a share of the caption's box.
+            for (var ck = 0; ck < _caps.layers.length; ck++) {
+                var sts2 = _caps.layers[ck].stretches || [];
+                for (var s2 = 0; s2 < sts2.length; s2++) {
+                    var sms2 = sts2[s2].samples || [];
+                    for (var s3 = 0; s3 < sms2.length; s3++) {
+                        var S = sms2[s3];
+                        if (!S.box) continue;
+                        var area = Math.max(0, S.box.x1 - S.box.x0) * Math.max(0, S.box.y1 - S.box.y0);
+                        for (var th = 0; th < things.length; th++) {
+                            var Tg = things[th];
+                            var r = Tg.at["f" + S.frame];
+                            if (!r) continue;
+                            if (r.error) { S.notChecked.push({ layer: Tg.L.name, via: Tg.nest !== null ? Tg.nest.name : null, reason: r.error }); continue; }
+                            var ix = Math.min(S.box.x1, r.box[2]) - Math.max(S.box.x0, r.box[0]);
+                            var iy = Math.min(S.box.y1, r.box[3]) - Math.max(S.box.y0, r.box[1]);
+                            if (!(ix > 0 && iy > 0) || !(area > 0)) continue;
+                            var u = { layer: Tg.L.name, via: Tg.nest !== null ? Tg.nest.name : null, kind: Tg.kind, overlap: Math.round(ix * iy / area * 1000) / 1000,
+                                box: { x0: _r1(r.box[0]), y0: _r1(r.box[1]), x1: _r1(r.box[2]), y1: _r1(r.box[3]) } };
+                            if (typeof r.lineHeightPx === "number") u.lineHeightPx = r.lineHeightPx;
+                            S.under.push(u);
+                        }
+                    }
+                }
+            }
+            _caps.removeErrors = _underRemoveErrors;
+        }
+        if (_caps !== null) _underCaptions();
+
         // Expressions in error, in this comp and every comp nested in it, each once.
         var _expr = { compsWalked: 0, propertiesVisited: 0, total: 0, errors: [], truncated: false };
         function _exprWalk(group, path, layerRef) {
@@ -65221,7 +65980,7 @@ function structureJsx(compNameOrId, o) {
             }
         }
 
-        return {
+        var _structure = {
             ok: true,
             bounds: _bounds,
             fonts: _listMissingFonts(),
@@ -65230,10 +65989,17 @@ function structureJsx(compNameOrId, o) {
             expressions: _expr,
             idle: _idle
         };
+        if (_caps !== null) _structure.captions = _caps;
+        if (_reading !== null) _structure.reading = _reading;
+        return _structure;
     `;
 }
 
-// src/tools/check-comp.ts
+// src/tools/check-comp-shared.ts
+var LIST_CAP = 20;
+var r64 = (v) => Math.round(v * 1e6) / 1e6;
+var r32 = (v) => Math.round(v * 1e3) / 1e3;
+var r1 = (v) => Math.round(v * 10) / 10;
 var CAPTURE_STALL_MS = 6e4;
 function frameOfCapture(file2) {
   const m = /frame-(\d+)\.png$/.exec(file2);
@@ -65243,7 +66009,12 @@ var frameFile = (dir, frame) => path26.join(dir, `frame-${frame}.png`).replace(/
 function aeFrameSource(transport2, comp, opts) {
   const stallMs = opts.stallMs ?? CAPTURE_STALL_MS;
   const drain = async (paths, before) => {
-    if (paths.length === 0) return { settled: /* @__PURE__ */ new Set(), outstanding: [], unsettled: [] };
+    if (paths.length === 0)
+      return {
+        settled: /* @__PURE__ */ new Set(),
+        outstanding: [],
+        unsettled: []
+      };
     const settle2 = await waitForSettled(paths, {
       timeoutMs: opts.settleTimeoutMs ?? settleTimeoutFor(paths.length, opts.pixels),
       before,
@@ -65262,7 +66033,7 @@ function aeFrameSource(transport2, comp, opts) {
       await fs24.mkdir(dir, { recursive: true });
       const before = await stampFiles(paths);
       const result = await transport2.execute({
-        code: captureJsx(comp, frames, paths, opts.factor, opts.tryOcio),
+        code: captureJsx(comp, frames, paths, opts.factor, opts.tryOcio, opts.hide ?? null),
         label: "check_comp_capture",
         timeoutMs: 6e4 + frames.length * 5e3
       });
@@ -65270,7 +66041,7 @@ function aeFrameSource(transport2, comp, opts) {
         const error62 = result.error ?? "capture call failed";
         if (/never picked up/i.test(error62)) return { error: error62, details: result, outstanding: [] };
         const d2 = await drain(paths, before);
-        return { error: error62, details: result, outstanding: d2.outstanding };
+        return { error: error62, details: result, outstanding: d2.outstanding, unconfirmed: true };
       }
       const payload = result.result;
       const rendered = payload?.frames ?? [];
@@ -65281,7 +66052,10 @@ function aeFrameSource(transport2, comp, opts) {
         const d2 = await drain(okPaths, okBefore);
         return {
           error: payload?.error ?? "capture reported no result",
-          details: { resolution: payload?.resolution },
+          details: {
+            resolution: payload?.resolution,
+            ...payload?.hidden ? { hidden: payload.hidden } : {}
+          },
           outstanding: d2.outstanding
         };
       }
@@ -65307,7 +66081,8 @@ function aeFrameSource(transport2, comp, opts) {
           bitsPerChannel: payload.bitsPerChannel,
           projectFile: payload.projectFile ?? null,
           bgColor: payload.bgColor ?? null,
-          resolution: payload.resolution
+          resolution: payload.resolution,
+          hidden: payload.hidden ?? null
         },
         seconds: (performance.now() - t0) / 1e3,
         outstanding: d.outstanding
@@ -65334,7 +66109,302 @@ async function readPicture(file2, target, convert) {
   }
   return { pic, rgb, width, height, captured: [img.width, img.height] };
 }
-var LIST_CAP = 20;
+
+// src/tools/check-comp-captions.ts
+var READINGS_CAP = 300;
+var CAPTION_MIN_BOX_PX = 8;
+function captionsNotMeasured(args, readOnly, reason) {
+  if (!args.captions) return { checked: false, reason: "not asked for: no `captions` given" };
+  if (readOnly)
+    return {
+      checked: false,
+      reason: "read-only: captions cannot be hidden, and what lies under them cannot be projected (it adds a temporary null)"
+    };
+  return { checked: false, reason };
+}
+async function measureCaptions(transport2, args, plan, layers, ctx) {
+  const fd = plan.frameDuration;
+  const notes = [];
+  const outstanding = [];
+  const skips = /* @__PURE__ */ new Map();
+  const skip = (layer, why, frame) => {
+    const key = `${layer}\0${why}`;
+    const s = skips.get(key) ?? { layer, why, count: 0, first: frame };
+    s.count++;
+    if (frame !== null && (s.first === null || frame < s.first)) s.first = frame;
+    skips.set(key, s);
+  };
+  const samples = [];
+  const hide2 = [];
+  for (const L of layers) {
+    if (typeof L.index === "number") hide2.push({ index: L.index, name: L.name });
+    if (L.error) {
+      skip(L.name, L.error, null);
+      continue;
+    }
+    const stretches = L.stretches ?? [];
+    if (stretches.length === 0) {
+      skip(L.name, "not on screen in the checked range", null);
+      continue;
+    }
+    for (const st of stretches) {
+      for (const sm of st.samples) {
+        if (sm.error || !sm.box) skip(L.name, sm.error ?? "no box", sm.frame);
+        else
+          samples.push({
+            layer: L.name,
+            text: st.text,
+            frame: sm.frame,
+            box: sm.box,
+            under: sm.under ?? [],
+            notChecked: sm.notChecked ?? []
+          });
+      }
+    }
+  }
+  const skippedList = () => [...skips.values()].map((s) => ({
+    layer: s.layer,
+    reason: s.first === null ? s.why : `${s.why} (${s.count} sample${s.count > 1 ? "s" : ""}, first at ${r64(s.first * fd)} s)`
+  }));
+  const frames = [...new Set(samples.map((x) => x.frame))].sort((a, b) => a - b);
+  const findings = [];
+  const texture = [];
+  const readings = [];
+  const tooSmall = /* @__PURE__ */ new Map();
+  const notChecked = /* @__PURE__ */ new Map();
+  for (const x of samples)
+    for (const n of x.notChecked) {
+      const key = `${n.via ?? ""}\0${n.layer}\0${n.reason}`;
+      const e = notChecked.get(key) ?? { layer: n.layer, via: n.via, reason: n.reason, samples: 0 };
+      e.samples++;
+      notChecked.set(key, e);
+    }
+  const readableUnder = (x) => {
+    let best = null;
+    for (const u of x.under) {
+      if (!(u.overlap > ctx.overlapAbove)) continue;
+      if (typeof u.lineHeightPx === "number" && u.lineHeightPx < ctx.lineHeightBelow) {
+        const key = `${u.via ?? ""}\0${u.layer}`;
+        const e = tooSmall.get(key) ?? {
+          layer: u.layer,
+          via: u.via,
+          lineHeightPx: u.lineHeightPx,
+          at: { frame: x.frame, time: r64(x.frame * fd) },
+          samples: 0
+        };
+        e.samples++;
+        if (u.lineHeightPx < e.lineHeightPx) {
+          e.lineHeightPx = u.lineHeightPx;
+          e.at = { frame: x.frame, time: r64(x.frame * fd) };
+        }
+        tooSmall.set(key, e);
+        continue;
+      }
+      if (best === null || u.overlap > best.overlap) best = u;
+    }
+    return best;
+  };
+  let measured = 0;
+  let captureError = null;
+  if (frames.length > 0) {
+    const source = aeFrameSource(transport2, args.compNameOrId, {
+      factor: ctx.downsample,
+      tryOcio: args.colorManaged !== "off",
+      settleTimeoutMs: args.settleTimeoutMs,
+      stallMs: ctx.stallMs,
+      pixels: ctx.target.width * ctx.target.height,
+      hide: hide2
+    });
+    const dir = path27.join(ctx.outDir, `captions-${randomUUID5().slice(0, 8)}`).replace(/\\/g, "/");
+    for (let c = 0; c < frames.length; c += ctx.chunkFrames) {
+      const chunk2 = frames.slice(c, c + ctx.chunkFrames);
+      const res = await source.capture(chunk2, dir);
+      if ("error" in res) {
+        captureError = res.error;
+        outstanding.push(...res.outstanding);
+        const hidden = res.details?.hidden;
+        if (hidden?.restored === false) notes.push(captionsNotRestored(hidden.restoreError));
+        else if (!hidden && res.unconfirmed) notes.push(CAPTIONS_UNCONFIRMED);
+        break;
+      }
+      if (res.info.hidden?.restored === false)
+        notes.push(captionsNotRestored(res.info.hidden.restoreError));
+      if (res.info.resolution?.set && res.info.resolution.restored === false) {
+        notes.push(
+          `the comp's resolution could not be put back to ${JSON.stringify(res.info.resolution.before)} after a capture with the captions off (${res.info.resolution.restoreError ?? "unknown error"}): set it in the comp panel`
+        );
+      }
+      for (const f of res.frames) {
+        const at = samples.filter((x) => x.frame === f.frame);
+        if (!f.path) {
+          for (const x of at)
+            skip(x.layer, `not captured: ${f.error ?? "capture failed"}`, x.frame);
+          continue;
+        }
+        try {
+          const pic = await readPicture(f.path, ctx.target, ctx.convert);
+          const sx = pic.width / plan.width;
+          const sy = pic.height / plan.height;
+          for (const x of at) {
+            const x0 = Math.max(0, Math.min(pic.width, Math.floor(x.box.x0 * sx)));
+            const y0 = Math.max(0, Math.min(pic.height, Math.floor(x.box.y0 * sy)));
+            const x1 = Math.max(0, Math.min(pic.width, Math.ceil(x.box.x1 * sx)));
+            const y1 = Math.max(0, Math.min(pic.height, Math.ceil(x.box.y1 * sy)));
+            if (x1 - x0 < CAPTION_MIN_BOX_PX || y1 - y0 < CAPTION_MIN_BOX_PX) {
+              skip(
+                x.layer,
+                `its box is under ${CAPTION_MIN_BOX_PX} px in the ${pic.width}\xD7${pic.height} capture`,
+                x.frame
+              );
+              continue;
+            }
+            const busy = busyness(pic.pic, pic.width, pic.height, [x0, y0, x1, y1]);
+            measured++;
+            const under = readableUnder(x);
+            readings.push({
+              layer: x.layer,
+              frame: x.frame,
+              busy,
+              ...under ? { over: under.layer } : {}
+            });
+            if (busy > ctx.busyAbove) {
+              const listed = {
+                layer: x.layer,
+                text: x.text,
+                at: { frame: x.frame, time: r64(x.frame * fd) },
+                box: {
+                  x: r1(x.box.x0),
+                  y: r1(x.box.y0),
+                  width: r1(x.box.x1 - x.box.x0),
+                  height: r1(x.box.y1 - x.box.y0)
+                },
+                busy
+              };
+              if (under)
+                findings.push({
+                  ...listed,
+                  over: under.layer,
+                  ...under.via !== null ? { via: under.via } : {},
+                  overlap: under.overlap
+                });
+              else texture.push({ ...listed, texture: true });
+            }
+          }
+        } catch (err) {
+          for (const x of at)
+            skip(
+              x.layer,
+              `could not read the capture: ${err instanceof Error ? err.message : String(err)}`,
+              x.frame
+            );
+        }
+        await fs25.rm(f.path, { force: true });
+      }
+      if (res.outstanding.length > 0) {
+        outstanding.push(...res.outstanding);
+        captureError = "After Effects stopped writing the captures with the captions off";
+        break;
+      }
+    }
+    if (outstanding.length === 0) await fs25.rm(dir, { recursive: true, force: true });
+  }
+  if (captureError !== null && measured === 0) {
+    return {
+      section: {
+        checked: false,
+        reason: `the frames with the captions switched off could not be captured: ${captureError}`
+      },
+      outstanding,
+      notes
+    };
+  }
+  const byTime = (a, b) => a.at.frame - b.at.frame || a.layer.localeCompare(b.layer);
+  findings.sort(byTime);
+  texture.sort(byTime);
+  readings.sort((a, b) => a.frame - b.frame || a.layer.localeCompare(b.layer));
+  const skipped2 = skippedList();
+  return {
+    section: {
+      checked: true,
+      busyAbove: ctx.busyAbove,
+      overlapAbove: ctx.overlapAbove,
+      samples: measured,
+      findings: findings.slice(0, LIST_CAP),
+      ...findings.length > LIST_CAP ? { omitted: findings.length - LIST_CAP } : {},
+      texture: texture.slice(0, LIST_CAP),
+      ...texture.length > LIST_CAP ? { textureOmitted: texture.length - LIST_CAP } : {},
+      readings: readings.slice(0, READINGS_CAP),
+      ...readings.length > READINGS_CAP ? { readingsOmitted: readings.length - READINGS_CAP } : {},
+      ...tooSmall.size > 0 ? { tooSmall: [...tooSmall.values()].slice(0, LIST_CAP) } : {},
+      ...notChecked.size > 0 ? { notChecked: [...notChecked.values()].slice(0, LIST_CAP) } : {},
+      skipped: skipped2.slice(0, LIST_CAP),
+      ...captureError !== null ? { captureError } : {}
+    },
+    outstanding,
+    notes
+  };
+}
+var CAPTIONS_UNCONFIRMED = "a capture with the caption layers switched off reached After Effects but its answer did not come back, so putting the caption layers' eyes back on was not confirmed: check the caption layers' eyes in the comp panel";
+var captionsNotRestored = (why) => `a caption layer's switch could not be put back after the captions were switched off (${why ?? "unknown error"}): check the caption layers' eyes in the comp panel`;
+
+// src/tools/check-comp-reading.ts
+function scaledLineHeightFloor(width) {
+  return Math.round(WATCH_DEFAULTS.lineHeightBelow * width / 1080);
+}
+function readingNotMeasured(readOnly, reason) {
+  if (readOnly)
+    return {
+      checked: false,
+      reason: "read-only: the measure adds a temporary null to the place's comp (to project the page's lines through its camera), so it is not run"
+    };
+  return { checked: false, reason };
+}
+function readingSection(payload, o) {
+  if (!payload)
+    return {
+      section: readingNotMeasured(false, "the structure read returned no reading"),
+      notes: []
+    };
+  const notes = (payload.removeErrors ?? []).map(
+    (why) => `the reading measure's null "${READING_NULL}" may be left behind: ${why}. Delete it (and its solid) in the project`
+  );
+  if (payload.items.length === 0)
+    return { section: { checked: false, reason: "no rest markers with reads" }, notes };
+  const fd = o.frameDuration;
+  const at = (t) => t === null ? null : { time: r64(t), frame: Math.floor(t / fd + 1e-6) };
+  const items = payload.items.map((it) => {
+    const base = {
+      layer: it.layer,
+      rest: it.rest,
+      at: at(it.at),
+      ...it.via !== null ? { place: it.place, via: it.via } : {}
+    };
+    if (it.error !== void 0 || typeof it.lineHeightPx !== "number")
+      return { ...base, reason: it.error ?? "not measured" };
+    return { ...base, lineh: it.lineh, scale: it.scale, lineHeightPx: it.lineHeightPx };
+  });
+  const findings = items.filter((it) => it.lineHeightPx !== void 0 && it.lineHeightPx < o.lineHeightBelow).map((it) => ({
+    layer: it.layer,
+    rest: it.rest,
+    at: it.at,
+    lineHeightPx: it.lineHeightPx,
+    reading: `at the rest "${it.rest}" (${it.at?.time ?? "?"} s) a line of "${it.layer}"` + (it.place !== void 0 ? ` (in the place "${it.place}")` : "") + ` is ${it.lineHeightPx} px high on screen, under ${o.lineHeightBelow} px: too small to read`
+  }));
+  return {
+    section: {
+      checked: true,
+      lineHeightBelow: o.lineHeightBelow,
+      comp: o.comp,
+      items: items.slice(0, LIST_CAP),
+      ...items.length > LIST_CAP ? { omitted: items.length - LIST_CAP } : {},
+      findings: findings.slice(0, LIST_CAP),
+      ...findings.length > LIST_CAP ? { findingsOmitted: findings.length - LIST_CAP } : {}
+    },
+    notes
+  };
+}
+
+// src/tools/check-comp.ts
 var DEFAULT_MAX_TILES = 12;
 var DEFAULT_IDLE_SECONDS = 5;
 function idleEntries(layers, idleSeconds) {
@@ -65369,8 +66439,6 @@ function idleEntries(layers, idleSeconds) {
   }
   return out.sort((a, b) => b.seconds - a.seconds || a.index - b.index);
 }
-var r64 = (v) => Math.round(v * 1e6) / 1e6;
-var r32 = (v) => Math.round(v * 1e3) / 1e3;
 function capWorst(items, kindOf, severity, cap) {
   const byKind = /* @__PURE__ */ new Map();
   for (const it of items) {
@@ -65391,10 +66459,10 @@ function countBy(items, kindOf) {
   for (const it of items) out[kindOf(it)] = (out[kindOf(it)] ?? 0) + 1;
   return out;
 }
-var stretchSeverity = (s) => s.kind === "clipped-high" || s.kind === "clipped-low" ? (s.worst?.share ?? 0) * 1e3 + s.frames : s.frames;
+var stretchSeverity = (s) => s.kind === "clipped-high" || s.kind === "clipped-low" ? (s.worst?.share ?? 0) * 1e3 + s.frames : s.kind === "tinted" ? (s.worst?.tint ?? 0) * 1e3 + s.frames : s.frames;
 var flagSeverity = (f) => f.kind === "pop" || f.kind === "cut" ? f.ratio : 1 / (f.ratio + 1e-6);
 var thresholdsSchema = external_exports.record(external_exports.string(), external_exports.union([external_exports.number(), external_exports.null()])).optional().describe(
-  "Override any threshold (the rest keep their defaults, all reported back as `thresholds`): frozenSeconds 0.5 (a run with no visible change at least this long is a frozen stretch), frozenShare 0.00002 (a pair shows no visible change when at most this share of pixels changed by more than changeAbove), darkBelow 0.04 / lightAbove 0.96 (a pixel is near-black when its brightest channel is at or below, near-white when its darkest is at or above), blackShare 0.99 / blackMean 0.01 (a frame is near-black when that share of pixels is near-black, or its mean luma is at or below), whiteShare 0.99 / whiteMean 0.99 (the same for near-white), clipHighShare 0.005 (a frame is clipped when that share of pixels is at 255 in all three channels), clipLowShare null (the same at 0; null measures but never flags: a black background is at 0 by design), and the diff thresholds of ae_render_frame: changeAbove 0.04, spikeRatio 3, holdRatio 0.25, quietBelow 0.002, movingShare 0.0005, window 3, repeatBelow 0.0001."
+  "Override any threshold (the rest keep their defaults, all reported back as `thresholds`): frozenSeconds 0.5 (a run with no visible change at least this long is a frozen stretch), frozenShare 0.00002 (a pair shows no visible change when at most this share of pixels changed by more than changeAbove), darkBelow 0.04 / lightAbove 0.96 (a pixel is near-black when its brightest channel is at or below, near-white when its darkest is at or above), blackShare 0.99 / blackMean 0.01 (a frame is near-black when that share of pixels is near-black, or its mean luma is at or below), whiteShare 0.99 / whiteMean 0.99 (the same for near-white), clipHighShare 0.005 (a frame is clipped when that share of pixels is at 255 in all three channels), clipLowShare null (the same at 0; null measures but never flags: a black background is at 0 by design), tintAbove 12 (with `ground`: a frame is tinted when its darkest fifth leans from the ground colour by more than this, 0 to 255), castAbove 22 (with `ground`: the checked range has a colour cast when the median over its frames of each frame's chroma over luma x 100 above its shadows is over this; a place whose own materials are strongly coloured should raise it), busyAbove 7 (with `captions`: a caption sample is a finding when the picture in the caption's box, captions off, is busier than this: the mean luma step between neighbouring pixels, 0 to 255, and a readable thing lies under it), overlapAbove 0.1 (with `captions`: a readable thing lies under a caption when its on-screen box covers more than this share of the caption's box), lineHeightBelow 26 at a 1080-wide comp, scaled by the comp's width unless given (46 at 1920; a page read at a rest of a place's flight is a finding when one of its lines is shorter on screen than this, comp pixels; a given value is used as it is), and the diff thresholds of ae_render_frame: changeAbove 0.04, spikeRatio 3, holdRatio 0.25, quietBelow 0.002, movingShare 0.0005, window 3, repeatBelow 0.0001."
 );
 var CHECK_COMP_SHAPE = {
   compNameOrId: external_exports.union([external_exports.string(), external_exports.number()]).describe("Composition name or numeric item id."),
@@ -65412,6 +66480,14 @@ var CHECK_COMP_SHAPE = {
     "Frames per After Effects script (default 100). A script returns as soon as it has asked for the frames; the files arrive over the following seconds. The next chunk is asked for only once every capture of this one has finished, so After Effects never holds more than one chunk in its queue."
   ),
   thresholds: thresholdsSchema,
+  ground: external_exports.array(external_exports.number()).optional().describe(
+    "The style's ground colour, [r, g, b] 0 to 255: the style block's `ground` (0 to 1) times 255, so the house's 0.063, 0.063, 0.071 is [16, 16, 18]. Given, the darkest fifth of each frame by luma is measured against it: its mean colour, and its tint (the largest minus the smallest channel of that colour less the ground, so shadows that lean the way the ground does read 0). Frames past tintAbove are a tinted stretch: a colour cast over the shadows. Over the whole range, `tint.cast` gives the median of each frame's chroma over luma above its shadows (warm or cool alike; near-black frames left out), judged against castAbove: a cast that leaves the shadows alone, reported as one note, not a stretch. Each call judges its own frames (with `median` and `frames`; `scope` says which, of how many, when maxFrames split the range): when the cast matters, give a maxFrames that covers the range. Without it the measure is skipped: `tint.checked` is false and `tint.reason` says why. A ground whose three values are all at or below 1 is still measured, with `tint.note` saying it looks like the 0 to 1 form."
+  ),
+  captions: external_exports.object({
+    layers: external_exports.array(external_exports.string().min(1)).min(1).describe("Names of the burned-in caption layers in the checked comp (top-level layers; the first of each name).")
+  }).optional().describe(
+    "Type under a caption: for each caption layer and each stretch it is on screen with one source text (clipped to the range and to opacity above 0), three samples (two frames after it appears, its middle, two frames before it goes; a stretch under five frames once, at its middle) are captured with every caption layer switched off (each capture chunk its own undo step, every switch put back, even when the capture fails), and the picture inside the caption's box (from the structure read, scaled to the capture) is measured: `busy`, the mean luma step between neighbouring pixels, 0 to 255. Busy alone cannot tell type from fine texture (contour lines, columns), so the structure read also finds the readable things under each sample: text layers, layers whose comment carries lineh= (a page a place stands up), and the text layers of a comp laid in the checked comp, other than the captions, visible then (eye on, inside its in and out points, its layer opacity above 0: a text animator's opacity is not counted; not a guide layer or a track matte); their on-screen boxes (of what shows of them then: a page's grow or rise mask cuts it) are projected through the camera by a temporary null (one level down, through the nesting layer's 2D transform). A sample busier than busyAbove is a finding when such a thing covers more than overlapAbove of the caption's box and its lines (lineh=, or a text layer's font size, on screen) are not under lineHeightBelow; busier with nothing readable under it is listed in `texture`, not as a finding. Text baked into an image or footage is not seen as type, and a readable thing hidden behind a nearer opaque layer still counts as under the caption. Reported as `captions` { checked, busyAbove, overlapAbove, samples, findings [{ layer, text, at, box, busy, over, via?, overlap }], texture [{ layer, text, at, box, busy, texture }], readings [{ layer, frame, busy, over? }] (every sample), tooSmall [{ layer, via, lineHeightPx, at, samples }] (at: the frame of its smallest sample), notChecked [{ layer, via, reason, samples }], skipped [{ layer, reason }] }; a layer not found, with no readable bounds, or a box under 8 px in the capture lands in skipped. Measured on the call that reaches the end of the range, with the structure checks; not in read-only mode (`captions.checked` false and `captions.reason` say why)."
+  ),
   safeArea: external_exports.object({
     percent: external_exports.number().min(0).max(45).optional().describe("Inset on each side, as a percent of the frame's width (left/right) and height (top/bottom)."),
     px: external_exports.number().min(0).optional().describe("Inset on each side, comp pixels.")
@@ -65443,7 +66519,7 @@ var CHECK_COMP_SHAPE = {
 var checkCompTool = defineTool({
   name: "ae_check_comp",
   title: "Check comp",
-  description: "Check a whole comp the way a viewer would watch it, in one call: walks the work area (or `from`..`to`), renders every frame (or every `every`th) at a reduced size, measures each in Node and lists what stands out. Flagged moments (`flags`, sorted by time): a one-frame pop or flash, a cut or jump, a stutter (a frame repeated while the frames around move) and a repeat at the edge of the range \u2014 the `diff` flags of ae_render_frame over the whole piece. Stretches: frozen (no visible change for at least frozenSeconds; a held title is legitimate, the report states the fact), near-black and near-white frames, and clipping (pixels at 255 in all three channels, with the box where they sit; per-channel shares alongside). Structure, read from the project on the call that reaches the end of the range: text layers whose bounds leave the frame (or `safeArea`) while visible \u2014 layer, time range, edge, by how many pixels, partly or wholly outside \u2014 missing fonts and footage, expressions in error (in nested comps too), and a report (not faults) of layers on screen and visible with nothing changing on them for longer than `idleSeconds`. One contact sheet tiles the flagged moments, labelled with time and kind; the frames on it are kept beside it, every other capture is deleted as soon as it is measured. A clean comp returns empty lists and no sheet. Bounded: at most `maxFrames` frames a call (default 300); when the range is not finished the result says where to continue (`next.startFrame`): call again with the same arguments plus that startFrame. Captures are asked of After Effects a chunk at a time, the next chunk only once every capture of the last has finished writing, and the wait follows After Effects' pace (it goes on while captures keep arriving), so a long comp is not cut off part way. The check never returns with its captures still queued unless After Effects stopped writing (none finished for `stallTimeoutMs`): it then asks for nothing more, keeps the capture folder instead of deleting it, and says so in `captureQueue`; `coverage` says how many of the call's frames were measured. Numbers are display values of the picture the viewer sees (stage 'output', after colour conversion, as ae_render_frame writes the file), with the thresholds used; it never says pass or fail. Times are seconds from the comp's start (frame \xD7 frame duration), ignoring the display start time.",
+  description: "Check a whole comp the way a viewer would watch it, in one call: walks the work area (or `from`..`to`), renders every frame (or every `every`th) at a reduced size, measures each in Node and lists what stands out. Flagged moments (`flags`, sorted by time): a one-frame pop or flash, a cut or jump, a stutter (a frame repeated while the frames around move) and a repeat at the edge of the range \u2014 the `diff` flags of ae_render_frame over the whole piece. Stretches: frozen (no visible change for at least frozenSeconds; a held title is legitimate, the report states the fact), near-black and near-white frames, and clipping (pixels at 255 in all three channels, with the box where they sit; per-channel shares alongside), and, given the style's `ground` colour, tinted frames (a colour cast over the shadows: the darkest fifth's mean colour leans from the ground's by more than tintAbove; `tint` gives the most tinted frame either way), and a cast over the whole range (the median of the frames' chroma over luma above their shadows past castAbove: one note). Given the reel's `captions` layers, type under a caption: the picture in each caption's box, captured with the captions switched off, is measured for how busy it is, and a busy sample is a finding when a readable thing (a text layer, a page) lies under it (`captions`: a caption laid over readable type in the place). Type too small: at each rest of a place's flight that reads a page (a camera \"P camera\" marker \"rest <id> reads=<layer>\"), in the comp or a comp laid in it, the on-screen height of one of the page's lines at the middle of the rest visible within the edit and checked range (`structure.reading`, against lineHeightBelow; measured as the caption check measures a page's line, round the middle of what shows of it, so the two agree in a frame both read). Structure, read from the project on the call that reaches the end of the range: text layers whose bounds leave the frame (or `safeArea`) while visible \u2014 layer, time range, edge, by how many pixels, partly or wholly outside \u2014 missing fonts and footage, expressions in error (in nested comps too), and a report (not faults) of layers on screen and visible with nothing changing on them for longer than `idleSeconds`. One contact sheet tiles the flagged moments, labelled with time and kind; the frames on it are kept beside it, every other capture is deleted as soon as it is measured. A clean comp returns empty lists and no sheet. Bounded: at most `maxFrames` frames a call (default 300); when the range is not finished the result says where to continue (`next.startFrame`): call again with the same arguments plus that startFrame. Captures are asked of After Effects a chunk at a time, the next chunk only once every capture of the last has finished writing, and the wait follows After Effects' pace (it goes on while captures keep arriving), so a long comp is not cut off part way. The check never returns with its captures still queued unless After Effects stopped writing (none finished for `stallTimeoutMs`): it then asks for nothing more, keeps the capture folder instead of deleting it, and says so in `captureQueue`; `coverage` says how many of the call's frames were measured. Numbers are display values of the picture the viewer sees (stage 'output', after colour conversion, as ae_render_frame writes the file), with the thresholds used; it never says pass or fail. Times are seconds from the comp's start (frame \xD7 frame duration), ignoring the display start time.",
   group: "render",
   // Like ae_render_frame: survives read-only mode (it renders and reads, and
   // the check is the point of a review session). Not a never-touches-the-
@@ -65460,6 +66536,19 @@ var checkCompTool = defineTool({
       const err = watchArgsError(args.thresholds);
       if (err) return invalid2(err);
     }
+    if (args.ground !== void 0) {
+      const g = args.ground;
+      if (!Array.isArray(g) || g.length !== 3 || !g.every((v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 255)) {
+        return invalid2(`\`ground\` must be an RGB triple [r, g, b], each 0 to 255, not ${JSON.stringify(g)}`);
+      }
+    }
+    if (args.captions !== void 0) {
+      const c = args.captions;
+      const layers = c !== null && typeof c === "object" && !Array.isArray(c) ? c.layers : void 0;
+      if (!Array.isArray(layers) || layers.length === 0 || !layers.every((n) => typeof n === "string" && n.length > 0)) {
+        return invalid2(`\`captions\` must be { layers: [names] } with at least one layer name, not ${JSON.stringify(c)}`);
+      }
+    }
     if (args.from !== void 0 && args.to !== void 0 && args.to <= args.from) {
       return invalid2("`to` must be after `from`");
     }
@@ -65473,6 +66562,9 @@ var checkCompTool = defineTool({
     return checkComp(args, transport2);
   }
 });
+function tintNotMeasured(args) {
+  return args.ground ? { checked: false, reason: "the picture checks were not run (see `picture`)" } : { checked: false, reason: "no ground colour given" };
+}
 function sampled(first, end, every) {
   const out = [];
   for (let k = first; k < end; k += every) out.push(k);
@@ -65495,6 +66587,7 @@ async function checkComp(args, transport2) {
   if (!planRes.ok) return toMcpResult(planRes);
   const plan = planRes.result;
   if (!plan || plan.ok !== true) return toMcpResult(planRes);
+  if (args.thresholds?.lineHeightBelow === void 0) t.lineHeightBelow = scaledLineHeightFloor(plan.width);
   const fd = plan.frameDuration;
   const compFrames = Math.max(1, Math.round(plan.duration / fd));
   const fromSec = args.from ?? plan.workAreaStart;
@@ -65524,15 +66617,16 @@ async function checkComp(args, transport2) {
     time: r64((ownedTo + every) * fd),
     framesLeft: remaining
   } : null;
-  const outDir = path26.resolve(
-    args.outDir ?? path26.join(
+  const outDir = path28.resolve(
+    args.outDir ?? path28.join(
       os6.tmpdir(),
       "comp-room-check",
       `${String(plan.compName).replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 40)}-${Date.now()}`
     )
   ).replace(/\\/g, "/");
-  const capDir = path26.join(outDir, `captures-${randomUUID5().slice(0, 8)}`).replace(/\\/g, "/");
+  const capDir = path28.join(outDir, `captures-${randomUUID6().slice(0, 8)}`).replace(/\\/g, "/");
   const readOnly = readOnlyMode();
+  const place = { readOnly, lineHeightBelow: t.lineHeightBelow };
   const target = {
     width: Math.max(1, Math.round(plan.width / downsample)),
     height: Math.max(1, Math.round(plan.height / downsample))
@@ -65566,9 +66660,13 @@ async function checkComp(args, transport2) {
       reason: `source media missing for comp ${plan.compName}; restore or relink it, then check again`
     };
     report.missingFootage = plan.missingFootage;
-    report.structure = await runStructure(args, transport2, plan, first, end, fd);
+    const ran = await runStructure(args, transport2, plan, first, end, fd, [], place);
+    report.structure = ran.report;
+    report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
+    report.tint = tintNotMeasured(args);
     report.next = null;
     report.timings = { totalSeconds: r32((performance.now() - started) / 1e3) };
+    report.notes = [...notes, ...ran.notes];
     return jsonResult({ result: report });
   }
   if (args.colorManaged !== "off" && plan.workingSpace !== "None" && plan.workingSpace !== "" && plan.colorManagementSystem !== 1) {
@@ -65576,9 +66674,13 @@ async function checkComp(args, transport2) {
       checked: false,
       reason: `${iccManagedReason(plan.workingSpace, plan.bitsPerChannel)} The whole-piece check's picture checks (blank frames, black bars, pops, stutters, cuts, clipping, elements off frame) are tuned on display values, so they are not run.`
     };
-    report.structure = await runStructure(args, transport2, plan, first, end, fd);
+    const ran = await runStructure(args, transport2, plan, first, end, fd, [], place);
+    report.structure = ran.report;
+    report.captions = captionsNotMeasured(args, readOnly, "the picture checks were not run (see `picture`)");
+    report.tint = tintNotMeasured(args);
     report.next = null;
     report.timings = { totalSeconds: r32((performance.now() - started) / 1e3) };
+    report.notes = [...notes, ...ran.notes];
     return jsonResult({ result: report });
   }
   let watcher = null;
@@ -65634,7 +66736,8 @@ async function checkComp(args, transport2) {
           scale: plan.width / pic.width,
           owned: { from: ownedFrom, to: ownedTo },
           openStart: startIdx > 0,
-          openEnd: remaining > 0
+          openEnd: remaining > 0,
+          ...args.ground ? { ground: args.ground } : {}
         });
         watcher.add({ frame: f.frame, pic: pic.pic, width: pic.width, height: pic.height });
         measuredFrames++;
@@ -65643,7 +66746,7 @@ async function checkComp(args, transport2) {
         failures.push({ frame: f.frame, error: `could not read the capture: ${err instanceof Error ? err.message : String(err)}` });
       }
       readSeconds += (performance.now() - r0) / 1e3;
-      await fs24.rm(f.path, { force: true });
+      await fs26.rm(f.path, { force: true });
     }
     if (res.outstanding.length > 0) {
       outstanding.push(...res.outstanding);
@@ -65651,7 +66754,7 @@ async function checkComp(args, transport2) {
       break;
     }
   }
-  if (outstanding.length === 0) await fs24.rm(capDir, { recursive: true, force: true });
+  if (outstanding.length === 0) await fs26.rm(capDir, { recursive: true, force: true });
   const findings = watcher ? watcher.finish() : null;
   const measureSeconds = watcher ? watcher.measureMs / 1e3 : 0;
   let nextOut = next;
@@ -65715,12 +66818,46 @@ async function checkComp(args, transport2) {
   report.stretches = shownStretches;
   if (shownStretches.length < stretches.length) report.stretchesOmitted = stretches.length - shownStretches.length;
   if (findings?.extremes) report.extremes = findings.extremes;
+  report.tint = args.ground ? {
+    checked: true,
+    ground: args.ground,
+    tintAbove: t.tintAbove,
+    max: findings?.extremes?.shadowTint ?? null,
+    cast: castSection(
+      findings?.extremes?.cast,
+      t.castAbove,
+      owned.length < all.length ? { from: ownedFrom, to: ownedTo, frames: owned.length, of: all.length } : null
+    )
+  } : tintNotMeasured(args);
+  const cast = report.tint.cast;
+  if (cast?.over === true) {
+    const over = owned.length < all.length ? `over this call's frames ${ownedFrom} to ${ownedTo} (${owned.length} of the range's ${all.length} frames; the other calls judge their own)` : "over the whole checked range";
+    notes.push(
+      `a colour cast ${over}: the median over its frames of each frame's chroma over luma above its shadows is ${cast.median}, over castAbove ${t.castAbove} (a grade or wash that tints every frame, which the darkest fifth alone may not show; a place whose own materials are strongly coloured reads higher, and a style that asks for the grade is legitimate)`
+    );
+  }
+  if (args.ground && args.ground.every((v) => v <= 1) && args.ground.some((v) => v > 0)) {
+    report.tint.note = `the ground colour ${JSON.stringify(args.ground)} looks like the style block's 0 to 1 form (every value at or below 1), so the shadows were measured against near-black: \`ground\` is 0 to 255, multiply each value by 255 (the house's 0.063, 0.063, 0.071 is [16, 16, 18])`;
+  }
   notes.push(...findings?.notes ?? []);
   let structureSeconds = 0;
   let structure = null;
+  let captionLayers = null;
   if (nextOut === null && args.structure !== false) {
     const s0 = performance.now();
-    structure = await runStructure(args, transport2, plan, first, end, fd);
+    const ran = await runStructure(
+      args,
+      transport2,
+      plan,
+      first,
+      end,
+      fd,
+      args.captions && !readOnly ? args.captions.layers : [],
+      place
+    );
+    structure = ran.report;
+    notes.push(...ran.notes);
+    captionLayers = ran.captions;
     structureSeconds = (performance.now() - s0) / 1e3;
     report.structure = structure;
   } else {
@@ -65728,6 +66865,38 @@ async function checkComp(args, transport2) {
       checked: false,
       reason: args.structure === false ? "structure: false" : "structure checks run on the call that reaches the end of the range (next is not null)"
     };
+  }
+  let captionsSeconds = 0;
+  if (!args.captions || readOnly) report.captions = captionsNotMeasured(args, readOnly, "");
+  else if (nextOut !== null)
+    report.captions = captionsNotMeasured(args, readOnly, "captions are measured on the call that reaches the end of the range (next is not null)");
+  else if (args.structure === false)
+    report.captions = captionsNotMeasured(args, readOnly, "captions need the structure read for their boxes (structure: false)");
+  else if (outstanding.length > 0)
+    report.captions = captionsNotMeasured(args, readOnly, "captures of the check were still outstanding in After Effects, and none is queued behind them");
+  else if (captionLayers === null)
+    report.captions = captionsNotMeasured(
+      args,
+      readOnly,
+      structure?.checked === false ? String(structure.reason) : "the structure read returned no caption layers"
+    );
+  else {
+    const c0 = performance.now();
+    const cap = await measureCaptions(transport2, args, plan, captionLayers, {
+      outDir,
+      target,
+      convert,
+      busyAbove: t.busyAbove,
+      overlapAbove: t.overlapAbove,
+      lineHeightBelow: t.lineHeightBelow,
+      chunkFrames,
+      downsample,
+      stallMs: args.stallTimeoutMs
+    });
+    captionsSeconds = (performance.now() - c0) / 1e3;
+    report.captions = cap.section;
+    outstanding.push(...cap.outstanding);
+    notes.push(...cap.notes);
   }
   let sheetSeconds = 0;
   report.sheet = null;
@@ -65757,7 +66926,7 @@ async function checkComp(args, transport2) {
     report.sheet = sheet.sheet;
     outstanding.push(...sheet.outstanding);
   }
-  if (outstanding.length === 0) await fs24.rmdir(outDir).catch(() => {
+  if (outstanding.length === 0) await fs26.rmdir(outDir).catch(() => {
   });
   report.captureQueue = outstanding.length === 0 ? {
     outstanding: 0,
@@ -65781,6 +66950,7 @@ async function checkComp(args, transport2) {
     readSeconds: r32(readSeconds),
     measureSeconds: r32(measureSeconds),
     structureSeconds: r32(structureSeconds),
+    captionsSeconds: r32(captionsSeconds),
     sheetSeconds: r32(sheetSeconds),
     totalSeconds: r32(total),
     framesCaptured: measuredFrames,
@@ -65799,7 +66969,29 @@ async function checkComp(args, transport2) {
   report.notes = notes;
   return jsonResult({ result: report });
 }
-async function runStructure(args, transport2, plan, first, end, fd) {
+function castSection(cast, castAbove, part) {
+  const scope = part ? {
+    scope: `this call's frames ${part.from} to ${part.to} only (${part.frames} of the range's ${part.of} frames): the range was split across calls (maxFrames), so each call judges its own frames; read the calls' medians and frames together, or give a maxFrames that covers the range when the cast matters`
+  } : {};
+  if (!cast || cast.median === null)
+    return {
+      castAbove,
+      median: null,
+      over: false,
+      frames: cast?.frames ?? 0,
+      reason: "no frame to judge (every frame near-black, or none measured)",
+      ...scope
+    };
+  return {
+    median: cast.median,
+    castAbove,
+    over: cast.median > castAbove,
+    frames: cast.frames,
+    ...cast.nearBlackLeftOut > 0 ? { nearBlackLeftOut: cast.nearBlackLeftOut } : {},
+    ...scope
+  };
+}
+async function runStructure(args, transport2, plan, first, end, fd, captions, place) {
   const pct = args.safeArea?.percent;
   const px2 = args.safeArea?.px;
   const margins = pct !== void 0 ? [plan.width * pct / 100, plan.height * pct / 100, plan.width * pct / 100, plan.height * pct / 100] : px2 !== void 0 ? [px2, px2, px2, px2] : [0, 0, 0, 0];
@@ -65814,16 +67006,20 @@ async function runStructure(args, transport2, plan, first, end, fd) {
     maxItems: LIST_CAP,
     maxProperties: 5e4,
     idleSeconds: args.idleSeconds ?? DEFAULT_IDLE_SECONDS,
-    timeDriven: IDLE_TIME_DRIVEN.source
+    timeDriven: IDLE_TIME_DRIVEN.source,
+    ...captions.length > 0 ? { captions } : {},
+    ...place.readOnly ? {} : { reading: true }
   };
   const res = await transport2.execute({
     code: structureJsx(args.compNameOrId, opts),
     label: "check_comp_structure",
     timeoutMs: 12e4
   });
-  if (!res.ok) return { checked: false, reason: `structure script failed: ${res.error ?? "unknown"}` };
+  if (!res.ok)
+    return { report: { checked: false, reason: `structure script failed: ${res.error ?? "unknown"}` }, captions: null, notes: [] };
   const s = res.result;
-  if (!s || s.ok !== true) return { checked: false, reason: `structure script failed: ${s?.error ?? "no result"}` };
+  if (!s || s.ok !== true)
+    return { report: { checked: false, reason: `structure script failed: ${s?.error ?? "no result"}` }, captions: null, notes: [] };
   const offFrame = s.bounds.findings.map((f) => ({
     layer: { index: f.index, name: f.name, type: f.type },
     edge: f.edge,
@@ -65837,7 +67033,8 @@ async function runStructure(args, transport2, plan, first, end, fd) {
   })).sort((a, b) => a.from.time - b.from.time);
   const footageInComp = s.footage.items.filter((it) => it.usedInComps.length > 0);
   const idle = opts.idleSeconds > 0 && s.idle ? idleEntries(s.idle.layers, opts.idleSeconds) : [];
-  return {
+  const reading = place.readOnly ? { section: readingNotMeasured(true, ""), notes: [] } : readingSection(s.reading, { comp: plan.compName, frameDuration: fd, lineHeightBelow: place.lineHeightBelow });
+  const report = {
     checked: true,
     safeArea: {
       margins: { left: r64(margins[0]), top: r64(margins[1]), right: r64(margins[2]), bottom: r64(margins[3]) },
@@ -65870,11 +67067,17 @@ async function runStructure(args, transport2, plan, first, end, fd) {
       ...s.expressions.truncated ? { truncated: true } : {},
       note: "read after the frames were rendered (expressionError is filled in when a broken expression is set; read late in case a just-opened project fills it only when evaluated)"
     },
+    // Type too small: a page read at a rest whose lines are too small on screen.
+    reading: reading.section,
     // Listed last and apart: a report for the reviewer, never a fault. It adds
     // nothing to counts, flags, stretches or the sheet.
     idleReport: idleReportOf(s, opts.idleSeconds, idle),
     idle: idle.slice(0, LIST_CAP)
   };
+  const underNotes = (s.captions?.removeErrors ?? []).map(
+    (why) => `the caption measure's null "${UNDER_NULL}" may be left behind: ${why}. Delete it (and its solid) in the project`
+  );
+  return { report, captions: s.captions?.layers ?? null, notes: [...reading.notes, ...underNotes] };
 }
 function idleReportOf(s, idleSeconds, idle) {
   const base = {
@@ -65935,11 +67138,11 @@ async function makeSheet(source, outDir, flags, stretches, structure, fd, range,
     if (!got?.path) continue;
     try {
       const pic = await readPicture(got.path, target, convert);
-      await fs24.writeFile(got.path, encodePngSrgb8(pic.width, pic.height, pic.rgb));
+      await fs26.writeFile(got.path, encodePngSrgb8(pic.width, pic.height, pic.rgb));
       images.push({ width: pic.width, height: pic.height, rgb: pic.rgb, bitDepth: 8 });
       kept.push({ frame: c.frame, time: r64(c.frame * fd), kinds: c.kinds, ...c.why ? { why: c.why } : {}, path: got.path });
     } catch {
-      await fs24.rm(got.path, { force: true });
+      await fs26.rm(got.path, { force: true });
     }
   }
   if (images.length === 0)
@@ -65952,8 +67155,8 @@ async function makeSheet(source, outDir, flags, stretches, structure, fd, range,
     thumbWidth: tileW,
     labels
   });
-  const sheetPath = path26.join(outDir, `check-sheet-${tag}.png`).replace(/\\/g, "/");
-  await fs24.writeFile(sheetPath, encodePngSrgb8(sheet.width, sheet.height, sheet.rgb));
+  const sheetPath = path28.join(outDir, `check-sheet-${tag}.png`).replace(/\\/g, "/");
+  await fs26.writeFile(sheetPath, encodePngSrgb8(sheet.width, sheet.height, sheet.rgb));
   return {
     sheet: {
       writtenTo: sheetPath,
@@ -66493,8 +67696,8 @@ var layerInfoTool = defineTool({
 });
 
 // src/tools/project-export.ts
-import { promises as fs25 } from "node:fs";
-import * as path27 from "node:path";
+import { promises as fs27 } from "node:fs";
+import * as path29 from "node:path";
 init_config();
 var projectExportTool = defineTool({
   name: "ae_project_export_json",
@@ -66516,7 +67719,7 @@ var projectExportTool = defineTool({
       const rejection = rejectedOutputPath(args.outPath);
       if (rejection !== null) {
         return errorResult("IO", rejection, {
-          details: { outPath: path27.resolve(args.outPath) },
+          details: { outPath: path29.resolve(args.outPath) },
           hint: "Write the document somewhere outside the mailbox, or omit outPath to receive it inline."
         });
       }
@@ -66535,10 +67738,10 @@ var projectExportTool = defineTool({
     const pretty = args.pretty ?? !!args.outPath;
     const jsonText = JSON.stringify(doc, null, pretty ? 2 : 0);
     if (args.outPath) {
-      const abs = path27.resolve(args.outPath);
+      const abs = path29.resolve(args.outPath);
       try {
-        await fs25.mkdir(path27.dirname(abs), { recursive: true });
-        await fs25.writeFile(abs, jsonText, "utf8");
+        await fs27.mkdir(path29.dirname(abs), { recursive: true });
+        await fs27.writeFile(abs, jsonText, "utf8");
       } catch (err) {
         return errorResult(
           "IO",
@@ -66569,8 +67772,8 @@ var projectExportTool = defineTool({
 });
 
 // src/tools/project-import.ts
-import { promises as fs26 } from "node:fs";
-import * as path28 from "node:path";
+import { promises as fs28 } from "node:fs";
+import * as path30 from "node:path";
 
 // src/schema.ts
 var SCHEMA_VERSION = 3;
@@ -66579,11 +67782,11 @@ var SCHEMA_VERSION = 3;
 var Validator = class {
   issues = [];
   warnings = [];
-  err(path31, message) {
-    this.issues.push({ path: path31, message });
+  err(path33, message) {
+    this.issues.push({ path: path33, message });
   }
-  warn(path31, message) {
-    this.warnings.push({ path: path31, message });
+  warn(path33, message) {
+    this.warnings.push({ path: path33, message });
   }
   isObject(v) {
     return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -66684,64 +67887,64 @@ function validateAeProjectDoc(doc) {
   }
   return { ok: v.issues.length === 0, issues: v.issues, warnings: v.warnings };
 }
-function validateLayer(v, path31, layer) {
+function validateLayer(v, path33, layer) {
   if (!v.isObject(layer)) {
-    v.err(path31, "not an object");
+    v.err(path33, "not an object");
     return;
   }
-  if (typeof layer.index !== "number") v.err(`${path31}.index`, "missing or not a number");
-  if (typeof layer.name !== "string") v.err(`${path31}.name`, "missing or not a string");
-  if (typeof layer.type !== "string") v.err(`${path31}.type`, "missing or not a string");
+  if (typeof layer.index !== "number") v.err(`${path33}.index`, "missing or not a number");
+  if (typeof layer.name !== "string") v.err(`${path33}.name`, "missing or not a string");
+  if (typeof layer.type !== "string") v.err(`${path33}.type`, "missing or not a string");
   else if (["AVLayer", "TextLayer", "ShapeLayer", "CameraLayer", "LightLayer", "Layer"].indexOf(
     layer.type
   ) === -1) {
-    v.warn(`${path31}.type`, `unknown layer type: ${layer.type}`);
+    v.warn(`${path33}.type`, `unknown layer type: ${layer.type}`);
   }
   if (layer.transformGroup)
-    validatePropertyGroup(v, `${path31}.transformGroup`, layer.transformGroup);
-  if (layer.effectsGroup) validatePropertyGroup(v, `${path31}.effectsGroup`, layer.effectsGroup);
-  if (layer.masksGroup) validatePropertyGroup(v, `${path31}.masksGroup`, layer.masksGroup);
-  if (layer.textGroup) validatePropertyGroup(v, `${path31}.textGroup`, layer.textGroup);
-  if (layer.contentsGroup) validatePropertyGroup(v, `${path31}.contentsGroup`, layer.contentsGroup);
-  if (layer.markers) validateProperty(v, `${path31}.markers`, layer.markers);
+    validatePropertyGroup(v, `${path33}.transformGroup`, layer.transformGroup);
+  if (layer.effectsGroup) validatePropertyGroup(v, `${path33}.effectsGroup`, layer.effectsGroup);
+  if (layer.masksGroup) validatePropertyGroup(v, `${path33}.masksGroup`, layer.masksGroup);
+  if (layer.textGroup) validatePropertyGroup(v, `${path33}.textGroup`, layer.textGroup);
+  if (layer.contentsGroup) validatePropertyGroup(v, `${path33}.contentsGroup`, layer.contentsGroup);
+  if (layer.markers) validateProperty(v, `${path33}.markers`, layer.markers);
   if (layer.timeRemapProperty)
-    validateProperty(v, `${path31}.timeRemapProperty`, layer.timeRemapProperty);
+    validateProperty(v, `${path33}.timeRemapProperty`, layer.timeRemapProperty);
 }
-function validatePropertyGroup(v, path31, group) {
+function validatePropertyGroup(v, path33, group) {
   if (!v.isObject(group)) {
-    v.err(path31, "not an object");
+    v.err(path33, "not an object");
     return;
   }
-  if (typeof group.matchName !== "string") v.err(`${path31}.matchName`, "missing or not a string");
+  if (typeof group.matchName !== "string") v.err(`${path33}.matchName`, "missing or not a string");
   if (Array.isArray(group.properties)) {
     for (let i = 0; i < group.properties.length; i++) {
-      validateProperty(v, `${path31}.properties[${i}]`, group.properties[i]);
+      validateProperty(v, `${path33}.properties[${i}]`, group.properties[i]);
     }
   }
   if (Array.isArray(group.groups)) {
     for (let i = 0; i < group.groups.length; i++) {
-      validatePropertyGroup(v, `${path31}.groups[${i}]`, group.groups[i]);
+      validatePropertyGroup(v, `${path33}.groups[${i}]`, group.groups[i]);
     }
   }
 }
-function validateProperty(v, path31, prop) {
+function validateProperty(v, path33, prop) {
   if (!v.isObject(prop)) {
-    v.err(path31, "not an object");
+    v.err(path33, "not an object");
     return;
   }
-  if (typeof prop.matchName !== "string") v.err(`${path31}.matchName`, "missing or not a string");
+  if (typeof prop.matchName !== "string") v.err(`${path33}.matchName`, "missing or not a string");
   if (Array.isArray(prop.keyframes)) {
     for (let i = 0; i < prop.keyframes.length; i++) {
-      validateKeyframe(v, `${path31}.keyframes[${i}]`, prop.keyframes[i]);
+      validateKeyframe(v, `${path33}.keyframes[${i}]`, prop.keyframes[i]);
     }
   }
 }
-function validateKeyframe(v, path31, kf) {
+function validateKeyframe(v, path33, kf) {
   if (!v.isObject(kf)) {
-    v.err(path31, "not an object");
+    v.err(path33, "not an object");
     return;
   }
-  if (typeof kf.time !== "number") v.err(`${path31}.time`, "missing or not a number");
+  if (typeof kf.time !== "number") v.err(`${path33}.time`, "missing or not a number");
 }
 
 // src/tools/project-import.ts
@@ -66770,9 +67973,9 @@ var projectImportTool = defineTool({
   handler: async (args, transport2) => {
     let doc;
     if (args.inPath) {
-      const abs = path28.resolve(args.inPath);
+      const abs = path30.resolve(args.inPath);
       try {
-        doc = JSON.parse(await fs26.readFile(abs, "utf8"));
+        doc = JSON.parse(await fs28.readFile(abs, "utf8"));
       } catch (err) {
         return errorResult(
           "IO",
@@ -67035,15 +68238,69 @@ var ALL_TOOLS = [
   contextTool
 ].map((tool) => withInstanceParam(tool));
 
+// src/tools/brief.ts
+var briefTool = defineTool({
+  name: "comp_room_brief",
+  title: "Comp Room creative brief",
+  group: "document",
+  effect: "read",
+  blockedInReadOnly: false,
+  description: "Start a new Comp Room (CompRoom, Comprum) reel, video or motion commission here before editing. Works offline without Adobe. Check whether to ask for direction or proceed. Omit unknowns. A tool request, technical spec or footage alone leaves direction open. Skip for revisions and technical conversions.",
+  inputShape: {
+    takeaway: external_exports.string().trim().min(1).max(600).optional().describe(
+      "What the viewer should understand or feel, from the request or an actual reading of the material."
+    ),
+    control: external_exports.enum(["open", "supplied", "delegated"]).optional().describe(
+      "Default open. Supplied means the creator gave a usable treatment, reference or style. Delegated means they explicitly asked you to choose or work autonomously."
+    ),
+    creatorWords: external_exports.string().trim().min(1).max(1e3).optional().describe(
+      "Short excerpt of the creator's direction or delegation. Never use an inferred default, a transcript or the agent's pitch."
+    )
+  },
+  handler: async ({ takeaway, control = "open", creatorWords }) => {
+    const directed = control !== "open" && !!creatorWords;
+    const missing = [
+      ...!takeaway ? ["viewer takeaway"] : [],
+      ...!directed ? ["creative direction"] : []
+    ];
+    if (missing.length) {
+      return jsonResult({
+        status: "wait_for_creator",
+        missing,
+        next: [
+          "Review the supplied material first. Resolve what you can from it. Ask only for what remains.",
+          ...!takeaway ? ["If the goal is still unclear, ask who should see it and what should land."] : [],
+          ...!directed ? [
+            "Recommend an editorial choice and a distinctive action that grows out of a real moment. Explain why and offer a contrasting route. Ask about intent or taste, leaving the craft to the director. Invite their own reference or 'you decide'."
+          ] : [],
+          "Wait for the reply before editing or rendering. Recheck the brief with the answer."
+        ]
+      });
+    }
+    return jsonResult({
+      status: "ready",
+      brief: { takeaway, control, creatorWords },
+      challenge: {
+        when: "Before the first creative delivery, within the agreed scope, time and tools. Skip for technical work or a locked execution.",
+        direction: "Before locking a new look, stage the same passage in two different visual worlds. Change the composition and how the audience discovers the idea. Test a signature moment through an ordinary beat at delivery quality. Respect supplied art direction.",
+        study: "Render two treatments you would each seriously deliver for the same middle beat through its hand-off. Anchor each to a source cue. Give each a different action and a reason it might win. A plain control, cosmetic variation or extra layer alone cannot be the rival. In restrained work compete on performance, timing or omission.",
+        compare: "Use desk.mjs challenge on matched studies. First judge each alone. If neither deserves delivery, use desk.mjs reject before expanding either. Name the strongest argument for the losing cut and the visible cost of the winner. If both feel interchangeable, change the action and retest once within budget. Keep an unresolved result explicit.",
+        finish: "Carry the principle into a different beat. Inspect both moments in the actual export. Use desk.mjs decision per production-workflow to save the choice and proof frames. Disclose any missing checks. Keep the contest private."
+      },
+      next: "Summarize the direction and mark your defaults. Read motion-language, production-workflow and brief-template via ae_library. Use ae_arsenal for the beats. Run the challenge in production-workflow before delivery. No extra approval round."
+    });
+  }
+});
+
 // src/tools/arsenal.ts
 import { readFileSync as readFileSync3, realpathSync as realpathSync3 } from "node:fs";
 import { createHash as createHash3 } from "node:crypto";
-import path30 from "node:path";
+import path32 from "node:path";
 init_config();
 
 // src/tools/library.ts
 import { readFileSync as readFileSync2, realpathSync as realpathSync2 } from "node:fs";
-import path29 from "node:path";
+import path31 from "node:path";
 import { createHash as createHash2 } from "node:crypto";
 init_config();
 
@@ -67401,17 +68658,17 @@ ${r.text}`;
 
 // src/tools/library.ts
 function boundedFile(base, relative3) {
-  const candidate = path29.resolve(base, relative3);
+  const candidate = path31.resolve(base, relative3);
   const inside = (file3) => {
-    const rel = path29.relative(base, file3);
-    if (!rel || rel === ".." || rel.startsWith(".." + path29.sep) || path29.isAbsolute(rel)) throw new Error("Library path escapes bundle");
+    const rel = path31.relative(base, file3);
+    if (!rel || rel === ".." || rel.startsWith(".." + path31.sep) || path31.isAbsolute(rel)) throw new Error("Library path escapes bundle");
   };
   inside(candidate);
   const file2 = realpathSync2(candidate);
   inside(file2);
   return file2;
 }
-function readLibrary(document, query, root = path29.resolve(PACKAGE_ROOT, "../library")) {
+function readLibrary(document, query, root = path31.resolve(PACKAGE_ROOT, "../library")) {
   const base = realpathSync2(root);
   const manifest = JSON.parse(readFileSync2(boundedFile(base, "manifest.json"), "utf8"));
   const entries = manifest.documents;
@@ -67458,7 +68715,7 @@ function readLibrary(document, query, root = path29.resolve(PACKAGE_ROOT, "../li
   if (!entry) throw new Error("Unknown library document. Call ae_library without arguments for valid IDs.");
   return { document: entry.id, title: entry.title, kind: entry.kind, content: read(entry) };
 }
-function readLibraryEntry(document, root = path29.resolve(PACKAGE_ROOT, "../library")) {
+function readLibraryEntry(document, root = path31.resolve(PACKAGE_ROOT, "../library")) {
   const base = realpathSync2(root);
   const manifest = JSON.parse(readFileSync2(boundedFile(base, "manifest.json"), "utf8"));
   const entry = manifest.documents.find((e) => e.id === document);
@@ -67472,13 +68729,17 @@ function libraryDocumentReply(document, section, root) {
   if (section === void 0) return wholeOrOutline(entry, content);
   return sectionsReply(entry, content, Array.isArray(section) ? section : [section]);
 }
+function listingHead(count, query) {
+  const what = query?.trim() ? `${count} document${count === 1 ? "" : "s"} for ${JSON.stringify(query.trim())}, best match first` : `${count} documents, startHere first`;
+  return `ae_library: ${what}. Read one with document: "<id>"; a long one answers with its outline, then pass section: "<name>" (or a list) for the sections you need.`;
+}
 var libraryTool = defineTool({
   name: "ae_library",
   title: "Motion design library",
   group: "document",
   effect: "read",
   blockedInReadOnly: false,
-  description: `Read the bundled production-derived motion language, detailed choreography/camera/material modules, worked scenes and native JSX. Begin every After Effects motion task with motion-language, production-workflow and brief-template. Craft applies to all styles; JoeB appearance is optional. Offline; no AE, original repo or account required. Omit document to list IDs and startHere; query filters the index. Pass an ID to read a document: whole when it fits in one reply (${REPLY_CHARS} characters), otherwise its outline and opening only, which say so on their first line; then pass section (a heading's exact text or the name the outline shows, or a list of them) to read those sections, several in one call while they fit. Read the sections a job needs before relying on a long document.`,
+  description: `Read the bundled production-derived motion language, detailed choreography/camera/material modules, worked scenes and native JSX. Begin every After Effects motion task with motion-language, production-workflow and brief-template. Craft applies to all styles; JoeB appearance is optional. Offline; no AE, original repo or account required. Omit document to list IDs and startHere (its first line says how to read one); query filters the index. Pass an ID to read a document: whole when it fits in one reply (${REPLY_CHARS} characters), otherwise its outline and opening only, which say so on their first line; then pass section (a heading's exact text or the name the outline shows, or a list of them) to read those sections, several in one call while they fit. Read the sections a job needs before relying on a long document.`,
   inputShape: {
     document: external_exports.string().optional(),
     query: external_exports.string().optional(),
@@ -67488,7 +68749,9 @@ var libraryTool = defineTool({
     try {
       if (!document) {
         if (section !== void 0) return errorResult("INVALID_ARGS", "section needs a document: pass document and section together");
-        return jsonResult(readLibrary(void 0, query));
+        const listing = readLibrary(void 0, query);
+        return { content: [{ type: "text", text: `${listingHead(listing.documents?.length ?? 0, query)}
+${JSON.stringify({ ok: true, ...listing }, null, 2)}` }], isError: false };
       }
       return { content: [{ type: "text", text: libraryDocumentReply(document, section) }], isError: false };
     } catch (e) {
@@ -67498,7 +68761,7 @@ var libraryTool = defineTool({
 });
 
 // src/tools/arsenal.ts
-var LIBRARY = path30.resolve(PACKAGE_ROOT, "../library");
+var LIBRARY = path32.resolve(PACKAGE_ROOT, "../library");
 var LEVELS2 = ["style", "world", "recipe"];
 var ArsenalRefusal = class extends Error {
 };
@@ -67776,32 +69039,98 @@ function listJobs(root = LIBRARY) {
     provides: catalog.provides ?? {}
   };
 }
+var DATA_BYTES = 16e3;
+function dataLayout(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return JSON.stringify(value, null, 2);
+  const entries = Object.entries(value);
+  const lines = entries.map(([k, v], i) => {
+    const comma = i < entries.length - 1 ? "," : "";
+    const one = JSON.stringify(v);
+    if (one.length <= 100 || !v || typeof v !== "object") return `  ${JSON.stringify(k)}: ${one}${comma}`;
+    const items = Array.isArray(v) ? v.map((x) => JSON.stringify(x)) : Object.entries(v).map(([kk, x]) => `${JSON.stringify(kk)}: ${JSON.stringify(x)}`);
+    const [open3, close] = Array.isArray(v) ? ["[", "]"] : ["{", "}"];
+    return [`  ${JSON.stringify(k)}: ${open3}`, ...items.map((x, j) => `    ${x}${j < items.length - 1 ? "," : ""}`), `  ${close}${comma}`].join("\n");
+  });
+  return ["{", ...lines, "}"].join("\n");
+}
+var listWords = (words) => words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
+var plural3 = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+function sizeOf(v) {
+  const bytes = Buffer.byteLength(JSON.stringify(v) ?? "null");
+  const what = Array.isArray(v) ? `a list of ${plural3(v.length, "item")}` : v && typeof v === "object" ? `an object of ${plural3(Object.keys(v).length, "key")}` : v === null ? "null" : `a ${typeof v}`;
+  return `${what}, ${bytes} bytes`;
+}
+function pieceData(data, root = LIBRARY) {
+  const shown = `pieces/${data}`;
+  const base = realpathSync3(path32.join(realpathSync3(root), "pieces"));
+  const inside = (file2) => {
+    const rel = path32.relative(base, file2);
+    return !!rel && !rel.startsWith("..") && !path32.isAbsolute(rel);
+  };
+  const refused = { head: `data_note: refused: the data path ${data} leaves the library's pieces folder`, block: [] };
+  const candidate = path32.resolve(base, data);
+  if (!inside(candidate)) return refused;
+  let text;
+  try {
+    const file2 = realpathSync3(candidate);
+    if (!inside(file2)) return refused;
+    text = readFileSync3(file2, "utf8");
+  } catch (e) {
+    return { head: `data_note: cannot read ${shown}: ${e.code ?? (e instanceof Error ? e.message : String(e))}`, block: [] };
+  }
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch (e) {
+    return { head: `data_note: ${shown} is not JSON: ${e instanceof Error ? e.message : String(e)}`, block: [] };
+  }
+  const keys = value && typeof value === "object" && !Array.isArray(value) ? Object.keys(value) : [];
+  const bytes = Buffer.byteLength(text);
+  if (bytes > DATA_BYTES) {
+    return {
+      head: `data_note: ${shown} is ${bytes} bytes, over ${DATA_BYTES}: its top-level keys and their sizes are below the notes, not its content; read the file for it`,
+      block: ["", `data (${shown}), its top-level keys and their sizes:`, ...keys.length ? keys.map((k) => `  ${k}: ${sizeOf(value[k])}`) : [`  (no keys: ${sizeOf(value)})`]]
+    };
+  }
+  return {
+    head: `data: ${shown}, its own data file${keys.length ? ` (its ${listWords(keys)})` : ""}, below the notes`,
+    block: ["", `data (${shown}):`, dataLayout(value)]
+  };
+}
 function pieceReply(r, warning, catalog, root = LIBRARY) {
-  const call = r.call;
-  if (!call) throw new Error(`the arsenal is inconsistent: piece ${r.id} has no call`);
+  const signature = r.call;
+  if (!signature) throw new Error(`the arsenal is inconsistent: piece ${r.id} has no call`);
+  const detail = JSON.parse(readLibraryEntry("pieces-calls", root).content)[r.id];
+  if (!detail) throw new Error(`the arsenal is inconsistent: pieces/calls.json has no call for ${r.id}`);
+  const call = { ...signature, ...detail };
   readLibraryEntry(r.section.document, root);
-  const dir = path30.join(realpathSync3(root), "pieces");
+  const dir = path32.join(realpathSync3(root), "pieces");
   const calls = (e) => e.call?.functions?.length ? e.call.functions : [e.call?.load ?? ""];
   const others = catalog.entries.filter((e) => e.kind === "piece" && e.call && e.id !== r.id && calls(e).some((f) => call.example.includes(`PCS.${f}(`))).map((e) => e.call.load);
-  const load = `$.evalFile(File(${JSON.stringify(path30.join(dir, "pcs-core.jsx"))})); ${[...others, call.load].map((n) => `PCS.need('${n}');`).join(" ")}`;
+  const load = `$.evalFile(File(${JSON.stringify(path32.join(dir, "pcs-core.jsx"))})); ${[...others, call.load].map((n) => `PCS.need('${n}');`).join(" ")}`;
   const version3 = catalog.version;
+  const data = r.data ? pieceData(r.data, root) : null;
   return [
-    `ae_arsenal piece ${r.id}@${r.revision} (${r.status}; recipe level, runnable code; renderer ${r.cost.renderer}; catalog ${version3}; file library/pieces/${call.load}.jsx, readable with ae_library ${r.section.document})`,
+    `ae_arsenal piece ${r.id}@${r.revision} (${r.status}; ${r.level === "world" ? "world" : "recipe"} level, runnable code; renderer ${r.cost.renderer}${r.cost.seconds_per_frame !== void 0 ? `, ${r.cost.seconds_per_frame} s/frame${r.cost.measured ? ` (${r.cost.measured})` : ""}` : ""}; catalog ${version3}; file library/pieces/${call.load}.jsx, readable with ae_library ${r.section.document})`,
     warning,
     `${r.name}: ${r.line}`,
     r.use_for ? `use it for: ${r.use_for}` : null,
     `jobs: ${[r.job, ...r.support].filter(Boolean).join(", ")}; provides: ${r.provides.join("; ") || "nothing listed"}; needs: ${r.needs.length ? r.needs.join(", ") : "nothing"}`,
+    data?.head ?? null,
     "",
     "load (in eval.run with rollback: false; the house style is on until PCS.use picks another, by style block name or a style object):",
     `  ${load}`,
     `call: ${call.signature}`,
     ...call.options.length ? ["options:", ...call.options.map((o) => `  ${o.name}: ${o.text}`)] : [],
+    ...call.art?.length ? ["art:", ...call.art.map((a) => `  ${a.slot}: ${a.text}`)] : [],
+    ...call.stations?.length ? ["stations:", ...call.stations.map((st) => `  ${st.id}: ${st.text}`)] : [],
     call.returns ? `returns: ${call.returns}` : null,
     "example:",
     ...call.example.split("\n").map((l) => `  ${l}`),
     `works with: ${r.composes.length ? r.composes.join(", ") : "nothing recorded yet"}`,
     ...r.requires?.length ? [`loads itself: ${r.requires.join(", ")}`] : [],
-    ...call.notes.map((n) => `note: ${n}`)
+    ...call.notes.map((n) => `note: ${n}`),
+    ...data?.block ?? []
   ].filter((l) => l !== null).join("\n");
 }
 function recipeReply(id, revision, root = LIBRARY) {
@@ -67838,9 +69167,9 @@ function recipeReply(id, revision, root = LIBRARY) {
 }
 function readStill(still, root = LIBRARY) {
   const base = realpathSync3(root);
-  const file2 = realpathSync3(path30.resolve(base, still.path));
-  const rel = path30.relative(base, file2);
-  if (!rel || rel.startsWith("..") || path30.isAbsolute(rel)) throw new Error("Arsenal still escapes the library");
+  const file2 = realpathSync3(path32.resolve(base, still.path));
+  const rel = path32.relative(base, file2);
+  if (!rel || rel.startsWith("..") || path32.isAbsolute(rel)) throw new Error("Arsenal still escapes the library");
   const bytes = readFileSync3(file2);
   if (createHash3("sha256").update(bytes).digest("hex") !== still.sha256) throw new Error(`Arsenal still hash mismatch: ${still.path}`);
   return bytes;
@@ -67855,7 +69184,7 @@ function stillContent(r, root = LIBRARY, label) {
 var providesArg = external_exports.union([external_exports.string(), external_exports.array(external_exports.string())]).optional().describe('browse and find: what an entry must provide, "key" or "key: word" (e.g. "material: glass", "floor"), one or a list; action jobs lists the vocabulary');
 var askShape = {
   action: external_exports.enum(["browse", "find", "get", "jobs"]).describe("browse: a level as labelled stills, a page at a time; find: a shortlist by job for one beat, or by level, provides and/or plain words across levels; get: any entry by id (a piece answers with its call); jobs: the job and provides vocabularies"),
-  level: external_exports.enum(LEVELS2).optional().describe("browse and find: style (a look a section can borrow: colour, type, light, material), world (a set a section lives in) or recipe (one technique for one beat; pieces are recipes you run); browse without it shows every level, styles first"),
+  level: external_exports.enum(LEVELS2).optional().describe("browse and find: style (a look a section can borrow: colour, type, light, material), world (a set a section lives in) or recipe (one technique for one beat); a piece is runnable code at either level: a recipe, or a whole world built from its own art; browse without it shows every level, styles first"),
   provides: providesArg,
   query: external_exports.string().optional().describe('find: what the beat needs in plain words (e.g. "something that turns over"); returns the entries that carry the most of its words, pieces first'),
   shelf: external_exports.enum(["shipped", "user"]).optional().describe("browse and find: only entries from this shelf"),
@@ -67887,7 +69216,7 @@ var arsenalTool = defineTool({
   group: "document",
   effect: "read",
   blockedInReadOnly: false,
-  description: 'The library at three levels, each entry with a still from our own proof build and what it provides: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in: floor, light, environment, materials) and recipes (one technique for one beat). Among the recipes, pieces are runnable code: one file each, called by name, built and lit (thickness, light, shadow, overshoot) but carrying no look of their own. action browse shows a level as labelled stills, a page at a time (level, provides, shelf, page, page_size); start a brief there. action find with job returns a ranked shortlist for one beat: entries whose main job is the asked one first, then those that only support it, pieces before written recipes within each, then proven and most taught (a recipe composed from others counts as taught as often as its most-taught part) (job, and optionally support, duration, mood, assets, constraints.status, exclude, limit; proven only unless constraints.status is any; relaxed names any filter loosened when nothing passed; never another job; a candidate taught in other ways lists their ids as variants, and a variant learned for a job its parent does not serve comes up on its own with variant_of). action find with query (plain words, e.g. "something that turns over"), level and/or provides (e.g. "material: glass", "floor: gloss-dark") returns entries across levels, pieces first when the words fit one. An unknown job, level or provides word is refused with the valid ones: pick one, never invent one. action jobs lists the job and provides vocabularies. action get takes any id (and the pinned revision) with its still: a piece answers with its call (the load line, signature, options, returns and a short example) to run in eval.run; a recipe with its text; a style or world with its document. Offline; no After Effects needed.',
+  description: `The library at three levels, each entry with a still from our own proof build and what it provides: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in: floor, light, environment, materials) and recipes (one technique for one beat). Pieces are runnable code: one file each, called by name. Most are recipes, built and lit (thickness, light, shadow, overshoot) but carrying no look of their own; a piece can also be a world, a whole lit place built from its own art, with camera stations to fly through. action browse shows a level as labelled stills, a page at a time (level, provides, shelf, page, page_size); start a brief there. action find with job returns a ranked shortlist for one beat: entries whose main job is the asked one first, then those that only support it, pieces before written recipes within each, then proven and most taught (a recipe composed from others counts as taught as often as its most-taught part) (job, and optionally support, duration, mood, assets, constraints.status, exclude, limit; proven only unless constraints.status is any; relaxed names any filter loosened when nothing passed; never another job; a candidate taught in other ways lists their ids as variants, and a variant learned for a job its parent does not serve comes up on its own with variant_of). action find with query (plain words, e.g. "something that turns over"), level and/or provides (e.g. "material: glass", "floor: gloss-dark") returns entries across levels, pieces first when the words fit one. An unknown job, level or provides word is refused with the valid ones: pick one, never invent one. action jobs lists the job and provides vocabularies. action get takes any id (and the pinned revision) with its still: a piece answers with its call (the load line, signature, options, returns and a short example) to run in eval.run, and a piece with a data file (a place's setting, slots and stations) also with that data, after the call; a recipe with its text; a style or world with its document. Offline; no After Effects needed.`,
   inputShape: askShape,
   handler: async (args) => {
     try {
@@ -67945,7 +69274,7 @@ var transport = new FileIpcTransport();
 var server = new McpServer({
   name: serverName ?? "after-effects-studio",
   version: version2
-}, { instructions: "Local native After Effects control with a detailed production-derived motion language for any brand or style. Before designing or building motion in After Effects, read ae_library documents motion-language, production-workflow and brief-template; load construction, camera-continuity, assets-depth, type-evidence and worked-scenes as relevant. This craft foundation is the default for all styles, not an optional JoeB preset. Everything required is bundled; do not require the original repo, personal rig or assets. When planning shots, ask ae_arsenal per beat by the beat's job before building: it returns proven techniques with stills, and get reads the chosen recipe. Inspect ae_context and discover exact operations with ae_catalog. eval.run enables custom ES3. A call that throws is rolled back and says whether that worked (details.rollback); a batch.run is rolled back only with stopOnError. Inspect failures, unconfirmed rollbacks and timeouts before retrying. Render and visually inspect actual artifacts, and distinguish technical success from visual quality. The paper/navy/vermilion JoeB appearance is optional." });
+}, { instructions: "Comp Room (CompRoom, Comprum) directs and edits films. Default to local code for a movie unless the brief or deliverable calls for a native editor. Do not probe Adobe to start a film. For a new creative commission start with comp_room_brief before editing. If direction is open, pitch an idea grounded in the material and wait for the creator. Honor supplied direction or explicit delegation. Before the first creative delivery, independently test a stronger action in the middle of the film against the straightforward version. Follow the brief\u2019s challenge and keep the better treatment. Respect locks, simple jobs and production limits. For code-only work use comp_room_brief, ae_library, ae_arsenal and the packaged scripts. These tools work without Adobe. FFmpeg alone does not fulfill a Comp Room request. Keep native applications out of discovery, rendering, review and delivery. Before designing or building motion, read ae_library documents motion-language, production-workflow and brief-template; load construction, camera-continuity, place-and-flight, assets-depth, type-evidence and worked-scenes as relevant. This craft foundation is the default for all styles, not an optional JoeB preset. Everything required is bundled; do not require the original repo, personal rig or assets. When planning shots, for a piece longer than one beat, browse the world level first and decide whether it has a place; then ask ae_arsenal per beat by the beat's job before building: it returns proven techniques with stills, and get reads the chosen recipe. Only for native After Effects work, inspect ae_context and discover exact operations with ae_catalog. eval.run enables custom ES3. A call that throws is rolled back and says whether that worked (details.rollback); a batch.run is rolled back only with stopOnError. Inspect failures, unconfirmed rollbacks and timeouts before retrying. Render and visually inspect actual artifacts, and distinguish technical success from visual quality. The paper/navy/vermilion JoeB appearance is optional." });
 function annotationsFor(tool) {
   switch (tool.effect) {
     case "read":
@@ -67978,7 +69307,7 @@ function register(tool) {
   );
 }
 var skipped = [];
-for (const tool of [...ALL_TOOLS, libraryTool, arsenalTool]) {
+for (const tool of [briefTool, ...ALL_TOOLS, libraryTool, arsenalTool]) {
   const denial = denyTool(tool.name, tool.blockedInReadOnly);
   if (denial) {
     skipped.push(tool.name);

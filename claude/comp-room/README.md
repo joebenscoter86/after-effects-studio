@@ -129,6 +129,12 @@ Proven techniques in the arsenal, each a still of our own proof build. The ae_ar
 ![Move or grow an object to a new place](library/arsenal/stills/piece-move.jpg)
 ![Seat a layer on a face of an object](library/arsenal/stills/piece-on-face.jpg)
 ![A picture or screenshot as the face of an object](library/arsenal/stills/piece-picture-face.jpg)
+![In from a stage to a place](library/arsenal/stills/piece-place-enter.jpg)
+![A camera that flies from one thing to the next in a place](library/arsenal/stills/piece-place-flight.jpg)
+![What things in a place do over time](library/arsenal/stills/piece-place-states.jpg)
+![A work table at night, seen low as a landscape](library/arsenal/stills/piece-place-table.jpg)
+![Things that stand and lie in a place](library/arsenal/stills/piece-place-things.jpg)
+![A lit place a passage happens in](library/arsenal/stills/piece-place.jpg)
 ![Thick lit plate](library/arsenal/stills/piece-plate.jpg)
 ![Lit room for a full-frame cutaway](library/arsenal/stills/piece-room.jpg)
 ![Raised rows of content on a card](library/arsenal/stills/piece-rows.jpg)
@@ -279,4 +285,17 @@ Proven techniques in the arsenal, each a still of our own proof build. The ae_ar
 ![Screenshot revealed over talking footage by a brush-stroke luma matte](library/arsenal/stills/07-brush-matte-screenshot-reveal.jpg)
 ![Page-turn reveal of a flat screenshot over footage](library/arsenal/stills/08-page-turn-reveal.jpg)
 ![Optics Compensation warp-zoom reveal](library/arsenal/stills/09-optics-compensation-zoom-reveal.jpg)
+
+The art the example worlds are built from, one image per slot of their place.
+
+![The table place: backdrop](library/pieces/places/table/backdrop.jpg)
+![The table place: base](library/pieces/places/table/base.png)
+![The table place: ground](library/pieces/places/table/ground.jpg)
+![The table place: landmark-1](library/pieces/places/table/landmark-1.png)
+![The table place: landmark-2](library/pieces/places/table/landmark-2.png)
+![The table place: landmark-3](library/pieces/places/table/landmark-3.png)
+![The table place: landmark-4](library/pieces/places/table/landmark-4.png)
+![The table place: map](library/pieces/places/table/map.jpg)
+![The table place: near-left](library/pieces/places/table/near-left.png)
+![The table place: near-right](library/pieces/places/table/near-right.png)
 <!-- arsenal-stills:end -->

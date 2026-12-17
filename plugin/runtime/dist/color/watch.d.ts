@@ -1,4 +1,5 @@
 import type { Box } from "./matte.js";
+import { type Rgb, type ShadowTint } from "./place-measures.js";
 import { type DiffThresholds } from "./motion.js";
 export interface WatchThresholds extends Omit<DiffThresholds, "amplify"> {
     /** A run of pairs with no visible change is reported as frozen when it lasts at least this long, seconds. */
@@ -21,6 +22,16 @@ export interface WatchThresholds extends Omit<DiffThresholds, "amplify"> {
     clipHighShare: number;
     /** The same at the bottom code; null (the default) measures it but never flags it. */
     clipLowShare: number | null;
+    /** A frame is tinted when its darkest fifth leans from the ground colour by more than this, 0..255 (needs a ground colour). */
+    tintAbove: number;
+    /** The checked range has a colour cast when the median of its frames' frameCast (chroma over luma x 100 above the shadows) is over this (needs a ground colour). */
+    castAbove: number;
+    /** A caption sample is a finding when the picture in its box (captions off) is busier than this, 0..255 (needs `captions`). */
+    busyAbove: number;
+    /** A caption sample counts a readable thing under it when the thing's on-screen box covers more than this share of the caption's box, 0..1. */
+    overlapAbove: number;
+    /** A page read at a rest is a finding when one of its lines is shorter on screen than this, comp pixels (26 at 1080 wide; the default scales with the comp's width). */
+    lineHeightBelow: number;
 }
 export type WatchThresholdArgs = Partial<WatchThresholds>;
 /**
@@ -43,6 +54,35 @@ export type WatchThresholdArgs = Partial<WatchThresholds>;
  *   the top code by design; the box says where, the reader judges.
  * - clipLowShare null: a pure black background is at the bottom code
  *   everywhere by design; set it (for footage) to flag crushed blacks.
+ * - tintAbove 12: twelve 8-bit steps between the shadows' most and least
+ *   leaning channels, after the ground's own balance. Measured live on the
+ *   place kit's example table (quality/fixtures/place, LESSONS 88): the clean
+ *   build reads 5.8 at its page rest and 7.04 at worst over all 180 frames
+ *   (a near landmark filling the frame as the camera flies past it), the
+ *   build washed by a sepia tint 28.4 to 32.0; at 8 the clean build sat
+ *   within a third of the line. A cast that sits in the mid-tones over
+ *   near-black shadows is not seen by this measure (LESSONS 88).
+ * - castAbove 22: the median over the checked range of each frame's median
+ *   chroma over luma x 100 above its shadows (frameCast). Measured live
+ *   (LESSONS 88): the example table's builds 14.4 to 14.5, a fixed earlier
+ *   build 12.0 and 12.4, the sepia build 48.8, the earlier build before its
+ *   fix 29.4. A place whose own materials are strongly coloured reads higher:
+ *   raise castAbove for it.
+ * - busyAbove 7: seven 8-bit steps of luma, on average, between neighbouring
+ *   pixels inside a caption's box with the captions off. Measured live on the
+ *   place kit's example table (LESSONS 88): the clean build 4.3 in the
+ *   caption's box at the page rest, the build with the page's lines under the
+ *   caption 10.8 to 13.2 (6 left the clean build within a third of the line).
+ *   Any fine texture reads busy too, not only type: columns and a clock
+ *   tower 14, a contour map up to 18.6 (LESSONS 91); such a box is flagged.
+ * - lineHeightBelow 26: comp pixels of one line of a page the camera rests
+ *   on to be read, at a 1080-wide comp; unless given, ae_check_comp scales it
+ *   by the checked comp's width (46 at 1920). About the height of a small
+ *   caption line on a phone; a page whose lines are a few pixels high cannot
+ *   be read. Measured live on the place kit's example table (LESSONS 88): the
+ *   page at its rest 43.3 px (40.7 lifted for the caption), pulled back 13.3;
+ *   those figures are for the fixtures' earlier page (set by hand, before the
+ *   far station was re-framed), which now measures 44.
  */
 export declare const WATCH_DEFAULTS: WatchThresholds;
 export declare function resolveWatchThresholds(args?: WatchThresholdArgs): WatchThresholds;
@@ -71,6 +111,10 @@ export interface FrameMeasure {
     lightShare: number;
     clipHigh: ClipStats;
     clipLow: ClipStats;
+    /** The darkest fifth's colour against the ground (place-measures.ts); only when a ground colour is given. */
+    shadow?: ShadowTint | null;
+    /** How coloured the frame is above its shadows (frameCast); only when a ground colour is given. */
+    cast?: number | null;
 }
 /** One pass over a picture: brightness, near-black / near-white shares, clipping. */
 export declare function measureFrame(pic: Float32Array, width: number, height: number, t: Pick<WatchThresholds, "darkBelow" | "lightAbove">): FrameMeasure;
@@ -104,7 +148,7 @@ export interface MomentFlag {
     besideRepeat?: boolean;
     reading: string;
 }
-export type StretchKind = "frozen" | "near-black" | "near-white" | "clipped-high" | "clipped-low";
+export type StretchKind = "frozen" | "near-black" | "near-white" | "clipped-high" | "clipped-low" | "tinted";
 export interface Stretch {
     kind: StretchKind;
     /** The first and last checked frame of the stretch. */
@@ -126,6 +170,9 @@ export interface Stretch {
         share?: number;
         meanLuma?: number;
         channels?: Rgb3;
+        /** tinted: the frame's tint and the mean colour of its darkest fifth, 0..255. */
+        tint?: number;
+        meanRgb?: Rgb;
     };
     /** frozen: the largest change of any pair in the stretch. */
     largestChange?: number;
@@ -165,6 +212,19 @@ export interface PieceFindings {
             median: number;
             max: number;
         };
+        /** With a ground colour: the most tinted frame's darkest fifth; null when no frame could be measured. */
+        shadowTint?: {
+            tint: number;
+            meanRgb: Rgb;
+            frame: number;
+            time: number;
+        } | null;
+        /** With a ground colour: the median of the owned frames' frameCast, near-black frames left out (null when none is left). */
+        cast?: {
+            median: number | null;
+            frames: number;
+            nearBlackLeftOut: number;
+        };
     } | null;
     notes: string[];
 }
@@ -183,6 +243,8 @@ export interface PieceOptions {
     /** The range starts before / goes on after the frames this watcher sees. */
     openStart?: boolean;
     openEnd?: boolean;
+    /** The style's ground colour, 0..255: given, each frame's darkest fifth is measured against it (tinted stretches). */
+    ground?: Rgb;
 }
 export declare class PieceWatcher {
     private readonly t;
@@ -200,6 +262,8 @@ export declare class PieceWatcher {
     private ownedFrame;
     private scaleBox;
     finish(): PieceFindings;
+    /** The median of the frames' frameCast, near-black frames (a fade) left out so they do not drag it. */
+    private castOf;
     private spansOwned;
     private momentOf;
     private edges;

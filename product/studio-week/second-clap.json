@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "intent": "Hear one clap twice. Follow the sound out to the wall and back, then see what changes when the curtain falls.",
+  "format": {"width":1080, "height":1920, "rate":[30,1], "frames":480},
+  "maxCuts": 4,
+  "mix": true,
+  "cues": [
+    {"id":"clap","frame":12},
+    {"id":"out","frame":93},
+    {"id":"hit","frame":187},
+    {"id":"back","frame":279},
+    {"id":"soft","frame":408}
+  ],
+  "beats": [
+    {"id":"strike","cue":"clap","lead":12,"hold":36,"mode":"studio","subject":"peak","behind":true,
+      "action":"The uprights of ONE CLAP behind the speaker buckle into a single sharp peak."},
+    {"id":"trace","cue":"out","lead":21,"hold":33,"mode":"split","subject":"pulse",
+      "join":{"via":"peak","pre":9,"post":12,"move":"The last upright folds down into the first spike on a live trace below the speaker."},
+      "action":"Watch that peak advance along one thin brass wire."},
+    {"id":"wall","cue":"hit","lead":43,"hold":26,"mode":"world","subject":"reflection","place":"hall",
+      "join":{"via":"pulse","pre":11,"post":16,"move":"Ride the bright tip to the edge of the stage. The wire becomes the balcony rail."},
+      "camera":"Skim the curved balcony, stop just short of the far wall and hold the point of contact.",
+      "action":"A bright wave reaches the hard tile and doubles back."},
+    {"id":"answer","cue":"back","lead":27,"hold":47,"mode":"split","subject":"gap",
+      "join":{"via":"reflection","pre":12,"post":14,"move":"The returning wave draws a second, smaller peak next to the original."},
+      "action":"An arc bridges the visible delay between the two peaks."},
+    {"id":"drape","cue":"soft","lead":60,"hold":48,"mode":"world","place":"hall","subject":"curtain",
+      "join":{"cut":"Cut on the sound of a draw cord. Keep the balcony rail in the same screen position as the arc."},
+      "camera":"Repeat the balcony flight on the same lens, then stay on the folds.",
+      "change":"A heavy curtain has dropped over the tile.",
+      "action":"The wave barely comes back. The cloth settles into silence."}
+  ]
+}

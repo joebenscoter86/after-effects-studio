@@ -6,6 +6,8 @@ Create and revise editable motion graphics in After Effects with plain-language 
 
 Open this repository in Codex and describe the work you want to do. [AGENTS.md](AGENTS.md) routes the task to the right workspace.
 
+For the studio source in this checkout, see [local film production and review](plugin/README.md#produce-and-resume-a-private-film) and [editorial notes](plugin/docs/editorial-notes.md). Published versions may differ.
+
 Public release information: [product](release/website/index.md), [support](release/website/support.md), [privacy](release/website/privacy.md), and [terms](release/website/terms.md). The [installation guide](plugin/docs/local-install.md) gives the public Git marketplace route. The [v0.4.4 release](https://github.com/joebenscoter86/after-effects-studio/releases/tag/v0.4.4) is published. A separate-Mac native journey passed for an earlier public-Git candidate. v0.4.4 was built and checked on the development Mac in Claude; no Codex session has run its new operations, and a separate-Mac installation is not yet verified.
 
 - [Product brief](product/brief.md): audience, promise and scope.

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "four-queues",
+  "revision": 1,
+  "intent": "Several independent work streams stall at the one person who must approve them.",
+  "format": { "width": 1080, "height": 1920, "rate": [30, 1], "frames": 480, "audioHz": 48000 },
+  "style": { "ground": "#131619", "paper": "#F5ECD5", "accent": "#EB492F" },
+  "words": [
+    { "id": "launch", "f": 24, "text": "four" },
+    { "id": "hope", "f": 120, "text": "faster" },
+    { "id": "stuck", "f": 210, "text": "waiting" },
+    { "id": "reveal", "f": 330, "text": "me" }
+  ],
+  "shots": [
+    { "id": "race", "span": [0, 150], "aim": "Show work multiplying", "camera": "track" },
+    { "id": "jam", "span": [150, 300], "aim": "One stamp, then a queue", "camera": "hold" },
+    { "id": "answer", "span": [300, 420], "aim": "All lines reach one desk", "camera": "pullback" },
+    { "id": "tag", "span": [420, 480], "aim": "Hold the stamp imprint", "camera": "hold" }
+  ],
+  "objects": [
+    { "id": "desk", "kind": "desk", "at": [0.5, 0.65] },
+    { "id": "lanes", "kind": "lanes", "count": 4, "at": [0.5, 0.24], "target": "desk" },
+    { "id": "seal", "kind": "stamp", "at": [0.5, 0.61], "target": "desk" },
+    { "id": "end-mark", "kind": "imprint", "at": [0.5, 0.5] }
+  ],
+  "events": [
+    { "id": "send", "object": "lanes", "verb": "feed", "span": [0, 150], "hit": 24, "word": "launch" },
+    { "id": "impact", "object": "seal", "verb": "stamp", "span": [150, 184], "hit": 168, "cue": "wood" },
+    { "id": "block", "object": "lanes", "verb": "stop", "span": [150, 210], "hit": 168 },
+    { "id": "pile", "object": "lanes", "verb": "stack", "span": [210, 300], "hit": 210, "word": "stuck", "cue": "paper" },
+    { "id": "show", "object": "desk", "verb": "reveal", "span": [300, 420], "hit": 330, "word": "reveal" },
+    { "id": "print", "object": "end-mark", "verb": "hold", "span": [420, 480], "hit": 420 }
+  ],
+  "locks": [{ "shot": "tag", "protect": ["timing", "picture"] }]
+}

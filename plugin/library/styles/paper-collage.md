@@ -42,3 +42,26 @@ At 12 Hz, sampled jitter holds two frames at 24 fps and five at 60 fps; at 30 fp
 For supplied art, record source and permission, alpha quality, pixel dimensions and intended largest on-screen scale. Inspect edge extraction over both light and dark backgrounds. Ask for a real object image only when depicting that exact object is material to the brief; otherwise use and disclose an abstract native treatment. Do not bundle commercial fonts, purchased templates, private media or the Content repository.
 
 Review the first readable frame, entry, closest overlap, hardest transition and final hold at full resolution. Check legibility, silhouette, shadow direction, seams, alpha halos and whether motion serves the message. A complete movie decode does not establish perceptual rhythm; watch playback when available and distinguish controller review from user acceptance.
+
+## Inspecting a paper landing in a delivered film
+
+Use a real clean render to separate a moving shadow from the artwork printed on the paper. For a code build with those controls, run `node scripts/desk.mjs paper plan.json film.mp4 backing.mov masks.mov new.json`. This optional local check requires ffmpeg and ffprobe. Keep reports and source plates private.
+
+Choose a continuous span while one foreground cutout and its exposed shadow are visible. Record a contact interval within that span when a part of the cutout is touching the receiver. Record a hold interval when every protected word must be unobstructed. Intervals use absolute film frames, zero origin and exclusive ends. Exclude time outside the shot. Use a separate plan for a second landing.
+
+Export two silent RGB24 PNG-in-MOV controls. Use full film resolution, the film rate and exactly the chosen frames, with local start time zero. Keep the grain seed, camera, type, color, light, underlying stock and clock unchanged.
+
+1. For the backing remove the cutout and its shadow together. Keep the complete type visible in this reference. An export with the final occlusion already baked into the reference cannot detect that occlusion.
+2. For the masks write the cutout's opacity to red, expected darkening by the shadow to green and the protected type's ink coverage before occlusion to blue. Use linear coverage bytes from 0 through 255. A pixel can have several nonzero channels. Compute the cast before the foreground covers it. For example, if the shadow turns a neutral value of 200 into 140, green is about 77 even under the object. Draw the masks from the approved geometry, independently of the final compressed image.
+
+Pin all inputs with SHA-256. Replace the three placeholders with the actual hexadecimal hashes in this example.
+
+```json
+{"schema":1,"width":1440,"height":1080,"frames":540,"rate":[30,1],
+ "span":[420,540],"contact":[445,540],"hold":[450,540],
+ "export":"film hash","backing":"clean render hash","masks":"coverage pass hash"}
+```
+
+The movie must have an upright square-pixel picture, a regular frame clock and mono or stereo 48 kHz sound. The command streams up to 600 frames and 600 megapixels per span. Use separate nonoverlapping passes for larger reviews.
+
+Read `issues` and inspect those frames on both sides of the action. A review returns exit code 2. A matched result means these comparisons found no warnings. Red and blue coverage of at least half on even one shared pixel triggers occlusion during the hold. The foreground must differ from both the bare backing and its predicted shadowed appearance. The shadow test looks for measurable darkening where the exposed cast is expected. Contact also requires darkening within two pixels of the silhouette. The test flags a missing or weak foreground, large changes to protected letters or unrelated background changes. It can flag intentional translucency, bright colored reflections or noise. It can miss a small detached area when another edge stays in contact. Check the marked points, the tear's reverse side, grain, both shadow widths, actual spelling and full motion by eye. Shared errors in both the controls and the film require an independent review.

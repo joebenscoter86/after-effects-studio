@@ -3167,9 +3167,9 @@ function measureEdge(img, bg, t) {
 				transparent: r4$1(transparent / n)
 			},
 			width: {
-				typical: median2 === null ? null : r2(median2),
-				p90: m === 0 ? null : r2(widths[Math.floor(.9 * (m - 1))]),
-				worst: m === 0 ? null : r2(worst),
+				typical: median2 === null ? null : r2$1(median2),
+				p90: m === 0 ? null : r2$1(widths[Math.floor(.9 * (m - 1))]),
+				worst: m === 0 ? null : r2$1(worst),
 				worstAt,
 				samples: m,
 				unmeasured
@@ -3290,7 +3290,7 @@ function patchEntry(r, id, labels, alpha, dT, dO, width, window) {
 		meanAlpha: r4$1(r.alphaSum / r.area),
 		thickest: {
 			...at,
-			thickness: r2(Math.max(0, thickness))
+			thickness: r2$1(Math.max(0, thickness))
 		},
 		densest: {
 			x: b.x + bi,
@@ -4062,7 +4062,7 @@ function seenThroughInside(alpha, width, height, opts = {}) {
 		} : null
 	};
 }
-var EDGE_DEFAULTS, CONTOUR_ALPHA, OUTSIDE, EDGE, INSIDE, r2, r4$1, r4rgb$1, INF, newRegion, box, N4X, N4Y, N8X, N8Y, byArea, zoneAcc, median$1, r6$1, SPECK_DEFAULTS, SEEN_THROUGH_DEFAULTS;
+var EDGE_DEFAULTS, CONTOUR_ALPHA, OUTSIDE, EDGE, INSIDE, r2$1, r4$1, r4rgb$1, INF, newRegion, box, N4X, N4Y, N8X, N8Y, byArea, zoneAcc, median$1, r6$1, SPECK_DEFAULTS, SEEN_THROUGH_DEFAULTS;
 function init_matte() {
 	return (init_matte = __esmMin((() => {
 		init_sheet();
@@ -4083,7 +4083,7 @@ function init_matte() {
 		OUTSIDE = 0;
 		EDGE = 1;
 		INSIDE = 2;
-		r2 = (v) => Math.round(v * 100) / 100;
+		r2$1 = (v) => Math.round(v * 100) / 100;
 		r4$1 = (v) => Math.round(v * 1e4) / 1e4;
 		r4rgb$1 = (v) => [
 			r4$1(v[0]),
@@ -4432,8 +4432,8 @@ function histMedian(h, count) {
 	const half = (count + 1) / 2;
 	for (let c = 0; c < 3; c++) {
 		let acc = 0;
-		const base = c * BINS;
-		for (let b = 0; b < BINS; b++) {
+		const base = c * BINS$1;
+		for (let b = 0; b < BINS$1; b++) {
 			acc += h[base + b];
 			if (acc >= half) {
 				out[c] = b / 65535;
@@ -4446,7 +4446,7 @@ function histMedian(h, count) {
 function addToHist(h, rgb, p) {
 	for (let c = 0; c < 3; c++) {
 		const v = Math.min(1, Math.max(0, rgb[p * 3 + c]));
-		h[c * BINS + Math.round(v * 65535)]++;
+		h[c * BINS$1 + Math.round(v * 65535)]++;
 	}
 }
 function measureScreen(img, t) {
@@ -4495,7 +4495,7 @@ function measureScreen(img, t) {
 		return base;
 	}
 	const isScreen = new Uint8Array(n);
-	const hist = new Uint32Array(3 * BINS);
+	const hist = new Uint32Array(3 * BINS$1);
 	const sum = [
 		0,
 		0,
@@ -4552,7 +4552,7 @@ function measureScreen(img, t) {
 		distanceTo(mask, width, height, (a) => a > .5, scratch, dist);
 		const from = t.nearSkip;
 		const to = t.nearSkip + t.nearBand;
-		const nearHist = new Uint32Array(3 * BINS);
+		const nearHist = new Uint32Array(3 * BINS$1);
 		let nearCount = 0;
 		for (let p = 0; p < n; p++) {
 			if (isScreen[p] === 0 || !(dist[p] > from && dist[p] <= to)) continue;
@@ -4817,7 +4817,7 @@ function measureGrain(img, isScreen, ch, kind, t) {
 		reading: `grain: ${kind} varies by ${level.toFixed(4)} (standard deviation, about ${steps.toFixed(1)} 8-bit steps) about its local mean` + (grainy ? "; grainy enough to break a hard matte into specks and chatter, so try Keylight's Screen Pre-blur before raising Clip Black" : "; fine enough not to need pre-blur")
 	};
 }
-var SCREEN_DEFAULTS, SCREEN_COLOUR_NOTE, r4, r4rgb, luma, CH, BINS;
+var SCREEN_DEFAULTS, SCREEN_COLOUR_NOTE, r4, r4rgb, luma, CH, BINS$1;
 function init_screen() {
 	return (init_screen = __esmMin((() => {
 		init_matte();
@@ -4847,7 +4847,7 @@ function init_screen() {
 			green: 1,
 			blue: 2
 		};
-		BINS = 65536;
+		BINS$1 = 65536;
 	})))();
 }
 
@@ -5546,6 +5546,123 @@ function init_look() {
 	})))();
 }
 
+// server/color/place-measures.js
+function shadowTint(pic, width, height, ground) {
+	const n = width * height;
+	if (n <= 0 || pic.length < n * 3) return null;
+	const want = Math.max(1, Math.ceil(n * SHADOW_SHARE));
+	const binOf = new Uint16Array(n);
+	const counts = new Uint32Array(BINS);
+	for (let p = 0, i = 0; p < n; p++, i += 3) {
+		const l = .2126 * pic[i] + .7152 * pic[i + 1] + .0722 * pic[i + 2];
+		const b = l <= 0 ? 0 : l >= 1 ? 4095 : Math.floor(l * BINS);
+		binOf[p] = b;
+		counts[b]++;
+	}
+	let cut = 0;
+	let below = 0;
+	while (below + counts[cut] < want) below += counts[cut++];
+	const sum = [
+		0,
+		0,
+		0
+	];
+	const edge = [
+		0,
+		0,
+		0
+	];
+	for (let p = 0, i = 0; p < n; p++, i += 3) {
+		const b = binOf[p];
+		if (b > cut) continue;
+		const into = b < cut ? sum : edge;
+		into[0] += pic[i];
+		into[1] += pic[i + 1];
+		into[2] += pic[i + 2];
+	}
+	const share = (want - below) / counts[cut];
+	const meanRgb = [
+		0,
+		1,
+		2
+	].map((c) => r2((sum[c] + edge[c] * share) / want * 255));
+	const d = meanRgb.map((v, c) => v - ground[c]);
+	return {
+		meanRgb,
+		tint: r2(Math.max(...d) - Math.min(...d))
+	};
+}
+function busyness(pic, width, height, box) {
+	const x0 = Math.max(0, Math.floor(box[0]));
+	const y0 = Math.max(0, Math.floor(box[1]));
+	const x1 = Math.min(width, Math.ceil(box[2]));
+	const y1 = Math.min(height, Math.ceil(box[3]));
+	if (x1 - x0 < 1 || y1 - y0 < 1 || pic.length < width * height * 3) return 0;
+	const luma = (x, y) => {
+		const i = (y * width + x) * 3;
+		return .2126 * pic[i] + .7152 * pic[i + 1] + .0722 * pic[i + 2];
+	};
+	let sum = 0;
+	let pairs = 0;
+	for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+		const l = luma(x, y);
+		if (x + 1 < x1) {
+			sum += Math.abs(luma(x + 1, y) - l);
+			pairs++;
+		}
+		if (y + 1 < y1) {
+			sum += Math.abs(luma(x, y + 1) - l);
+			pairs++;
+		}
+	}
+	return pairs === 0 ? 0 : r2(sum / pairs * 255);
+}
+function frameCast(pic, width, height) {
+	const n = width * height;
+	if (n <= 0 || pic.length < n * 3) return null;
+	const luma = new Float32Array(n);
+	const lumaBins = new Uint32Array(BINS);
+	for (let p = 0, i = 0; p < n; p++, i += 3) {
+		const l = .2126 * pic[i] + .7152 * pic[i + 1] + .0722 * pic[i + 2];
+		luma[p] = l;
+		lumaBins[l <= 0 ? 0 : l >= 1 ? 4095 : Math.floor(l * BINS)]++;
+	}
+	const want = Math.max(1, Math.ceil(n * SHADOW_SHARE));
+	let cut = 0;
+	let below = 0;
+	while (below + lumaBins[cut] < want) below += lumaBins[cut++];
+	const counts = new Uint32Array(CAST_BINS);
+	let m = 0;
+	for (let p = 0, i = 0; p < n; p++, i += 3) {
+		const l = luma[p];
+		if (l <= CAST_LUMA_FLOOR) continue;
+		if ((l >= 1 ? 4095 : Math.floor(l * BINS)) <= cut) continue;
+		const r = pic[i];
+		const g = pic[i + 1];
+		const bl = pic[i + 2];
+		const v = ((r > g ? r > bl ? r : bl : g > bl ? g : bl) - (r < g ? r < bl ? r : bl : g < bl ? g : bl)) / l * 100;
+		counts[Math.min(7999, Math.floor(v / CAST_BIN))]++;
+		m++;
+	}
+	if (m === 0) return 0;
+	const half = Math.floor(m / 2);
+	let seen = 0;
+	let k = 0;
+	while (seen + counts[k] <= half) seen += counts[k++];
+	return r2((k + .5) * CAST_BIN);
+}
+var SHADOW_SHARE, BINS, r2, CAST_BIN, CAST_BINS, CAST_LUMA_FLOOR;
+function init_place_measures() {
+	return (init_place_measures = __esmMin((() => {
+		SHADOW_SHARE = .2;
+		BINS = 4096;
+		r2 = (v) => Math.round(v * 100) / 100;
+		CAST_BIN = .05;
+		CAST_BINS = 8e3;
+		CAST_LUMA_FLOOR = 2 / 255;
+	})))();
+}
+
 // server/color/watch.js
 function resolveWatchThresholds(args = {}) {
 	const out = { ...WATCH_DEFAULTS };
@@ -5656,6 +5773,7 @@ function measureFrame(pic, width, height, t) {
 var WATCH_DEFAULTS, LIMITS, TOP_CODE, BOTTOM_CODE, r6, fmt, secs, PieceWatcher;
 function init_watch() {
 	return (init_watch = __esmMin((() => {
+		init_place_measures();
 		init_motion();
 		WATCH_DEFAULTS = {
 			changeAbove: DIFF_DEFAULTS.changeAbove,
@@ -5674,7 +5792,12 @@ function init_watch() {
 			whiteShare: .99,
 			whiteMean: .99,
 			clipHighShare: .005,
-			clipLowShare: null
+			clipLowShare: null,
+			tintAbove: 12,
+			castAbove: 22,
+			busyAbove: 7,
+			overlapAbove: .1,
+			lineHeightBelow: 26
 		};
 		LIMITS = {
 			changeAbove: {
@@ -5753,6 +5876,26 @@ function init_watch() {
 				max: 1,
 				above: true,
 				nullable: true
+			},
+			tintAbove: {
+				min: 0,
+				max: 255
+			},
+			castAbove: {
+				min: 0,
+				max: 1e4
+			},
+			busyAbove: {
+				min: 0,
+				max: 255
+			},
+			overlapAbove: {
+				min: 0,
+				max: 1
+			},
+			lineHeightBelow: {
+				min: 0,
+				max: 1e4
 			}
 		};
 		TOP_CODE = 254.5 / 255;
@@ -5776,9 +5919,14 @@ function init_watch() {
 			/** Measure one frame (frames must arrive in increasing order) and keep only what the report needs. */
 			add(f) {
 				const t0 = performance.now();
+				const m = measureFrame(f.pic, f.width, f.height, this.t);
+				if (this.o.ground) {
+					m.shadow = shadowTint(f.pic, f.width, f.height, this.o.ground);
+					m.cast = frameCast(f.pic, f.width, f.height);
+				}
 				this.frames.push({
 					frame: f.frame,
-					m: measureFrame(f.pic, f.width, f.height, this.t)
+					m
 				});
 				const p = this.prev;
 				if (p !== null) {
@@ -5861,14 +6009,16 @@ function init_watch() {
 					...this.frameStretches("near-black", (m) => m.darkShare >= t.blackShare || m.meanLuma <= t.blackMean ? 1 - m.meanLuma : null),
 					...this.frameStretches("near-white", (m) => m.lightShare >= t.whiteShare || m.meanLuma >= t.whiteMean ? m.meanLuma : null),
 					...this.frameStretches("clipped-high", (m) => m.clipHigh.all >= t.clipHighShare ? m.clipHigh.all : null),
-					...t.clipLowShare === null ? [] : this.frameStretches("clipped-low", (m) => m.clipLow.all >= t.clipLowShare ? m.clipLow.all : null)
+					...t.clipLowShare === null ? [] : this.frameStretches("clipped-low", (m) => m.clipLow.all >= t.clipLowShare ? m.clipLow.all : null),
+					...this.o.ground === void 0 ? [] : this.frameStretches("tinted", (m) => m.shadow && m.shadow.tint > t.tintAbove ? m.shadow.tint : null)
 				].filter((s) => this.ownedFrame(s.from.frame) || this.ownedFrame(s.to.frame) || this.spansOwned(s));
 				const order = [
 					"frozen",
 					"near-black",
 					"near-white",
 					"clipped-high",
-					"clipped-low"
+					"clipped-low",
+					"tinted"
 				];
 				stretches.sort((a, b) => a.from.frame - b.from.frame || order.indexOf(a.kind) - order.indexOf(b.kind));
 				let extremes = null;
@@ -5898,6 +6048,16 @@ function init_watch() {
 					const changes = this.segments.flat().filter((p) => this.ownedFrame(p.to)).map((p) => p.change).sort((a, b) => a - b);
 					if (hi.max <= 0) hi.frame = null;
 					if (lo.max <= 0) lo.frame = null;
+					let tinted = null;
+					for (const f of owned) {
+						const sh = f.m.shadow;
+						if (sh && (tinted === null || sh.tint > tinted.tint)) tinted = {
+							tint: sh.tint,
+							meanRgb: sh.meanRgb,
+							frame: f.frame,
+							time: r6(f.frame * this.o.frameDuration)
+						};
+					}
 					extremes = {
 						meanLuma: {
 							min: lmin,
@@ -5908,7 +6068,11 @@ function init_watch() {
 						pairChange: {
 							median: changes.length > 0 ? changes[Math.floor((changes.length - 1) / 2)] : 0,
 							max: changes.length > 0 ? changes[changes.length - 1] : 0
-						}
+						},
+						...this.o.ground ? {
+							shadowTint: tinted,
+							cast: this.castOf(owned)
+						} : {}
 					};
 				}
 				return {
@@ -5919,6 +6083,21 @@ function init_watch() {
 					stretches,
 					extremes,
 					notes
+				};
+			}
+			/** The median of the frames' frameCast, near-black frames (a fade) left out so they do not drag it. */
+			castOf(owned) {
+				const t = this.t;
+				const values = [];
+				let black = 0;
+				for (const f of owned) if (f.m.darkShare >= t.blackShare || f.m.meanLuma <= t.blackMean) black++;
+				else if (typeof f.m.cast === "number") values.push(f.m.cast);
+				values.sort((a, b) => a - b);
+				const k = values.length;
+				return {
+					median: k === 0 ? null : k % 2 ? values[(k - 1) / 2] : r6((values[k / 2 - 1] + values[k / 2]) / 2),
+					frames: k,
+					nearBlackLeftOut: black
 				};
 			}
 			spansOwned(s) {
@@ -6026,7 +6205,17 @@ function init_watch() {
 					};
 					const when = `${secs(from * fd)} to ${secs(to * fd)} (frames ${from} to ${to})`;
 					const m = worst.m;
-					if (kind === "near-black" || kind === "near-white") {
+					if (kind === "tinted") {
+						const sh = m.shadow;
+						const g = this.o.ground;
+						s.worst = {
+							frame: worst.frame,
+							time: r6(worst.frame * fd),
+							tint: sh.tint,
+							meanRgb: sh.meanRgb
+						};
+						s.reading = `tinted from ${when}: the darkest fifth of the frame leans from the ground colour ${g.join(",")} by more than ${this.t.tintAbove}; at worst (frame ${worst.frame}) its mean colour is ${sh.meanRgb.join(",")}, tint ${sh.tint} (largest minus smallest channel of that colour less the ground). A colour cast over the shadows, from a backdrop, a coloured light or a wash; a grade the style asks for is legitimate`;
+					} else if (kind === "near-black" || kind === "near-white") {
 						const share = kind === "near-black" ? m.darkShare : m.lightShare;
 						s.worst = {
 							frame: worst.frame,
@@ -6081,4 +6270,4 @@ function init_watch() {
 	})))();
 }
 
-export { EDGE_DEFAULTS, FEW_PIECES_NOTE, LOOK_RULES, PieceWatcher, SEEN_THROUGH_DEFAULTS, SPECK_DEFAULTS, alphaChange, analyzeCurve, analyzeFrame, buildSheet, calibrationKey, compareReferences, compareRegions, compareWithSheet, composeContactSheet, curveGraph, cutoutRegions, decodePng, diffArgsError, distanceTo, edgeArgsError, enclosedHoles, encodePngGray8, encodePngSrgb8, encodePngSrgbRgba8, flattenOver, frameLabel, furthestFrame, growMask, histogramOf, init_calibration, init_look, init_matte, init_motion, init_png16, init_screen, init_settled_read, init_sheet, init_transform, init_watch, isPiece, isSheet, labOf, lookArgsError, lookCrops, matteCoverage, measureCaptureTransfer, measureEdge, measureLook, measureScreen, outlineTracker, parseTiming, pictureChange, pictureOf, profileForWorkingSpace, referenceReader, resample, resolveDiffThresholds, resolveEdgeThresholds, resolveScreenThresholds, resolveWatchThresholds, rgbHex, sampleRegions, sceneLinearToDisplaySrgb, screenArgsError, seenThroughInside, settleTimeoutFor, sheetMarkdown, soundOnsets, speckPieces, stampFiles, standingBase, subjectTop, summarizeFlicker, summarizeLookSeries, summarizeSeries, syncReport, unmatte, waitForSettled, watchArgsError };
+export { EDGE_DEFAULTS, FEW_PIECES_NOTE, LOOK_RULES, PieceWatcher, SEEN_THROUGH_DEFAULTS, SPECK_DEFAULTS, WATCH_DEFAULTS, alphaChange, analyzeCurve, analyzeFrame, buildSheet, busyness, calibrationKey, compareReferences, compareRegions, compareWithSheet, composeContactSheet, curveGraph, cutoutRegions, decodePng, diffArgsError, distanceTo, edgeArgsError, enclosedHoles, encodePngGray8, encodePngSrgb8, encodePngSrgbRgba8, flattenOver, frameLabel, furthestFrame, growMask, histogramOf, init_calibration, init_look, init_matte, init_motion, init_place_measures, init_png16, init_screen, init_settled_read, init_sheet, init_transform, init_watch, isPiece, isSheet, labOf, lookArgsError, lookCrops, matteCoverage, measureCaptureTransfer, measureEdge, measureLook, measureScreen, outlineTracker, parseTiming, pictureChange, pictureOf, profileForWorkingSpace, referenceReader, resample, resolveDiffThresholds, resolveEdgeThresholds, resolveScreenThresholds, resolveWatchThresholds, rgbHex, sampleRegions, sceneLinearToDisplaySrgb, screenArgsError, seenThroughInside, settleTimeoutFor, sheetMarkdown, soundOnsets, speckPieces, stampFiles, standingBase, subjectTop, summarizeFlicker, summarizeLookSeries, summarizeSeries, syncReport, unmatte, waitForSettled, watchArgsError };

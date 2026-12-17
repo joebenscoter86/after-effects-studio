@@ -7,11 +7,15 @@
 //                 (comp.resolutionFactor, set before and put back afterwards,
 //                 also when the script throws), through AE's own display
 //                 transform in a colour-managed project (_captureWithOcio,
-//                 shared with ae_render_frame).
-//   structureJsx  read-only: text layers whose bounds leave the frame (or a
-//                 safe area) while visible, missing fonts and footage,
-//                 expressions in error, and when something changes on each
-//                 layer (for the idle report).
+//                 shared with ae_render_frame); for the caption measure, with
+//                 the caption layers switched off and back on the same way.
+//   structureJsx  text layers whose bounds leave the frame (or a safe area)
+//                 while visible, missing fonts and footage, expressions in
+//                 error, when something changes on each layer (for the idle
+//                 report), the caption layers' stretches of one text with
+//                 their boxes at sample frames, and the on-screen height of a
+//                 line of each page read at a rest. Read-only, except that the
+//                 last adds a null to measure with and removes it again.
 import { COMP_CORNERS_FN, LIST_MISSING_FONTS_FN, LIST_MISSING_FOOTAGE_FN, MISSING_SOURCES_FN, OCIO_CAPTURE_FN, RENDER_FRAME_FN, } from "../operations/snippets.js";
 import { jsxVal } from "../registry.js";
 /** Where inside a frame a capture is taken: a quarter in (see ae_render_frame FRAME_PICK). */
@@ -51,8 +55,16 @@ export function planJsx(compNameOrId) {
  * Node still measures the PNG that comes back and works either way. Each
  * call returns at once and the files are written over the following seconds:
  * the settle wait in Node scales with the frame count.
+ *
+ * `hide` (the caption measure) switches those layers off for the captures:
+ * every layer is checked to still carry the name it was read under before
+ * anything changes (nothing changes when one does not), each layer's eye and
+ * lock are recorded before it is touched, and the finally that puts the
+ * resolution back puts every recorded switch back too, newest first. The
+ * whole script is one undo group (the transport's), as the resolution
+ * change is. Never asked in read-only mode.
  */
-export function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
+export function captureJsx(compNameOrId, frames, paths, factor, tryOcio, hide = null) {
     return `
         ${RENDER_FRAME_FN}
         ${OCIO_CAPTURE_FN}
@@ -62,6 +74,7 @@ export function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
         var _frameNums = ${jsxVal(frames)};
         var _paths = ${jsxVal(paths)};
         var _factor = ${jsxVal(factor)};
+        var _hide = ${jsxVal(hide)};
         var _pick = ${jsxVal(CHECK_FRAME_PICK)};
         var _ws = AE.safeGet(function () { return app.project.workingSpace; }, "None");
         var _cms = AE.safeGet(function () { return Number(app.project.colorManagementSystem); }, null);
@@ -78,8 +91,29 @@ export function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
             }
         }
         var _res = { asked: _factor, before: null, set: false };
+        var _hid = null;
+        var _hidSaved = [];
+        if (_hide !== null) {
+            for (var _hc = 0; _hc < _hide.length; _hc++) {
+                var _hcL = AE.safeGet(function () { return comp.layer(_hide[_hc].index); }, null);
+                if (!_hcL || _hcL.name !== _hide[_hc].name) {
+                    return { ok: false, error: "captions: layer " + _hide[_hc].index + ' is no longer "' + _hide[_hc].name + '"; nothing was switched off', resolution: _res, frames: [] };
+                }
+            }
+            _hid = { layers: _hide, set: false };
+        }
         var _renderError = null;
         try {
+            if (_hide !== null) {
+                for (var _hi = 0; _hi < _hide.length; _hi++) {
+                    var _hL = comp.layer(_hide[_hi].index);
+                    var _hs = { layer: _hL, enabled: _hL.enabled, locked: !!_hL.locked };
+                    _hidSaved.push(_hs);
+                    if (_hs.locked) _hL.locked = false;
+                    if (_hL.enabled) _hL.enabled = false;
+                }
+                _hid.set = true;
+            }
             _res.before = AE.safeGet(function () { return [comp.resolutionFactor[0], comp.resolutionFactor[1]]; }, null);
             if (_factor !== null && _res.before !== null && (_res.before[0] !== _factor || _res.before[1] !== _factor)) {
                 try {
@@ -106,13 +140,29 @@ export function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
                     _res.restoreError = AE.errText(eRestore);
                 }
             }
+            if (_hid !== null) {
+                var _notBack = [];
+                for (var _hr = _hidSaved.length - 1; _hr >= 0; _hr--) {
+                    var _hb = _hidSaved[_hr];
+                    try {
+                        if (_hb.layer.locked) _hb.layer.locked = false;
+                        if (_hb.layer.enabled !== _hb.enabled) _hb.layer.enabled = _hb.enabled;
+                        if (_hb.locked) _hb.layer.locked = true;
+                    } catch (eBack) {
+                        _notBack.push(AE.safeGet(function () { return _hb.layer.index + " " + _hb.layer.name; }, "?") + ": " + AE.errText(eBack));
+                    }
+                }
+                _hid.restored = _notBack.length === 0;
+                if (_notBack.length > 0) _hid.restoreError = _notBack.join("; ");
+            }
         }
-        if (_renderError !== null) return { ok: false, error: "capture failed: " + AE.errText(_renderError), resolution: _res, frames: _frames };
+        if (_renderError !== null) return { ok: false, error: "capture failed: " + AE.errText(_renderError), resolution: _res, hidden: _hid, frames: _frames };
         return {
             ok: true,
             frames: _frames,
             captureKind: _frames.length > 0 ? _frames[0].captureKind : null,
             resolution: _res,
+            hidden: _hid,
             workingSpace: _ws,
             bitsPerChannel: AE.safeGet(function () { return app.project.bitsPerChannel; }, 8),
             projectFile: app.project.file ? app.project.file.fsName.replace(/\\\\/g, "/") : null,
@@ -128,8 +178,12 @@ export function captureJsx(compNameOrId, frames, paths, factor, tryOcio) {
  * and an expression that names `time` but holds still counts as changing.
  */
 export const IDLE_TIME_DRIVEN = /\btime\b|wiggle\(|loopIn|loopOut|valueAtTime|posterizeTime|Date\(/;
+/** The name of the null the reading measure adds while it measures and then removes. */
+export const READING_NULL = "__mcp_reading__";
+/** The name of the null the caption measure adds to project readable things' boxes, then removes. */
+export const UNDER_NULL = "__mcp_under__";
 /**
- * The read-only structure checks. Expressions in error are read last, and the
+ * The structure checks. Expressions in error are read last, and the
  * whole script runs after the capture pass. Measured live (AE 2027):
  * expressionError is filled in as soon as a broken expression is set, before
  * any render ("Expression disabled. Error at line ..."), and expressionEnabled
@@ -253,7 +307,7 @@ export function structureJsx(compNameOrId, o) {
             return { x0: x0, y0: y0, x1: x1, y1: y1, via: via };
         }
         function _visibleAt(L, t) {
-            if (t < L.inPoint || t >= L.outPoint) return false;
+            if (t < Math.min(L.inPoint, L.outPoint) || t >= Math.max(L.inPoint, L.outPoint)) return false;
             var op = AE.safeGet(function () { return L.property("ADBE Transform Group").property("ADBE Opacity").valueAtTime(t, false); }, 100);
             return op > 0;
         }
@@ -601,6 +655,551 @@ export function structureJsx(compNameOrId, o) {
             }
         }
 
+        // The caption layers (the caption measure): for each name, the first
+        // top-level layer of that name, its stretches of one text while
+        // visible, and its box at each stretch's sample frames. Frames are
+        // walked at their capture times ((k + pick) x frame duration) over
+        // the checked range; a frame belongs to a stretch when the layer is
+        // visible there (eye on, inside its in and out points, opacity above
+        // 0) with the same source text as the frame before (a layer that is
+        // not text has one text, null). A stretch is sampled two frames
+        // after it starts, at its middle and two frames before it ends;
+        // under five frames, once at its middle. Boxes are comp pixels.
+        var _caps = null;
+        var _capPick = ${jsxVal(CHECK_FRAME_PICK)};
+        function _capLayerNamed(name) {
+            for (var ni = 1; ni <= comp.numLayers; ni++) {
+                var NL = comp.layer(ni);
+                if (NL.name === name) return NL;
+            }
+            return null;
+        }
+        function _capSamples(a, b) {
+            var mid = Math.floor((a + b) / 2);
+            if (b - a + 1 < 5) return [mid];
+            var out = [a + 2];
+            if (mid !== a + 2) out.push(mid);
+            if (b - 2 !== mid) out.push(b - 2);
+            return out;
+        }
+        function _caption(name) {
+            var CL = _capLayerNamed(name);
+            if (!CL) return { name: name, error: 'no layer named "' + name + '" in comp ' + comp.name };
+            var out = { name: name, index: CL.index, stretches: [] };
+            if (!CL.enabled) { out.error = "hidden (eye off): not on screen"; return out; }
+            if (typeof CL.sourceRectAtTime !== "function") { out.error = "no sourceRectAtTime: its box cannot be read"; return out; }
+            var doc = CL instanceof TextLayer
+                ? AE.safeGet(function () { return CL.property("ADBE Text Properties").property("ADBE Text Document"); }, null)
+                : null;
+            var k0 = Math.round(_o.from / _fd);
+            var k1 = Math.round(_o.to / _fd);
+            var run = null;
+            for (var k = k0; k < k1; k++) {
+                var t = (k + _capPick) * _fd;
+                var vis = _visibleAt(CL, t);
+                var txt = null;
+                if (vis && doc) txt = AE.safeGet(function () { return String(doc.valueAtTime(t, false).text); }, null);
+                if (run !== null && (!vis || txt !== run.text)) { out.stretches.push(run); run = null; }
+                if (vis && run === null) run = { from: k, to: k, text: txt };
+                if (run !== null) run.to = k;
+            }
+            if (run !== null) out.stretches.push(run);
+            for (var si = 0; si < out.stretches.length; si++) {
+                var st = out.stretches[si];
+                var frames = _capSamples(st.from, st.to);
+                st.samples = [];
+                for (var fi = 0; fi < frames.length; fi++) {
+                    var ft = (frames[fi] + _capPick) * _fd;
+                    comp.time = ft;
+                    var b = null;
+                    var err = null;
+                    try { b = _boxAt(CL, ft); } catch (eCap) { err = "its box could not be read: " + AE.errText(eCap); }
+                    if (err === null && !b) err = "no readable bounds (an empty text or a zero-size box)";
+                    else if (err === null && b.error) err = b.error;
+                    st.samples.push(err !== null
+                        ? { frame: frames[fi], error: err }
+                        : { frame: frames[fi], box: { x0: _r1(b.x0), y0: _r1(b.y0), x1: _r1(b.x1), y1: _r1(b.y1) } });
+                }
+            }
+            return out;
+        }
+        if (_o.captions && _o.captions.length > 0) {
+            _caps = { layers: [] };
+            var _capPrevTime = comp.time;
+            try {
+                for (var cni = 0; cni < _o.captions.length; cni++) _caps.layers.push(_caption(_o.captions[cni]));
+            } finally {
+                comp.time = _capPrevTime;
+            }
+        }
+
+        // The page read at each rest (the reading measure). A place's flight
+        // marks each rest on its camera "P camera": "rest <id> reads=<layer
+        // name>" (the name runs to the end and may hold spaces), with a
+        // duration; a rest under two frames is a pass-through and is passed
+        // over. In the frame that holds the rest's middle (its time plus half
+        // its duration), read at the time the captured frames are read at,
+        // the page's line is measured as the caption measure measures it
+        // (_pageLines: two points lineh source pixels apart, lineh its comment
+        // word from the place kit, round the middle of what shows of it, a
+        // grow or rise mask included, projected through the camera by a toComp
+        // expression on a transient null); the line's height on screen is the
+        // distance between them, comp pixels. The null (and the solid After
+        // Effects files with it, and a Solids folder made for it) is removed
+        // in a finally, even when the measurement throws; the whole script is
+        // one undo step (the transport's). The place is the checked comp or a comp laid in it
+        // (one level down: times are mapped to the checked comp and the line's
+        // two ends through that layer's 2D transform, its parents included, as
+        // the caption measure maps them; a 3D, collapsed or time-remapped
+        // nesting layer is listed with the reason); a place deeper down is
+        // listed, not measured. So is a rest the viewer never sees: its
+        // middle outside the checked range, or a nested place whose layer is
+        // switched off or not on at that time. A throw while reading one rest
+        // becomes that rest's reason; the rest of the report still comes back.
+        var _reading = null;
+        var _readNull = ${jsxVal(READING_NULL)};
+        function _linehOf(L) {
+            var c = String(AE.safeGet(function () { return L.comment; }, ""));
+            var m = /(?:^|\\s)lineh=([0-9]+(?:\\.[0-9]+)?)(?:\\s|$)/.exec(c);
+            return m ? Number(m[1]) : null;
+        }
+        function _restsOf(C) {
+            var out = [];
+            var n = AE.safeGet(function () { return C.numLayers; }, 0);
+            for (var i = 1; i <= n; i++) {
+                var CL = AE.safeGet(function () { return C.layer(i); }, null);
+                if (!CL || AE.safeGet(function () { return CL.name; }, null) !== "P camera") continue;
+                var mk = AE.safeGet(function () { return CL.property("ADBE Marker"); }, null);
+                var nk = AE.safeGet(function () { return mk.numKeys; }, 0);
+                for (var k = 1; k <= nk; k++) {
+                    var mv = AE.safeGet(function () { return mk.keyValue(k); }, null);
+                    if (!mv) continue;
+                    var m = /^rest (\\S+) reads=(.+)$/.exec(String(mv.comment));
+                    if (!m) continue;
+                    var dur = Number(mv.duration) || 0;
+                    if (dur < 2 * C.frameDuration - 1e-9) continue;
+                    try {
+                        out.push({ id: m[1], reads: m[2], t: mk.keyTime(k) + dur / 2 });
+                    } catch (eK) {
+                        out.push({ id: m[1], reads: m[2], t: null, error: "its rest marker's time could not be read: " + AE.errText(eK) });
+                    }
+                }
+                break;
+            }
+            return out;
+        }
+        // The layer that lays a place in the checked comp: its time map, and
+        // the layer itself (its 2D transform maps the place's points up).
+        function _viaOf(NL) {
+            var start = Number(AE.safeGet(function () { return NL.startTime; }, 0)) || 0;
+            var stretch = Number(AE.safeGet(function () { return NL.stretch; }, 100));
+            if (!(stretch === stretch)) stretch = 100;
+            return {
+                name: String(AE.safeGet(function () { return NL.name; }, "?")),
+                layer: NL,
+                enabled: AE.safeGet(function () { return NL.enabled; }, true) !== false,
+                inPoint: Number(AE.safeGet(function () { return NL.inPoint; }, NaN)),
+                outPoint: Number(AE.safeGet(function () { return NL.outPoint; }, NaN)),
+                remapped: AE.safeGet(function () { return NL.timeRemapEnabled; }, false) === true,
+                map: _mapper(start, stretch),
+                // The other way: a time in the checked comp to the nested comp's time.
+                unmap: function (t) { return stretch === 0 ? start : (t - start) * 100 / stretch; }
+            };
+        }
+        // One rest's item: measured, or listed with the reason it was not
+        // (a throw anywhere in the measure becomes the reason, so one bad
+        // rest never ends the structure read).
+        // When a rest is read, in the checked comp: in the frame that holds its
+        // middle, where the captured frames are read (the frame's start plus
+        // _capPick of a frame), as the caption measure reads its samples.
+        function _restAt(r, via) {
+            var mid = via ? via.map(r.t) : r.t;
+            return (Math.floor(mid / _fd + 1e-6) + _capPick) * _fd;
+        }
+        function _measureRestSafe(P, r, via) {
+            var base = function () {
+                return { layer: r.reads, rest: r.id, place: AE.safeGet(function () { return P.name; }, "?"), via: via ? via.name : null, at: null };
+            };
+            if (r.t === null) { var it0 = base(); it0.error = r.error; return it0; }
+            try {
+                return _measureRest(P, r, via);
+            } catch (eM) {
+                var it1 = base();
+                it1.at = AE.safeGet(function () { return _r6(_restAt(r, via)); }, null);
+                it1.error = "it could not be measured: " + AE.errText(eM);
+                return it1;
+            }
+        }
+        function _measureRest(P, r, via) {
+            var tc = _restAt(r, via);
+            var item = { layer: r.reads, rest: r.id, place: P.name, via: via ? via.name : null, at: _r6(tc) };
+            if (via && via.remapped) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " has time remapping: when the rest is seen there is not worked out"; return item; }
+            // As the caption measure: a 3D or collapsed nesting layer draws the place through the checked comp's own
+            // camera, which a 2D mapping does not follow.
+            if (via && AE.safeGet(function () { return via.layer.threeDLayer; }, false)) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " is 3D: its line is not mapped to the checked comp"; return item; }
+            if (via && AE.safeGet(function () { return via.layer.collapseTransformation; }, false)) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " collapses transformations: its line is not mapped to the checked comp"; return item; }
+            // A rest the viewer never sees in the checked range is listed, not measured.
+            if (via && !via.enabled) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " is switched off: the rest is not seen"; return item; }
+            // A layer stretched backwards may report its in point after its out point: take the smaller and the larger.
+            var vOn = via ? Math.min(via.inPoint, via.outPoint) : 0;
+            var vOff = via ? Math.max(via.inPoint, via.outPoint) : 0;
+            if (via && !(vOn === vOn && vOff === vOff)) {
+                item.error = 'its layer "' + via.name + '" in ' + comp.name + ": its in or out point could not be read, so whether the rest is seen is not known";
+                return item;
+            }
+            if (via && !(item.at >= vOn && item.at < vOff)) {
+                item.error = 'its layer "' + via.name + '" in ' + comp.name + " is not on at " + item.at + " s (it is on from " + _r6(vOn) + " s to " + _r6(vOff) + " s): the rest is not seen";
+                return item;
+            }
+            if (!(item.at >= _o.from - 1e-9 && item.at < _o.to - 1e-9)) {
+                item.error = "the rest's middle (" + item.at + " s) is outside the checked range (" + _r6(_o.from) + " s to " + _r6(_o.to) + " s)";
+                return item;
+            }
+            var TL = null;
+            for (var ti = 1; ti <= P.numLayers; ti++) {
+                if (P.layer(ti).name === r.reads) { TL = P.layer(ti); break; }
+            }
+            if (!TL) { item.error = 'no layer named "' + r.reads + '" in comp ' + P.name; return item; }
+            var lh = _linehOf(TL);
+            if (lh === null) { item.error = "its comment has no lineh= word (the height of one of its lines, source pixels)"; return item; }
+            item.lineh = lh;
+            var tp = via ? via.unmap(tc) : tc;
+            var three = AE.safeGet(function () { return TL.threeDLayer; }, false) === true;
+            var got = null;
+            try {
+                _withNull(P, _readNull, _reading.removeErrors, function (pos) { got = _pageLines(pos, TL, lh, three, [tp], false)[0]; });
+            } catch (eP) {
+                item.error = "its line could not be projected: " + AE.errText(eP);
+                return item;
+            }
+            if (got.error) { item.error = got.error; return item; }
+            // One level down: the line's two ends through the nesting layer's 2D transform, its parents included.
+            var line = got.line;
+            if (via) {
+                var a0 = _toComp2D(via.layer, got.ends[0], tc);
+                var a1 = _toComp2D(via.layer, got.ends[1], tc);
+                if (a0 === null || a1 === null) { item.error = 'its layer "' + via.name + '" in ' + comp.name + " has a 3D parent: its line is not mapped to the checked comp"; return item; }
+                line = Math.sqrt((a1[0] - a0[0]) * (a1[0] - a0[0]) + (a1[1] - a0[1]) * (a1[1] - a0[1]));
+            }
+            // scale: what the nesting took the line by (1 in the checked comp itself)
+            item.scale = _r6(got.line > 0 ? line / got.line : 1);
+            item.lineHeightPx = _r1(line);
+            return item;
+        }
+        if (_o.reading) {
+            _reading = { items: [], removeErrors: [] };
+            var _rs0 = _restsOf(comp);
+            for (var r0 = 0; r0 < _rs0.length; r0++) _reading.items.push(_measureRestSafe(comp, _rs0[r0], null));
+            for (var rl = 1; rl <= comp.numLayers; rl++) {
+                var RL = AE.safeGet(function () { return comp.layer(rl); }, null);
+                if (!RL) continue;
+                var RS = AE.safeGet(function () { return RL.source; }, null);
+                if (!RS || !(RS instanceof CompItem)) continue;
+                var _rs1 = _restsOf(RS);
+                var _via = _viaOf(RL);
+                for (var r1 = 0; r1 < _rs1.length; r1++) _reading.items.push(_measureRestSafe(RS, _rs1[r1], _via));
+                for (var dl = 1; dl <= RS.numLayers; dl++) {
+                    var DL = AE.safeGet(function () { return RS.layer(dl); }, null);
+                    if (!DL) continue;
+                    var DS = AE.safeGet(function () { return DL.source; }, null);
+                    if (!DS || !(DS instanceof CompItem)) continue;
+                    var _rs2 = _restsOf(DS);
+                    for (var r2 = 0; r2 < _rs2.length; r2++) {
+                        _reading.items.push({
+                            layer: _rs2[r2].reads, rest: _rs2[r2].id, place: DS.name, via: RL.name, at: null,
+                            error: "the place is nested two levels down (in " + RS.name + ", in " + comp.name + "): it is measured in the checked comp or one level down only; check " + RS.name + " itself"
+                        });
+                    }
+                }
+            }
+        }
+
+        // What lies under each caption sample (the caption measure): the
+        // readable things of the checked comp and one level down, other
+        // than the caption layers: text layers, layers whose comment carries
+        // lineh= (a page a place stands up), and, through a comp layer, the
+        // text layers its comp holds (the union of their own boxes, so a
+        // page's margins do not count). At each sample time where a thing is
+        // visible (not a guide layer or a track matte, eye on, inside its in and out points, opacity above 0;
+        // through its nesting layer, that layer too), its source rect's
+        // corners and two points one line apart down its middle are read in
+        // its comp by a transient 3D null with a toComp expression (one
+        // expression per point, read at every time), so 2D and 3D layers go
+        // the same way; one level down they are mapped through the nesting
+        // layer's 2D transform (a 3D, collapsed or time-remapped nesting
+        // layer: not checked). A corner behind the camera: not checked at
+        // that time. The nulls (and their solids, and a Solids folder made
+        // for them) are removed in a finally. Each sample gains "under"
+        // (things whose box overlaps the caption's: the share of the
+        // caption's box, and one line's height on screen when known) and
+        // "notChecked".
+        var _underNullName = ${jsxVal(UNDER_NULL)};
+        var _underRemoveErrors = [];
+        function _withNull(P, nullName, removeErrors, fn) {
+            var root = AE.safeGet(function () { return app.project.rootFolder; }, null);
+            var rootBefore = root ? AE.safeGet(function () { return root.numItems; }, null) : null;
+            var nul = null;
+            var nulSrc = null;
+            try {
+                nul = P.layers.addNull();
+                nulSrc = AE.safeGet(function () { return nul.source; }, null);
+                nul.name = nullName;
+                nul.threeDLayer = true;
+                return fn(nul.property("ADBE Transform Group").property("ADBE Position"));
+            } finally {
+                var removeError = null;
+                if (nul !== null) {
+                    try { nul.remove(); } catch (eRm) { removeError = 'the layer "' + nullName + '" in comp ' + P.name + " could not be removed: " + AE.errText(eRm); }
+                }
+                if (nulSrc !== null && removeError === null) {
+                    var folder = AE.safeGet(function () { return nulSrc.parentFolder; }, null);
+                    try { nulSrc.remove(); } catch (eRs) { removeError = "the solid of the null could not be removed from the project: " + AE.errText(eRs); }
+                    if (removeError === null && folder && root && folder !== root && rootBefore !== null &&
+                        AE.safeGet(function () { return root.numItems; }, 0) > rootBefore &&
+                        AE.safeGet(function () { return folder.numItems; }, 1) === 0) {
+                        try { folder.remove(); } catch (eRf) { removeError = "the Solids folder made for the null could not be removed: " + AE.errText(eRf); }
+                    }
+                }
+                if (removeError !== null) removeErrors.push(removeError);
+            }
+        }
+        // What shows of layer i when the expression is read: its source rect,
+        // cut to the bounds of its mask named grow or rise (what the place
+        // kit's placeGrow keys; a page with placeRows shows whole). With pt
+        // [fx, fy, dy], the expression a transient 3D null carries to read the
+        // point fx across and fy down what shows, plus dy source pixels: [x, y]
+        // where toComp puts it, and its depth along the active camera's view
+        // (1 for a 2D layer, or when the comp has no camera). With no pt: what
+        // shows, [width, height, 0] in source pixels.
+        function _shownExpr(i, pt, three) {
+            var head = "var L = thisComp.layer(" + i + "); var r = L.sourceRectAtTime(time, false); var s = { left: r.left, top: r.top, width: r.width, height: r.height }; " +
+                "var mp = null; try { mp = L.mask('grow').maskPath; } catch (e0) { try { mp = L.mask('rise').maskPath; } catch (e1) { mp = null; } } " +
+                "if (mp) { var vs = mp.points(); if (vs.length > 0) { var a0 = vs[0][0], b0 = vs[0][1], a1 = a0, b1 = b0; " +
+                "for (var k = 1; k < vs.length; k++) { a0 = Math.min(a0, vs[k][0]); a1 = Math.max(a1, vs[k][0]); b0 = Math.min(b0, vs[k][1]); b1 = Math.max(b1, vs[k][1]); } " +
+                "var x0 = Math.max(s.left, a0), y0 = Math.max(s.top, b0), x1 = Math.min(s.left + s.width, a1), y1 = Math.min(s.top + s.height, b1); " +
+                "s = { left: x0, top: y0, width: Math.max(0, x1 - x0), height: Math.max(0, y1 - y0) }; } } ";
+            if (!pt) return head + "[s.width, s.height, 0]";
+            var q = "[s.left + " + pt[0] + " * s.width, s.top + " + pt[1] + " * s.height + " + pt[2] + ", 0]";
+            return head + "var q = " + q + "; var p = L.toComp(q); var d = 1; " +
+                (three ? "try { var c = thisComp.activeCamera; var e = c.toWorld([0, 0, 0]); d = dot(L.toWorld(q) - e, normalize(c.toWorld([0, 0, 1]) - e)); } catch (err) { d = 1; } " : "") +
+                "[p[0], p[1], d]";
+        }
+        // The points a thing is read by: what shows of it at each time (its
+        // size), its four corners when corners is true, and, with a line
+        // height lh, two points lh apart round its middle. One entry per time:
+        // { size, corners, line } (line: their distance on screen, its comp's
+        // pixels; null with no lh), or { error } when nothing of it shows then
+        // or a point is behind the camera. Both the caption measure and the
+        // reading measure read a page's line by this one function.
+        function _pageLines(pos, L, lh, three, ts, corners) {
+            var pts = corners ? [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]] : [];
+            if (lh > 0) { pts.push([0.5, 0.5, -lh / 2]); pts.push([0.5, 0.5, lh / 2]); }
+            var read = function (expr) {
+                pos.expression = expr;
+                var row = [];
+                for (var n = 0; n < ts.length; n++) {
+                    var v = pos.valueAtTime(ts[n], false);
+                    var ee = AE.safeGet(function () { return pos.expressionError; }, "");
+                    if (ee) throw new Error("the toComp expression failed: " + ee);
+                    row.push([v[0], v[1], v[2]]);
+                }
+                return row;
+            };
+            var sizes = read(_shownExpr(L.index, null, three));
+            var vals = [];
+            for (var pq = 0; pq < pts.length; pq++) vals.push(read(_shownExpr(L.index, pts[pq], three)));
+            var out = [];
+            for (var nr = 0; nr < ts.length; nr++) {
+                if (!(sizes[nr][0] > 0 && sizes[nr][1] > 0)) { out.push({ error: "nothing of it shows (its grow or rise mask shows none of it)" }); continue; }
+                var cs = [];
+                var behind = false;
+                for (var cq = 0; cq < pts.length; cq++) {
+                    var w = vals[cq][nr];
+                    if (three && !(w[2] > 0)) behind = true;
+                    cs.push([w[0], w[1]]);
+                }
+                if (behind) { out.push({ error: "a corner is behind the camera" }); continue; }
+                var e = { size: [sizes[nr][0], sizes[nr][1]], corners: corners ? cs.slice(0, 4) : null, line: null, ends: null };
+                if (lh > 0) {
+                    var a = cs[cs.length - 2], b = cs[cs.length - 1];
+                    e.ends = [a, b];
+                    e.line = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
+                }
+                out.push(e);
+            }
+            return out;
+        }
+        function _underKind(L) {
+            if (L instanceof TextLayer) return "text";
+            var c = String(AE.safeGet(function () { return L.comment; }, ""));
+            if (/(?:^|\\s)lineh=[0-9]/.test(c)) return "page";
+            return null;
+        }
+        // Seen in the picture: not a guide layer (it never renders) nor a layer used as a track matte (it shows
+        // nothing itself), its eye on, inside its in and out points, its opacity above 0.
+        function _visibleOn(L, t) {
+            if (AE.safeGet(function () { return L.guideLayer; }, false) === true) return false;
+            if (AE.safeGet(function () { return L.isTrackMatte; }, false) === true) return false;
+            if (AE.safeGet(function () { return L.enabled; }, true) === false) return false;
+            return AE.safeGet(function () { return _visibleAt(L, t); }, false) === true;
+        }
+        function _underThings(capIdx) {
+            var out = [];
+            for (var ui = 1; ui <= comp.numLayers; ui++) {
+                var UL = AE.safeGet(function () { return comp.layer(ui); }, null);
+                if (!UL || capIdx["i" + ui]) continue;
+                var kind = _underKind(UL);
+                if (kind) out.push({ L: UL, P: comp, kind: kind, nest: null, via: null });
+                var US = AE.safeGet(function () { return UL.source; }, null);
+                if (kind === "page" || !US || !(US instanceof CompItem)) continue;
+                var nv = null;
+                for (var di = 1; di <= AE.safeGet(function () { return US.numLayers; }, 0); di++) {
+                    var DL = AE.safeGet(function () { return US.layer(di); }, null);
+                    var dk = DL ? _underKind(DL) : null;
+                    if (!dk) continue;
+                    if (nv === null) nv = _viaOf(UL);
+                    out.push({ L: DL, P: US, kind: dk, nest: UL, via: nv });
+                }
+            }
+            return out;
+        }
+        function _underCaptions() {
+            var capIdx = {};
+            var times = [];
+            var seen = {};
+            for (var ci = 0; ci < _caps.layers.length; ci++) {
+                var CLy = _caps.layers[ci];
+                if (typeof CLy.index === "number") capIdx["i" + CLy.index] = true;
+                var sts = CLy.stretches || [];
+                for (var sj = 0; sj < sts.length; sj++) {
+                    var sms = sts[sj].samples || [];
+                    for (var sk = 0; sk < sms.length; sk++) {
+                        sms[sk].under = [];
+                        sms[sk].notChecked = [];
+                        if (sms[sk].box && !seen["f" + sms[sk].frame]) { seen["f" + sms[sk].frame] = true; times.push(sms[sk].frame); }
+                    }
+                }
+            }
+            times.sort(function (a, b) { return a - b; });
+            var things = _underThings(capIdx);
+            // Per thing and sample frame: its box and line height in the checked comp, or why not.
+            var got = {};
+            var byComp = [];
+            for (var hi = 0; hi < things.length; hi++) {
+                var H = things[hi];
+                H.at = {};
+                H.need = [];
+                for (var tj = 0; tj < times.length; tj++) {
+                    var ts = (times[tj] + _capPick) * _fd;
+                    if (H.nest === null) {
+                        if (_visibleOn(H.L, ts)) H.need.push({ frame: times[tj], t: ts, tc: ts });
+                        continue;
+                    }
+                    if (!_visibleOn(H.nest, ts)) continue;
+                    var tm = H.via.unmap(ts);
+                    if (!_visibleOn(H.L, tm)) continue;
+                    var why = null;
+                    if (H.via.remapped) why = 'its layer "' + H.nest.name + '" has time remapping';
+                    else if (AE.safeGet(function () { return H.nest.threeDLayer; }, false)) why = 'its layer "' + H.nest.name + '" is 3D';
+                    else if (AE.safeGet(function () { return H.nest.collapseTransformation; }, false)) why = 'its layer "' + H.nest.name + '" collapses transformations';
+                    if (why !== null) { H.at["f" + times[tj]] = { error: why }; continue; }
+                    H.need.push({ frame: times[tj], t: tm, tc: ts });
+                }
+                if (H.need.length === 0) continue;
+                var bucket = null;
+                for (var bj = 0; bj < byComp.length; bj++) if (byComp[bj].P === H.P) bucket = byComp[bj];
+                if (bucket === null) { bucket = { P: H.P, things: [] }; byComp.push(bucket); }
+                bucket.things.push(H);
+            }
+            for (var pc = 0; pc < byComp.length; pc++) {
+                var B = byComp[pc];
+                try {
+                    _withNull(B.P, _underNullName, _underRemoveErrors, function (pos) {
+                        for (var bt = 0; bt < B.things.length; bt++) {
+                            var T = B.things[bt];
+                            var three = AE.safeGet(function () { return T.L.threeDLayer; }, false) === true;
+                            var lh = null;
+                            if (T.kind === "page") lh = _linehOf(T.L);
+                            else lh = AE.safeGet(function () { return Number(T.L.property("ADBE Text Properties").property("ADBE Text Document").valueAtTime(T.need[0].t, false).fontSize); }, null);
+                            var ts = [];
+                            for (var nt = 0; nt < T.need.length; nt++) ts.push(T.need[nt].t);
+                            var seen = _pageLines(pos, T.L, lh, three, ts, true);
+                            for (var nr = 0; nr < T.need.length; nr++) {
+                                var N = T.need[nr];
+                                var g = seen[nr];
+                                if (g.error) {
+                                    // Nothing of it shows: nothing lies under the caption (not a reason to list it).
+                                    if (/nothing of it shows/.test(g.error)) continue;
+                                    T.at["f" + N.frame] = { error: g.error };
+                                    continue;
+                                }
+                                var cs = g.corners.slice(0);
+                                if (g.ends) { cs.push(g.ends[0]); cs.push(g.ends[1]); }
+                                if (T.nest !== null) {
+                                    var mapped = [];
+                                    for (var cq = 0; cq < cs.length; cq++) {
+                                        var m = _toComp2D(T.nest, cs[cq], N.tc);
+                                        if (m === null) break;
+                                        mapped.push(m);
+                                    }
+                                    if (mapped.length < cs.length) { T.at["f" + N.frame] = { error: 'its layer "' + T.nest.name + '" is 3D or has a 3D parent' }; continue; }
+                                    cs = mapped;
+                                }
+                                var bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+                                for (var cc = 0; cc < 4; cc++) {
+                                    if (cs[cc][0] < bx0) bx0 = cs[cc][0];
+                                    if (cs[cc][0] > bx1) bx1 = cs[cc][0];
+                                    if (cs[cc][1] < by0) by0 = cs[cc][1];
+                                    if (cs[cc][1] > by1) by1 = cs[cc][1];
+                                }
+                                var rec = { box: [bx0, by0, bx1, by1] };
+                                if (cs.length === 6) {
+                                    var lx = cs[5][0] - cs[4][0];
+                                    var ly = cs[5][1] - cs[4][1];
+                                    rec.lineHeightPx = _r1(Math.sqrt(lx * lx + ly * ly));
+                                }
+                                T.at["f" + N.frame] = rec;
+                            }
+                        }
+                    });
+                } catch (eU) {
+                    for (var fe = 0; fe < B.things.length; fe++) {
+                        for (var fq = 0; fq < B.things[fe].need.length; fq++) {
+                            var fk = "f" + B.things[fe].need[fq].frame;
+                            if (!B.things[fe].at[fk]) B.things[fe].at[fk] = { error: "its box could not be projected: " + AE.errText(eU) };
+                        }
+                    }
+                }
+            }
+            // Each sample: the things whose box overlaps the caption's, as a share of the caption's box.
+            for (var ck = 0; ck < _caps.layers.length; ck++) {
+                var sts2 = _caps.layers[ck].stretches || [];
+                for (var s2 = 0; s2 < sts2.length; s2++) {
+                    var sms2 = sts2[s2].samples || [];
+                    for (var s3 = 0; s3 < sms2.length; s3++) {
+                        var S = sms2[s3];
+                        if (!S.box) continue;
+                        var area = Math.max(0, S.box.x1 - S.box.x0) * Math.max(0, S.box.y1 - S.box.y0);
+                        for (var th = 0; th < things.length; th++) {
+                            var Tg = things[th];
+                            var r = Tg.at["f" + S.frame];
+                            if (!r) continue;
+                            if (r.error) { S.notChecked.push({ layer: Tg.L.name, via: Tg.nest !== null ? Tg.nest.name : null, reason: r.error }); continue; }
+                            var ix = Math.min(S.box.x1, r.box[2]) - Math.max(S.box.x0, r.box[0]);
+                            var iy = Math.min(S.box.y1, r.box[3]) - Math.max(S.box.y0, r.box[1]);
+                            if (!(ix > 0 && iy > 0) || !(area > 0)) continue;
+                            var u = { layer: Tg.L.name, via: Tg.nest !== null ? Tg.nest.name : null, kind: Tg.kind, overlap: Math.round(ix * iy / area * 1000) / 1000,
+                                box: { x0: _r1(r.box[0]), y0: _r1(r.box[1]), x1: _r1(r.box[2]), y1: _r1(r.box[3]) } };
+                            if (typeof r.lineHeightPx === "number") u.lineHeightPx = r.lineHeightPx;
+                            S.under.push(u);
+                        }
+                    }
+                }
+            }
+            _caps.removeErrors = _underRemoveErrors;
+        }
+        if (_caps !== null) _underCaptions();
+
         // Expressions in error, in this comp and every comp nested in it, each once.
         var _expr = { compsWalked: 0, propertiesVisited: 0, total: 0, errors: [], truncated: false };
         function _exprWalk(group, path, layerRef) {
@@ -639,7 +1238,7 @@ export function structureJsx(compNameOrId, o) {
             }
         }
 
-        return {
+        var _structure = {
             ok: true,
             bounds: _bounds,
             fonts: _listMissingFonts(),
@@ -648,6 +1247,9 @@ export function structureJsx(compNameOrId, o) {
             expressions: _expr,
             idle: _idle
         };
+        if (_caps !== null) _structure.captions = _caps;
+        if (_reading !== null) _structure.reading = _reading;
+        return _structure;
     `;
 }
 //# sourceMappingURL=check-comp-jsx.js.map

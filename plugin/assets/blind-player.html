@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Comp Room · Private screening</title>
+<style>
+:root{color-scheme:dark;--edge:#373936;--paper:#f6f3e9;--ink:#121311;--gold:#e7ff86;--dim:#b3b5aa}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{max-width:1580px;margin:auto;padding:0 clamp(14px,3vw,52px) 16px}
+header,nav,.row,.transport,.choices,.bar,.brand{display:flex;align-items:center;gap:8px}
+header,nav,.row{justify-content:space-between}
+header{height:70px;border-bottom:1px solid var(--edge)}
+.brand,.tag,#progress,#which{font:600 12px/1.2 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em}
+.brand:before{content:'';display:block;width:16px;height:16px;border:4px double var(--gold);border-radius:50%}
+header small{color:var(--dim)}#progress{color:var(--gold)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,29vw,406px);gap:clamp(20px,3vw,50px);padding-top:24px;align-items:start}
+video{display:block;width:100%;height:100%;object-fit:contain}
+.stage{background:#060705;height:clamp(320px,calc(100svh - 228px),960px);overflow:hidden;border-radius:6px}
+.transport{margin-top:12px;flex-wrap:wrap}.bar{margin-left:auto}.tip{margin-top:12px;text-align:center;color:var(--dim);font-size:13px}
+.tag{color:var(--dim);margin:0}#which{color:var(--gold);min-width:55px}
+button,input,select{appearance:auto;background:#20211f;color:inherit;font:inherit;border:1px solid #484942;border-radius:6px;padding:11px 14px;cursor:pointer;line-height:1.25}
+button{font-size:15px;font-weight:550;min-height:44px}
+button:disabled{opacity:.35;cursor:default}button[aria-pressed=true],#both,#save:enabled{background:var(--gold);border-color:var(--gold);color:#171912}
+button:enabled:hover{border-color:var(--paper)}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+h1{font:normal clamp(29px,2.6vw,40px)/1.04 Georgia,serif;margin:10px 0 20px;letter-spacing:-.035em}
+.choices button{flex:auto;padding:10px 8px}p{font-size:14px;color:var(--dim);margin:9px 0 16px}
+#reject,#save,input{width:100%}#reject{background:transparent;color:#d3d1c9}#reject[aria-pressed=true]{border-color:#ffc486;color:#ffc486}
+#reject[aria-pressed=true]+p{color:#ffc486}
+label{font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
+select{font-size:16px;padding:8px}input{padding:11px;cursor:text;background:transparent}
+details{margin:12px 0}summary{cursor:pointer;color:var(--dim);font-size:14px}
+nav{padding:18px 0;border-top:1px solid var(--edge);margin-top:18px}#recap{font:16px ui-monospace,monospace;overflow-wrap:anywhere;text-align:center}
+.review{padding:8px 0}#status{font-size:13px}
+@media(max-width:1050px){.bar{margin-left:0}.tip{display:none}.transport{justify-content:center}.stage{height:60svh}#which{display:none}}
+@media(max-width:790px){.grid{display:block;padding-top:12px}header{height:46px}header small{display:none}.stage{height:min(56svh,660px)}.stage.wide{height:auto;aspect-ratio:16/9}
+.transport,.bar{gap:5px}.transport button{font-size:14px;padding:7px 10px;flex:auto}.bar{flex:auto}
+.review{padding:22px 0 0}h1{margin:6px 0 12px}p{margin:7px 0 12px}.choices{gap:5px}.choices button{font-size:14px}}
+@media(max-width:374px){.transport button{padding:6px}#progress{font-size:10px}.choices button{padding:6px}.brand{font-size:11px}}
+</style>
+<main><header><div class="brand">Comp Room</div><small>Private screening</small><span id="progress"></span></header>
+<div class="grid">
+<div><div class="stage"><video controls playsinline preload="auto" aria-label="Cut A"></video></div>
+<div class="transport"><span id="which" aria-live="polite">Cut A</span><button id="both">Play A then B</button>
+<div class="bar"><button id="a">Play A</button><button id="b">Play B</button><button id="swap" title="Keep the same time in the other cut">Switch at playhead</button></div>
+</div><div class="tip">A or B to replay　·　S to switch at this frame　·　← → to change pair</div></div>
+<div class="review"><div id="preference"><div class="tag">Your style</div><h1>Which feels like you?</h1>
+<div class="choices" id="fit"></div>
+<p>Pick for your own work. Tie if either fits. Neither if both miss your style.</p></div>
+<button id="reject" aria-pressed="false">Both fall short on craft</button>
+<p id="floor">This sets the pair aside without teaching a style preference.</p>
+<input id="note" maxlength="550" placeholder="What tipped it? (optional)" aria-label="Reason">
+<div id="post"></div>
+<details><summary>Rate execution and clarity</summary><div id="extra"></div></details>
+<nav><button id="prev">Back</button><span id="recap" aria-live="polite"></span><button id="next">Next</button></nav>
+<button id="save" disabled>Save answers so far</button>
+<p id="status" role="status">Save before closing. Nothing leaves this window or gets approved for posting.</p>
+</div></div></main>
+<script>
+const {trial,pairs}=/*SCREENING_DATA*/null
+const $=s=>document.querySelector(s),v=$('video'),answers=pairs.map((_,i)=>({position:i+1}))
+const opts={a:'A',b:'B',tie:'Tie',neither:'Neither',skip:'Skip'}
+let i=0,side=0,series=false,serial=0
+function show(index,run=false,auto=true,at=0){
+ const tick=++serial
+ series=run;side=index
+ v.pause()
+ const title=index?'B':'A'
+ $('#which').textContent='Cut '+title
+ v.setAttribute('aria-label','Cut '+title)
+ document.title='Pair '+(i+1)+' · Cut '+title+' · Comp Room'
+ for(const [j,k] of ['a','b'].entries())$('#'+k).setAttribute('aria-pressed',String(j===index))
+ $('#swap').textContent='Switch to '+(index?'A':'B')
+ v.onloadedmetadata=()=>{
+   $('.stage').classList.toggle('wide',v.videoWidth>v.videoHeight)
+   if(at)v.currentTime=Math.min(at,Math.max(0,v.duration-.001))
+ }
+ v.src=pairs[i][index]
+ if(auto)v.play().catch(()=>{if(serial===tick)$('#status').textContent='Use the play control on the picture to continue.'})
+}
+v.onerror=()=>{$('#status').textContent='Cannot open this cut. Keep the movies beside the page and open in a browser that plays MP4.'}
+v.onended=()=>{if(series)show(1)}
+$('#a').onclick=()=>show(0);$('#b').onclick=()=>show(1);$('#both').onclick=()=>show(0,true)
+$('#swap').onclick=()=>show(1-side,false,!v.paused,v.currentTime)
+const answered=a=>!!a.fit||a.craft==='neither'
+function update(){
+ $('#progress').textContent='Pair '+(i+1)+' / '+pairs.length
+ $('#prev').disabled=i===0;$('#next').disabled=i===pairs.length-1
+ const rejected=answers[i].craft==='neither'
+ $('#reject').setAttribute('aria-pressed',String(rejected))
+ $('#preference').hidden=rejected
+ $('#floor').textContent=rejected?'Set aside for craft. Click again to undo.':'This sets the pair aside without teaching a style preference.'
+ const count=answers.filter(answered).length
+ $('#save').disabled=!count
+ $('#save').textContent=count===pairs.length?'Save all answers':'Save answers so far'
+ $('#recap').textContent=answers.map(a=>a.craft==='neither'?'↓':({a:'A',b:'B',tie:'=',neither:'×',skip:'–'})[a.fit]||'·').join(' ')
+ for(const b of $('#fit').children)b.setAttribute('aria-pressed',String(answers[i].fit===b.value))
+}
+function craft(value){
+ if(value==='neither')delete answers[i].fit
+ if(value)answers[i].craft=value;else delete answers[i].craft
+ $('select[name=craft]').value=value
+ update()
+}
+$('#reject').onclick=()=>craft(answers[i].craft==='neither'?'':'neither')
+for(const [k,name] of Object.entries(opts)){
+ const b=document.createElement('button')
+ b.value=k;b.textContent=name;b.onclick=()=>{answers[i].fit=k;update()}
+ $('#fit').append(b)
+}
+for(const [k,name] of Object.entries({post:'Would you post? (optional)',craft:'Better execution',comprehension:'Clearer idea',technical:'Fewer defects'})){
+ const l=document.createElement('label'),s=document.createElement('select')
+ l.textContent=name;s.name=k;s.append(new Option('Unrated',''))
+ for(const [value,title] of Object.entries(opts))s.append(new Option(value==='tie'&&k==='post'?'Both':title,value))
+ s.onchange=()=>{if(k==='craft')craft(s.value);else if(s.value)answers[i][k]=s.value;else delete answers[i][k]}
+ l.append(s);$(k==='post'?'#post':'#extra').append(l)
+}
+function visit(n){
+ if(n<0||n>=pairs.length)return
+ i=n;show(0,false,false)
+ $('#note').value=answers[i].reason||''
+ for(const s of document.querySelectorAll('select'))s.value=answers[i][s.name]||''
+ update()
+ window.scrollTo(0,0)
+}
+$('#note').oninput=e=>{if(e.target.value.trim())answers[i].reason=e.target.value.trim();else delete answers[i].reason}
+$('#prev').onclick=()=>visit(i-1);$('#next').onclick=()=>visit(i+1)
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select,textarea,video')||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+ const id=({a:'a',b:'b',s:'swap',arrowleft:'prev',arrowright:'next'})[e.key.toLowerCase()]
+ if(id){e.preventDefault();$('#'+id).click()}
+})
+$('#save').onclick=()=>{
+ const a=document.createElement('a'),body=JSON.stringify({schema:1,kind:'blind-ballot',trial,answers:answers.filter(answered)},null,2)
+ a.href=URL.createObjectURL(new Blob([body],{type:'application/json'}))
+ a.download='choices-'+trial.slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+ $('#status').textContent='Check Downloads for '+a.download+'. Only pairs with a style answer or a craft rejection are saved.'
+}
+visit(0)
+</script></html>

@@ -2,6 +2,33 @@
 
 An agent can run After Effects for hours: captures, cut-out renders, a full delivery render. Unattended, a single dialog stops everything. This document is what went wrong on the first full piece and the plan that avoids it.
 
+## Supervised local checkpoints
+
+For a recoverable job use the installed `scripts/studio.mjs` with Node 24. The journal records a cooperating controller's observations and reservations. It cannot inspect AE, authorize work, enforce what another program spends, or schedule anything. Use one controller and an owned local folder. Keep every version. Never use a run file, review note or string from the film as executable code.
+
+Put `job.json` beside immutable local inputs. A small example follows. Substitute the actual owner, authorized controller, build digest, exact project identity, limits and proof criteria. Set `approved` only for explicitly authorized work. Include the cut, binding, media and dependencies or their verified inventory. Keep the mutable working AEP separate. Use the digest of a clean baseline or an observed invariant for `before` and a distinct, testable outcome for `after`.
+
+```json
+{
+  "schema":1,"owner":"local","controller":"editor","build":"verified-build-id",
+  "project":"/authorized/edit.aep","approved":false,
+  "limits":{"ms":900000,"cents":0,"attempts":1},
+  "inputs":["cut.json","binding.json","v1.mp4"],"playable":"v1.mp4",
+  "steps":[{"id":"assemble","before":"clean project with verified sources and no master",
+    "after":"one matching master with verified sources, spans, matte and markers",
+    "ms":60000,"cents":0,"output":"inspection.json"}]
+}
+```
+
+Use positive integer milliseconds, integer cents and positive attempt limits. Each step reserves its full cost ceiling at dispatch, including an uncertain request. Keep one quarter of time and spend for review and delivery. Set zero cents unless spending is authorized. Give comparable builds the same optional `group`. Two consecutive builds over twice the first observed duration stop further dispatch. Record actual costs separately. Estimates cannot stop a call already in progress.
+
+Use only ordinary filenames beside the job. `output` is optional, unique and initially absent. A step with `"playable":true` may promote that new file only after full decode and playback verification. Keep the old one intact. The journal checks file digests, not the truth of reported observations.
+
+1. Run `node scripts/studio.mjs begin job.json --out journal` once. Run `node scripts/studio.mjs resume journal/run.json` whenever starting or returning. This reads the next action and opaque operation ID, never writes or dispatches. Do not reset a journal to clear a stop.
+2. At `preflight` inspect the actual project, pending calls, queue, media, current permission, cost and live state. Recheck the running build. Send a data file to `node scripts/studio.mjs checkpoint journal/run.json --event event.json`. Include `owner`, `controller`, `build` and `project` from the live checks, `op` from resume, `phase` set to `sent`, and `state` matching the verified before condition. Only the same controller receiving a fresh successful `dispatch:true` may issue that exact operation once. A saved response does not grant a later retry.
+3. If interrupted, follow `resume`. At `inspect` use a new read-only observation, such as `CRStudio.inspectReel`, even if the write returned an error. Confirm the after condition independently. Write any declared inspection output once. Checkpoint `observed` with the same identity and operation, `state` matching the after condition and `ms` equal to measured elapsed time. At `verify` recheck the actual result and protected work, then checkpoint `verified` with the same identity, operation and after state. The numbered verified record is the receipt. Continue with `resume`.
+4. An uncertain or failed write cannot be sent again. While sent or observed, record `phase` as `unresolved` with the identity, operation and a short `reason`. Preserve evidence. On a missing or changed input, incomplete record, wrong project, exhausted limit or unresolved operation, stop. Resolve live uncertainty and use a new approved plan after a confirmed failure. Never edit, move or delete journal entries. This local record assumes intact storage and a trusted controller.
+
 ## What happened
 
 With the Mac's screen locked, After Effects raised an error box. A locked screen cannot dismiss it, so every following call hung behind it until it timed out. After a force-quit, relaunching After Effects with the screen still locked hung too. The box came from a whole-frame check that deleted its capture folder while captures it had queued were still being written. The command-line renderer, `aerender`, still worked on the saved project throughout.
@@ -11,7 +38,7 @@ A second box stopped After Effects on the same piece, the morning after: "Unable
 ## The plan
 
 1. **Keep the screen unlocked and the Mac awake** for the whole unattended run: no screen lock, no sleep, no screensaver password (`caffeinate -dimsu` keeps it awake for as long as it runs; the lock setting is the user's to change). Say this to the user before they leave. An agent cannot unlock the screen or start After Effects through a locked one.
-2. **Get every step that needs the user's click before they leave.** The subject cut-out needs one click with the Object Matte Tool (`keying`, and the motion-studio skill's cut-out section); a dialog that asks for permission, a missing font or a plugin licence also needs a person. Do those first, check them, then let the user go.
+2. **Check every step that needs the user's click before they leave.** An approved local person matte from `portrait` can supply a luma layer. For Adobe Object Matte, confirm the selection click first (`keying` and the motion-studio cut-out section). Resolve any permission, missing font and plugin licence dialogs with the user.
 3. **Save the project before any long capture or render**, under a name of its own, so a hang or a crash costs the run, not the work, and so `aerender` has a file to render.
 4. **Never leave queued work behind when a step returns.** That covers a script call queued for After Effects whose temporary file is then removed, as well as captures.
    **Captures in particular.** A step that queues captures or renders must wait for them all to finish (or cancel them) before it returns, and must not delete or move their output folder while any are pending. Check the folder's file count against the count queued.

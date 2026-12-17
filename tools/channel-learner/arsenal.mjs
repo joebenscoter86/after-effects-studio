@@ -10,7 +10,7 @@
 // line shortened to its acceptance date (the drafts keep the full line); makes a small
 // JPEG still from our own proof render for each proven technique (never a tutorial frame); writes the README gallery
 // that shows those stills (the directory rule: every bundled image is shown in the README); regenerates the library
-// manifest; rewrites the drafts' own catalog.json, which the merge step reads. Never hand-edit the output. Design: product/arsenal-catalog-design.md.
+// manifest; writes the pieces' call detail to pieces/calls.json; rewrites the drafts' own catalog.json, which the merge step reads. Never hand-edit the output. Design: product/arsenal-catalog-design.md.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -196,11 +196,22 @@ export function styleEntry(s, l, styleDoc, still, block = null) {
 
 export const PIECE_PREFIX = 'piece-';
 const PIECE_REQUIRED = ['piece', 'name', 'does', 'use it for', 'job', 'call', 'example'];
-const PIECE_SINGLE = ['piece', 'name', 'does', 'use it for', 'job', 'provides', 'needs', 'works with', 'call', 'returns', 'renderer'];
+const PIECE_SINGLE = ['piece', 'name', 'does', 'use it for', 'job', 'provides', 'needs', 'works with', 'call', 'returns', 'renderer', 'level', 'cost', 'data'];
+/** The levels a piece may be: a recipe (one technique for one beat, the default) or a world (a lit place a film happens in). */
+const PIECE_LEVELS = ['world', 'recipe'];
+/** "0.15 s/frame, 408 frames at full size" -> { seconds_per_frame: 0.15, measured: '408 frames at full size' }; null when not so written. */
+export function parsePieceCost(line) {
+  const m = String(line ?? '').match(/^\s*(\d+(?:\.\d+)?)\s*s\/frame\s*,\s*(\S.*?)\s*$/);
+  return m ? { seconds_per_frame: Number(m[1]), measured: m[2] } : null;
+}
 
-/** A piece file's header: { piece, name, does, ..., options: [[name, text]], example: [lines], notes: [text] }. */
+/**
+ * A piece file's header: { piece, name, does, ..., options: [[name, text]], example: [lines], notes: [text] }. A world
+ * also lists its art ("art <slot>: ...") and its camera stations ("station <id>: ..."): art: [[slot, text]], stations: [[id, text]];
+ * one built from a data file names it (data: places/<name>.json, carried into its catalog entry as data).
+ */
 export function parsePieceHeader(text, file = 'piece') {
-  const out = { options: [], example: [], notes: [] };
+  const out = { options: [], example: [], notes: [], art: [], stations: [] };
   let inExample = false;
   let ended = false;
   for (const raw of text.split('\n')) {
@@ -209,6 +220,8 @@ export function parsePieceHeader(text, file = 'piece') {
     if (/^---\s*$/.test(line)) { ended = true; break; }
     if (inExample && /^\s{2,}\S/.test(line)) { out.example.push(line.replace(/^\s{2}/, '')); continue; }
     inExample = false;
+    const named = line.match(/^(art|station) ([a-z0-9][a-z0-9-]*):\s*(.*)$/);   // slot and station ids may be hyphenated
+    if (named) { out[named[1] === 'art' ? 'art' : 'stations'].push([named[2], named[3].trim()]); continue; }
     const m = line.match(/^([a-z][A-Za-z0-9 ,]*?):\s*(.*)$/);   // option names may be camelCase or a list (option h, gap:)
     if (!m) continue;
     const [, key, value] = m;
@@ -246,6 +259,8 @@ export function piecesProblems(pieces, { jobs = [], vocab = {}, ids = [] } = {})
     for (const j of [job, ...support].filter(Boolean)) if (!jobs.includes(j)) p.push(`${where}: job "${j}" is not in the job vocabulary`);
     p.push(...providesProblems(listOf(h.provides), vocab, where));
     if (h.renderer && !RENDERERS.includes(h.renderer)) p.push(`${where}: renderer "${h.renderer}" is not one of ${RENDERERS.join(', ')}`);
+    if (h.level !== undefined && !PIECE_LEVELS.includes(h.level)) p.push(`${where}: level "${h.level}" is not ${PIECE_LEVELS.join(' or ')}`);
+    if (h.cost !== undefined && !parsePieceCost(h.cost)) p.push(`${where}: cost "${h.cost}" is not "<seconds> s/frame, <how measured>"`);
     for (const w of listOf(h['works with'])) if (!known.has(w)) p.push(`${where}: works with ${w}, which is in no catalog`);
     if (!x.proof) p.push(`${where}: no proof scene at pieces/proof/${x.file}`);
   }
@@ -261,22 +276,39 @@ export const functionsOf = (text) => [...new Set([...text.matchAll(/^PCS\.([A-Za
 /** The pieces a piece loads itself (PCS.need calls in its code). */
 const requiresOf = (text) => [...new Set([...text.matchAll(/PCS\.need\(\s*['"]([a-z0-9-]+)['"]\s*\)/g)].map((m) => m[1]))];
 
-/** One catalog entry for a piece: level recipe, kind piece, with its call instead of prose. */
+/**
+ * One catalog entry for a piece: level recipe (or world, when its header says so), kind piece, with its call instead of
+ * prose; a measured cost (seconds a frame and how it was measured) joins the renderer when the header has one. The call keeps what find and
+ * the load line need (load, functions, signature); the rest of it is in pieces/calls.json (pieceCall). The revision is
+ * the hash of the whole file, header and all, so it covers the call detail wherever that is written (LESSONS 83).
+ */
 export function pieceEntry(x, still) {
   const h = x.header;
   const [job, support] = parseJobLine(h.job);
   const record = {
-    id: `${PIECE_PREFIX}${x.name}`, revision: sha8(x.text), level: 'recipe', name: h.name, line: h.does, use_for: h['use it for'],
+    id: `${PIECE_PREFIX}${x.name}`, revision: sha8(x.text), level: h.level ?? 'recipe', name: h.name, line: h.does, use_for: h['use it for'],
     status: still ? 'proven' : 'unproven', kind: 'piece', job, support, mood: [], needs: listOf(h.needs),
     duration: null, motion: null, difficulty: null, taught_by: 1, variants: [],
-    provides: listOf(h.provides).map(normProvides), cost: { renderer: h.renderer ?? 'advanced-3d' }, composes: listOf(h['works with']), shelf: 'shipped',
+    provides: listOf(h.provides).map(normProvides), cost: { renderer: h.renderer ?? 'advanced-3d', ...(parsePieceCost(h.cost) ?? {}) }, composes: listOf(h['works with']), shelf: 'shipped',
     requires: requiresOf(x.text),
-    call: { load: x.name, functions: functionsOf(x.text), signature: h.call, options: h.options.map(([name, text]) => ({ name, text })), returns: h.returns ?? null, example: h.example.join('\n'), notes: h.notes },
+    call: { load: x.name, functions: functionsOf(x.text), signature: h.call },
     section: { document: `${PIECE_PREFIX}${x.name}`, heading: null },
     still: still ?? null,
   };
+  if (h.data) record.data = h.data;   // a world built from a data file: where its slots and stations are (places/<name>.json)
   if (!record.still) record.no_still = 'no proof render yet: render pieces/proof/' + x.file;
   return record;
+}
+
+/**
+ * A piece's call detail, as pieces/calls.json holds it: its options, what it returns, a short example and notes; a
+ * world (or a piece with art or station lines) also its art slots and camera stations.
+ */
+export function pieceCall(x) {
+  const h = x.header;
+  const own = h.level === 'world' || h.art.length || h.stations.length
+    ? { art: h.art.map(([slot, text]) => ({ slot, text })), stations: h.stations.map(([id, text]) => ({ id, text })) } : {};
+  return { options: h.options.map(([name, text]) => ({ name, text })), returns: h.returns ?? null, example: h.example.join('\n'), notes: h.notes, ...own };
 }
 
 // ---------- styles as data: pieces/styles/<id>.json ----------
@@ -570,12 +602,16 @@ export function buildArsenal({ catalog, jobs, examples, draftsDir, stills = {}, 
   // shows which entries changed (LESSONS 74: written one value per line, it reached 264,029 bytes).
   const head = JSON.stringify({ vocab: catalog.vocab, version, jobs: catalog.jobs, levels: LEVELS, provides: levels?.provides ?? {} });
   files.set('catalog.json', `${head.slice(0, -1)},\n"entries": [\n${entries.map((e) => JSON.stringify(e)).join(',\n')}\n]}\n`);
+  // The pieces' call detail, one id per line, beside the pieces (LESSONS 83: the catalog neared the limit again).
+  const pieceFiles = new Map();
+  if (pieces.length) pieceFiles.set('calls.json', `{\n${pieceRecords.map((e, i) => `${JSON.stringify(e.id)}: ${JSON.stringify(pieceCall(pieces[i]))}`).join(',\n')}\n}\n`);
   const documents = [
     { id: 'arsenal-index', title: 'Technique arsenal index: documents, vocabulary and counts', path: 'arsenal/index.json', kind: 'catalog' },
     { id: 'arsenal-catalog', title: 'Library catalog: one record per style, world, recipe and piece, queried by ae_arsenal', path: 'arsenal/catalog.json', kind: 'catalog' },
     { id: 'arsenal-jobs', title: `Job vocabulary ${catalog.vocab}: the jobs a beat asks for`, path: `arsenal/${jobsFile(jobs)}`, kind: 'catalog' },
     ...recipeDocs,
-    ...(pieces.length ? [{ id: 'pieces-core-jsx', title: 'Pieces: the shared helpers every piece uses (PCS core)', path: 'pieces/pcs-core.jsx', kind: 'code' }] : []),
+    ...(pieces.length ? [{ id: 'pieces-core-jsx', title: 'Pieces: the shared helpers every piece uses (PCS core)', path: 'pieces/pcs-core.jsx', kind: 'code' },
+      { id: 'pieces-calls', title: 'Pieces: how to call each one (options, returns, example and notes), read by ae_arsenal get', path: 'pieces/calls.json', kind: 'catalog' }] : []),
     ...styleBlocks.map((x) => ({ id: `pieces-style-${x.id}`, title: `Style block: ${x.block.title} (PCS.use('${x.id}'))`, path: `pieces/styles/${x.file}`, kind: 'style' })),
     ...(stylesProof ? [{ id: 'pieces-styles-proof', title: 'Proof scene for a style: the same pieces under any style', path: 'pieces/proof/styles.jsx', kind: 'code' }] : []),
     ...pieces.flatMap((x) => [
@@ -584,7 +620,7 @@ export function buildArsenal({ catalog, jobs, examples, draftsDir, stills = {}, 
     ]),
   ];
   const index = {
-    arsenal: 'The library at three levels: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in) and recipes (one technique for one beat). Among the recipes, pieces are runnable code: one file each, called by name. Every entry has a still and says what it provides. Look at a level as pictures with ae_arsenal browse; ask per beat by job, by what an entry provides, or in plain words, with find (by job, main-job entries first and pieces first among them; in plain words, pieces first); read any entry with get (a piece answers with its call); list the jobs and the provides vocabulary with jobs.',
+    arsenal: 'The library at three levels: styles (a look a section can borrow: colour, type, light, material), worlds (a set a section lives in) and recipes (one technique for one beat). Pieces are runnable code: one file each, called by name; most are recipes, and a piece can also be a world (a whole place built from its own art). Every entry has a still and says what it provides. Look at a level as pictures with ae_arsenal browse; ask per beat by job, by what an entry provides, or in plain words, with find (by job, main-job entries first and pieces first among them; in plain words, pieces first); read any entry with get (a piece answers with its call); list the jobs and the provides vocabulary with jobs.',
     tool: 'ae_arsenal', vocab: catalog.vocab, version, documents,
     counts: {
       recipes: records.length, proven: records.filter((r) => r.status === 'proven').length, stills: Object.keys(shippedStills).length,
@@ -596,7 +632,7 @@ export function buildArsenal({ catalog, jobs, examples, draftsDir, stills = {}, 
   files.set('index.json', `${JSON.stringify(index, null, 1)}\n`);
 
   const problems = [];
-  for (const [f, text] of files) {
+  for (const [f, text] of [...files, ...[...pieceFiles].map(([n, t]) => [`pieces/${n}`, t])]) {
     const bytes = Buffer.byteLength(text);
     if (bytes > fileLimit) problems.push(`${f} is ${bytes} bytes, over the ${fileLimit}-byte package file limit`);
     for (const [kind, names] of [['a creator', creators], ['a private name', PRIVATE_NAMES]]) {
@@ -607,12 +643,16 @@ export function buildArsenal({ catalog, jobs, examples, draftsDir, stills = {}, 
   }
   if (files.size > TEXT_FILES_MAX) problems.push(`${files.size} text files, over the arsenal's ${TEXT_FILES_MAX}`);
   if (problems.length) throw new Error(`refused: ${problems.join('; ')}`);
-  return { files, stills: shippedStills, wanted: wantedStills(catalog), index };
+  return { files, pieceFiles, stills: shippedStills, wanted: wantedStills(catalog), index };
 }
 
-/** Writes the arsenal into outDir, which it owns: makes missing stills, keeps existing ones, removes what is stale. */
+/**
+ * Writes the arsenal into outDir, which it owns: makes missing stills, keeps existing ones, removes what is stale.
+ * With pieces, writes their call detail (calls.json) into piecesDir, where the pieces live.
+ */
 export function writeArsenal({ catalog, jobs, examples, draftsDir, outDir, rendersRoot, makeStill = ffmpegStill, creators = [],
-  levels = null, styles = [], styleDocs = {}, styleProofs = null, makeStyleStill = ffmpegStyleStill, pieces = [], styleBlocks = [], stylesProof = null }) {
+  levels = null, styles = [], styleDocs = {}, styleProofs = null, makeStyleStill = ffmpegStyleStill, pieces = [], styleBlocks = [], stylesProof = null, piecesDir = null }) {
+  if (pieces.length && !piecesDir) throw new Error('refused: pieces need piecesDir, where calls.json is written');
   const stillsDir = path.join(outDir, 'stills');
   fs.mkdirSync(stillsDir, { recursive: true });
   const stills = {};
@@ -664,6 +704,7 @@ export function writeArsenal({ catalog, jobs, examples, draftsDir, outDir, rende
   for (const f of fs.readdirSync(stillsDir)) if (!built.stills[f.replace(/\.jpg$/, '')]) fs.rmSync(path.join(stillsDir, f));
   for (const f of fs.readdirSync(outDir)) if (f !== 'stills' && !built.files.has(f)) fs.rmSync(path.join(outDir, f), { recursive: true });
   for (const [f, text] of built.files) fs.writeFileSync(path.join(outDir, f), text);
+  for (const [f, text] of built.pieceFiles) fs.writeFileSync(path.join(piecesDir, f), text);
   if (!Object.keys(built.stills).length) fs.rmSync(stillsDir, { recursive: true });
   return { ...built, missing };
 }
@@ -691,12 +732,22 @@ export function readStyles(stylesDir) {
 
 // ---------- the README gallery ----------
 
-/** The README block that shows every shipped still (paths relative to the package root). */
-export function galleryBlock(catalog) {
+/**
+ * The README block that shows every shipped still (paths relative to the package root), and after them the art a
+ * world piece is built from (placeArt: [{ place, slot, path }], path relative to library/), since every bundled image
+ * is shown in the README (the directory rule).
+ */
+export function galleryBlock(catalog, placeArt = []) {
   const all = catalog.entries ?? [];
   const shown = all.filter((r) => r.still && r.kind !== 'style');
   const styled = all.filter((r) => r.still && r.kind === 'style');
-  if (!shown.length && !styled.length) return 'No proven technique has a still yet.';
+  const art = placeArt.length ? [
+    '',
+    'The art the example worlds are built from, one image per slot of their place.',
+    '',
+    ...placeArt.map((a) => `![The ${a.place} place: ${a.slot}](library/${a.path})`),
+  ] : [];
+  if (!shown.length && !styled.length) return ['No proven technique has a still yet.', ...art].join('\n');
   return [
     ...(styled.length ? [
       'Styles and worlds in the library: the visual styles, each a frame of its own proof build. ae_arsenal browse shows them by level.',
@@ -710,7 +761,21 @@ export function galleryBlock(catalog) {
       const n = r.variants?.length ?? 0;
       return `![${r.name}${n ? ` (${n} variant${n === 1 ? '' : 's'})` : ''}](library/${r.still.path})`;
     }),
+    ...art,
   ].join('\n');
+}
+
+/** The images under pieces/places/<place>/, the art the world pieces are built from: [{ place, slot, path }], sorted. */
+export function readPlaceArt(piecesDir) {
+  const root = piecesDir ? path.join(piecesDir, 'places') : null;
+  if (!root || !fs.existsSync(root)) return [];
+  const out = [];
+  for (const place of fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
+    for (const f of fs.readdirSync(path.join(root, place)).filter((n) => /\.(png|jpe?g)$/i.test(n)).sort()) {
+      out.push({ place, slot: f.replace(/\.[^.]+$/, ''), path: `pieces/places/${place}/${f}` });
+    }
+  }
+  return out;
 }
 
 export function withGallery(readme, block) {
@@ -767,9 +832,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const stylesProof = levels && fs.existsSync(stylesProofFile) ? fs.readFileSync(stylesProofFile, 'utf8') : null;
     fs.mkdirSync(out, { recursive: true });
     const res = writeArsenal({ catalog, jobs, examples, draftsDir: drafts, outDir: out, rendersRoot: arg(argv, '--renders', ROOT), creators,
-      levels, styles, styleDocs, styleProofs: arg(argv, '--style-proofs', null), pieces, styleBlocks, stylesProof });
+      levels, styles, styleDocs, styleProofs: arg(argv, '--style-proofs', null), pieces, styleBlocks, stylesProof, piecesDir });
     const readme = arg(argv, '--readme', path.join(ROOT, 'claude', 'src', 'README.md'));
-    fs.writeFileSync(readme, withGallery(fs.readFileSync(readme, 'utf8'), galleryBlock(JSON.parse(res.files.get('catalog.json')))));
+    fs.writeFileSync(readme, withGallery(fs.readFileSync(readme, 'utf8'), galleryBlock(JSON.parse(res.files.get('catalog.json')), readPlaceArt(piecesDir))));
     if (!argv.includes('--no-manifest')) {
       const m = spawnSync(process.execPath, [path.join(ROOT, 'plugin', 'scripts', 'manifest.mjs')], { encoding: 'utf8' });
       if (m.status !== 0) throw new Error(`manifest: ${m.stderr}`);

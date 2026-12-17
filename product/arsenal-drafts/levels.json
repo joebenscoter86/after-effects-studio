@@ -40,7 +40,8 @@
    "map",
    "screen",
    "stage",
-   "city"
+   "city",
+   "place"
   ],
   "camera": [
    "depth-of-field",

@@ -1,0 +1,219 @@
+{
+  "schema": 1,
+  "brief": {
+    "intent": "Several independent work streams stall at the one person who must approve them.",
+    "audience": "Someone who has sent work out for approval. First watch on a phone, muted, with no explanation.",
+    "story": "For a moment the office seems four times as fast. One request gets through. Find the person everyone else is waiting for.",
+    "format": "16 seconds in a vertical frame. Give the paper the long axis of the screen so we can see both the incoming work and its destination.",
+    "timing": [
+      "0–5 s [0,150) Start on a moving form. Show its motion by frame 3, four separate paths at 24 and a rush at 120.",
+      "5–10 s [150,300) Plant the camera. At 168 the wooden stamp hits the first form and the other lines stop. The seal lifts clear by 184. Only the marked form slides right. More sheets arrive behind the stop from 210.",
+      "10–14 s [300,420) Pull back to expose the common cause by frame 330. Give the viewer the remaining three seconds to count the paths and trace each to the same hand.",
+      "14–16 s [420,480) Cut to the circular check from that first form. Hold the isolated imprint in the center for all 60 frames, even if the number of queues changes."
+    ],
+    "style": "A miniature print shop under one warm work light. A pale cut edge and a short shadow separate every cream form from its neighbor. Keep brass dull so a pin of red on the lead sheet catches the eye.",
+    "assets": {
+      "source": "Original synthetic scene and newly drawn geometry for the local sketch. No outside media, fonts or likenesses required.",
+      "shared": [
+        "Cream forms, one with a folded upper right corner and a red dot at upper left",
+        "Oak desk, wood stamp and circular red check",
+        "One bespectacled clerk at the lower edge of the desk with a hand by the stamp"
+      ],
+      "sound": "Silent comparison first. The wood and paper cues reserve timing for original sound. The four words in each scene are synthetic anchors only."
+    },
+    "exclusions": [
+      "No on-screen copy or narration",
+      "No second approval",
+      "Keep the operator out of the opening",
+      "Keep the desk, clerk and queues out of the final imprint"
+    ],
+    "build": "Use scene.direction for the staging. The scene owns timing and object identity. Keep forms, stop, seal, operator and isolated imprint separately editable. Flag any missing action or provisional art when showing a proxy.",
+    "review": "Scrub 23–25, 149–151, 167–169, 183–185, 209–211, 299–301, 329–331 and 419–421. Check the folded corner, the single contact, overlap at the stop and all four endpoints. Compare the entire locked tag through frame 479.",
+    "budget": "Estimates cover incremental local sketch work on a shared player. No new metered calls. Host usage, native finish, rendering and independent review are outside these estimates.",
+    "approval": "Working recommendation for reversible trials. Before giving any clues, ask what moved, what changed and why. Record answers separately from the technical checks."
+  },
+  "choice": {
+    "id": "converge",
+    "reason": "A viewer can trace the mistake with a finger. Each fast rail ends under the same hand. That is the simplest explanation to test in silence, and adding three rails will test the same idea again.",
+    "condition": "Keep this version if viewers can name both the backlog and the single approver. If they see a broken machine, try the clerk hemmed in by paper in Overflow. If they see the answer too soon, try Four on Duty."
+  },
+  "treatments": [
+    {
+      "id": "converge",
+      "title": "The Shortcut",
+      "premise": "Race a form to the front of its own line. Discover that every other line has the same front.",
+      "opening": "An ivory corner skims a brass rail. We ride beside it as three more rails open up in parallel. Their far ends stay beyond the crop.",
+      "withheld": "The apparent shortcuts all take the same last turn.",
+      "change": "The stamp hits our form. It slides right with a red check while four more forms stop side by side.",
+      "midpoint": "At eight seconds the camera is still. Sheets keep catching up from behind. The four bright leading edges stay pinned in place.",
+      "payoff": "Rise straight back along the first rail. The separate bends now fit in one view, all against a single oak desk. One hand hangs over the stamp. Cut to its lone red check.",
+      "preservedObject": "Track the folded corner down the first rail and keep it on the sheet resting to the right of the clerk.",
+      "hardestShot": "As the view widens, keep a dark sliver between neighboring rails until they touch the desk. At 330 a finger should be able to follow even an outside lane straight to the clerk.",
+      "art": [
+        "Four slim brass rails with distinct terminal bends",
+        "Fixed stop and shallow shadows under the waiting forms"
+      ],
+      "estimate": {
+        "minutes": [30, 50],
+        "usd": [0, 0],
+        "scope": "Draw rails, track the lead sheet and test the pullback at phone width."
+      },
+      "choose": "Use this when the viewer needs to understand where the work stalls.",
+      "reject": "Lose it if the rail ends read as a machine jam after the clerk appears.",
+      "scene": {
+        "schema": 1,
+        "id": "four-queues",
+        "revision": 1,
+        "direction": "converge",
+        "intent": "Several independent work streams stall at the one person who must approve them.",
+        "format": { "width": 1080, "height": 1920, "rate": [30, 1], "frames": 480, "audioHz": 48000 },
+        "style": { "ground": "#131619", "paper": "#F5ECD5", "accent": "#EB492F" },
+        "words": [
+          { "id": "launch", "f": 24, "text": "four" },
+          { "id": "hope", "f": 120, "text": "faster" },
+          { "id": "stuck", "f": 210, "text": "waiting" },
+          { "id": "reveal", "f": 330, "text": "me" }
+        ],
+        "shots": [
+          { "id": "race", "span": [0, 150], "aim": "Race the folded corner on the first of four parallel rails", "camera": "track" },
+          { "id": "jam", "span": [150, 300], "aim": "Pin the advancing fronts after one stamped form escapes right", "camera": "hold" },
+          { "id": "answer", "span": [300, 420], "aim": "Follow the bends back to the single hand that controls all four", "camera": "pullback" },
+          { "id": "tag", "span": [420, 480], "aim": "Hold the stamp imprint", "camera": "hold" }
+        ],
+        "objects": [
+          { "id": "desk", "kind": "desk", "at": [0.5, 0.65] },
+          { "id": "lanes", "kind": "lanes", "count": 4, "at": [0.5, 0.24], "target": "desk" },
+          { "id": "seal", "kind": "stamp", "at": [0.5, 0.61], "target": "desk" },
+          { "id": "end-mark", "kind": "imprint", "at": [0.5, 0.5] }
+        ],
+        "events": [
+          { "id": "send", "object": "lanes", "verb": "feed", "span": [0, 150], "hit": 24, "word": "launch" },
+          { "id": "impact", "object": "seal", "verb": "stamp", "span": [150, 184], "hit": 168, "cue": "wood" },
+          { "id": "block", "object": "lanes", "verb": "stop", "span": [150, 210], "hit": 168 },
+          { "id": "pile", "object": "lanes", "verb": "stack", "span": [210, 300], "hit": 210, "word": "stuck", "cue": "paper" },
+          { "id": "show", "object": "desk", "verb": "reveal", "span": [300, 420], "hit": 330, "word": "reveal" },
+          { "id": "print", "object": "end-mark", "verb": "hold", "span": [420, 480], "hit": 420 }
+        ],
+        "locks": [{ "shot": "tag", "protect": ["timing", "picture"] }]
+      }
+    },
+    {
+      "id": "overflow",
+      "title": "Overflow",
+      "premise": "Watch an empty tray disappear beneath a day's work before anyone can stamp a second page.",
+      "opening": "A single sheet slips over the bright lip of an empty tray. Follow its thin edge in, close enough to see the gap underneath. Four open trays promise plenty of room.",
+      "withheld": "What looks like four empty workspaces is the in-tray of a single clerk.",
+      "change": "The first form leaves with a check. Hold on the tray lip as successive sheets land, bow and flatten. The strip of empty brass gets smaller with every arrival.",
+      "midpoint": "At eight seconds the new sheaves are climbing over the lip. Their offset corners leave a staircase of shadows. The approved page lies alone on the other side.",
+      "payoff": "Back away from the growing stack until it becomes a wall around one small pair of spectacles. The clerk has made exactly one mark. Cut to that mark at full size.",
+      "preservedObject": "Use the marked form lying flat on the right as a measure of how high the waiting paper has climbed.",
+      "hardestShot": "Hold the crop while the tray fills. Each arrival must rest on the previous sheet. Leave a clear gap between the highest stack and the clerk’s spectacles when the view widens at 330.",
+      "art": [
+        "Four trays with bright brass lips",
+        "Loose sheaves with uneven corners, narrow gaps and curved top edges"
+      ],
+      "estimate": {
+        "minutes": [45, 75],
+        "usd": [0, 0],
+        "scope": "Build tray occlusion, stagger paper contacts and check the tallest stack at the reveal."
+      },
+      "choose": "Use this when the cost of waiting should feel personal.",
+      "reject": "Lose it if the stack hides the clerk or the audience reads four unrelated inboxes.",
+      "scene": {
+        "schema": 1,
+        "id": "four-queues",
+        "revision": 1,
+        "direction": "overflow",
+        "intent": "Several independent work streams stall at the one person who must approve them.",
+        "format": { "width": 1080, "height": 1920, "rate": [30, 1], "frames": 480, "audioHz": 48000 },
+        "style": { "ground": "#131619", "paper": "#F5ECD5", "accent": "#EB492F" },
+        "words": [
+          { "id": "launch", "f": 24, "text": "four" },
+          { "id": "hope", "f": 120, "text": "faster" },
+          { "id": "stuck", "f": 210, "text": "waiting" },
+          { "id": "reveal", "f": 330, "text": "me" }
+        ],
+        "shots": [
+          { "id": "race", "span": [0, 150], "aim": "Follow one paper edge in tight over an empty tray lip", "camera": "track" },
+          { "id": "jam", "span": [150, 300], "aim": "Let successive sheets bury the lip while one approved form sits clear", "camera": "hold" },
+          { "id": "answer", "span": [300, 420], "aim": "Widen from the top sheet to a clerk hemmed in by all four piles", "camera": "pullback" },
+          { "id": "tag", "span": [420, 480], "aim": "Hold the stamp imprint", "camera": "hold" }
+        ],
+        "objects": [
+          { "id": "desk", "kind": "desk", "at": [0.5, 0.65] },
+          { "id": "lanes", "kind": "lanes", "count": 4, "at": [0.5, 0.24], "target": "desk" },
+          { "id": "seal", "kind": "stamp", "at": [0.5, 0.61], "target": "desk" },
+          { "id": "end-mark", "kind": "imprint", "at": [0.5, 0.5] }
+        ],
+        "events": [
+          { "id": "send", "object": "lanes", "verb": "feed", "span": [0, 150], "hit": 24, "word": "launch" },
+          { "id": "impact", "object": "seal", "verb": "stamp", "span": [150, 184], "hit": 168, "cue": "wood" },
+          { "id": "block", "object": "lanes", "verb": "stop", "span": [150, 210], "hit": 168 },
+          { "id": "pile", "object": "lanes", "verb": "stack", "span": [210, 300], "hit": 210, "word": "stuck", "cue": "paper" },
+          { "id": "show", "object": "desk", "verb": "reveal", "span": [300, 420], "hit": 330, "word": "reveal" },
+          { "id": "print", "object": "end-mark", "verb": "hold", "span": [420, 480], "hit": 420 }
+        ],
+        "locks": [{ "shot": "tag", "protect": ["timing", "picture"] }]
+      }
+    },
+    {
+      "id": "switchboard",
+      "title": "Four on Duty",
+      "premise": "Four service lights suggest four people are taking requests. Follow the cords.",
+      "opening": "A form arrives beneath an amber lamp. Track across a row of matching brass sockets, one for each stream of paper. Each pool of light looks like a separate station.",
+      "withheld": "The four stations have only one switch.",
+      "change": "One seal strikes and the checked sheet clears its socket. The other stations stay lit. There is no answering strike from any of them.",
+      "midpoint": "At eight seconds papers fan out under the four waiting lights. The cords disappear below the crop. Leave the pause after the first response long enough to expect a second.",
+      "payoff": "Widen down the cords. They all plug into one switch beside one clerk's hand. The apparent team shares a single seat. Cut to the only check they managed.",
+      "preservedObject": "The folded page under the first lamp takes the seal and moves right. Keep that lamp in view so we can follow its cord all the way to the switch.",
+      "hardestShot": "Hide the meeting point until the pullback. Space the cords so four connections remain countable at 330, with a clear gap between the switch and the clerk's silhouette.",
+      "art": [
+        "Four amber lamps in brass sockets",
+        "Four separate leads ending at one physical switch"
+      ],
+      "estimate": {
+        "minutes": [55, 90],
+        "usd": [0, 0],
+        "scope": "Draw and stage the four stations, route cords and check that the switch reads at phone size."
+      },
+      "choose": "Use this for a double take when the opening should imply a whole team.",
+      "reject": "Lose it if the lamps look like a fault warning or the cords are too fine to trace.",
+      "scene": {
+        "schema": 1,
+        "id": "four-queues",
+        "revision": 1,
+        "direction": "switchboard",
+        "intent": "Several independent work streams stall at the one person who must approve them.",
+        "format": { "width": 1080, "height": 1920, "rate": [30, 1], "frames": 480, "audioHz": 48000 },
+        "style": { "ground": "#131619", "paper": "#F5ECD5", "accent": "#EB492F" },
+        "words": [
+          { "id": "launch", "f": 24, "text": "four" },
+          { "id": "hope", "f": 120, "text": "faster" },
+          { "id": "stuck", "f": 210, "text": "waiting" },
+          { "id": "reveal", "f": 330, "text": "me" }
+        ],
+        "shots": [
+          { "id": "race", "span": [0, 150], "aim": "Track the form as one lit station becomes a row of four", "camera": "track" },
+          { "id": "jam", "span": [150, 300], "aim": "Give one response and let the next requests wait under the lamps", "camera": "hold" },
+          { "id": "answer", "span": [300, 420], "aim": "Trace all four cables to a single switch and its operator", "camera": "pullback" },
+          { "id": "tag", "span": [420, 480], "aim": "Hold the stamp imprint", "camera": "hold" }
+        ],
+        "objects": [
+          { "id": "desk", "kind": "desk", "at": [0.5, 0.65] },
+          { "id": "lanes", "kind": "lanes", "count": 4, "at": [0.5, 0.24], "target": "desk" },
+          { "id": "seal", "kind": "stamp", "at": [0.5, 0.61], "target": "desk" },
+          { "id": "end-mark", "kind": "imprint", "at": [0.5, 0.5] }
+        ],
+        "events": [
+          { "id": "send", "object": "lanes", "verb": "feed", "span": [0, 150], "hit": 24, "word": "launch" },
+          { "id": "impact", "object": "seal", "verb": "stamp", "span": [150, 184], "hit": 168, "cue": "wood" },
+          { "id": "block", "object": "lanes", "verb": "stop", "span": [150, 210], "hit": 168 },
+          { "id": "pile", "object": "lanes", "verb": "stack", "span": [210, 300], "hit": 210, "word": "stuck", "cue": "paper" },
+          { "id": "show", "object": "desk", "verb": "reveal", "span": [300, 420], "hit": 330, "word": "reveal" },
+          { "id": "print", "object": "end-mark", "verb": "hold", "span": [420, 480], "hit": 420 }
+        ],
+        "locks": [{ "shot": "tag", "protect": ["timing", "picture"] }]
+      }
+    }
+  ]
+}

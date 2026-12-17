@@ -4,6 +4,56 @@ import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import path from 'node:path';
 await import('./manifest.mjs');
 const runtime=fileURLToPath(new URL('../runtime/',import.meta.url));
+// The same dependency-free planning entry travels with both host packages.
+const studio = await build({
+  absWorkingDir:runtime, entryPoints:['../studio/cli.mjs'], outfile:'../scripts/studio.mjs',
+  define:{STUDIO_PORTRAIT_SWIFT:JSON.stringify(readFileSync(path.join(runtime,'../studio/portrait.swift'),'utf8'))},
+  platform:'node', target:'node24', format:'esm', bundle:true, write:false,
+  banner:{js:'// Generated from plugin/studio/ by scripts/build.mjs. Edit the sources.'},
+});
+if(studio.outputFiles[0].contents.byteLength > 262144) throw new Error('Studio bundle exceeds the package file limit');
+writeFileSync(studio.outputFiles[0].path,studio.outputFiles[0].contents);
+const finish=await build({absWorkingDir:runtime,entryPoints:['../studio/finish.mjs'],outfile:'../scripts/finish.mjs',
+  define:{STUDIO_BLENDER:JSON.stringify(readFileSync(path.join(runtime,'../studio/press.py'),'utf8')),
+    STUDIO_PORTRAIT_SWIFT:JSON.stringify(readFileSync(path.join(runtime,'../studio/portrait.swift'),'utf8')),
+    STUDIO_LETTERING:JSON.stringify(readFileSync(path.join(runtime,'../studio/lettering.swift'),'utf8')),
+    STUDIO_PRESS_AE:JSON.stringify(readFileSync(path.join(runtime,'../studio/press.jsx'),'utf8'))},
+  platform:'node',target:'node24',format:'esm',bundle:true,write:false,
+  banner:{js:'// Generated from plugin/studio/ by scripts/build.mjs. Edit the sources.'}})
+if(finish.outputFiles[0].contents.byteLength>262144)throw new Error('Finish bundle exceeds the package file limit')
+writeFileSync(finish.outputFiles[0].path,finish.outputFiles[0].contents)
+const production=await build({absWorkingDir:runtime,entryPoints:['../studio/production.mjs'],outfile:'../scripts/production.mjs',
+  platform:'node',target:'node24',format:'esm',bundle:true,write:false,
+  banner:{js:'// Generated from plugin/studio/ by scripts/build.mjs. Edit the sources.'}})
+if(production.outputFiles[0].contents.byteLength>262144)throw new Error('Production bundle exceeds the package file limit')
+writeFileSync(production.outputFiles[0].path,production.outputFiles[0].contents)
+const mix=await build({absWorkingDir:runtime,entryPoints:['../studio/mixer.mjs'],outfile:'../scripts/mix.mjs',
+  platform:'node',target:'node24',format:'esm',bundle:true,write:false,
+  banner:{js:'// Generated from plugin/studio/ by scripts/build.mjs. Edit the sources.'}})
+if(mix.outputFiles[0].contents.byteLength>262144)throw new Error('Mix bundle exceeds the package file limit')
+writeFileSync(mix.outputFiles[0].path,mix.outputFiles[0].contents)
+const rush=await build({absWorkingDir:runtime,entryPoints:['../studio/rush.mjs'],outfile:'../scripts/rush.mjs',
+  platform:'node',target:'node24',format:'esm',bundle:true,write:false,
+  banner:{js:'// Generated from plugin/studio/ by scripts/build.mjs. Edit the sources.'}})
+if(rush.outputFiles[0].contents.byteLength>262144)throw new Error('Rush bundle exceeds the package file limit')
+writeFileSync(rush.outputFiles[0].path,rush.outputFiles[0].contents)
+const study=await build({absWorkingDir:runtime,entryPoints:['../studio/reference.mjs'],outfile:'../scripts/study.mjs',
+  platform:'node',target:'node24',format:'esm',bundle:true,write:false,
+  banner:{js:'// Generated from the studio reference entry and the local observation reader.'}})
+if(study.outputFiles[0].contents.byteLength>262144)throw new Error('Study bundle exceeds the package file limit')
+writeFileSync(study.outputFiles[0].path,study.outputFiles[0].contents)
+// Keep earlier desk commands self-contained. Load the motion checks on demand.
+const journey=await build({absWorkingDir:runtime,entryPoints:['../studio/journey.mjs'],outfile:'../scripts/journey.mjs',
+  platform:'node',target:'node24',format:'esm',bundle:true,write:false,
+  banner:{js:'// Generated from plugin/studio/journey.mjs. Edit the sources.'}})
+if(journey.outputFiles[0].contents.byteLength>262144)throw new Error('Journey bundle exceeds the package file limit')
+writeFileSync(journey.outputFiles[0].path,journey.outputFiles[0].contents)
+const desk=await build({absWorkingDir:runtime,external:['./journey.mjs'],entryPoints:['../studio/desk.mjs'],outfile:'../scripts/desk.mjs',
+  define:{STUDIO_READBACK_SWIFT:JSON.stringify(readFileSync(path.join(runtime,'../studio/readback.swift'),'utf8'))},
+  platform:'node',target:'node24',format:'esm',bundle:true,write:false,
+  banner:{js:'// Generated from the local director entry. Edit plugin/studio/.'}})
+if(desk.outputFiles[0].contents.byteLength>262144)throw new Error('Desk bundle exceeds the package file limit')
+writeFileSync(desk.outputFiles[0].path,desk.outputFiles[0].contents)
 const built=await build({absWorkingDir:runtime,entryPoints:['src/index.ts'],outfile:'dist/index.js',bundle:true,metafile:true,platform:'node',format:'esm',target:'node24',legalComments:'eof',banner:{js:"import { createRequire as __aesRequire } from 'node:module'; var require = __aesRequire(import.meta.url);"}});
 const packages=new Set();
 for(const input of Object.keys(built.metafile.inputs)){
